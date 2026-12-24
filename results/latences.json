@@ -1,0 +1,10 @@
+{
+ "ms_par_image": {
+  "petit_reseau": 1.15,
+  "vit_small_patch14_dinov2": 16.29,
+  "vit_base_patch14_dinov2": 41.25,
+  "vit_base_patch16_224": 41.24,
+  "vit_huge_patch14_gap_224": 212.13
+ },
+ "protocole": "lots de 16, 4 fils, bf16, 224 px (128 px pour le petit réseau)"
+}

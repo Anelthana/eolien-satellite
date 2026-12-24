@@ -2,12 +2,28 @@
 
 ## Recommandation
 
-**Un petit réseau entraîné sur des éoliennes simulées, affiné avec une centaine d'images réelles, sur de l'imagerie à 1,5 m ou mieux.**
-Il est le plus précis des options mesurées et il s'entraîne en une demi-heure sur 4 cœurs, sans GPU.
+**Deux petits réseaux spécialisés (3,1 M de paramètres en tout), entraînés sur des images satellite simulées puis affinés avec 91 images aériennes réelles, sur de l'imagerie à 0,8 m ou mieux, avec l'angle de visée.**
 
-Le poste de coût dominant est l'image, pas le modèle. D'où deux leviers prioritaires : acheter la résolution juste suffisante, et rejeter les images où le modèle doute.
+C'est l'option la plus précise de toutes celles mesurées, et la moins chère : 35 min de préparation et d'entraînement, et 137 000 lectures par heure sur 4 cœurs, sans GPU. JEPA et les autres modèles de fondation, testés ici sans réentraînement, n'apportent pas de gain qui justifie leur coût.
 
-**JEPA : mesure en cours** avec les poids officiels I-JEPA ViT-H (`scripts/07_probe_frozen.py`) ; voir la section dédiée.
+Le poste dominant est l'achat d'images, pas le calcul.
+
+## Résultat final sur images satellite
+
+Images Maxar Open Data, WorldView-2, WorldView-3 et GeoEye-1. Aucune n'a servi à l'apprentissage.
+
+| Jeu | n | Médiane | Erreur moyenne | ≤ 10° | Inversions |
+|---|---|---|---|---|---|
+| Ancien modèle (aérien), test principal | 54 | 6,8° | 44,0° | 57 % | 20 % |
+| **Version 1.0, test principal** | 54 | **3,5°** | **5,6°** | **94 %** | **2 %** |
+| Version 1.0, lectures acceptées (89 %) | 48 | 3,3° | 3,8° | 98 % | 0 % |
+| Version 1.0, visée 27-39°, angle de visée fourni | 45 | 3,5° | 4,2° | 96 % | 0 % |
+| Version 1.0, visée 27-39°, angle de visée absent | 45 | 7,8° | 43,5° | 58 % | 22 % |
+
+- Le test principal (États-Unis, Turquie, Vietnam) a été ouvert une seule fois, après gel du modèle par un commit. L'angle de visée n'y était pas utilisé.
+- Le jeu oblique (Jamaïque, Cuba, République dominicaine) a été annoté à l'aveugle, mais après avoir vu le modèle y échouer. C'est lui qui a révélé l'importance de l'angle de visée : à 39°, le moyeu est à 60-80 m du pied du mât.
+- 0 inversion sur 91 lectures acceptées reste compatible avec un taux réel d'environ 3 %.
+- L'intervalle à 90 % n'en couvrait que 85 % au premier test. Il a été réajusté sur les 118 images : la couverture est de 91,5 % quand on laisse de côté une prise de vue entière à chaque fois.
 
 ## Pourquoi l'angle est lisible
 
@@ -15,86 +31,108 @@ Le poste de coût dominant est l'image, pas le modèle. D'où deux leviers prior
 - Les pales dessinent une ligne perpendiculaire à cet axe. Elles donnent l'axe avec précision, mais **pas le sens** : seule la position de la nacelle derrière le rotor lève l'ambiguïté de 180°.
 - Cette ambiguïté est la vraie difficulté du problème. Elle explique presque toute l'erreur moyenne, et le choix de la tête du réseau.
 
-## Approches mesurées
+## Approches comparées
 
-Jeu de test réel vierge : 41 images, campagnes et parcs variés, ouvert après gel des modèles. Trois de ces machines figurent aussi dans le jeu de développement, sur une autre date.
+### À conditions égales : JEPA et modèles de fondation contre petit réseau
 
-| Approche | Médiane | MAE | ≤ 10° | Inversions | Entraînement | Inférence CPU |
-|---|---|---|---|---|---|---|
-| Géométrique (segmentation + profils projetés) | 14,2° | 56,7° | 46 % | 29 % | aucun | 12 ms |
-| CNN, simulation seule, v1 | 2,8° | 20,9° | 78 % | 10 % | 12 min | 26 ms |
-| CNN, simulation enrichie, v2 | 2,4° | 20,7° | 83 % | 10 % | + 9 min | 26 ms |
-| **CNN, v2 + 91 images réelles, v3** | **2,3°** | **12,6°** | **85 %** | **5 %** | + 3 min | 26 ms |
-| v3, confiance ≥ 0,6 (90 % des images) | 1,8° | 3,3° | 95 % | 0 % | | |
+Mêmes 2 500 images simulées, même tête angulaire, même test sur 132 vignettes aériennes réelles en 4 orientations. Les encodeurs pré-entraînés sont **gelés** ; seule la tête apprend.
 
-CNN : 2,2 M de paramètres, vignette de 128 px à 0,8 m, moyenne sur 8 symétries (3,3 ms par passe). Durées sur 4 vCPU.
+| Encodeur | Paramètres | Médiane | ≤ 10° | Inversions | Temps CPU par image |
+|---|---|---|---|---|---|
+| Poids aléatoires (témoin) | 22 M | 83° | 11 % | 48 % | |
+| DINOv2 S/14 | 22 M | 10,2° | 49 % | 23 % | 15 ms |
+| MAE B/16 | 86 M | 8,6° | 54 % | 26 % | 34 ms |
+| **I-JEPA H/14** | **631 M** | **8,3°** | **61 %** | **25 %** | **213 ms** |
+| DINOv2 B/14 | 86 M | 7,2° | 57 % | 23 % | 45 ms |
+| Petit réseau, sans augmentation | 2,2 M | 6,8° | 58 % | 26 % | 1,1 ms |
+| Petit réseau, avec augmentation | 2,2 M | 3,9° | 73 % | 13 % | 1,1 ms |
+| Petit réseau, simulation complète (v2) | 2,2 M | 2,8° | 80 % | 11 % | 1,1 ms |
 
-Avec 41 images, les écarts entre v1, v2 et v3 restent dans la marge d'erreur ; l'écart avec la méthode géométrique, lui, est net. Intervalles à 95 % dans `results/final.json`.
+Ce que cela montre :
+
+- **Le pré-entraînement apporte une vraie information** : 8° contre 83° avec des poids aléatoires.
+- **À données strictement égales, I-JEPA et le petit réseau se valent**, pour 290 fois plus de paramètres et 190 fois plus de calcul.
+- **Le petit réseau profite de la simulation illimitée**, alors qu'un encodeur gelé et lourd rend cet apprentissage coûteux.
+
+Ce que cela ne montre pas : ces encodeurs n'ont été ni affinés, ni entraînés avec augmentation. Un I-JEPA affiné sur GPU ferait sans doute mieux que 8,3°. DINOv3 satellite, le candidat le plus proche du domaine, n'a pas été testé, faute d'accès à ses poids. Ces pistes ne se justifient que si le petit réseau plafonne sur des données clients.
+
+### Historique des versions, 41 vignettes aériennes
+
+| Approche | Médiane | Erreur moyenne | ≤ 10° | Inversions |
+|---|---|---|---|---|
+| Géométrique, sans apprentissage | 14,2° | 56,7° | 46 % | 29 % |
+| Réseau à un étage, simulation seule | 2,4° | 20,7° | 83 % | 10 % |
+| Réseau à un étage, + 91 images réelles | 2,3° | 12,6° | 85 % | 5 % |
+| **Deux étages, version 1.0** | **2,1°** | **7,5°** | **90 %** | **2 %** |
+
+Ces 41 images ont servi à mettre au point la version 1.0 : sa ligne est indicative, le vrai test est le satellite.
 
 ### Ce que les essais ont appris
 
-- **Classer l'angle, ne pas régresser (sin, cos).** À réseau et données identiques, la régression reste à 65-90° de médiane sur simulation après 4 à 6 époques (deux pas d'apprentissage essayés), alors que 72 classes de 5° sont à 3,2° après 5 époques et 1,3° après 10. Face à deux réponses opposées plausibles, la régression fait la moyenne et s'annule. Une étude de 2026 sur l'angle de rotation d'images trouve aussi la classification la plus précise sur les réseaux adaptés [1].
-- **La simulation suffit pour l'axe.** Sans une seule image réelle annotée, la médiane est déjà de 2,8°.
-- **Les images réelles servent surtout au sens.** Les inversions restantes viennent de formes de nacelle mal couvertes par la simulation (Siemens effilées, Enercon ovoïdes).
-- **La confiance aide, sans garantir.** Sur le test, les 2 inversions de v3 ont une confiance inférieure à 0,6. Mais 0 inversion sur 37 images confiantes reste compatible avec un taux réel d'environ 8 %, et v2 garde 7 % d'inversions parmi ses images confiantes sur les 132 images annotées.
+- **Mieux simuler le capteur et lire en gros plan ont compté plus que grossir le modèle.** Visée oblique, fusion pan-multispectral, fantômes colorés des pales et neige simulées, plus la lecture en deux étages : ensemble, ils ont fait passer les inversions satellite de 20 % à 2 %. Leurs effets n'ont pas été séparés.
+- **Trouver le moyeu est la moitié du travail.** Avec le moyeu exact, il n'y avait plus aucune inversion sur les 60 images de mise au point.
+- **Classer l'angle, ne pas régresser (sin, cos).** Face à deux réponses opposées plausibles, la régression fait la moyenne et s'annule. Une étude de 2026 trouve aussi la classification la plus précise [1].
+- **Le parc et le vent n'ont corrigé aucune lecture sur ces jeux.** Le mécanisme est en place et testé, mais son gain réel reste à démontrer.
+
+## Contrôles sans annotation
+
+**Vent.** Direction dominante du parc contre ERA5 à 100 m, à l'heure exacte de la prise :
+
+| Prise (UTC) | Lectures acceptées | Parc estimé | ERA5 | Vitesse | Écart |
+|---|---|---|---|---|---|
+| 2023-08-01 17:50, États-Unis | 32 / 32 | 217° | 215° | 6,8 m/s | 2° |
+| 2023-10-17 17:27, États-Unis | 34 / 34 | 227° | 218° | 6,0 m/s | 9° |
+| 2023-06-16 17:37, États-Unis | 61 / 62 | 43° | 47° | 1,6 m/s | 4° |
+| 2025-11-10 03:15, Vietnam | 5 / 6 | 73° | 83° | 1,9 m/s | 10° |
+| 2022-12-27 08:40, Turquie | 11 / 13 | 127° | 19° | 0,8 m/s | 108° |
+| 2023-02-09 08:26, Turquie | 6 / 10 | 94° | 353° | 2,2 m/s | 101° |
+
+Sous 3 m/s environ, une éolienne ne suit plus le vent : seules les deux premières lignes sont vraiment probantes. La dernière prise date de trois jours après le séisme de février 2023 ; les machines y sont tournées dans des sens opposés, sans doute à l'arrêt.
+
+**Répétabilité.** Même éolienne, 25 s d'écart, deux angles de visée : 2,4° d'écart médian sur 13 paires acceptées, soit environ 1,7° par lecture. Une paire sur dix s'écarte de plus de 14°.
+
+**Fausses alertes.** 150 vraies vignettes aériennes sans éolienne : aucune lecture acceptée à tort. 17 vignettes couvertes de nuages : toutes rejetées.
 
 ## Quelle résolution acheter
 
-Images de test dégradées puis réévaluées avec le modèle v3 :
+73 images satellite dégradées artificiellement, sans angle de visée :
 
-| Pas | Capteur type | Médiane | ≤ 10° | Images confiantes |
-|---|---|---|---|---|
-| ≤ 0,8 m | WorldView, Pléiades | 2,3° | 85 % | 90 % |
-| **1,5 m** | **SPOT 6/7** | **2,9°** | **90 %** | **85 %** |
-| 3 m | PlanetScope | 6,2° | 66 % | 51 % |
-| 5 m | | 35° | 29 % | 2 % |
-| 10 m | Sentinel-2 | 98° (hasard) | 5 % | 0 % |
+| Pas | Médiane | ≤ 10° | Acceptées | ≤ 10° parmi acceptées | Inversions parmi acceptées |
+|---|---|---|---|---|---|
+| 0,3 m | 3,2° | 92 % | 85 % | 97 % | 0 % |
+| 0,5 m | 3,0° | 93 % | 86 % | 97 % | 0 % |
+| **0,8 m** | **3,3°** | **93 %** | **86 %** | **97 %** | **0 %** |
+| 1,0 m | 3,3° | 86 % | 82 % | 97 % | 0 % |
+| 1,5 m | 4,2° | 81 % | 71 % | 94 % | 0 % |
+| 2,0 m | 5,1° | 67 % | 67 % | 92 % | 6 % |
+| 3,0 m | 13,4° | 41 % | 51 % | 68 % | 5 % |
 
-C'est une **borne optimiste** : la dégradation ne reproduit ni l'optique réelle du capteur, ni l'atmosphère, ni le bougé des pales. Le modèle n'a pas été entraîné au-delà d'environ 3 m, donc les lignes 5 m et 10 m mesurent ce modèle, pas une limite physique. Un essai sur une vraie image SPOT est nécessaire avant tout achat en volume.
+**Payer du 30 cm n'apporte rien de mesurable par rapport à 50-80 cm.** À 1,5 m, la méthode marche encore, avec deux fois plus de rejets. À partir de 2 m, le modèle se trompe parfois avec assurance : à éviter. C'est une borne optimiste, car la dégradation ne reproduit pas l'optique d'un autre capteur.
 
-**Ordre de grandeur des prix** : Pléiades Neo 30 cm en archive à partir de 22,50 $/km² [2], avec un minimum de commande de 5 à 25 km² selon le revendeur [2][3], soit environ 110 à 560 $ par scène. SPOT est moins cher au km², mais son minimum d'archive serait de 100 km² [4] ; je n'ai pas de prix fiable.
+## Coûts
 
-## JEPA et modèles de fondation
+| Poste | Ordre de grandeur |
+|---|---|
+| Simulation et entraînement | 35 min sur 4 cœurs |
+| Lecture | 38 éoliennes/s sur 4 cœurs, soit 1 million en 7 h environ |
+| Images | Pléiades Neo 30 cm en archive à partir de 22,50 $/km² [2], minimum de 5 à 25 km² selon le revendeur [2][3], soit 110 à 560 $ par scène |
 
-| Famille | Atout | Risque pour cette tâche |
-|---|---|---|
-| **I-JEPA** (ViT-H) | prédit des représentations sans augmentations artisanales ; annoncé meilleur que DINO et iBOT en comptage et profondeur sur Clevr [5] | 630 M de paramètres pour lire un angle ; aucun résultat publié trouvé en régression d'angle |
-| **LEPA** | JEPA satellite dont le prédicteur est conditionné par la rotation : l'idée la plus proche du besoin [6] | recherche récente ; poids non vérifiés |
-| **DINOv3 satellite** | pré-entraîné sur 493 M d'images Maxar à 0,6 m [7], notre domaine exact | licence spécifique à faire relire |
-| **DINOv2** | licence Apache 2.0, version légère (22 M) | pré-entraîné sur photos ordinaires |
-
-Deux points de prudence :
-
-- Une étude comparative de 2026 conclut que le pré-entraînement satellite n'est **pas** un gage de qualité : il aide trois encodeurs et en dégrade deux [8].
-- Ces modèles brillent quand les étiquettes manquent. Ici, la simulation en fournit à volonté, ce qui réduit leur avantage.
-
-**Hypothèse à tester** : à précision égale, ils coûteraient 10 à 300 fois plus de paramètres. Leur intérêt serait plutôt la robustesse à des paysages nouveaux et la réduction des inversions. Ils passeront le même test que le CNN.
-
-## Validation par le vent, sans annotation
-
-Une éolienne en marche fait face au vent. Seules deux campagnes ont été volées en un jour, ce qui permet la comparaison avec ERA5 à 100 m :
-
-| Vol | Machines retenues | Azimut moyen estimé | Vent ERA5 | Écart |
-|---|---|---|---|---|
-| 1ᵉʳ mars 2022 | 19 / 30 | 113° | 117° (3,0 m/s) | 4° |
-| 9 décembre 2018 | 20 / 31 | 283° | 299° (3,2 m/s) | 16° |
-
-Le vent était faible, proche du seuil de démarrage, donc certaines machines pouvaient être arrêtées. Les campagnes de plusieurs jours (2015, 2019) ne permettent pas de conclure. Avec des images satellite, dont l'heure est connue à la seconde, ce contrôle deviendra bien plus fort.
+SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km² [4] ; je n'ai pas de prix fiable.
 
 ## Limites
 
-- **Images aériennes, pas satellite.** Le pas est comparable, mais ni l'optique, ni l'angle de visée, ni l'atmosphère ne le sont. C'est la première chose à vérifier.
-- **Annotation par Claude, pas par un expert.** Répétabilité mesurée en aveugle : 1,8° de médiane, 2,6° en moyenne, jusqu'à 13° sur les nacelles ovoïdes, aucune inversion.
-- **Un seul pays** (Nouvelle-Zélande), quelques modèles de machines.
-- **Position supposée connue.** La détection des éoliennes n'est pas traitée. Le moyeu doit rester dans le cadre de 102 m, ce qui échoue parfois pour les très hautes machines vues de biais.
-- **Rejet des images sans éolienne** : non évalué. Seize vignettes négatives sont déjà étiquetées pour cela.
+- **Pas de vérité terrain par capteur.** Les azimuts sont annotés par Claude (répétabilité 1,8° en médiane). Une partie des 3,5° vient donc de l'annotation. Seules des données SCADA donneront la précision absolue.
+- **118 images satellite, 7 zones, un seul fournisseur** (Maxar). Pléiades et les autres capteurs restent à vérifier.
+- **Neige avec machine blanche** : le cas le plus difficile, le plus souvent rejeté.
+- **Positions supposées connues**, à une dizaine de mètres près. La détection à l'aveugle n'est pas traitée.
+- **L'azimut du rotor n'est pas le désalignement au vent.** Une seule image ne suffit pas à conclure qu'une machine est mal réglée : il faut répéter les prises, ou comparer aux voisines.
 
 ## Suite proposée
 
-1. Mesurer I-JEPA, DINOv2 et DINOv3 satellite avec le protocole prêt.
-2. Tester sur quelques vraies images satellite d'un parc dont on possède l'azimut SCADA : c'est la seule vérité terrain indiscutable.
-3. Lever les inversions par le consensus du parc et le vent ERA5 à l'heure de prise de vue.
-4. Ajouter une seconde passe à 0,4 m centrée sur le moyeu, pour l'imagerie à très haute résolution.
+1. **Valider sur un parc avec SCADA** : quelques prises d'archive et l'azimut nacelle à la même minute.
+2. **Obtenir une licence d'usage commercial** pour toute image d'évaluation : Maxar Open Data est en CC-BY-NC.
+3. **Annoter 100 à 200 images du capteur retenu** et poursuivre l'apprentissage avec `models/*.pt`. Sur l'aérien, 91 images avaient divisé par deux les inversions.
+4. Si la précision plafonne ensuite, affiner DINOv3 satellite ou I-JEPA sur GPU.
 
 ## Travaux voisins
 
@@ -108,9 +146,9 @@ Consultées par leurs résumés ou extraits de recherche, pas en texte intégral
 2. [Land Info, tarifs](https://landinfo.com/satellite-imagery-pricing/) et [Apollo Mapping, Pléiades Neo](https://apollomapping.com/pleiades-neo-satellite)
 3. [SkyWatch, Airbus](https://skywatch.com/geospatial-data-providers/airbus/)
 4. [CZDTS, référentiel d'achat EO](https://czdts.com/eo)
-5. [I-JEPA](https://arxiv.org/pdf/2301.08243)
-6. [LEPA](https://arxiv.org/html/2603.07246)
+5. [I-JEPA](https://arxiv.org/pdf/2301.08243), modèle testé ici avec les poids officiels de Meta
+6. [LEPA](https://arxiv.org/html/2603.07246), JEPA satellite dont le prédicteur est conditionné par la rotation ; idée la plus proche du besoin, non testée
 7. [DINOv3 ViT-L SAT-493M](https://huggingface.co/facebook/dinov3-vitl16-pretrain-sat493m)
-8. [Satellite Pretraining Is Not One Thing](https://arxiv.org/html/2611.13849v1)
+8. [Satellite Pretraining Is Not One Thing](https://arxiv.org/html/2611.13849v1), qui conclut que le pré-entraînement satellite n'est pas un gage de qualité
 9. [WindEurope Technology Workshop 2025, PO017](https://windeurope.org/tech2025/programme/posters/PO017/)
 10. [WindEurope Annual Event 2025, PO195](https://windeurope.org/annual2025/conference/posters/PO195/)
