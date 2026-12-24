@@ -7,7 +7,7 @@ Il est le plus précis des options mesurées et il s'entraîne en une demi-heure
 
 Le poste de coût dominant est l'image, pas le modèle. D'où deux leviers prioritaires : acheter la résolution juste suffisante, et rejeter les images où le modèle doute.
 
-**JEPA n'est pas encore mesuré** : les poids pré-entraînés n'étaient pas accessibles au moment de ces essais. Le protocole est prêt (`scripts/07_probe_frozen.py`) ; voir la section dédiée.
+**JEPA : mesure en cours** avec les poids officiels I-JEPA ViT-H (`scripts/07_probe_frozen.py`) ; voir la section dédiée.
 
 ## Pourquoi l'angle est lisible
 
@@ -36,7 +36,7 @@ Avec 41 images, les écarts entre v1, v2 et v3 restent dans la marge d'erreur ; 
 - **Classer l'angle, ne pas régresser (sin, cos).** À réseau et données identiques, la régression reste à 65-90° de médiane sur simulation après 4 à 6 époques (deux pas d'apprentissage essayés), alors que 72 classes de 5° sont à 3,2° après 5 époques et 1,3° après 10. Face à deux réponses opposées plausibles, la régression fait la moyenne et s'annule. Une étude de 2026 sur l'angle de rotation d'images trouve aussi la classification la plus précise sur les réseaux adaptés [1].
 - **La simulation suffit pour l'axe.** Sans une seule image réelle annotée, la médiane est déjà de 2,8°.
 - **Les images réelles servent surtout au sens.** Les inversions restantes viennent de formes de nacelle mal couvertes par la simulation (Siemens effilées, Enercon ovoïdes).
-- **La confiance est exploitable** : sur le test, toutes les inversions ont une confiance inférieure à 0,6.
+- **La confiance aide, sans garantir.** Sur le test, les 2 inversions de v3 ont une confiance inférieure à 0,6. Mais 0 inversion sur 37 images confiantes reste compatible avec un taux réel d'environ 8 %, et v2 garde 7 % d'inversions parmi ses images confiantes sur les 132 images annotées.
 
 ## Quelle résolution acheter
 

@@ -22,15 +22,15 @@ def degrade_gsd(x, f):
     return F.interpolate(lo, size=n, mode="bicubic", align_corners=False).clamp(0, 255)
 
 
-def batches(X, y, bs, rng, train, gsd_aug=1.0):
+def batches(X, y, bs, rng, train, gsd_aug=1.0, aug=True):
     idx = rng.permutation(len(y)) if train else np.arange(len(y))
     for i in range(0, len(idx) - (bs - 1 if train else 0), bs):
         j = np.sort(idx[i:i + bs])
         xb, yb = np.asarray(X[j]), y[j]
-        if train:
+        if train and aug:
             xb, yb = dihedral(xb, yb, int(rng.integers(8)))
         x = torch.from_numpy(np.ascontiguousarray(xb[..., ::-1])).permute(0, 3, 1, 2).float()
-        if train:  # photométrie : gain par canal, teinte, bruit
+        if train and aug:  # photométrie : gain par canal, teinte, bruit
             g = torch.empty(len(j), 3, 1, 1).uniform_(0.85, 1.15) * torch.empty(len(j), 1, 1, 1).uniform_(0.7, 1.3)
             x = (x * g + torch.empty(len(j), 1, 1, 1).uniform_(-25, 25)).clamp(0, 255)
             if gsd_aug > 1 and rng.random() < 0.6:
@@ -71,12 +71,14 @@ if __name__ == "__main__":
     ap.add_argument("--backbone", default="tiny")
     ap.add_argument("--head", default="bins")
     ap.add_argument("--pretrained", action="store_true")
+    ap.add_argument("--n", type=int, default=0, help="limite le nombre d'images d'entraînement")
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--bs", type=int, default=64)
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--gsd", type=float, default=0.8)
     ap.add_argument("--px", type=int, default=128)
     ap.add_argument("--gsd-aug", type=float, default=1.0, help="facteur max de dégradation de résolution")
+    ap.add_argument("--no-aug", action="store_true", help="témoin : mêmes conditions que les encodeurs gelés")
     ap.add_argument("--init", help="poids de départ (.pt)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--threads", type=int, default=4)
@@ -86,6 +88,8 @@ if __name__ == "__main__":
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     X, y = np.load(a.train + "_x.npy", mmap_mode="r"), np.load(a.train + "_y.npy")
+    if a.n:
+        X, y = X[:a.n], y[:a.n]
     Xt, yt = np.load(a.test + "_x.npy"), np.load(a.test + "_y.npy")
     Xr, d = load_real(a.labels, a.chips, a.gsd, a.px)
     m = YawNet(a.backbone, a.head, a.pretrained).to(memory_format=torch.channels_last)
@@ -98,7 +102,7 @@ if __name__ == "__main__":
     for ep in range(a.epochs):
         m.train()
         tot = n = 0
-        for x, yb in batches(X, y, a.bs, rng, True, a.gsd_aug):
+        for x, yb in batches(X, y, a.bs, rng, True, a.gsd_aug, not a.no_aug):
             with torch.autocast("cpu", torch.bfloat16):
                 z = m(x)
             loss = m.head.loss(z.float(), yb)
