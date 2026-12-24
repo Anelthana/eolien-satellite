@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+# Volumineux : régénérables par scripts/01 et 02
+data/chips/
+data/bg/
+data/syn/
+runs/
