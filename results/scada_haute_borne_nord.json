@@ -1,0 +1,178 @@
+[
+ {
+  "scene": "SPOT.2014",
+  "turbine": "R80711",
+  "debut": "2013-12-01",
+  "fin": "2014-10-31",
+  "enregistrements": 23876,
+  "decalage": -26.5,
+  "incertitude": 1.5,
+  "p5": -29.025,
+  "p95": -24.475
+ },
+ {
+  "scene": "SPOT.2014",
+  "turbine": "R80790",
+  "debut": "2013-12-01",
+  "fin": "2014-10-31",
+  "enregistrements": 23305,
+  "decalage": -31.5,
+  "incertitude": 0.7,
+  "p5": -32.0,
+  "p95": -30.5
+ },
+ {
+  "scene": "SPOT.2014",
+  "turbine": "R80721",
+  "debut": "2013-12-01",
+  "fin": "2014-10-31",
+  "enregistrements": 22168,
+  "decalage": -24.0,
+  "incertitude": 0.7,
+  "p5": -25.025,
+  "p95": -22.5
+ },
+ {
+  "scene": "SPOT.2014",
+  "turbine": "R80736",
+  "debut": "2013-12-01",
+  "fin": "2014-10-31",
+  "enregistrements": 22150,
+  "decalage": -22.5,
+  "incertitude": 0.7,
+  "p5": -23.5,
+  "p95": -21.475
+ },
+ {
+  "scene": "SPOT.2015",
+  "turbine": "R80711",
+  "debut": "2015-07-15",
+  "fin": "2015-11-20",
+  "enregistrements": 9422,
+  "decalage": -19.5,
+  "incertitude": 0.7,
+  "p5": -21.5,
+  "p95": -17.475
+ },
+ {
+  "scene": "SPOT.2015",
+  "turbine": "R80790",
+  "debut": "2015-07-15",
+  "fin": "2015-11-20",
+  "enregistrements": 8962,
+  "decalage": -10.0,
+  "incertitude": 0.4,
+  "p5": -10.5,
+  "p95": -9.0
+ },
+ {
+  "scene": "SPOT.2015",
+  "turbine": "R80721",
+  "debut": "2015-07-15",
+  "fin": "2015-11-20",
+  "enregistrements": 8517,
+  "decalage": -20.0,
+  "incertitude": 0.7,
+  "p5": -22.025,
+  "p95": -18.5
+ },
+ {
+  "scene": "SPOT.2015",
+  "turbine": "R80736",
+  "debut": "2015-07-15",
+  "fin": "2015-11-20",
+  "enregistrements": 8379,
+  "decalage": -23.5,
+  "incertitude": 0.7,
+  "p5": -24.5,
+  "p95": -22.475
+ },
+ {
+  "scene": "SPOT.2016",
+  "turbine": "R80711",
+  "debut": "2015-12-10",
+  "fin": "2016-12-31",
+  "enregistrements": 28431,
+  "decalage": -13.0,
+  "incertitude": 1.5,
+  "p5": -15.05,
+  "p95": -10.5
+ },
+ {
+  "scene": "SPOT.2016",
+  "turbine": "R80790",
+  "debut": "2015-12-10",
+  "fin": "2016-12-31",
+  "enregistrements": 27470,
+  "decalage": -9.5,
+  "incertitude": 0.7,
+  "p5": -10.5,
+  "p95": -7.5
+ },
+ {
+  "scene": "SPOT.2016",
+  "turbine": "R80721",
+  "debut": "2015-12-10",
+  "fin": "2016-12-31",
+  "enregistrements": 25979,
+  "decalage": -19.0,
+  "incertitude": 0.7,
+  "p5": -20.05,
+  "p95": -18.0
+ },
+ {
+  "scene": "SPOT.2016",
+  "turbine": "R80736",
+  "debut": "2015-12-10",
+  "fin": "2016-12-31",
+  "enregistrements": 25759,
+  "decalage": -22.0,
+  "incertitude": 0.7,
+  "p5": -23.0,
+  "p95": -20.5
+ },
+ {
+  "scene": "SPOT.2017",
+  "turbine": "R80711",
+  "debut": "2017-01-01",
+  "fin": "2018-01-12",
+  "enregistrements": 24900,
+  "decalage": -18.5,
+  "incertitude": 1.5,
+  "p5": -20.025,
+  "p95": -16.975
+ },
+ {
+  "scene": "SPOT.2017",
+  "turbine": "R80790",
+  "debut": "2017-01-01",
+  "fin": "2018-01-12",
+  "enregistrements": 24237,
+  "decalage": -13.0,
+  "incertitude": 0.7,
+  "p5": -14.0,
+  "p95": -12.475000000000001
+ },
+ {
+  "scene": "SPOT.2017",
+  "turbine": "R80721",
+  "debut": "2017-01-01",
+  "fin": "2018-01-12",
+  "enregistrements": 23606,
+  "decalage": -28.0,
+  "incertitude": 1.5,
+  "p5": -30.5,
+  "p95": -26.0
+ },
+ {
+  "scene": "SPOT.2017",
+  "turbine": "R80736",
+  "debut": "2017-01-01",
+  "fin": "2018-01-12",
+  "enregistrements": 23318,
+  "decalage": -28.0,
+  "incertitude": 0.7,
+  "p5": -29.0,
+  "p95": -27.0
+ }
+]

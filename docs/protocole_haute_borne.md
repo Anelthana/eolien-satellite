@@ -24,3 +24,8 @@ L'heure écrite est prise comme UTC, ce qu'avaient montré les années 2014-2015
 **Ce qui sera publié, quel que soit le résultat** : l'écart de chaque lecture, brut et recalé, avec les deux méthodes ; le nombre
 d'inversions (écart de plus de 90°) ; la médiane et le maximum sur les huit lectures neuves. Une machine qui a tourné de plus de
 15° entre les deux enregistrements est signalée, pas retirée.
+
+**Précision ajoutée avant l'ouverture.** Machine par machine, les creux de sillage se superposent (les quatre mâts sont presque
+alignés). Le recalage se fait donc avec un modèle de sillage de tout le parc (`scripts/33_north_by_wakes.py`), sur la période de
+calage stable qui contient chaque scène. Résultat figé dans `results/scada_haute_borne_nord.json` : décalages de −9,5° à −31,5°,
+incertitude de 0,4 à 1,5°. Horloge revérifiée sur 2016-2017 contre ERA5 : l'heure écrite est de l'UTC, à 10 minutes près.
