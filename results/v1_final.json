@@ -1,0 +1,237 @@
+{
+ "aerien_41": {
+  "med": 2.077,
+  "mae": 7.455,
+  "acc5": 0.78,
+  "acc10": 0.902,
+  "flip": 0.024,
+  "axis_med": 2.077,
+  "n": 41
+ },
+ "satellite_dev": {
+  "tout": {
+   "med": 2.875,
+   "mae": 13.382,
+   "acc5": 0.684,
+   "acc10": 0.842,
+   "flip": 0.053,
+   "axis_med": 2.875,
+   "n": 19
+  },
+  "confiance_06": {
+   "med": 2.564,
+   "mae": 3.678,
+   "acc5": 0.786,
+   "acc10": 0.929,
+   "flip": 0.0,
+   "axis_med": 2.564,
+   "n": 14,
+   "part": 0.737
+  },
+  "moyeu_med_m": 1.24,
+  "moyeu_sous_5m": 0.947,
+  "presence": 1.0,
+  "couverture_axe_90": 0.895,
+  "parc": {
+   "tout": {
+    "med": 2.875,
+    "mae": 13.382,
+    "acc5": 0.684,
+    "acc10": 0.842,
+    "flip": 0.053,
+    "axis_med": 2.875,
+    "n": 19
+   },
+   "retournees": 0,
+   "accepte": {
+    "med": 2.253,
+    "mae": 2.548,
+    "acc5": 0.846,
+    "acc10": 1.0,
+    "flip": 0.0,
+    "axis_med": 2.253,
+    "n": 13,
+    "part": 0.684
+   }
+  },
+  "parc_et_vent": {
+   "tout": {
+    "med": 2.875,
+    "mae": 13.382,
+    "acc5": 0.684,
+    "acc10": 0.842,
+    "flip": 0.053,
+    "axis_med": 2.875,
+    "n": 19
+   },
+   "retournees": 0,
+   "accepte": {
+    "med": 2.253,
+    "mae": 2.548,
+    "acc5": 0.846,
+    "acc10": 1.0,
+    "flip": 0.0,
+    "axis_med": 2.253,
+    "n": 13,
+    "part": 0.684
+   }
+  },
+  "par_prise": {
+   "Kahramanmara 10300100E2B30500": {
+    "med": 7.328,
+    "mae": 28.452,
+    "acc5": 0.375,
+    "acc10": 0.625,
+    "flip": 0.125,
+    "axis_med": 7.328,
+    "n": 8
+   },
+   "SmokeHouseCr 10300100E8336F00": {
+    "med": 2.253,
+    "mae": 2.422,
+    "acc5": 0.909,
+    "acc10": 1.0,
+    "flip": 0.0,
+    "axis_med": 2.253,
+    "n": 11
+   }
+  }
+ },
+ "calibration": {
+  "seuils": [
+   0.928,
+   0.975
+  ],
+  "demi_largeur_90": [
+   18.2,
+   7.4,
+   4.0
+  ],
+  "n": 60
+ },
+ "satellite_test": {
+  "tout": {
+   "med": 3.464,
+   "mae": 5.623,
+   "acc5": 0.667,
+   "acc10": 0.944,
+   "flip": 0.019,
+   "axis_med": 3.464,
+   "n": 54
+  },
+  "confiance_06": {
+   "med": 3.346,
+   "mae": 3.847,
+   "acc5": 0.708,
+   "acc10": 0.979,
+   "flip": 0.0,
+   "axis_med": 3.346,
+   "n": 48,
+   "part": 0.889
+  },
+  "moyeu_med_m": 1.56,
+  "moyeu_sous_5m": 0.963,
+  "presence": 0.981,
+  "couverture_axe_90": 0.852,
+  "parc": {
+   "tout": {
+    "med": 3.464,
+    "mae": 5.623,
+    "acc5": 0.667,
+    "acc10": 0.944,
+    "flip": 0.019,
+    "axis_med": 3.464,
+    "n": 54
+   },
+   "retournees": 0,
+   "accepte": {
+    "med": 3.346,
+    "mae": 3.847,
+    "acc5": 0.708,
+    "acc10": 0.979,
+    "flip": 0.0,
+    "axis_med": 3.346,
+    "n": 48,
+    "part": 0.889
+   }
+  },
+  "parc_et_vent": {
+   "tout": {
+    "med": 3.464,
+    "mae": 5.623,
+    "acc5": 0.667,
+    "acc10": 0.944,
+    "flip": 0.019,
+    "axis_med": 3.464,
+    "n": 54
+   },
+   "retournees": 0,
+   "accepte": {
+    "med": 3.346,
+    "mae": 3.847,
+    "acc5": 0.708,
+    "acc10": 0.979,
+    "flip": 0.0,
+    "axis_med": 3.346,
+    "n": 48,
+    "part": 0.889
+   }
+  },
+  "par_prise": {
+   "Kahramanmara 10300100E0287700": {
+    "med": 4.855,
+    "mae": 5.48,
+    "acc5": 0.538,
+    "acc10": 0.846,
+    "flip": 0.0,
+    "axis_med": 4.855,
+    "n": 13
+   },
+   "Kahramanmara 10300100E18CB600": {
+    "med": 2.963,
+    "mae": 2.963,
+    "acc5": 1.0,
+    "acc10": 1.0,
+    "flip": 0.0,
+    "axis_med": 2.963,
+    "n": 2
+   },
+   "SmokeHouseCr 10300100E8599F00": {
+    "med": 3.085,
+    "mae": 3.754,
+    "acc5": 0.727,
+    "acc10": 1.0,
+    "flip": 0.0,
+    "axis_med": 3.085,
+    "n": 11
+   },
+   "SmokeHouseCr 10300100EBB7D100": {
+    "med": 1.54,
+    "mae": 2.089,
+    "acc5": 0.818,
+    "acc10": 1.0,
+    "flip": 0.0,
+    "axis_med": 1.54,
+    "n": 11
+   },
+   "SmokeHouseCr 10300100EE932C00": {
+    "med": 4.602,
+    "mae": 4.585,
+    "acc5": 0.636,
+    "acc10": 1.0,
+    "flip": 0.0,
+    "axis_med": 4.602,
+    "n": 11
+   },
+   "Typhoon-Kalm 10400100AE552200": {
+    "med": 4.755,
+    "mae": 18.63,
+    "acc5": 0.5,
+    "acc10": 0.833,
+    "flip": 0.167,
+    "axis_med": 4.755,
+    "n": 6
+   }
+  }
+ }
+}

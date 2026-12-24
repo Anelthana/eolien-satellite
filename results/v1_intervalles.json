@@ -1,0 +1,32 @@
+{
+ "conf_edges": [
+  0.8901,
+  0.9661
+ ],
+ "half_width_90": [
+  17.9,
+  7.8,
+  6.4
+ ],
+ "n": 118,
+ "source": "toutes les vignettes satellite annotées ; erreur d'axe (modulo 180)",
+ "monitor": {
+  "sans_eolienne": [
+   0,
+   0.25
+  ],
+  "a_verifier": [
+   0,
+   0.4
+  ],
+  "confiance_mediane": [
+   0.8,
+   1
+  ],
+  "sens_corrige": [
+   0,
+   0.1
+  ]
+ },
+ "coverage_leave_one_acquisition_out": 0.915
+}

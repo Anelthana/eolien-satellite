@@ -1,0 +1,89 @@
+{
+ "paires": 14,
+ "ecart_median": 2.49,
+ "inversions": 1,
+ "paires_acceptees": 13,
+ "ecart_median_acceptees": 2.43,
+ "p90_acceptees": 13.66,
+ "inversions_acceptees": 0,
+ "erreur_par_lecture": 1.72,
+ "vent": [
+  {
+   "prise": "10300100E0287700",
+   "date": "2022-12-27 08:40",
+   "n": 13,
+   "acceptees": 11,
+   "azimut_parc": 127.2,
+   "part_alignee": 0.91,
+   "era5": 19.4,
+   "vitesse": 0.78,
+   "ecart": 107.8
+  },
+  {
+   "prise": "10300100E2B30500",
+   "date": "2023-02-09 08:26",
+   "n": 10,
+   "acceptees": 6,
+   "azimut_parc": 93.6,
+   "part_alignee": 0.67,
+   "era5": 352.5,
+   "vitesse": 2.24,
+   "ecart": 101.1
+  },
+  {
+   "prise": "10300100E8336F00",
+   "date": "2023-06-16 17:37",
+   "n": 62,
+   "acceptees": 61,
+   "azimut_parc": 43.3,
+   "part_alignee": 0.95,
+   "era5": 47.4,
+   "vitesse": 1.6,
+   "ecart": -4.1
+  },
+  {
+   "prise": "10300100E8599F00",
+   "date": "2023-06-16 17:37",
+   "n": 36,
+   "acceptees": 35,
+   "azimut_parc": 39.8,
+   "part_alignee": 0.97,
+   "era5": 47.4,
+   "vitesse": 1.6,
+   "ecart": -7.6
+  },
+  {
+   "prise": "10300100EBB7D100",
+   "date": "2023-08-01 17:50",
+   "n": 32,
+   "acceptees": 32,
+   "azimut_parc": 216.8,
+   "part_alignee": 0.97,
+   "era5": 214.8,
+   "vitesse": 6.81,
+   "ecart": 2.0
+  },
+  {
+   "prise": "10300100EE932C00",
+   "date": "2023-10-17 17:27",
+   "n": 34,
+   "acceptees": 34,
+   "azimut_parc": 227.0,
+   "part_alignee": 0.97,
+   "era5": 217.8,
+   "vitesse": 6.03,
+   "ecart": 9.2
+  },
+  {
+   "prise": "10400100AE552200",
+   "date": "2025-11-10 03:15",
+   "n": 6,
+   "acceptees": 5,
+   "azimut_parc": 73.3,
+   "part_alignee": 1.0,
+   "era5": 82.9,
+   "vitesse": 1.86,
+   "ecart": -9.6
+  }
+ ]
+}

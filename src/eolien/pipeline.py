@@ -28,8 +28,10 @@ FIELDS = ["id", "lon", "lat", "status", "yaw_deg", "half_width_90_deg", "p_front
 @dataclass
 class Settings:
     bands: tuple = (1, 2, 3)  # rouge, vert, bleu ; une seule bande acceptée (panchromatique)
-    half_m: float = 110.0  # demi-côté lu autour du pied du mât
-    min_presence: float = 0.5
+    half_m: float = 95.0  # demi-côté lu autour du moyeu attendu
+    min_presence: float = 0.5  # présence jugée sûre
+    low_presence: float = 0.2  # en dessous : pas d'éolienne ; entre les deux, il faut un angle très net
+    clear_conf: float = 0.9
     min_conf: float = 0.6
     min_sense: float = 0.9
     max_gsd: float = 1.6  # au-delà, le modèle n'est plus fiable
@@ -122,6 +124,8 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
     rows = [dict.fromkeys(FIELDS) | dict(id=p["id"], lon=p["lon"], lat=p["lat"], reasons="") for p in positions]
     probs, keep = [], []
     ex, ey = expected_shift(s)
+    if s.off_nadir is None or s.view_azimuth is None:
+        log.warning("%s : angle de visée inconnu ; au-delà de 25° d'obliquité, beaucoup de moyeux seront manqués", scene)
     with rasterio.open(scene) as src:
         if src.crs is None:
             raise ValueError(f"{scene} : image sans géoréférencement")
@@ -148,13 +152,12 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
                 if not buf:
                     return
                 idx, ims = [b[0] for b in buf], [b[1] for b in buf]
-                c = [(half - 0.5 + ex / g, half - 0.5 - ey / g)] * len(ims)
-                q = engine.predict(ims, g, c)
+                q = engine.predict(ims, g)
                 for i, h, q, p in zip(idx, q["hub"], q["presence"], q["probs"]):
                     r = rows[i]
                     r["presence"] = float(q)
-                    r["hub_east_m"], r["hub_north_m"] = (h[0] - half + 0.5) * g, -(h[1] - half + 0.5) * g
-                    if q < s.min_presence:
+                    r["hub_east_m"], r["hub_north_m"] = float(ex + (h[0] - half + 0.5) * g), float(ey - (h[1] - half + 0.5) * g)
+                    if q < s.low_presence:
                         r["status"], r["reasons"] = "no_turbine", "aucune éolienne visible"
                     else:
                         probs.append(p)
@@ -168,7 +171,7 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
                 if not (0 <= col < v.width and 0 <= row < v.height):
                     r["status"], r["reasons"] = "outside", "hors de la scène"
                     continue
-                w = Window(round(col) - half, round(row) - half, 2 * half, 2 * half)
+                w = Window(round(col + ex / g) - half, round(row - ey / g) - half, 2 * half, 2 * half)  # centrée sur le moyeu attendu
                 im = v.read(bands, window=w, boundless=False) if (w.col_off >= 0 and w.row_off >= 0 and w.col_off + w.width <= v.width
                                                                   and w.row_off + w.height <= v.height) else _padded(v, bands, w)
                 c = im[:, half - half // 3:half + half // 3, half - half // 3:half + half // 3]
@@ -227,6 +230,8 @@ def _finish(rows, keep, P, interval, s, to_grid, too_coarse):
                 why.append("angle peu lisible")
             if sense < s.min_sense:
                 why.append("avant/arrière incertain")
+            if r["presence"] < s.min_presence and conf[k] < s.clear_conf:
+                why.append("présence incertaine")
             if too_coarse:
                 why.append("résolution insuffisante")
             r.update(status="review" if why else "ok", yaw_deg=float(true), yaw_image_deg=float(img), confidence=float(conf[k]),

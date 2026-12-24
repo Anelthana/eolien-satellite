@@ -122,7 +122,7 @@ def test_lecture_des_positions(tmp_path):
         read_positions(c)
 
 
-def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5):
+def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12, 0.3)):
     """Scène de 900 m : ``n`` éoliennes simulées d'azimuts connus. Renvoie [(id, lon, lat, azimut vrai)]."""
     import dataclasses
 
@@ -141,11 +141,11 @@ def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5):
     tr = from_origin(x0 - 450, y0 + 450, res, res)
     tex = cv2.GaussianBlur(rng.normal(0, 60, (N, N)).astype(np.float32), (0, 0), 3)
     img = np.clip(np.array([70, 95, 85], np.float32) + tex[..., None], 0, 255)
-    truth, base = [], Turbine(yaw=0, hub_h=80, radius=45, view=(0.12, 0.3), sun=(150, 45), nacelle=(11, 3.8, 4))
+    truth, base = [], Turbine(yaw=0, hub_h=80, radius=45, view=view, sun=(150, 45), nacelle=(11, 3.8, 4))
     for i in range(n):
         x, y, yaw = x0 - 300 + 300 * (i % 3), y0 + 300 - 300 * (i // 3), float(rng.uniform(0, 360))
         t = dataclasses.replace(base, yaw=yaw, phase=float(rng.uniform(0, 120)))
-        c, r, k = int((x - x0 + 450) / res), int((y0 + 450 - y) / res), int(140 / res / 2)
+        c, r, k = int((x - x0 + 450) / res), int((y0 + 450 - y) / res), int(280 / res / 2)
         sh, pre, al = _layers(t, 2 * k, res, (0, 0), dict(tower=190, bar=150, nacelle=170, hub=225, blade=235), (240, []), (-0.5, 0.87))
         s = np.s_[r - k:r + k, c - k:c + k]
         img[s] = img[s] * (1 - 0.6 * sh[..., None]) * (1 - al[..., None]) + pre[..., None]
@@ -181,6 +181,17 @@ def test_bout_en_bout(tmp_path, crs, dtype):
     g = json.loads((tmp_path / "out" / "s.geojson").read_text())
     assert len(g["features"]) == len(pos) == len(list(csv.DictReader(open(tmp_path / "out" / "s.csv"))))
     assert json.loads((tmp_path / "out" / "s.report.json").read_text())["counts"]["outside"] == 1
+
+
+@pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
+def test_visee_tres_oblique(tmp_path):
+    """À 39°, le moyeu est à 65 m du pied : il faut l'angle de visée pour le trouver."""
+    truth = make_scene(tmp_path / "s.tif", view=(0.0, 0.81), seed=3)  # satellite au sud
+    pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    rows, _ = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=39, view_azimuth=180, use_context=False))
+    e = np.array([diff(r["yaw_deg"], t[3]) for r, t in zip(rows, truth)])
+    assert (np.abs(e) < 10).sum() >= 8, e.round(1)
+    assert abs(np.median([r["hub_north_m"] for r in rows]) - 65) < 12
 
 
 @pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
