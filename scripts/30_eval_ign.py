@@ -32,6 +32,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--annotations", default="data/ign_test_annotations.csv")
     ap.add_argument("--images", required=True, help="CSV k, file, dos, gsd")
+    ap.add_argument("--vides", nargs="*", default=[], help="dossiers de lieux sans éolienne (31_empty_spots.py)")
     ap.add_argument("--models", nargs="+", required=True, help="nom=dossier")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -58,6 +59,14 @@ if __name__ == "__main__":
                 acceptees=round(float(acc.mean()), 3), grossieres_acceptees=int((acc & (e_[ok] > 30)).sum()),
                 taux_grossier_accepte=round(float((e_[ok][acc] > 30).mean()), 3) if acc.any() else None,
                 inversions=int((seen[ok] & (e_[ok] > 150)).sum()), ecart_median=round(float(e_[ok][seen[ok]].median()), 1))
+        for v in a.vides:
+            q = pd.read_csv(f"{v}/chips.csv")
+            z = [e.predict([cv2.imread(f"{v}/{f}") for f in q.file[i:i + 64]], float(q.gsd[0])) for i in range(0, len(q), 64)]
+            p, c, P, y = (np.concatenate([b[k] for b in z]) for k in ("presence", "conf", "probs", "yaw"))
+            share = np.array([resolve(P[i:i + 1], y[i:i + 1], None)["share"][0] for i in range(len(q))])
+            seen = (p >= s.min_presence) | ((p >= s.low_presence) & (c >= s.clear_conf))
+            res[q.source[0]][name] |= dict(lieux_vides=len(q), vus_a_tort=round(float(seen.mean()), 3), ic95_vides=boot(seen, q.turbine),
+                                           acceptes_a_tort=round(float((seen & (c >= s.min_conf) & (share >= s.min_sense)).mean()), 3))
     d.drop(columns="dos").to_csv(a.out + ".csv", index=False, float_format="%.4g")
     json.dump(res, open(a.out + ".json", "w"), indent=1, ensure_ascii=False)
     print(json.dumps(res, indent=1, ensure_ascii=False))

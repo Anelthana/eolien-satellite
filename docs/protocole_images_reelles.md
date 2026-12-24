@@ -60,8 +60,8 @@ Aucune prédiction n'a encore été faite sur les jeux de test. Les critères ci
 
 Les emplacements `absent` du test sont surtout des champs nus, trop faciles. Sur 3 947 lieux tirés au hasard dans les mailles
 d'apprentissage et de réglage (`scripts/31_empty_spots.py` : carrefours, villages, haies), la 1.1.0 voit une machine à tort dans
-15,8 % des cas à 0,5 m et 6,9 % à 1,5 m. Un premier candidat, meilleur partout ailleurs sur les parcs de réglage, montait à
-18,6 % et 21,9 %. Ces lieux servent maintenant à l'apprentissage.
+15,8 % des cas à 0,5 m et 6,9 % à 1,5 m. Un premier candidat, qui détecte et lit mieux les
+machines des parcs de réglage, montait à 18,6 % et 21,9 % (et il inversait plus souvent les images Maxar « dev » dégradées à 1,5 m). Ces lieux servent maintenant à l'apprentissage.
 
 Le critère 4 s'applique donc aussi, source par source, à des lieux vides tirés de la même façon dans les mailles de test,
 ouverts en même temps que le reste.
