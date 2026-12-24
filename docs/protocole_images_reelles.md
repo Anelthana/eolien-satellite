@@ -53,3 +53,15 @@ La version candidate remplace la 1.1.0 si, à seuils de production inchangés :
 4. les fausses détections sur emplacements vides n'augmentent pas de plus de 2 points.
 
 Sinon, elle n'est pas livrée et le résultat est publié tel quel.
+
+## Complément du 24 décembre 2026, avant ouverture du test
+
+Aucune prédiction n'a encore été faite sur les jeux de test. Les critères ci-dessus ne changent pas ; une mesure s'y ajoute.
+
+Les emplacements `absent` du test sont surtout des champs nus, trop faciles. Sur 3 947 lieux tirés au hasard dans les mailles
+d'apprentissage et de réglage (`scripts/31_empty_spots.py` : carrefours, villages, haies), la 1.1.0 voit une machine à tort dans
+15,8 % des cas à 0,5 m et 6,9 % à 1,5 m. Un premier candidat, meilleur partout ailleurs sur les parcs de réglage, montait à
+18,6 % et 21,9 %. Ces lieux servent maintenant à l'apprentissage.
+
+Le critère 4 s'applique donc aussi, source par source, à des lieux vides tirés de la même façon dans les mailles de test,
+ouverts en même temps que le reste.

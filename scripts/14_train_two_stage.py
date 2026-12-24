@@ -24,6 +24,7 @@ ap.add_argument("--labels")
 ap.add_argument("--chips")
 ap.add_argument("--pack", nargs="+", help="préfixes complets des tableaux de 29_pack_real.py, tirés à parts égales")
 ap.add_argument("--real-frac", type=float, default=0.25)
+ap.add_argument("--aerial-frac", type=float, default=0.0, help="avec --pack : part du lot prise en plus dans --labels/--chips")
 ap.add_argument("--n", type=int, default=0)
 ap.add_argument("--epochs", type=int, default=8)
 ap.add_argument("--real-steps", type=int, default=0)
@@ -56,7 +57,7 @@ if a.pack:
         j = np.flatnonzero(k.label.notna() | HUB)
         w = k.w.values[j] * (np.where(k.niveau.values[j] == "absent", 0.5, 1) if HUB else 1)
         K.append((np.load(q + ".npy", mmap_mode="r"), k, j, w / w.sum()))
-elif a.real_steps:
+if a.real_steps and (a.aerial_frac or not a.pack):
     d = pd.read_csv(a.labels)
     d = d[(d.status == "ok") | (HUB & (d.status != "ambiguous"))].reset_index(drop=True)
     R = [cv2.imread(f"{a.chips}/{f}") for f in d.file]
@@ -165,9 +166,9 @@ m.train()
 t0, tot = time.time(), 0.0
 for it in range(steps):
     nr = round(a.bs * a.real_frac) if R or K else 0
-    x, yaw, xy = synth(a.bs - nr)
-    if nr:
-        x, yaw, xy = (np.concatenate(q) for q in zip((x, yaw, xy), (packed if K else real)(nr)))
+    na = round(a.bs * a.aerial_frac) if R and K else 0
+    parts = [synth(a.bs - nr - na)] + ([(packed if K else real)(nr)] if nr else []) + ([real(na)] if na else [])
+    x, yaw, xy = (np.concatenate(q) for q in zip(*parts))
     x, yaw, xy = sym(x, yaw, xy, int(rng.integers(8)), S)
     with torch.autocast("cpu", torch.bfloat16):
         z = m(tensor(x, True))

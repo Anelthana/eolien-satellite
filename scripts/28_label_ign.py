@@ -88,6 +88,8 @@ def label(d):
         n, y, oy, pres, conf, oc = len(g), g.yaw.values, g.om_yaw.values, g.pres.values, g.conf.values, g.om_conf.values
         lab, niv = np.full(n, np.nan), np.array(["rejet"] * n, object)
         agree = (pres > 0.5) & (oc > 0.5) & (conf > 0.35) & (np.abs(dang(oy, y)) < 20)
+        if np.mean(pres < 0.2) > 0.5 or agree.sum() < 2:  # scène presque vide, ou position des ombres confirmée par une seule machine
+            agree[:] = False
         for i in range(n):
             if agree[i]:
                 lab[i], niv[i] = cmean([y[i], oy[i]], [2, 1])[0], "ombre"
