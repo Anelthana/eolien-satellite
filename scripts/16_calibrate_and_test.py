@@ -49,6 +49,7 @@ def run(d, ims):
     h = d[["hx", "hy"]].values if "hx" in d else d[["nose_x", "nose_y"]].values
     d["hub_err_m"] = np.hypot(*(r["hub"] - h).T) * 0.25
     d["err"] = np.abs(diff(d.pred, d.yaw))
+    d["err_axis"] = np.minimum(d.err, 180 - d.err)  # le sens est jugé à part, par p_front
     return r["probs"]
 
 
@@ -60,10 +61,11 @@ run(air, J)
 res["aerien_41"] = score(air.pred, air.yaw)
 res["satellite_dev"] = score(dev.pred, dev.yaw)
 cal = pd.concat([dev, air])
-iv = Interval.fit(cal.conf, cal.err)
+iv = Interval.fit(cal.conf, cal.err_axis)
 if a.calibrate:
     json.dump(dict(conf_edges=iv.edges.round(4).tolist(), half_width_90=iv.width.round(1).tolist(), n=len(cal),
-                   source="satellite dev + aérien test"), open(f"{a.models}/calibration.json", "w"), indent=1)
+                   source="satellite dev + aérien test, erreur d'axe (modulo 180)",
+                   monitor=dict(sans_eolienne=[0, 0.25], a_verifier=[0, 0.4], confiance_mediane=[0.8, 1], sens_corrige=[0, 0.1])), open(f"{a.models}/calibration.json", "w"), indent=1, ensure_ascii=False)
 res["calibration"] = dict(seuils=iv.edges.round(3).tolist(), demi_largeur_90=iv.width.round(1).tolist(), n=len(cal))
 sets = [("dev", dev, Pd)]
 if a.final:
@@ -74,7 +76,7 @@ for name, d, P in sets:
     k = d.conf >= 0.6
     r = dict(tout=score(d.pred, d.yaw), confiance_06=score(d.pred[k], d.yaw[k]) | {"part": round(float(k.mean()), 3)},
              moyeu_med_m=round(float(d.hub_err_m.median()), 2), moyeu_sous_5m=round(float((d.hub_err_m < 5).mean()), 3),
-             presence=round(float((d.presence > 0.5).mean()), 3), couverture_90=round(float((d.err <= iv(d.conf)).mean()), 3))
+             presence=round(float((d.presence > 0.5).mean()), 3), couverture_axe_90=round(float((d.err_axis <= iv(d.conf)).mean()), 3))
     for ctx in ("parc", "parc_et_vent"):
         d[ctx], d["p_" + ctx], d["t_" + ctx] = d.pred, 1.0, False
         for c, j in d.groupby("catalog").groups.items():

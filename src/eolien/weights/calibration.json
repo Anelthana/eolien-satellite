@@ -1,13 +1,31 @@
 {
  "conf_edges": [
-  0.8559,
-  0.9675
+  0.9283,
+  0.9749
  ],
  "half_width_90": [
-  158.4,
-  9.6,
-  5.1
+  18.2,
+  7.4,
+  4.0
  ],
  "n": 60,
- "source": "satellite dev + a\u00e9rien test"
+ "source": "satellite dev + aérien test, erreur d'axe (modulo 180)",
+ "monitor": {
+  "sans_eolienne": [
+   0,
+   0.25
+  ],
+  "a_verifier": [
+   0,
+   0.4
+  ],
+  "confiance_mediane": [
+   0.8,
+   1
+  ],
+  "sens_corrige": [
+   0,
+   0.1
+  ]
+ }
 }
