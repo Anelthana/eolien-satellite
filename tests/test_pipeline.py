@@ -13,6 +13,7 @@ from eolien.pipeline import (Settings, check_positions, contradicts_site, expect
                              write)
 
 rasterio = pytest.importorskip("rasterio")
+SOLEIL = dict(sun_azimuth=150.0, sun_elevation=45.0)  # celui des scènes simulées
 HAS_MODELS = (MODELS / "yaw.onnx").exists()
 
 
@@ -193,11 +194,11 @@ def test_azimut_de_visee_inverse(tmp_path):
     """Convention opposée chez le fournisseur : l'image tranche, le rapport le dit, les azimuts restent bons."""
     truth = make_scene(tmp_path / "s.tif", view=(0.0, 0.58), seed=5)  # satellite au sud, 30° d'obliquité
     pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
-    good, r0 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=180, hub_height=80, use_context=False))
-    bad, r1 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=0, hub_height=80, use_context=False))
+    good, r0 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=180, hub_height=80, use_context=False, **SOLEIL))
+    bad, r1 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=0, hub_height=80, use_context=False, **SOLEIL))
     assert not r0.warnings and len(r1.warnings) == 1 and "inversé" in r1.warnings[0]
     assert [r["yaw_deg"] for r in good] == [r["yaw_deg"] for r in bad]
-    side, r2 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=90, hub_height=80, use_context=False))
+    side, r2 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=90, hub_height=80, use_context=False, **SOLEIL))
     assert "décalage mesuré retenu" in r2.warnings[0]
     e = np.array([abs(diff(a["yaw_deg"], b["yaw_deg"])) for a, b in zip(good, side)])
     assert np.median(e) < 1 and (e < 10).sum() >= 8

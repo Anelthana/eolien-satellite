@@ -14,8 +14,10 @@ from .satsim import _layers
 from .simulator import Turbine
 
 
-def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12, 0.3)):
-    """Scène de 900 m : ``n`` éoliennes simulées d'azimuts connus. Renvoie [(id, lon, lat, azimut vrai)]."""
+def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12, 0.3), odd=()):
+    """Scène de 900 m : ``n`` éoliennes simulées d'azimuts connus. Renvoie [(id, lon, lat, azimut vrai)].
+
+    Soleil à 150° et 45° de hauteur. Machines ``odd`` : dessinées à l'envers de leur ombre, qui reste juste."""
     import rasterio
     from pyproj import Transformer
     from rasterio.transform import from_origin
@@ -36,6 +38,8 @@ def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12,
         c, r, k = int((x - x0 + 450) / res), int((y0 + 450 - y) / res), int(280 / res / 2)
         sh, pre, al = _layers(t, 2 * k, res, (0, 0), dict(tower=190, bar=150, nacelle=170, hub=225, blade=235), (240, []), (-0.5, 0.87))
         s = np.s_[r - k:r + k, c - k:c + k]
+        if i in odd:
+            _, pre, al = _layers(dataclasses.replace(t, yaw=yaw + 180), 2 * k, res, (0, 0), dict(tower=190, bar=150, nacelle=170, hub=225, blade=235), (240, []))
         img[s] = img[s] * (1 - 0.6 * sh[..., None]) * (1 - al[..., None]) + pre[..., None]
         lon, lat = fwd.transform(x, y, direction="INVERSE")
         truth.append((f"E{i}", lon, lat, (yaw - grid_to_true(fwd, lon, lat)) % 360))

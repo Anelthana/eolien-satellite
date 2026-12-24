@@ -1,4 +1,4 @@
-"""Exporte les deux étages en ONNX et vérifie l'égalité numérique avec PyTorch."""
+"""Exporte les quatre réseaux (machine et ombre, deux étages chacun) en ONNX et vérifie l'égalité numérique avec PyTorch."""
 import argparse
 from pathlib import Path
 
@@ -9,12 +9,13 @@ import torch
 from eolien.model import HubNet, YawNet
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--hub", required=True)
-ap.add_argument("--yaw", required=True)
+ap.add_argument("--src", default="models", help="dossier des poids PyTorch : hub.pt, yaw.pt, shadow_hub.pt, shadow_yaw.pt")
+ap.add_argument("--only", nargs="+", default=["hub", "yaw", "shadow_hub", "shadow_yaw"])
 ap.add_argument("--out", default="src/eolien/weights")
 a = ap.parse_args()
-for name, net, path, n in (("hub", HubNet(), a.hub, 160), ("yaw", YawNet(), a.yaw, 128)):
-    net.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+for name in a.only:
+    net, n = (HubNet(), 160) if name.endswith("hub") else (YawNet(), 128)
+    net.load_state_dict(torch.load(f"{a.src}/{name}.pt", map_location="cpu", weights_only=True))
     net.eval()
     x, f = torch.rand(3, 3, n, n) * 255, Path(a.out) / f"{name}.onnx"
     torch.onnx.export(net, (x,), str(f), input_names=["x"], output_names=["z"], dynamo=False,

@@ -19,12 +19,14 @@ import numpy as np
 from . import __version__
 from .engine import Engine, decode_yaw, stretch
 from .fusion import Interval, diff, resolve, wind_prior
+from .sun import parse_time, shadow_shift, sun
 
 log = logging.getLogger("eolien")
 UNSURE = "résultats à vérifier"
 FIELDS = ["id", "lon", "lat", "status", "yaw_deg", "half_width_90_deg", "p_front", "confidence", "presence", "yaw_image_deg",
           "sense_from_context", "site_direction_deg", "site_support", "deviation_deg", "wind_from_deg", "wind_speed_ms",
-          "hub_east_m", "hub_north_m", "reasons"]
+          "hub_east_m", "hub_north_m",
+          "shadow_yaw_deg", "shadow_confidence", "shadow_deviation_deg", "reasons"]
 
 
 @dataclass
@@ -47,13 +49,29 @@ class Settings:
     wind_from: float | None = None
     wind_speed: float = 0.0
     use_context: bool = True
+    acquired: str | None = None  # date et heure de prise de vue (UTC) : donne la position du soleil
+    sun_azimuth: float | None = None  # ou directement, si le fournisseur la donne
+    sun_elevation: float | None = None
+    use_shadow: bool = True
+    shadow_presence: float = 0.5
+    shadow_conf: float = 0.7
+    shadow_gap: float = 30.0  # au-delà, l'ombre contredit la lecture
 
     def check(self):
         """Refuse les réglages impossibles, avant tout calcul."""
-        for name, lo, hi in (("off_nadir", 0, 60), ("view_azimuth", -180, 360), ("hub_height", 10, 250), ("wind_from", 0, 360), ("wind_speed", 0, 80)):
+        for name, lo, hi in (("off_nadir", 0, 60), ("view_azimuth", -180, 360), ("hub_height", 10, 250), ("wind_from", 0, 360), ("wind_speed", 0, 80),
+                             ("sun_azimuth", -180, 360), ("sun_elevation", 0, 90)):
             v = getattr(self, name)
             if v is not None and not lo <= v <= hi:
                 raise ValueError(f"{name} = {v} : valeur attendue entre {lo} et {hi}")
+        if self.acquired is not None:
+            parse_time(self.acquired)
+
+    def sun_at(self, lon, lat):
+        """(azimut, hauteur) du soleil, ou None si rien ne permet de le savoir."""
+        if self.sun_azimuth is not None and self.sun_elevation is not None:
+            return self.sun_azimuth, self.sun_elevation
+        return sun(parse_time(self.acquired), lon, lat) if self.acquired else None
 
 
 @dataclass
@@ -253,10 +271,15 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         shift, warn = check_view(sc, engine, [q[1:] for q in todo], expected_shift(s))
         if warn:
             rep.warnings.append(warn)
+        shadows = s.use_shadow and "shadow_yaw" in engine.s and s.sun_at(0, 0) is not None
+        if s.use_shadow and not shadows:
+            rep.warnings.append("position du soleil inconnue (date et heure absentes) : pas de contrôle par l'ombre")
         probs: list[np.ndarray] = []
         keep: list[int] = []
         for a in range(0, len(todo), chunk):
             _read(rows, sc, engine, s, shift, todo[a:a + chunk], probs, keep)
+            if shadows:
+                _read_shadow(rows, sc, engine, s, todo[a:a + chunk], keep)
         if keep:
             doubt = [w for w, on in (("résolution insuffisante", sc.g > s.max_gsd), ("angle de visée incohérent", UNSURE in (warn or ""))) if on]
             _finish(rows, keep, np.array(probs), interval, s, sc.to_grid, doubt)
@@ -306,6 +329,42 @@ def _padded(v, bands, w):
     return out
 
 
+def shadow_plausible(found, expected):
+    """L'ombre trouvée (est, nord, depuis le pied) est-elle dans l'axe du soleil et à une distance crédible ?
+
+    La pente et une hauteur de moyeu mal connue changent la distance, jamais la direction : le pied du
+    mât est au sol. L'écart en travers ne vient que de la position fournie."""
+    q, e = np.asarray(found, float), np.asarray(expected, float)
+    d = np.hypot(*e)
+    u = e / d
+    along, across = float(q @ u), abs(float(q[0] * u[1] - q[1] * u[0]))
+    return 0.4 * d <= along <= 2.2 * d and across <= 20
+
+
+def _read_shadow(rows, sc, engine, s, todo, keep):
+    """Second avis, indépendant : l'azimut lu dans l'ombre au sol. Ne remplit rien si l'ombre est illisible."""
+    kept, idx, ims, want = set(keep), [], [], []
+    for i, x, y in todo:
+        pos = s.sun_at(rows[i]["lon"], rows[i]["lat"]) if i in kept else None
+        if pos is None or not 15 <= pos[1] <= 80:  # trop bas : ombre démesurée ; trop haut : cachée sous la machine
+            continue
+        north = grid_to_true(sc.to_grid, rows[i]["lon"], rows[i]["lat"])
+        e = shadow_shift(pos[0] + north, pos[1], s.hub_height)
+        im = sc.chip(x + e[0], y + e[1], s.half_m)
+        if im is not None:
+            idx.append(i)
+            ims.append(im)
+            want.append(e)
+    if not ims:
+        return
+    q = engine.predict(ims, sc.g, kind="shadow_")
+    for i, e, h, pres, yaw, conf in zip(idx, want, q["hub"], q["presence"], q["yaw"], q["conf"], strict=True):
+        de, dn = sc.metres(h, ims[0].shape[0])
+        if pres >= s.shadow_presence and conf >= s.shadow_conf and shadow_plausible((e[0] + de, e[1] + dn), e):
+            north = grid_to_true(sc.to_grid, rows[i]["lon"], rows[i]["lat"])
+            rows[i].update(shadow_yaw_deg=float((yaw - north) % 360), shadow_confidence=float(conf))
+
+
 def _finish(rows, keep, P, interval, s, to_grid, doubt):
     """Contexte, nord vrai, intervalles et contrôle qualité. ``doubt`` : motifs qui valent pour toute la scène."""
     yaw, conf = decode_yaw(P)
@@ -332,7 +391,11 @@ def _finish(rows, keep, P, interval, s, to_grid, doubt):
                 why.append("avant/arrière incertain")
             if r["presence"] < s.min_presence and conf[k] < s.clear_conf:
                 why.append("présence incertaine")
-            if contradicts_site(dev, sup, conf[k], s):
+            shade = None if r["shadow_yaw_deg"] is None else float(diff(true, r["shadow_yaw_deg"]))
+            r["shadow_deviation_deg"] = shade
+            if shade is not None and abs(shade) > s.shadow_gap:
+                why.append("contredit son ombre")
+            if contradicts_site(dev, sup, conf[k], s) and (shade is None or abs(shade) > s.shadow_gap):
                 why.append("contredit le parc")
             r.update(status="review" if why else "ok", yaw_deg=float(true), yaw_image_deg=float(img), confidence=float(conf[k]),
                      half_width_90_deg=float(interval(conf[k])), p_front=sense, sense_from_context=turned,

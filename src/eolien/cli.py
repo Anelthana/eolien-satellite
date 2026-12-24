@@ -39,13 +39,17 @@ def run(a):
     base = dict(use_context=not a.image_only)
     if a.bands:
         base["bands"] = tuple(int(b) for b in a.bands.split(","))
-    num = ("off_nadir", "view_azimuth", "hub_height", "wind_from", "wind_speed")
+    num = ("off_nadir", "view_azimuth", "hub_height", "wind_from", "wind_speed", "sun_azimuth", "sun_elevation")
     base.update({k: getattr(a, k) for k in num if getattr(a, k) is not None})
+    if a.acquired:
+        base["acquired"] = a.acquired
     jobs, out = [], Path(a.out)
     if a.manifest:  # colonnes scene, positions et, au choix, les réglages de prise de vue
         root = Path(a.manifest).parent
         for r in csv.DictReader(open(a.manifest, newline="")):
             o = dict(base) | {k: float(r[k]) for k in num if r.get(k)}
+            if r.get("acquired"):
+                o["acquired"] = r["acquired"]
             p = r.get("positions") or a.positions
             jobs.append((str(root / r["scene"]), str(root / p) if r.get("positions") else p, str(out / Path(r["scene"]).stem), o, a.models, a.threads))
     else:
@@ -105,6 +109,9 @@ def main(argv=None):
     r.add_argument("--off-nadir", type=float)
     r.add_argument("--view-azimuth", type=float)
     r.add_argument("--hub-height", type=float)
+    r.add_argument("--acquired", help="date et heure de prise de vue, UTC (ex. 2024-03-07T17:32:00Z) : contrôle par l'ombre")
+    r.add_argument("--sun-azimuth", type=float, help="à la place de --acquired")
+    r.add_argument("--sun-elevation", type=float)
     r.add_argument("--wind-from", type=float)
     r.add_argument("--wind-speed", type=float)
     r.add_argument("--image-only", action="store_true", help="n'utilise ni le parc ni le vent")
