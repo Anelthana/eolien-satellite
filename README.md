@@ -20,6 +20,10 @@ Contrôles indépendants de toute annotation :
 - **Vent ERA5 à l'heure de la prise** : la direction estimée du parc tombe à 2° du vent par 6,8 m/s, et à 9° par 6,0 m/s.
 - **Répétabilité** : la même éolienne vue à 25 s d'intervalle sous deux angles donne 2,4° d'écart médian (13 paires acceptées sur 14).
 
+**Défaut connu : sur un emplacement vide, la version 1.1.0 croit voir une éolienne dans 14 % des cas à 0,5 m et 6 % à 1,5 m** (1 045 lieux tirés au hasard en France). La liste des positions doit donc être fiable.
+
+Un successeur, appris sur 7 300 machines réelles vues par Pléiades et SPOT, corrige l'essentiel de ce défaut (2 % et 1 %) et accepte bien plus de lectures à 1,5 m. Il a échoué à un des critères fixés d'avance, puis réussi un second test plus grand : il est archivé dans `models/candidat/`, **non livré**. Chiffres et règles : [docs/protocole_images_reelles.md](docs/protocole_images_reelles.md).
+
 Les azimuts de référence du tableau ont été annotés à l'aveugle par Claude, pas par un expert. **La validation sur capteurs ne porte que sur une scène de sept machines : il faut l'étendre avant tout usage contractuel.** Détails et échecs dans [docs/etude.md](docs/etude.md).
 
 ## Utiliser

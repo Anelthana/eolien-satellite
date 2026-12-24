@@ -121,3 +121,54 @@ distingue pas un candidat plus risqué d'un candidat qui accepte simplement plus
 - Question posée : la part d'erreurs de plus de 30° parmi les lectures acceptées. Le candidat est jugé équivalent si elle ne
   dépasse pas celle de la 1.1.0 de plus d'un point. Est aussi donnée la même part à nombre égal de lectures acceptées, en ne
   gardant que les plus sûres du candidat.
+
+## Résultat du second test : le candidat fait moins d'erreurs
+
+Les 296 annotations ont été publiées (`data/ign_test2_annotations.csv`, commit `dea923e`) avant l'ouverture des lectures
+(`results/images_reelles_test2_lectures.csv`). Chiffres complets : `results/images_reelles_test2.json`.
+
+| 1 004 images à 1,5 m | 1.1.0 | candidat |
+|---|---|---|
+| lectures acceptées | 337 (34 %) | **588 (59 %)** |
+| dont jugées, par l'ombre ou à l'œil | 311 | 499 |
+| erreurs de plus de 30° parmi les jugées | 5 (1,6 %, intervalle 0,3 à 3,1) | **1 (0,2 %, intervalle 0 à 0,7)** |
+| dont inversions | 2 | 1 |
+| idem, à nombre égal de lectures (311 plus sûres) | 5 | 0 |
+| contrôles cachés : erreurs parmi les lectures confirmées par l'ombre | 0 sur 34 | 0 sur 53 |
+| acceptées, illisibles à l'œil | 25 | 86 |
+| acceptées, sans machine à cet endroit | 1 | 3 |
+
+**Réponse à la question posée : équivalent, et même meilleur.** L'écart est de −1,4 point (intervalle à 95 % : −2,9 à −0,1) pour
+une limite fixée à +1.
+
+Ce qui fragilise ce résultat, et ce qui a été vérifié en plus (décidé après coup, donc moins probant) :
+
+- **Les images illisibles à l'œil cachent plus d'erreurs que les autres**, et le candidat en accepte davantage. Comparées aux
+  autres machines de la même scène, 21 lectures du candidat sur 68 s'en écartent de plus de 30°, et 13 sur 21 pour la 1.1.0. Une
+  partie de ces écarts est normale : les annotations elles-mêmes s'en écartent dans 12 à 15 % des cas.
+- **En comptant tous ces écarts et toutes les lectures sans machine comme des erreurs**, le candidat reste devant : 4,4 % contre
+  5,7 %. L'écart n'est alors plus significatif (−4,0 à +1,5 points).
+- L'ombre est indépendante de la lecture directe, mais le candidat a appris sur des étiquettes confirmées par ces mêmes réseaux
+  d'ombre. Les 60 contrôles cachés répondent à ce doute : aucune erreur commune. Ombre utilisée : confiance d'au moins 0,7 et
+  position confirmée par au moins deux machines.
+- Les annotations sont faites par Claude, pas par un expert, et ne portent que sur la France et un seul type de capteur.
+
+## Contrôle sur capteurs
+
+Fait après les deux tests, sans critère fixé d'avance. Aucune machine d'apprentissage à moins de 20 km de SMARTEOLE.
+
+| SMARTEOLE, SPOT 7 à 1,5 m, 7 machines, chaîne complète | 1.1.0 | candidat |
+|---|---|---|
+| acceptées automatiquement | 3 | **7** |
+| à moins de 10° de la nacelle mesurée | 6 | **7** (8,2° au pire) |
+| fausses | 1 (135°, envoyée en vérification) | **0** |
+
+À La Haute Borne (12 lectures), les deux versions donnent les mêmes angles à quelques degrés près ; les capteurs y sont trop
+décalés pour les départager. Détail SMARTEOLE : `results/scada_smarteole_candidat.csv`.
+
+## Où en est la décision
+
+La règle publiée avant le premier test tient : **la 1.1.0 reste la version livrée** tant que le responsable du projet n'en décide
+pas autrement. Pour le candidat : beaucoup plus de lectures acceptées à 1,5 m, moins d'erreurs, bien moins de machines vues à tort.
+Contre lui : le critère 2 du premier test, et plus d'erreurs acceptées si l'angle de visée d'une vue très oblique n'est pas fourni
+(14 % d'inversions contre 8 %).

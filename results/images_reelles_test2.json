@@ -1,0 +1,58 @@
+{
+ "v1.1.0": {
+  "acceptees": 337,
+  "jugees": 311,
+  "grossieres": 5,
+  "taux_pct": 1.61,
+  "ic95_pct": [
+   0.33,
+   3.1
+  ],
+  "inversions": 2,
+  "illisibles": 25,
+  "sans_machine": 1,
+  "controle": "0 erreur(s) sur 34 lectures confirmées par l'ombre",
+  "illisibles_contre_voisines": "13 écart(s) de plus de 30° sur 21",
+  "annotation_contre_voisines": "15 écart(s) de plus de 30° sur 103",
+  "pessimiste": {
+   "erreurs": 19,
+   "sur": 333,
+   "taux_pct": 5.71
+  }
+ },
+ "candidat": {
+  "acceptees": 588,
+  "jugees": 499,
+  "grossieres": 1,
+  "taux_pct": 0.2,
+  "ic95_pct": [
+   0.0,
+   0.65
+  ],
+  "inversions": 1,
+  "illisibles": 86,
+  "sans_machine": 3,
+  "controle": "0 erreur(s) sur 53 lectures confirmées par l'ombre",
+  "illisibles_contre_voisines": "21 écart(s) de plus de 30° sur 68",
+  "annotation_contre_voisines": "20 écart(s) de plus de 30° sur 163",
+  "pessimiste": {
+   "erreurs": 25,
+   "sur": 570,
+   "taux_pct": 4.39
+  }
+ },
+ "ecart_ic95": [
+  -2.9,
+  -0.11
+ ],
+ "ecart_pessimiste_ic95": [
+  -4.0,
+  1.46
+ ],
+ "a_nombre_egal": {
+  "v1.1.0": 5,
+  "candidat": 0,
+  "lectures": 311
+ },
+ "ecart_points": -1.41
+}

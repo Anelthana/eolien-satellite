@@ -80,7 +80,33 @@ else:
                       inversions=int((bad & (dang(d[f"yaw_{n}"], d.yaw) > 150)).sum()),
                       illisibles=int((d[f"acc_{n}"] & d.statut.eq("illisible")).sum()), sans_machine=int((d[f"acc_{n}"] & d.statut.eq("absent")).sum()),
                       controle=f"{int((c & bad).sum())} erreur(s) sur {int(c.sum())} lectures confirmées par l'ombre")
+    # Complément, décidé après coup : les images illisibles à l'œil, comparées aux autres machines de la scène (œil ou ombre sûre).
+    # Compte pessimiste : tout écart de plus de 30° avec les voisines, et toute lecture sans machine, valent une erreur.
+    ref = np.where(d.statut.eq("ok"), d.yaw, np.where((d.om_conf >= s.shadow_conf) & (d.om_n >= 2), d.om_yaw, np.nan)).astype(float)
+    near = np.full(len(d), np.nan)
+    for g in d.groupby("scene").indices.values():
+        for i in g:
+            o = ref[g[g != i]]
+            o = o[np.isfinite(o)]
+            m = np.degrees(np.angle(np.exp(1j * np.radians(o)).mean())) % 360 if len(o) else np.nan
+            near[i] = m if len(o) and dang(o, m).max() < 25 else np.nan
+    T = {}
+    for n in names:
+        acc, blur = d[f"acc_{n}"], d.statut.eq("illisible") & np.isfinite(near)
+        odd, gone, seen = acc & blur & (dang(d[f"yaw_{n}"], near) > 30), acc & d.statut.eq("absent"), acc & d.statut.eq("ok") & np.isfinite(near)
+        bad, den = d[f"faux_{n}"] | odd | gone, d[f"juge_{n}"] | (acc & blur) | gone
+        res[n]["illisibles_contre_voisines"] = f"{int(odd.sum())} écart(s) de plus de 30° sur {int((acc & blur).sum())}"
+        res[n]["annotation_contre_voisines"] = f"{int((seen & (dang(d.yaw, near) > 30)).sum())} écart(s) de plus de 30° sur {int(seen.sum())}"
+        res[n]["pessimiste"] = dict(erreurs=int(bad.sum()), sur=int(den.sum()), taux_pct=round(100 * bad.sum() / den.sum(), 2))
+        T[n] = pd.DataFrame(np.c_[d[f"faux_{n}"], d[f"juge_{n}"], bad, den].astype(float)).groupby(d.scene.values).sum().values
     b, c = names
+    rng, D = np.random.default_rng(0), []
+    for _ in range(4000):
+        k = rng.integers(len(T[b]), size=len(T[b]))
+        x, y = T[b][k].sum(0), T[c][k].sum(0)
+        D.append([y[0] / y[1] - x[0] / x[1], y[2] / y[3] - x[2] / x[3]])
+    q = np.round(np.percentile(np.array(D) * 100, [2.5, 97.5], axis=0), 2)
+    res["ecart_ic95"], res["ecart_pessimiste_ic95"] = q[:, 0].tolist(), q[:, 1].tolist()
     k = res[b]["jugees"]
     top = d[d[f"juge_{c}"]].sort_values(f"conf_{c}", ascending=False).head(k)
     res["a_nombre_egal"] = {b: res[b]["grossieres"], c: int(top[f"faux_{c}"].sum()), "lectures": k}

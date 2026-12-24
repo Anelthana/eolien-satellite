@@ -1,5 +1,10 @@
 # Journal des versions
 
+## Non livré
+
+- Successeur appris sur images satellite réelles (IGN – ORTHO-SAT Pléiades et SPOT), archivé dans `models/candidat/`. Premier test : 3 critères sur 4 tenus, donc non livré. Second test, 1 004 images à 1,5 m : 1 erreur sur 499 lectures jugées contre 5 sur 311 pour la 1.1.0, et 59 % de lectures acceptées contre 34 %.
+- Défaut mesuré sur la 1.1.0 : une machine vue à tort sur 14 % des emplacements vides à 0,5 m, 6 % à 1,5 m.
+
 ## 1.1.0
 
 ### Corrigé

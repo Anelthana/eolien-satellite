@@ -182,6 +182,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 - **118 images satellite, 7 zones, un seul fournisseur** (Maxar). Pléiades et les autres capteurs restent à vérifier.
 - **Sans heure de prise, pas de contrôle par l'ombre.** Sans trois machines dans la scène, pas de contrôle de l'angle de visée.
 - **Neige avec machine blanche** : le cas le plus difficile, le plus souvent rejeté.
+- **Machines vues à tort** : sur 1 045 lieux vides tirés au hasard en France, la 1.1.0 en voit une dans 13,8 % des cas à 0,5 m et 6,0 % à 1,5 m.
 - **Positions supposées connues**, à une dizaine de mètres près. La détection à l'aveugle n'est pas traitée.
 - **L'azimut du rotor n'est pas le désalignement au vent.** Une seule image ne suffit pas à conclure qu'une machine est mal réglée : il faut répéter les prises, ou comparer aux voisines.
 
@@ -189,7 +190,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 1. **Étendre la validation SCADA** : 5 à 10 prises datées à 0,5 m sur un parc dont le nord des nacelles est calé, par vent établi (plus de 6 m/s).
 2. **Obtenir une licence d'usage commercial** pour toute image d'évaluation : Maxar Open Data est en CC-BY-NC.
-3. **Annoter 100 à 200 images du capteur retenu** et poursuivre l'apprentissage avec `models/*.pt`. Sur l'aérien, 91 images avaient divisé par deux les inversions.
+3. **Décider du successeur appris sur images réelles.** 7 300 machines Pléiades et SPOT (IGN – ORTHO-SAT), étiquetées sans annotation : la machine et son ombre, ou son parc, doivent concorder. À 1,5 m, il accepte 59 % des lectures au lieu de 34 %, avec 1 erreur sur 499 jugées contre 5 sur 311, et lit juste les 7 machines SMARTEOLE. Il a pourtant manqué un critère fixé d'avance : il n'est pas livré. Tout est dans [protocole_images_reelles.md](protocole_images_reelles.md).
 4. Si la précision plafonne ensuite, affiner DINOv3 satellite ou I-JEPA sur GPU.
 
 ## Travaux voisins
