@@ -58,7 +58,7 @@ if __name__ == "__main__":
                 detectees_et_lues=round(float(good.mean()), 3), ic95=boot(good, t.scene),
                 acceptees=round(float(acc.mean()), 3), grossieres_acceptees=int((acc & (e_[ok] > 30)).sum()),
                 taux_grossier_accepte=round(float((e_[ok][acc] > 30).mean()), 3) if acc.any() else None,
-                inversions=int((seen[ok] & (e_[ok] > 150)).sum()), ecart_median=round(float(e_[ok][seen[ok]].median()), 1))
+                inversions=int((seen[ok] & (e_[ok] > 150)).sum()), ecart_median=round(float(np.median(e_[ok & seen])), 1))
         for v in a.vides:
             q = pd.read_csv(f"{v}/chips.csv")
             z = [e.predict([cv2.imread(f"{v}/{f}") for f in q.file[i:i + 64]], float(q.gsd[0])) for i in range(0, len(q), 64)]

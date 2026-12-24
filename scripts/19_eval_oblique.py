@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from eolien.angles import summary
-from eolien.engine import Engine
+from eolien.engine import MODELS, Engine
 from eolien.fusion import Interval
 from eolien.pipeline import Settings, expected_shift
 
@@ -15,9 +15,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--labels", default="data/real_labels_oblique.csv")
 ap.add_argument("--chips", required=True)
 ap.add_argument("--threads", type=int, default=0)
+ap.add_argument("--models", help="dossier des réseaux (défaut : ceux du paquet)")
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
-e, G = Engine(threads=a.threads), 0.25
+e, G = Engine(a.models or MODELS, threads=a.threads), 0.25
 d = pd.read_csv(a.labels, dtype={"catalog": str})
 d = d[d.status == "ok"].reset_index(drop=True)
 I = [cv2.imread(f"{a.chips}/{f}") for f in d.file]

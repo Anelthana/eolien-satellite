@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from pyproj import Transformer
 
-from eolien.engine import Engine
+from eolien.engine import MODELS, Engine
 from eolien.pipeline import grid_to_true
 from eolien.sun import sun
 
@@ -36,7 +36,7 @@ def shadow_time(day, lon, lat, shadow, conv):
 
 
 def predict(a):
-    e, R = Engine(threads=a.threads), []
+    e, R = Engine(a.models or MODELS, threads=a.threads), []
     tr = Transformer.from_crs(4326, 2154, always_xy=True)
     for kind, name, g, when, sh in SHOTS:
         for tid in (sh or POS):
@@ -116,6 +116,7 @@ ap.add_argument("--scada", help="dossier des CSV de la_haute_borne.zip")
 ap.add_argument("--predict", action="store_true")
 ap.add_argument("--chips")
 ap.add_argument("--threads", type=int, default=0)
+ap.add_argument("--models", help="dossier des réseaux (défaut : ceux du paquet)")
 ap.add_argument("--out", required=True)
 if __name__ == "__main__":
     a = ap.parse_args()

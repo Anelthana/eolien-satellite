@@ -80,3 +80,44 @@ seulement ; trois moyennes de poids entre versions n'ont rien apporté. Empreint
 | idem, 1,5 m (204) | 5,4 % | 1,0 % |
 | Maxar « dev », moins de 30° (19) | 94,7 % | 100 % |
 | Maxar « dev » dégradé à 1,5 m, moins de 30° (19) | 89,5 % | 84,2 % |
+
+## Résultat du test : candidat non livré
+
+Test ouvert une fois, les deux versions côte à côte (`results/images_reelles_test1.json`).
+
+| critère | 1.1.0 | candidat | tenu |
+|---|---|---|---|
+| 1. détectées et lues à moins de 30° (119) | 105 (88 %) | 116 (97 %) | oui |
+| 2. erreurs de plus de 30° parmi les lectures acceptées | 0 sur 93 | **1 sur 113** | **non** |
+| 3. Maxar, 99 images : moins de 10° / inversions | 94 / 1 | 95 / 1 | oui |
+| 4. machine vue à tort, emplacements `absent` (88) | 20 | 7 | oui |
+| 4 bis. lieux vides tirés au hasard, 0,5 m (327) | 13,8 % | 2,1 % | oui |
+| 4 bis. idem, 1,5 m (718) | 6,0 % | 1,1 % | oui |
+
+Le critère 2 n'est pas tenu : **la 1.1.0 reste la version livrée**. L'erreur est une inversion à 1,5 m (image 121), que la 1.1.0
+lisait mal aussi (74° d'écart) mais renvoyait en vérification. Ni l'annotation ni le critère n'ont été retouchés.
+
+À savoir aussi : l'inversion Maxar du candidat est sur une vue oblique, où la 1.1.0 n'en a aucune (1 sur 45 contre 0). Et si l'on
+oublie de fournir l'angle de visée d'une vue oblique, le candidat accepte plus d'erreurs que la 1.1.0.
+
+Les réseaux du candidat sont archivés dans `models/candidat/`, sans être utilisés par le paquet.
+
+## Second test, publié avant toute lecture de ses images
+
+Pourquoi : avec 0 erreur pour la 1.1.0, une seule erreur suffisait à échouer. Sur une centaine de lectures, le critère 2 ne
+distingue pas un candidat plus risqué d'un candidat qui accepte simplement plus de lectures. Ce second test mesure ce seul point,
+à plus grande échelle. Le candidat est le même, sans aucun réapprentissage.
+
+**Il n'annule pas le premier résultat.** Même réussi, il ne livre rien : il sert à éclairer la décision du responsable du projet.
+
+- Images : SPOT 1,5 m, mailles de test et mailles réservées (jamais apprises), hors de toute scène du premier test :
+  378 scènes, 203 parcs, 3 machines au plus par scène tirées au sort, soit 1 004 images. À 0,5 m il ne reste que 16 scènes neuves :
+  trop peu pour conclure, elles ne sont pas utilisées.
+- Référence : l'ombre, lue par les réseaux d'ombre de la 1.1.0, que le candidat ne partage pas. Une lecture acceptée à moins de
+  30° de son ombre est comptée juste. Toute autre lecture acceptée, par l'une ou l'autre version, est annotée à l'œil sur l'image
+  seule, sans voir ni la prédiction, ni la version, ni l'ombre calculée. Les images illisibles à l'œil sont comptées à part.
+- Contrôle : 60 lectures confirmées par l'ombre sont glissées au hasard parmi les images à annoter, sans être signalées. Elles
+  mesurent les erreurs que l'ombre et le candidat feraient ensemble.
+- Question posée : la part d'erreurs de plus de 30° parmi les lectures acceptées. Le candidat est jugé équivalent si elle ne
+  dépasse pas celle de la 1.1.0 de plus d'un point. Est aussi donnée la même part à nombre égal de lectures acceptées, en ne
+  gardant que les plus sûres du candidat.
