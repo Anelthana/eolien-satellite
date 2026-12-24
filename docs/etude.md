@@ -4,7 +4,7 @@
 
 **Deux petits réseaux spécialisés (3,1 M de paramètres en tout), entraînés sur des images satellite simulées puis affinés avec 91 images aériennes réelles, sur de l'imagerie à 0,8 m ou mieux, avec l'angle de visée.**
 
-C'est l'option la plus précise de toutes celles mesurées, et la moins chère : 35 min de préparation et d'entraînement, et 137 000 lectures par heure sur 4 cœurs, sans GPU. JEPA et les autres modèles de fondation, testés ici sans réentraînement, n'apportent pas de gain qui justifie leur coût.
+C'est l'option la plus précise de toutes celles mesurées, et la moins chère : 35 min de préparation et d'entraînement, et 94 000 éoliennes par heure sur 4 cœurs, sans GPU, contrôle par l'ombre compris. JEPA et les autres modèles de fondation, testés ici sans réentraînement, n'apportent pas de gain qui justifie leur coût.
 
 Le poste dominant est l'achat d'images, pas le calcul.
 
@@ -89,7 +89,7 @@ Nacelles mesurées à la minute, nord corrigé par les auteurs du jeu [11]. L'ho
 | SMV4 | 43,5° | 42,6° | 0,9° | 0,9° | accepté |
 | SMV5 | 49,7° | 46,4° | 3,3° | 3,3° | à vérifier |
 | SMV7 | 50,9° | 52,6° | 1,7° | 14,7° | accepté |
-| SMV6 | aucune lecture | 52,7° | | | manquée à tort, champ sombre |
+| SMV6 | aucune lecture | 52,7° | | | manquée à tort, champ sombre ; retrouvée depuis par son ombre |
 | SMV1 | 183,5° | 49,1° | 134,4° | 143,3° | **faux** ; était accepté, désormais à vérifier |
 
 - **Quand la lecture est bonne, elle l'est à 1-3° près**, sur une image à 1,5 m, soit la limite basse de ce que la chaîne accepte.
@@ -109,6 +109,26 @@ SPOT 6 (2014 et 2015) et photos aériennes IGN (2014), SCADA Engie 2014-2015 [12
 - le vent était faible et les nacelles tournaient de 25 à 60° en 40 minutes.
 
 À retenir pour un client : **avant de comparer, vérifier le nord des nacelles et l'horloge des SCADA.** Un écart image/capteur constant sur une machine désigne d'abord un capteur mal calé.
+
+## Lire l'ombre : un second avis indépendant
+
+SMV1 a montré la vraie faiblesse : une erreur grossière acceptée. Or la même image contient une seconde vue de la machine, son ombre. Deux réseaux supplémentaires la lisent. Pendant leur apprentissage simulé, la machine visible a un azimut **sans rapport** avec celui de son ombre, pour que leur avis ne copie pas celui de la lecture directe.
+
+Les seuils ont été fixés sur 19 images satellite et 132 aériennes, puis publiés dans un commit avant d'ouvrir les 99 images de test avec l'ombre.
+
+| 99 images de test | Ombre lue | Erreur médiane | Erreur max | Bonnes lectures perdues |
+|---|---|---|---|---|
+| 0,25 m (images d'origine) | 48 % | 2,0° | 18° | 0 |
+| dégradées à 1 m | 46 % | 1,7° | 18° | 0 |
+| dégradées à 1,5 m | 43 % | 2,3° | 19° | 0 |
+
+- **Sur ces images, l'ombre n'a rien eu à rattraper.** La lecture directe n'y fait qu'une erreur grossière acceptée (la même machine à 1 m et à 1,5 m), et son ombre y est illisible. Le test prouve que l'ombre est fiable et ne gêne pas, pas combien d'erreurs elle évite.
+- **Sur SMARTEOLE, elle dénonce SMV1, même traitée seule** : 61° dans l'ombre, 49° à la nacelle, 184° lus. Les 7 ombres donnent le bon sens, avec un écart de 7 à 18° toujours du même côté. Ce parc avait motivé l'idée : ce n'est pas un test aveugle.
+- **SMV6, la machine manquée, est retrouvée** : 53,9° lus pour 52,7° mesurés, envoyée en vérification.
+- **Elle est illisible une fois sur deux** : forêt, relief, soleil bas sur la neige. Une prise entière (13 machines, soleil à 28°) n'a donné aucune ombre lisible.
+- Aucune fausse ombre sur 446 essais (223 emplacements vides, à deux résolutions).
+
+Une lecture confirmée par l'ombre n'est pas acceptée d'office pour autant : seulement quatre cas de ce type dans les données, tous justes, trop peu pour en faire une règle.
 
 ## Contrôles sans annotation
 
@@ -150,7 +170,7 @@ Sous 3 m/s environ, une éolienne ne suit plus le vent : seules les deux premiè
 | Poste | Ordre de grandeur |
 |---|---|
 | Simulation et entraînement | 35 min sur 4 cœurs |
-| Lecture | 38 éoliennes/s sur 4 cœurs, soit 1 million en 7 h environ |
+| Lecture, ombre comprise | 26 éoliennes/s sur 4 cœurs, soit 1 million en 11 h environ |
 | Images | Pléiades Neo 30 cm en archive à partir de 22,50 $/km² [2], minimum de 5 à 25 km² selon le revendeur [2][3], soit 110 à 560 $ par scène |
 
 SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km² [4] ; je n'ai pas de prix fiable.
@@ -158,8 +178,9 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 ## Limites
 
 - **Peu de vérité terrain par capteur** : 7 machines sur une scène exploitable. Les 118 autres azimuts sont annotés par Claude (répétabilité 1,8° en médiane), et une partie des 3,5° vient donc de l'annotation.
-- **À 1,5 m, des erreurs franches passent encore** : une sur sept dans la scène SMARTEOLE. Préférer 0,8 m ou mieux.
+- **À 1,5 m, des erreurs franches restent possibles** : une sur sept dans la scène SMARTEOLE. L'ombre la rattrape, mais elle n'est lisible qu'une fois sur deux. Préférer 0,8 m ou mieux.
 - **118 images satellite, 7 zones, un seul fournisseur** (Maxar). Pléiades et les autres capteurs restent à vérifier.
+- **Sans heure de prise, pas de contrôle par l'ombre.** Sans trois machines dans la scène, pas de contrôle de l'angle de visée.
 - **Neige avec machine blanche** : le cas le plus difficile, le plus souvent rejeté.
 - **Positions supposées connues**, à une dizaine de mètres près. La détection à l'aveugle n'est pas traitée.
 - **L'azimut du rotor n'est pas le désalignement au vent.** Une seule image ne suffit pas à conclure qu'une machine est mal réglée : il faut répéter les prises, ou comparer aux voisines.

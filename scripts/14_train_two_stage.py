@@ -25,6 +25,7 @@ ap.add_argument("--n", type=int, default=0)
 ap.add_argument("--epochs", type=int, default=8)
 ap.add_argument("--real-steps", type=int, default=0)
 ap.add_argument("--init")
+ap.add_argument("--invert-init", action="store_true", help="départ équivalent au réseau --init appliqué à l'image en négatif (ombre)")
 ap.add_argument("--bs", type=int, default=64)
 ap.add_argument("--lr", type=float, default=2e-3)
 ap.add_argument("--gsd-aug", type=float, default=4.0)
@@ -120,7 +121,11 @@ def evaluate():
 
 m = (HubNet() if HUB else YawNet()).to(memory_format=torch.channels_last)
 if a.init:
-    m.load_state_dict(torch.load(a.init, weights_only=True))
+    s0 = torch.load(a.init, weights_only=True)
+    if a.invert_init:
+        k = "enc.0.0.0.weight" if HUB else "body.net.0.weight"
+        s0[k], s0["mean"] = -s0[k], 255 - s0["mean"]
+    m.load_state_dict(s0)
 opt = torch.optim.AdamW(m.parameters(), a.lr, weight_decay=0.03)
 per = len(pool) // a.bs
 steps = a.real_steps or per * a.epochs

@@ -1,14 +1,16 @@
 # Journal des versions
 
-## Non publié
+## 1.1.0
 
 ### Corrigé
 - Azimut de visée fourni à l'envers (conventions opposées selon les fournisseurs) : la chaîne le détecte sur l'image, corrige et prévient. Auparavant, des azimuts faux pouvaient être acceptés.
-- Angle de visée incohérent avec l'image : le décalage mesuré est utilisé si les machines s'accordent, sinon toute la scène part en vérification.
+- Angle de visée incohérent avec l'image : toute la scène part en vérification. Si seule la distance diffère, la hauteur de moyeu est signalée et le décalage mesuré est utilisé.
 - Une position en double comptait deux fois dans la direction du parc.
 - Surveillance : un lot sans aucune machine dans l'image levait une fausse alerte.
 
 ### Ajouté
+- **Lecture de l'ombre** comme second avis indépendant (`--acquired`, ou `--sun-azimuth` et `--sun-elevation`) : dénonce les lectures contredites et retrouve des machines peu visibles. Débit : 26 éoliennes/s au lieu de 45 sans ce contrôle.
+- Champs `shadow_yaw_deg`, `shadow_confidence`, `shadow_deviation_deg`.
 - Statut `invalid` pour les positions impossibles ou en double ; réglages hors bornes refusés avant calcul.
 - Champ `warnings` dans le rapport et dans la sortie de `eolien run`.
 - `eolien selftest` : contrôle d'une installation, sans réseau.

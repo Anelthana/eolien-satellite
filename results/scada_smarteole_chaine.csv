@@ -1,8 +1,8 @@
-id,status,yaw_deg,nacelle,ecart,half_width_90_deg,p_front,confidence,presence,deviation_deg,reasons
-SMV1,review,183.526,40.2,143.326,17.9,0.966,0.619,0.999,134.217,contredit le parc
-SMV2,ok,53.416,52.1,1.316,17.9,1.0,0.824,1.0,5.794,
-SMV3,ok,49.838,48.3,1.538,17.9,1.0,0.655,0.995,1.69,
-SMV4,ok,43.541,42.6,0.941,17.9,1.0,0.75,0.999,-6.067,
-SMV5,review,49.693,46.4,3.293,17.9,1.0,0.593,0.998,1.493,angle peu lisible
-SMV6,no_turbine,,52.7,,,,,0.073,,aucune éolienne visible
-SMV7,ok,50.893,36.2,14.693,7.8,1.0,0.929,0.223,3.182,
+id,status,nacelle,yaw_deg,ecart,confidence,presence,shadow_yaw_deg,ecart_ombre,shadow_confidence,reasons
+SMV1,review,49.1,183.526,134.426,0.619,0.999,61.011,11.911,0.907,contredit son ombre ; contredit le parc
+SMV2,ok,52.1,53.416,1.316,0.824,1.0,58.916,6.816,0.921,
+SMV3,ok,48.3,49.838,1.538,0.655,0.995,59.533,11.233,0.909,
+SMV4,ok,42.6,43.541,0.941,0.75,0.999,60.368,17.768,0.884,
+SMV5,review,46.4,49.693,3.293,0.593,0.998,61.895,15.495,0.916,angle peu lisible
+SMV6,review,52.7,53.864,1.164,0.603,0.073,70.766,18.066,0.852,"machine peu visible, ombre nette"
+SMV7,ok,52.6,50.893,-1.707,0.929,0.223,69.313,16.713,0.929,

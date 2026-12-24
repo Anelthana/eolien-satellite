@@ -1,0 +1,72 @@
+{
+ "0.25 m": {
+  "n": 99,
+  "avant": {
+   "acceptees": 93,
+   "grossieres": 0,
+   "med": 3.4,
+   "sous_10": 0.968
+  },
+  "apres": {
+   "acceptees": 93,
+   "grossieres": 0,
+   "med": 3.4,
+   "sous_10": 0.968
+  },
+  "bonnes_perdues": 0,
+  "ombre": {
+   "lue": 0.485,
+   "med": 2.0,
+   "sous_20": 1.0,
+   "grossieres": 0
+  }
+ },
+ "1.0 m": {
+  "n": 99,
+  "avant": {
+   "acceptees": 91,
+   "grossieres": 1,
+   "med": 3.5,
+   "sous_10": 0.923
+  },
+  "apres": {
+   "acceptees": 91,
+   "grossieres": 1,
+   "med": 3.5,
+   "sous_10": 0.923
+  },
+  "bonnes_perdues": 0,
+  "ombre": {
+   "lue": 0.465,
+   "med": 1.7,
+   "sous_20": 1.0,
+   "grossieres": 0
+  }
+ },
+ "1.5 m": {
+  "n": 99,
+  "avant": {
+   "acceptees": 73,
+   "grossieres": 1,
+   "med": 3.6,
+   "sous_10": 0.904
+  },
+  "apres": {
+   "acceptees": 73,
+   "grossieres": 1,
+   "med": 3.6,
+   "sous_10": 0.904
+  },
+  "bonnes_perdues": 0,
+  "ombre": {
+   "lue": 0.434,
+   "med": 2.3,
+   "sous_20": 1.0,
+   "grossieres": 0
+  }
+ },
+ "emplacements_vides": {
+  "essais": 446,
+  "fausses_ombres": 0
+ }
+}

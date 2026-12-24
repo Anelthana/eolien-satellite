@@ -13,11 +13,14 @@ from .pipeline import Settings, grid_to_true, process_scene, utm_epsg
 from .satsim import _layers
 from .simulator import Turbine
 
+SCENE = Settings(off_nadir=18, view_azimuth=202, sun_azimuth=150, sun_elevation=45, hub_height=80, use_context=False)  # vérité de la scène simulée
 
-def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12, 0.3), odd=()):
+
+def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12, 0.3), odd=(), hidden=()):
     """Scène de 900 m : ``n`` éoliennes simulées d'azimuts connus. Renvoie [(id, lon, lat, azimut vrai)].
 
-    Soleil à 150° et 45° de hauteur. Machines ``odd`` : dessinées à l'envers de leur ombre, qui reste juste."""
+    Soleil à 150° et 45° de hauteur. Machines ``odd`` : dessinées à l'envers de leur ombre, qui reste juste ;
+    ``hidden`` : invisibles, seule leur ombre est là."""
     import rasterio
     from pyproj import Transformer
     from rasterio.transform import from_origin
@@ -40,6 +43,8 @@ def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12,
         s = np.s_[r - k:r + k, c - k:c + k]
         if i in odd:
             _, pre, al = _layers(dataclasses.replace(t, yaw=yaw + 180), 2 * k, res, (0, 0), dict(tower=190, bar=150, nacelle=170, hub=225, blade=235), (240, []))
+        if i in hidden:
+            pre, al = 0 * pre, 0 * al
         img[s] = img[s] * (1 - 0.6 * sh[..., None]) * (1 - al[..., None]) + pre[..., None]
         lon, lat = fwd.transform(x, y, direction="INVERSE")
         truth.append((f"E{i}", lon, lat, (yaw - grid_to_true(fwd, lon, lat)) % 360))
@@ -62,8 +67,9 @@ def selftest(engine=None):
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "controle.tif"
         truth = make_scene(f)
-        rows, rep = process_scene(f, [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth], engine, Settings(use_context=False))
+        rows, rep = process_scene(f, [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth], engine, SCENE)
     e = np.array([abs(diff(r["yaw_deg"], t[3])) if r["yaw_deg"] is not None else 180.0 for r, t in zip(rows, truth, strict=True)])
-    ok = bool(np.median(e) < 3 and (e < 10).sum() >= 8)
+    shade = [abs(diff(r["shadow_yaw_deg"], t[3])) for r, t in zip(rows, truth, strict=True) if r["shadow_yaw_deg"] is not None]
+    ok = bool(np.median(e) < 3 and (e < 10).sum() >= 8 and len(shade) >= 7 and np.median(shade) < 8)
     return ok, dict(version=rep.version, modeles=rep.models, machines=len(e), ecart_median_deg=round(float(np.median(e)), 2),
-                    sous_10_deg=int((e < 10).sum()), secondes=rep.seconds)
+                    sous_10_deg=int((e < 10).sum()), ombres_lues=len(shade), secondes=rep.seconds)

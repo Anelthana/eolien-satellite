@@ -71,3 +71,17 @@ def test_l_ombre_confirme_et_denonce(tmp_path):
     off, _ = process_scene(tmp_path / "s.tif", pos, s=dataclasses.replace(s, use_shadow=False))
     assert all(r["shadow_yaw_deg"] is None for r in off)
     assert [r["yaw_deg"] for r in off] == [r["yaw_deg"] for r in rows]  # l'ombre ne modifie jamais l'angle
+
+
+@pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
+def test_machine_masquee_retrouvee_par_son_ombre(tmp_path):
+    """Machine invisible mais ombre nette : à vérifier, au lieu de « aucune éolienne »."""
+    truth = make_scene(tmp_path / "s.tif", hidden=(4,))
+    pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    # la lecture directe devine un peu la machine à travers son ombre (présence 0,96) : seuil relevé pour isoler la règle
+    s = Settings(off_nadir=18, view_azimuth=202, use_context=False, low_presence=0.98, **SUN)
+    on, _ = process_scene(tmp_path / "s.tif", pos, s=s)
+    off, _ = process_scene(tmp_path / "s.tif", pos, s=dataclasses.replace(s, use_shadow=False))
+    assert off[4]["status"] == "no_turbine"
+    assert on[4]["status"] == "review" and "ombre nette" in on[4]["reasons"]
+    assert abs(diff(on[4]["shadow_yaw_deg"], truth[4][3])) < 25

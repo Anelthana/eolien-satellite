@@ -231,9 +231,12 @@ def check_view(sc, engine, XY, shift, n_max=12):
         return (-shift[0], -shift[1]), "azimut de visée inversé de 180° : les moyeux penchent du côté opposé ; sens de l'image retenu"
     if (np.hypot(*(off - e).T) > max(12.0, 0.6 * d)).mean() >= 0.7:
         m = np.median(off, 0)
-        agree = np.median(np.hypot(*(off - m).T)) < 10  # les machines s'accordent : on suit l'image
-        txt = "décalage mesuré retenu" if agree else UNSURE
-        return (tuple(m.tolist()) if agree else shift), f"angle de visée incohérent avec l'image : moyeux décalés de {np.hypot(*m):.0f} m vers {math.degrees(math.atan2(*m)) % 360:.0f}°, attendu {d:.0f} m vers {math.degrees(math.atan2(*e)) % 360:.0f}° ; {txt}"
+        far, agree = float(np.hypot(*m)), np.median(np.hypot(*(off - m).T)) < 10
+        if agree and far >= 0.4 * d and m @ e >= 0.9 * far * d:  # bonne direction : c'est la hauteur qui est fausse
+            return tuple(m.tolist()), f"moyeux {far / d:.1f} fois plus loin du pied que prévu : hauteur de moyeu à préciser ; décalage mesuré retenu"
+        return (tuple(m.tolist()) if agree else shift), (
+            f"angle de visée incohérent avec l'image : moyeux décalés de {far:.0f} m vers {math.degrees(math.atan2(*m)) % 360:.0f}°, "
+            f"attendu {d:.0f} m vers {math.degrees(math.atan2(*e)) % 360:.0f}° ; {UNSURE}")
     return shift, None
 
 
@@ -256,18 +259,7 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
     with rasterio.open(scene) as src:
         sc = _Scene(src, s)
         rep.gsd_m = round(sc.g, 3)
-        todo = []
-        for i, r in enumerate(rows):
-            if r["status"] == "invalid":
-                continue
-            x, y = sc.to_grid.transform(r["lon"], r["lat"])
-            if sc.inside(x, y):
-                todo.append((i, x, y))
-            else:
-                r["status"], r["reasons"] = "outside", "hors de la scène"
-        if rows and not todo:
-            swapped = any(abs(p["lon"]) <= 90 and sc.inside(*sc.to_grid.transform(p["lat"], p["lon"])) for p in positions)
-            rep.warnings.append("aucune position dans la scène" + (" : longitude et latitude semblent inversées" if swapped else ""))
+        todo = _place(rows, sc, rep)
         shift, warn = check_view(sc, engine, [q[1:] for q in todo], expected_shift(s))
         if warn:
             rep.warnings.append(warn)
@@ -277,9 +269,16 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         probs: list[np.ndarray] = []
         keep: list[int] = []
         for a in range(0, len(todo), chunk):
-            _read(rows, sc, engine, s, shift, todo[a:a + chunk], probs, keep)
+            part = todo[a:a + chunk]
+            read = _read(rows, sc, engine, s, shift, part)
             if shadows:
-                _read_shadow(rows, sc, engine, s, todo[a:a + chunk], keep)
+                _read_shadow(rows, sc, engine, s, [q for q in part if q[0] in read])
+            for i, p in read.items():
+                if rows[i]["presence"] >= s.low_presence or rows[i]["shadow_yaw_deg"] is not None:
+                    probs.append(p)
+                    keep.append(i)
+                else:
+                    rows[i]["status"], rows[i]["reasons"] = "no_turbine", "aucune éolienne visible"
         if keep:
             doubt = [w for w, on in (("résolution insuffisante", sc.g > s.max_gsd), ("angle de visée incohérent", UNSURE in (warn or ""))) if on]
             _finish(rows, keep, np.array(probs), interval, s, sc.to_grid, doubt)
@@ -294,8 +293,25 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
     return rows, rep
 
 
-def _read(rows, sc, engine, s, shift, todo, probs, keep):
-    """Lit un paquet de machines : présence, moyeu et probabilités d'azimut."""
+def _place(rows: list[dict], sc, rep):
+    """Situe les machines dans la scène : liste de (ligne, x, y) à lire."""
+    todo = []
+    for i, r in enumerate(rows):
+        if r["status"] == "invalid":
+            continue
+        x, y = sc.to_grid.transform(r["lon"], r["lat"])
+        if sc.inside(x, y):
+            todo.append((i, x, y))
+        else:
+            r["status"], r["reasons"] = "outside", "hors de la scène"
+    if rows and not todo:
+        swapped = any(abs(r["lon"]) <= 90 and sc.inside(*sc.to_grid.transform(r["lat"], r["lon"])) for r in rows if r["status"] == "outside")
+        rep.warnings.append("aucune position dans la scène" + (" : longitude et latitude semblent inversées" if swapped else ""))
+    return todo
+
+
+def _read(rows, sc, engine, s, shift, todo):
+    """Lit un paquet de machines : présence et moyeu dans ``rows`` ; renvoie {ligne: probabilités d'azimut}."""
     idx, ims = [], []
     for i, x, y in todo:
         im = sc.chip(x + shift[0], y + shift[1], s.half_m)  # centrée sur le moyeu attendu
@@ -305,16 +321,13 @@ def _read(rows, sc, engine, s, shift, todo, probs, keep):
             idx.append(i)
             ims.append(im)
     if not ims:
-        return
-    q = engine.predict(ims, sc.g)
+        return {}
+    q, out = engine.predict(ims, sc.g), {}
     for i, h, pres, p in zip(idx, q["hub"], q["presence"], q["probs"], strict=True):
         r, (de, dn) = rows[i], sc.metres(h, ims[0].shape[0])
         r["presence"], r["hub_east_m"], r["hub_north_m"] = float(pres), shift[0] + de, shift[1] + dn
-        if pres < s.low_presence:
-            r["status"], r["reasons"] = "no_turbine", "aucune éolienne visible"
-        else:
-            probs.append(p)
-            keep.append(i)
+        out[i] = p
+    return out
 
 
 def _padded(v, bands, w):
@@ -341,11 +354,11 @@ def shadow_plausible(found, expected):
     return 0.4 * d <= along <= 2.2 * d and across <= 20
 
 
-def _read_shadow(rows, sc, engine, s, todo, keep):
+def _read_shadow(rows, sc, engine, s, todo):
     """Second avis, indépendant : l'azimut lu dans l'ombre au sol. Ne remplit rien si l'ombre est illisible."""
-    kept, idx, ims, want = set(keep), [], [], []
+    idx, ims, want = [], [], []
     for i, x, y in todo:
-        pos = s.sun_at(rows[i]["lon"], rows[i]["lat"]) if i in kept else None
+        pos = s.sun_at(rows[i]["lon"], rows[i]["lat"])
         if pos is None or not 15 <= pos[1] <= 80:  # trop bas : ombre démesurée ; trop haut : cachée sous la machine
             continue
         north = grid_to_true(sc.to_grid, rows[i]["lon"], rows[i]["lat"])
@@ -389,7 +402,9 @@ def _finish(rows, keep, P, interval, s, to_grid, doubt):
                 why.append("angle peu lisible")
             if sense < s.min_sense:
                 why.append("avant/arrière incertain")
-            if r["presence"] < s.min_presence and conf[k] < s.clear_conf:
+            if r["presence"] < s.low_presence:
+                why.append("machine peu visible, ombre nette")
+            elif r["presence"] < s.min_presence and conf[k] < s.clear_conf:
                 why.append("présence incertaine")
             shade = None if r["shadow_yaw_deg"] is None else float(diff(true, r["shadow_yaw_deg"]))
             r["shadow_deviation_deg"] = shade

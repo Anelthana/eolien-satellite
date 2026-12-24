@@ -199,8 +199,11 @@ def test_azimut_de_visee_inverse(tmp_path):
     assert not r0.warnings and len(r1.warnings) == 1 and "inversé" in r1.warnings[0]
     assert [r["yaw_deg"] for r in good] == [r["yaw_deg"] for r in bad]
     side, r2 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=90, hub_height=80, use_context=False, **SOLEIL))
-    assert "décalage mesuré retenu" in r2.warnings[0]
-    e = np.array([abs(diff(a["yaw_deg"], b["yaw_deg"])) for a, b in zip(good, side)])
+    assert "résultats à vérifier" in r2.warnings[0]
+    assert not any(r["status"] == "ok" for r in side)  # rien d'accepté tant que la métadonnée est fausse
+    tall, r3 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=180, hub_height=40, use_context=False, **SOLEIL))
+    assert "hauteur de moyeu à préciser" in r3.warnings[0]
+    e = np.array([abs(diff(a["yaw_deg"], b["yaw_deg"])) for a, b in zip(good, tall)])
     assert np.median(e) < 1 and (e < 10).sum() >= 8
 
 

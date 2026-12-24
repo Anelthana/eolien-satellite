@@ -1,0 +1,123 @@
+[
+ {
+  "catalog": "10300100E0287700",
+  "n": 13,
+  "off_nadir": 14.8,
+  "juste": "rien à signaler",
+  "juste_ecart_m": 6.3,
+  "inverse": "inversé",
+  "inverse_ecart_m": 6.3,
+  "faux_90": "incohérent",
+  "faux_90_ecart_m": 0.8
+ },
+ {
+  "catalog": "10300100E18CB600",
+  "n": 2,
+  "off_nadir": 34.0,
+  "juste": "rien à signaler",
+  "juste_ecart_m": 5.3,
+  "inverse": "rien à signaler",
+  "inverse_ecart_m": 132.7,
+  "faux_90": "rien à signaler",
+  "faux_90_ecart_m": 92.0
+ },
+ {
+  "catalog": "10300100E2B30500",
+  "n": 8,
+  "off_nadir": 13.9,
+  "juste": "rien à signaler",
+  "juste_ecart_m": 7.7,
+  "inverse": "inversé",
+  "inverse_ecart_m": 7.7,
+  "faux_90": "incohérent",
+  "faux_90_ecart_m": 4.9
+ },
+ {
+  "catalog": "10300100E8336F00",
+  "n": 11,
+  "off_nadir": 18.0,
+  "juste": "rien à signaler",
+  "juste_ecart_m": 3.2,
+  "inverse": "inversé",
+  "inverse_ecart_m": 3.2,
+  "faux_90": "incohérent",
+  "faux_90_ecart_m": 1.4
+ },
+ {
+  "catalog": "10300100E8599F00",
+  "n": 11,
+  "off_nadir": 27.6,
+  "juste": "rien à signaler",
+  "juste_ecart_m": 5.1,
+  "inverse": "inversé",
+  "inverse_ecart_m": 5.1,
+  "faux_90": "incohérent",
+  "faux_90_ecart_m": 0.5
+ },
+ {
+  "catalog": "10300100EBB7D100",
+  "n": 11,
+  "off_nadir": 24.8,
+  "juste": "rien à signaler",
+  "juste_ecart_m": 3.2,
+  "inverse": "inversé",
+  "inverse_ecart_m": 3.2,
+  "faux_90": "incohérent",
+  "faux_90_ecart_m": 1.5
+ },
+ {
+  "catalog": "10300100EE932C00",
+  "n": 11,
+  "off_nadir": 17.4,
+  "juste": "rien à signaler",
+  "juste_ecart_m": 2.9,
+  "inverse": "inversé",
+  "inverse_ecart_m": 2.9,
+  "faux_90": "incohérent",
+  "faux_90_ecart_m": 1.7
+ },
+ {
+  "catalog": "10400100AE552200",
+  "n": 6,
+  "off_nadir": 22.1,
+  "juste": "rien à signaler",
+  "juste_ecart_m": 14.1,
+  "inverse": "inversé",
+  "inverse_ecart_m": 14.1,
+  "faux_90": "incohérent",
+  "faux_90_ecart_m": 0.2
+ },
+ {
+  "catalog": "10400100AE98EB00",
+  "n": 15,
+  "off_nadir": 38.6,
+  "juste": "rien à signaler",
+  "juste_ecart_m": 4.5,
+  "inverse": "inversé",
+  "inverse_ecart_m": 4.5,
+  "faux_90": "incohérent",
+  "faux_90_ecart_m": 108.6
+ },
+ {
+  "catalog": "10400100AFC19D00",
+  "n": 18,
+  "off_nadir": 26.6,
+  "juste": "hauteur",
+  "juste_ecart_m": 1.5,
+  "inverse": "inversé",
+  "inverse_ecart_m": 31.8,
+  "faux_90": "incohérent",
+  "faux_90_ecart_m": 74.9
+ },
+ {
+  "catalog": "1050010045133A00",
+  "n": 12,
+  "off_nadir": 30.3,
+  "juste": "rien à signaler",
+  "juste_ecart_m": 18.5,
+  "inverse": "inversé",
+  "inverse_ecart_m": 18.5,
+  "faux_90": "incohérent",
+  "faux_90_ecart_m": 1.0
+ }
+]
