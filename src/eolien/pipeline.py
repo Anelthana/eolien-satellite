@@ -37,6 +37,8 @@ class Settings:
     max_gsd: float = 1.6  # au-delà, le modèle n'est plus fiable
     site_radius_km: float = 8.0
     deviation_alert: float = 15.0
+    odd_deviation: float = 45.0  # lecture peu nette qui contredit un parc unanime : à vérifier
+    odd_support: float = 0.8
     off_nadir: float | None = None  # degrés ; avec view_azimuth, aide à trouver le moyeu
     view_azimuth: float | None = None  # azimut du satellite vu du sol
     hub_height: float = 95.0
@@ -234,6 +236,8 @@ def _finish(rows, keep, P, interval, s, to_grid, too_coarse):
                 why.append("présence incertaine")
             if too_coarse:
                 why.append("résolution insuffisante")
+            if contradicts_site(dev, sup, conf[k], s):
+                why.append("contredit le parc")
             r.update(status="review" if why else "ok", yaw_deg=float(true), yaw_image_deg=float(img), confidence=float(conf[k]),
                      half_width_90_deg=float(interval(conf[k])), p_front=sense, sense_from_context=turned,
                      site_direction_deg=float(site) if known else None, site_support=sup, deviation_deg=dev,
@@ -241,6 +245,13 @@ def _finish(rows, keep, P, interval, s, to_grid, too_coarse):
             if dev is not None and abs(dev) > max(s.deviation_alert, r["half_width_90_deg"]) and not why:
                 why.append("écart au parc")  # information métier, ne dégrade pas le statut
             r["reasons"] = " ; ".join(why)
+
+
+def contradicts_site(dev, support, conf, s):
+    """Lecture peu nette, très différente d'un parc unanime : à faire vérifier, sans toucher à l'angle.
+
+    Une lecture nette reste acceptée : des machines arrêtées pointent parfois vraiment ailleurs."""
+    return bool(dev is not None and abs(dev) > s.odd_deviation and support >= s.odd_support and conf < s.clear_conf)
 
 
 def write(rows, rep, out):

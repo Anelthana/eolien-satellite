@@ -54,7 +54,7 @@ def predict(a):
     for kind, name, g, when, sh in SHOTS:
         for tid in (sh or POS):
             lon, lat = POS[tid]
-            im, conv = cv2.imread(f"{a.chips}/{name}_{tid}.png"), grid_to_true(tr, lon, lat)
+            im, conv = cv2.imread(f"{a.chips}/{name}_{tid}.png"), -grid_to_true(tr, lon, lat)  # nord vrai = grille + convergence
             r = e.predict([im], g)
             row = dict(prise=kind, image=name, turbine=tid, pas_m=g, azimut_lu=round(float((r["yaw"][0] + conv) % 360), 1),
                        confiance=round(float(r["conf"][0]), 3), presence=round(float(r["presence"][0]), 3))
@@ -71,11 +71,65 @@ def predict(a):
     print(d.to_string(index=False))
 
 
+def cdiff(a, b):
+    return (np.asarray(a, float) - np.asarray(b, float) + 180) % 360 - 180
+
+
+def clock_check(S, E):
+    """Retard (min) qui aligne le mieux le vent SCADA sur ERA5, par saison, en suivant le suffixe horaire du fichier."""
+    s = S.reset_index(drop=True).assign(t=lambda d: pd.to_datetime(d.Date_time, utc=True).dt.tz_localize(None)).groupby("t").Ws_avg.mean()
+    e, out = E.ws_100m.resample("10min").interpolate(), {}
+    for n, a, b in (("hiver 2014", "2014-01-05", "2014-03-25"), ("été 2014", "2014-05-01", "2014-09-30"),
+                    ("hiver 2015", "2014-11-05", "2015-03-20"), ("été 2015", "2015-05-01", "2015-09-30")):
+        w = s[a:b]
+        out[n] = max(range(-240, 241, 10), key=lambda m: w.corr(e.reindex(w.index + pd.Timedelta(minutes=m)).set_axis(w.index)))
+    return out
+
+
+def compare(a):
+    """Écart aux nacelles : brut, puis après correction du décalage de nord estimé sur ERA5."""
+    L = pd.read_csv(a.readings, parse_dates=["utc"])
+    S = pd.read_csv(f"{a.scada}/la-haute-borne-data-2014-2015.csv")
+    # L'heure écrite est déjà en UTC : le suffixe +01:00/+02:00 du fichier est faux (voir clock_check).
+    S["t"] = pd.to_datetime(S.Date_time.str[:19])
+    S = S.drop_duplicates(["t", "Wind_turbine_name"]).set_index("t").sort_index()
+    E = pd.read_csv(f"{a.scada}/era5_wind_la_haute_borne.csv", parse_dates=["datetime"]).drop_duplicates("datetime").set_index("datetime")
+    E = E["2013-12":"2016-01"]
+    E["dir"] = np.degrees(np.arctan2(-E.u_100, -E.v_100)) % 360
+    print("retard du suffixe horaire sur ERA5 (min) :", clock_check(S, E))
+    R = []
+    for r in L.itertuples():
+        s = S[S.Wind_turbine_name == r.turbine]
+        t0 = r.utc.floor("10min")
+        c, n = s.loc[t0], s.loc[t0 + pd.Timedelta("10min")]
+        w = s[r.utc - pd.Timedelta("45D"):r.utc + pd.Timedelta("45D")]
+        w = w[w.index.isin(E.index) & (w.P_avg > 100) & w.Ya_avg.notna()]
+        x = E.loc[w.index]
+        k = (x.ws_100m > 6).values
+        off = float(np.median(cdiff(w.Ya_avg[k], x.dir[k])))
+        h = E.loc[r.utc.round("h")]
+        R.append(dict(prise=r.prise, utc=r.utc, turbine=r.turbine, accepte=r.accepte, confiance=r.confiance, lu=r.azimut_lu,
+                      nacelle=round(c.Ya_avg, 1), nacelle_suivante=round(n.Ya_avg, 1), decalage_nord=round(off, 1), n_nord=int(k.sum()),
+                      ecart_brut=round(float(cdiff(r.azimut_lu, c.Ya_avg)), 1), ecart_suivant=round(float(cdiff(r.azimut_lu, n.Ya_avg)), 1),
+                      ecart_corrige=round(float(cdiff(r.azimut_lu, c.Ya_avg - off)), 1), vent_ms=round(c.Ws_avg, 1), puissance_kw=round(c.P_avg),
+                      era5=round(h.dir), era5_ms=round(h.ws_100m, 1)))
+    d = pd.DataFrame(R)
+    d.to_csv(a.out, index=False)
+    print(d.drop(columns=["prise"]).to_string(index=False))
+    for nom, g in (("toutes", d), ("acceptées", d[d.accepte])):
+        for c in ("ecart_brut", "ecart_suivant", "ecart_corrige"):
+            e = g[c].abs()
+            print(f"{nom:10s} n={len(g)} {c:14s} médiane {e.median():.1f}  moyenne {e.mean():.1f}  max {e.max():.1f}  <=10° {np.mean(e <= 10):.0%}  inversions {np.sum(e > 90)}")
+
+
 ap = argparse.ArgumentParser()
+ap.add_argument("--compare", action="store_true")
+ap.add_argument("--readings", default="results/scada_lectures.csv")
+ap.add_argument("--scada", help="dossier des CSV de la_haute_borne.zip")
 ap.add_argument("--predict", action="store_true")
 ap.add_argument("--chips")
 ap.add_argument("--threads", type=int, default=0)
 ap.add_argument("--out", required=True)
 if __name__ == "__main__":
     a = ap.parse_args()
-    predict(a)
+    (compare if a.compare else predict)(a)

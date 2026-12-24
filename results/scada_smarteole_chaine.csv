@@ -1,0 +1,8 @@
+id,status,yaw_deg,nacelle,ecart,half_width_90_deg,p_front,confidence,presence,deviation_deg,reasons
+SMV1,review,183.526,40.2,143.326,17.9,0.966,0.619,0.999,134.217,contredit le parc
+SMV2,ok,53.416,52.1,1.316,17.9,1.0,0.824,1.0,5.794,
+SMV3,ok,49.838,48.3,1.538,17.9,1.0,0.655,0.995,1.69,
+SMV4,ok,43.541,42.6,0.941,17.9,1.0,0.75,0.999,-6.067,
+SMV5,review,49.693,46.4,3.293,17.9,1.0,0.593,0.998,1.493,angle peu lisible
+SMV6,no_turbine,,52.7,,,,,0.073,,aucune éolienne visible
+SMV7,ok,50.893,36.2,14.693,7.8,1.0,0.929,0.223,3.182,

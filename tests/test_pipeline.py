@@ -8,7 +8,7 @@ import pytest
 
 from eolien.engine import MODELS, decode_yaw, peaks, stretch, to_canonical
 from eolien.fusion import CENTERS, NB, Interval, consensus, diff, resolve, von_mises, wind_prior
-from eolien.pipeline import (Settings, expected_shift, grid_to_true, group_sites, process_scene, read_positions, utm_epsg,
+from eolien.pipeline import (Settings, contradicts_site, expected_shift, grid_to_true, group_sites, process_scene, read_positions, utm_epsg,
                              write)
 
 rasterio = pytest.importorskip("rasterio")
@@ -47,6 +47,16 @@ def test_le_contexte_ne_deplace_jamais_l_angle():
     yaw = decode_yaw(P)[0]
     out = resolve(P, yaw)["yaw"]
     assert np.all((np.abs(diff(out, yaw)) < 1e-9) | (np.abs(np.abs(diff(out, yaw)) - 180) < 1e-9))
+
+
+def test_lecture_floue_qui_contredit_le_parc():
+    """Cas réel SMV1 (SPOT 7, 25/04/2020) : 184° lus avec 0,62 de confiance, parc unanime à 49°."""
+    s = Settings()
+    assert contradicts_site(134.0, 1.0, 0.62, s)
+    assert not contradicts_site(134.0, 1.0, 0.95, s)  # lecture nette : la machine peut vraiment être tournée
+    assert not contradicts_site(134.0, 0.5, 0.62, s)  # parc divisé : pas une référence
+    assert not contradicts_site(20.0, 1.0, 0.62, s)
+    assert not contradicts_site(None, 0.0, 0.62, s)
 
 
 def test_vent_faible_ignore():

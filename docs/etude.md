@@ -74,6 +74,42 @@ Ces 41 images ont servi à mettre au point la version 1.0 : sa ligne est indicat
 - **Classer l'angle, ne pas régresser (sin, cos).** Face à deux réponses opposées plausibles, la régression fait la moyenne et s'annule. Une étude de 2026 trouve aussi la classification la plus précise [1].
 - **Le parc et le vent n'ont corrigé aucune lecture sur ces jeux.** Le mécanisme est en place et testé, mais son gain réel reste à démontrer.
 
+## Validation contre les capteurs des machines (SCADA)
+
+Données publiques, trouvées et croisées après la version 1.0. Les lectures ont été figées dans un commit avant d'ouvrir les mesures.
+
+### SMARTEOLE, France : 7 Senvion MM82, image SPOT 7 à 1,5 m
+
+Nacelles mesurées à la minute, nord corrigé par les auteurs du jeu [11]. L'horodatage a été vérifié contre ERA5 (UTC).
+
+| Machine | Lu | Nacelle à 10:27 | Écart à 10:27 | Écart à 10:35 | Statut donné par la chaîne |
+|---|---|---|---|---|---|
+| SMV2 | 53,4° | 52,1° | 1,3° | 1,3° | accepté |
+| SMV3 | 49,8° | 48,3° | 1,5° | 1,5° | accepté |
+| SMV4 | 43,5° | 42,6° | 0,9° | 0,9° | accepté |
+| SMV5 | 49,7° | 46,4° | 3,3° | 3,3° | à vérifier |
+| SMV7 | 50,9° | 52,6° | 1,7° | 14,7° | accepté |
+| SMV6 | aucune lecture | 52,7° | | | manquée à tort, champ sombre |
+| SMV1 | 183,5° | 49,1° | 134,4° | 143,3° | **faux** ; était accepté, désormais à vérifier |
+
+- **Quand la lecture est bonne, elle l'est à 1-3° près**, sur une image à 1,5 m, soit la limite basse de ce que la chaîne accepte.
+- **SMV1 est une erreur franche.** Elle contredisait un parc unanime et n'était que signalée. Depuis, une lecture peu nette (confiance < 0,9) à plus de 45° d'un parc unanime part en vérification. Cette règle a été écrite après avoir vu l'erreur ; elle ne change rien aux 110 lectures acceptées des jeux annotés.
+- **C'est une seule scène, un seul vent, sept machines.** Ce n'est pas une statistique de précision.
+
+La date n'est pas fournie avec l'image. Elle a été établie sans les nacelles, par trois indices : l'ombre des mâts (22 avril - 1er mai 2020), le ciel clair (ERA5) et l'orbite du satellite (`scripts/22_date_spot_scene.py`). L'orbite désigne le **25 avril 2020** à 8 km près, contre 60 km pour le jour suivant ; elle a été calibrée sur huit scènes datées. Les écarts par jour candidat avaient été affichés avant ce calcul d'orbite : la méthode est indépendante, mais le contrôle n'est pas totalement aveugle.
+
+L'heure a d'abord été estimée à 10:35 UTC par l'ombre. SMV7 ayant pivoté de 16° vers 10:29, l'heure a été revérifiée : sur des scènes d'heure connue, l'ombre se trompe de -1,5 à +5 min, et l'orbite donne 10:27 (10:25-10:30). Cette révision vient après la lecture des mesures ; les deux colonnes sont donc données. Seul l'écart de SMV7 en dépend vraiment.
+
+### La Haute Borne, France : 4 Senvion MM82, 12 lectures, non concluant
+
+SPOT 6 (2014 et 2015) et photos aériennes IGN (2014), SCADA Engie 2014-2015 [12]. Médiane des écarts : 16° après correction du nord, 42° en brut, **0 inversion sur 12**. Ce parc ne permet pas de juger une précision de quelques degrés :
+
+- le zéro des nacelles est faux de 15 à 40° selon les machines (confirmé par les sillages) et dérive dans le temps ;
+- l'heure du fichier est mal étiquetée : elle est en UTC malgré un suffixe +01:00/+02:00 (décalage d'une heure en hiver, deux en été, contre ERA5) ;
+- le vent était faible et les nacelles tournaient de 25 à 60° en 40 minutes.
+
+À retenir pour un client : **avant de comparer, vérifier le nord des nacelles et l'horloge des SCADA.** Un écart image/capteur constant sur une machine désigne d'abord un capteur mal calé.
+
 ## Contrôles sans annotation
 
 **Vent.** Direction dominante du parc contre ERA5 à 100 m, à l'heure exacte de la prise :
@@ -121,7 +157,8 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 ## Limites
 
-- **Pas de vérité terrain par capteur.** Les azimuts sont annotés par Claude (répétabilité 1,8° en médiane). Une partie des 3,5° vient donc de l'annotation. Seules des données SCADA donneront la précision absolue.
+- **Peu de vérité terrain par capteur** : 7 machines sur une scène exploitable. Les 118 autres azimuts sont annotés par Claude (répétabilité 1,8° en médiane), et une partie des 3,5° vient donc de l'annotation.
+- **À 1,5 m, des erreurs franches passent encore** : une sur sept dans la scène SMARTEOLE. Préférer 0,8 m ou mieux.
 - **118 images satellite, 7 zones, un seul fournisseur** (Maxar). Pléiades et les autres capteurs restent à vérifier.
 - **Neige avec machine blanche** : le cas le plus difficile, le plus souvent rejeté.
 - **Positions supposées connues**, à une dizaine de mètres près. La détection à l'aveugle n'est pas traitée.
@@ -129,7 +166,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 ## Suite proposée
 
-1. **Valider sur un parc avec SCADA** : quelques prises d'archive et l'azimut nacelle à la même minute.
+1. **Étendre la validation SCADA** : 5 à 10 prises datées à 0,5 m sur un parc dont le nord des nacelles est calé, par vent établi (plus de 6 m/s).
 2. **Obtenir une licence d'usage commercial** pour toute image d'évaluation : Maxar Open Data est en CC-BY-NC.
 3. **Annoter 100 à 200 images du capteur retenu** et poursuivre l'apprentissage avec `models/*.pt`. Sur l'aérien, 91 images avaient divisé par deux les inversions.
 4. Si la précision plafonne ensuite, affiner DINOv3 satellite ou I-JEPA sur GPU.
@@ -152,3 +189,5 @@ Consultées par leurs résumés ou extraits de recherche, pas en texte intégral
 8. [Satellite Pretraining Is Not One Thing](https://arxiv.org/html/2611.13849v1), qui conclut que le pré-entraînement satellite n'est pas un gage de qualité
 9. [WindEurope Technology Workshop 2025, PO017](https://windeurope.org/tech2025/programme/posters/PO017/)
 10. [WindEurope Annual Event 2025, PO195](https://windeurope.org/annual2025/conference/posters/PO195/)
+11. [SMARTEOLE Wind Farm Control open dataset](https://zenodo.org/records/7342466), Etalab 2.0. Images SPOT et photos aériennes : IGN, [Géoplateforme](https://cartes.gouv.fr/cgu), non redistribuées ici
+12. SCADA de La Haute Borne (Engie), copie incluse dans [OpenOA 3.2](https://zenodo.org/records/18424146)

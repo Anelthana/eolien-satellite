@@ -1,0 +1,8 @@
+turbine,azimut_lu,confiance,presence,convergence,accepte,nacelle,ecart,nacelle_mobile_20min
+SMV1,183.8,0.735,1.0,-0.14,True,40.2,143.6,11.0
+SMV2,53.3,0.843,1.0,-0.14,True,52.1,1.2,0.0
+SMV3,49.8,0.714,0.999,-0.14,True,48.3,1.5,0.0
+SMV4,43.4,0.703,0.999,-0.14,True,42.6,0.8,0.0
+SMV5,49.1,0.6,0.999,-0.14,True,46.4,2.7,0.0
+SMV6,48.9,0.47,0.058,-0.15,False,52.7,-3.8,0.0
+SMV7,51.0,0.925,0.275,-0.15,False,36.2,14.8,16.5

@@ -1,0 +1,37 @@
+{
+ "toutes": {
+  "n": 7,
+  "mediane": 1.6,
+  "moyenne": 20.9,
+  "max": 134.7,
+  "sous_10": 6,
+  "biais": 1.2
+ },
+ "acceptées": {
+  "n": 5,
+  "mediane": 1.5,
+  "moyenne": 28.2,
+  "max": 134.7,
+  "sous_10": 4,
+  "biais": 1.5
+ },
+ "sans SMV1": {
+  "n": 6,
+  "mediane": 1.6,
+  "moyenne": 1.9,
+  "max": 3.8,
+  "sous_10": 6,
+  "biais": 1.0
+ },
+ "sensibilite_heure": {
+  "-20 min": 1.6,
+  "-10 min": 1.6,
+  "-5 min": 1.6,
+  "+0 min": 1.6,
+  "+5 min": 2.1,
+  "+10 min": 2.1,
+  "+20 min": 2.1,
+  "-120 min": 5.4,
+  "+120 min": 13.7
+ }
+}

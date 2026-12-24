@@ -15,10 +15,11 @@ Images Maxar à 0,3-0,7 m, six pays. **Aucune image satellite n'a servi à l'app
 
 Contrôles indépendants de toute annotation :
 
+- **Capteurs des machines (SCADA)** : sur une image SPOT 7 à 1,5 m du parc SMARTEOLE, 5 lectures sur 6 tombent à moins de 4° de la nacelle mesurée (heure de prise estimée à quelques minutes près) et **une est fausse d'environ 135°** ; la chaîne la renvoie maintenant en vérification. Une septième machine est manquée.
 - **Vent ERA5 à l'heure de la prise** : la direction estimée du parc tombe à 2° du vent par 6,8 m/s, et à 9° par 6,0 m/s.
 - **Répétabilité** : la même éolienne vue à 25 s d'intervalle sous deux angles donne 2,4° d'écart médian (13 paires acceptées sur 14).
 
-Les azimuts de référence ont été annotés à l'aveugle par Claude, pas par un expert ni par des capteurs. **Une validation sur données SCADA reste nécessaire avant tout usage contractuel.**
+Les azimuts de référence du tableau ont été annotés à l'aveugle par Claude, pas par un expert. **La validation sur capteurs ne porte que sur une scène de sept machines : il faut l'étendre avant tout usage contractuel.** Détails et échecs dans [docs/etude.md](docs/etude.md).
 
 ## Utiliser
 
