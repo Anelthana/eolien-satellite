@@ -6,9 +6,14 @@ Avis 2 : son ombre, lue par la paire « ombre ». La date de prise de vue étant
 Avis 3 : l'orientation commune des autres machines du parc dans la même image.
 
 Niveaux :  ombre  = machine et ombre d'accord (< 20°)
-           parc   = le parc désigne un sens net et la lecture est sur cet axe ; le SENS vient du parc (corrige les inversions)
-           absent = aucune machine du parc visible cette année-là, ni directement ni par son ombre (négatif)
+           parc   = machine nette et parc d'accord (< 20°), ombre illisible
+           corrige = la machine est mal lue, mais son ombre ET le parc concordent : l'angle vient d'eux
+           manque = machine non détectée, mais ombre nette au bon endroit et d'accord avec le parc ; moyeu déduit de la scène
+           hub    = machine sûrement présente (azimut inconnu) : sert au localisateur seul
+           absent = parc pas encore construit cette année-là (négatif)
            rejet  = tout le reste
+
+Deux temps : ``lire`` (long, écrit les lectures brutes) puis ``etiqueter`` (immédiat, toutes sources ensemble).
 """
 import argparse
 import multiprocessing as mp
@@ -32,9 +37,9 @@ def cmean(a, w=None):
 
 def read(args):
     """Lectures brutes d'un groupe de scènes entières."""
-    d, chips, threads = args
-    from eolien.engine import Engine
-    e, out = Engine(threads=threads), []
+    d, chips, threads, models = args
+    from eolien.engine import MODELS, Engine
+    e, out = Engine(models or MODELS, threads=threads), []
     for _, g in d.groupby(["parc", "source", "annee"], sort=False):
         g = g.reset_index(drop=True)
         im = [cv2.imread(str(Path(chips) / f)) for f in g.file]
@@ -69,56 +74,88 @@ def read(args):
             from eolien.engine import decode_yaw
             i = np.flatnonzero(ok)
             sy[i], sc[i] = decode_yaw(e.read_yaw([im[a] for a in i], gsd, hub_s[i], "shadow_"))
-        g = g.assign(yaw=p["yaw"], conf=p["conf"], pres=p["presence"], hub_x=p["hub"][:, 0], hub_y=p["hub"][:, 1], om_yaw=sy, om_conf=sc, om_pres=pres,
+        g = g.assign(yaw=p["yaw"], conf=p["conf"], pres=p["presence"], hub_x=p["hub"][:, 0], hub_y=p["hub"][:, 1], om_yaw=sy, om_conf=sc, om_pres=pres, om_x=hub_s[:, 0], om_y=hub_s[:, 1],
                      om_dx=s[0], om_dy=s[1], om_n=sup)
         out.append(g)
     return pd.concat(out)
 
 
 def label(d):
-    """Règles d'étiquetage, scène par scène."""
+    """Règles d'étiquetage, scène par scène, puis d'une année à l'autre pour les absences."""
     out = []
     for _, g in d.groupby(["parc", "source", "annee"], sort=False):
         g = g.reset_index(drop=True)
-        vis, y, lab, niv = (g.pres > 0.5).values, g.yaw.values, np.full(len(g), np.nan), np.array(["rejet"] * len(g), object)
-        agree = vis & (g.om_conf > 0.5).values & (g.conf > 0.35).values & (np.abs(dang(g.om_yaw, y)) < 20)
-        for i in range(len(g)):
-            if not vis[i]:
-                continue
+        n, y, oy, pres, conf, oc = len(g), g.yaw.values, g.om_yaw.values, g.pres.values, g.conf.values, g.om_conf.values
+        lab, niv = np.full(n, np.nan), np.array(["rejet"] * n, object)
+        agree = (pres > 0.5) & (oc > 0.5) & (conf > 0.35) & (np.abs(dang(oy, y)) < 20)
+        for i in range(n):
             if agree[i]:
-                lab[i], niv[i] = cmean([y[i], g.om_yaw[i]], [2, 1])[0], "ombre"
+                lab[i], niv[i] = cmean([y[i], oy[i]], [2, 1])[0], "ombre"
                 continue
-            # sens du parc : les autres machines, celles que l'ombre confirme comptant double
-            o = vis & (np.arange(len(g)) != i) & (g.conf > 0.5).values
+            o = agree & (np.arange(n) != i)  # seules votent les machines que leur ombre confirme
+            if pres[i] > 0.95 and conf[i] > 0.7 and oc[i] < 0.3 and o.any():
+                niv[i] = "hub"
+            if 0.5 <= pres[i] < 0.8:
+                continue
             if o.sum() < 3:
                 continue
-            m, r = cmean(y[o], g.conf[o] * np.where(agree[o], 2, 1))
+            m, r = cmean(np.where(o, y, 0)[o])
             if r < 0.93 or np.mean(np.abs(dang(y[o], m)) < 25) < 0.85:
                 continue
-            e = abs(float(dang(y[i], m)))
-            if g.conf[i] > 0.25 and (e < 20 or e > 160):
-                lab[i], niv[i] = (y[i] if e < 20 else (y[i] + 180) % 360), "parc"
-        if len(g) and (g.pres < 0.2).all() and (g.om_pres < 0.3).all():
-            niv[:] = "absent"
-        out.append(g.assign(label=lab, niveau=niv))
-    return pd.concat(out, ignore_index=True)
+            if pres[i] < 0.5:
+                if oc[i] > 0.7 and abs(dang(oy[i], m)) < 25:
+                    lab[i], niv[i] = cmean([oy[i], m], [2, 1])[0], "manque"
+                continue
+            shade = oc[i] > 0.4 and abs(dang(oy[i], m)) < 25
+            if conf[i] > 0.5 and abs(dang(y[i], m)) < 20:
+                lab[i], niv[i] = y[i], "parc"
+            elif shade:
+                lab[i], niv[i] = cmean([oy[i], m], [2, 1])[0], "corrige"
+        # moyeu au mauvais endroit : le décalage pied -> moyeu est commun à toute la scène (même angle de visée)
+        if agree.sum() >= 3:
+            h = g[["hub_x", "hub_y"]].values * g.gsd.values[:, None]
+            mid = np.median(h[agree], axis=0)
+            niv[(np.hypot(*(h - mid).T) > 18) & ~np.isin(niv, ["ombre", "manque"])] = "rejet"
+            g.loc[niv == "manque", ["hub_x", "hub_y"]] = mid / g.gsd[0]
+            lab[niv == "rejet"] = np.nan
+        out.append(g.assign(label=lab, niveau=niv, n=n))
+    d = pd.concat(out, ignore_index=True)
+    # absences : aucune machine reconnue dans la scène, et le parc bien reconnu par la même source une année suivante
+    sc = d.groupby(["parc", "source", "annee"]).agg(med=("pres", "median"), top=("pres", "max"), sur=("niveau", lambda v: v.isin(["ombre", "parc", "corrige", "manque"]).mean()))
+    absent = set()
+    for (p, s), g in sc.groupby(level=[0, 1]):
+        g = g.droplevel([0, 1])
+        seen = g.index[(g.med > 0.8) & (g.sur > 0.4)]
+        if len(seen):
+            absent |= {(p, s, a) for a in g.index[(g.med < 0.1) & (g.top < 0.5) & (g.sur == 0)] if a < seen.min()}
+    k = [(p, s, a) in absent for p, s, a in zip(d.parc, d.source, d.annee, strict=True)]
+    d.loc[k, "niveau"] = "absent"
+    return d
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--chips", required=True)
+    ap.add_argument("etape", choices=["lire", "etiqueter"])
+    ap.add_argument("--chips", help="lire : dossier des vignettes")
     ap.add_argument("--splits", nargs="+", default=["train", "val"])
-    ap.add_argument("--limit", type=int, default=0, help="nombre maximal de scènes")
+    ap.add_argument("--par-scene", type=int, default=12, help="lire : nombre maximal de machines par scène")
+    ap.add_argument("--models", help="lire : dossier des réseaux (défaut : ceux du paquet)")
     ap.add_argument("--jobs", type=int, default=4)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--brut", nargs="+", help="etiqueter : fichiers produits par lire")
+    ap.add_argument("--out", required=True, help="lire : CSV brut ; etiqueter : préfixe, un CSV par source")
     a = ap.parse_args()
-    d = pd.read_csv(f"{a.chips}/chips.csv")
-    d = d[d.split.isin(a.splits)]
-    d["s"] = d.groupby(["parc", "source", "annee"]).ngroup()
-    ids = np.random.default_rng(0).permutation(d.s.unique())[:a.limit or None]
-    parts = [(d[d.s.isin(q)].drop(columns="s"), a.chips, 1) for q in np.array_split(ids, max(a.jobs * 4, 1)) if len(q)]
-    with mp.get_context("spawn").Pool(a.jobs) as p:
-        r = pd.concat(p.imap_unordered(read, parts), ignore_index=True)
-    r = label(r)
-    r.to_csv(a.out, index=False, float_format="%.4f")
-    print(len(r), "vignettes ;", r.niveau.value_counts().to_dict(), "; sens inversé corrigé par le parc :", int(((r.niveau == "parc") & (np.abs(dang(r.label, r.yaw)) > 90)).sum()))
+    if a.etape == "lire":
+        d = pd.read_csv(f"{a.chips}/chips.csv")
+        d = d[d.split.isin(a.splits)].sample(frac=1, random_state=0).groupby(["parc", "source", "annee"]).head(a.par_scene)
+        d["s"] = d.groupby(["parc", "source", "annee"]).ngroup()
+        ids = np.random.default_rng(0).permutation(d.s.unique())
+        parts = [(d[d.s.isin(q)].drop(columns="s"), a.chips, 1, a.models) for q in np.array_split(ids, a.jobs * 8) if len(q)]
+        with mp.get_context("spawn").Pool(a.jobs) as p:
+            r = pd.concat(p.imap_unordered(read, parts), ignore_index=True)
+        r.to_csv(a.out, index=False, float_format="%.4f")
+        print(len(r), "vignettes lues")
+    else:
+        d = label(pd.concat([pd.read_csv(f) for f in a.brut], ignore_index=True))
+        for s, g in d.groupby("source"):
+            g.to_csv(f"{a.out}_{s}.csv", index=False, float_format="%.4f")
+            print(s, pd.crosstab(g.niveau, g.split).to_string(), sep="\n")

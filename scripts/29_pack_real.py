@@ -31,7 +31,7 @@ for csv, chips in zip(a.labels, a.chips, strict=True):
     pos = d.niveau != "absent"
     d["x"], d["y"] = (d.hub_x - o).where(pos), (d.hub_y - o).where(pos)
     d["w"] = 1 / np.sqrt(d.groupby(["parc", "annee"]).file.transform("size"))
-    hard = d.label.notna() & (((d.label - d.yaw + 180) % 360 - 180).abs() > 30) | (pos & (d.pres < 0.5))
+    hard = d.niveau.isin(["corrige", "manque"])
     d.loc[hard, "w"] *= a.hard
     d[["file", "parc", "annee", "gsd", "niveau", "label", "x", "y", "w"]].to_csv(f"{a.out}_{d.source[0]}.csv", index=False, float_format="%.4f")
     print(d.source[0], len(d), d.niveau.value_counts().to_dict(), "cas difficiles", int(hard.sum()))
