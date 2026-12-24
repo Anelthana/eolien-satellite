@@ -65,3 +65,18 @@ machines des parcs de réglage, montait à 18,6 % et 21,9 % (et il inversait plu
 
 Le critère 4 s'applique donc aussi, source par source, à des lieux vides tirés de la même façon dans les mailles de test,
 ouverts en même temps que le reste.
+
+## Candidat figé avant ouverture du test
+
+Deux tours d'étiquetage et d'apprentissage. Le second tour est retenu, sur les parcs de réglage et les images Maxar « dev »
+seulement ; trois moyennes de poids entre versions n'ont rien apporté. Empreintes SHA-256 (16 premiers caractères) :
+`hub.onnx` 5f38101cadb08354, `yaw.onnx` da647980dd6e538e. Les deux réseaux d'ombre restent ceux de la 1.1.0.
+
+| réglage | 1.1.0 | candidat |
+|---|---|---|
+| vues et lues à moins de 30° de leur ombre, 0,5 m (247) | 96,8 % | 99,2 % |
+| idem, 1,5 m (380) | 74,5 % | 92,4 % |
+| machine vue à tort, lieux vides, 0,5 m (246) | 14,2 % | 0,0 % |
+| idem, 1,5 m (204) | 5,4 % | 1,0 % |
+| Maxar « dev », moins de 30° (19) | 94,7 % | 100 % |
+| Maxar « dev » dégradé à 1,5 m, moins de 30° (19) | 89,5 % | 84,2 % |
