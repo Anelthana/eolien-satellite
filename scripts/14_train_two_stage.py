@@ -1,6 +1,7 @@
 """Entraîne l'un des deux étages : ``--task hub`` (localisateur) ou ``--task yaw`` (lecture fine).
 
-Phase 1 sur simulation ; phase 2 (``--real-steps``) avec un quart de vignettes réelles par lot.
+Phase 1 sur simulation ; phase 2 (``--real-steps``) avec une part ``--real-frac`` de vignettes réelles par lot :
+aériennes annotées (``--labels``, ``--chips``) ou satellite étiquetées automatiquement (``--pack``, voir 29_pack_real.py).
 """
 import argparse
 import json
@@ -21,6 +22,8 @@ ap.add_argument("--train", required=True)
 ap.add_argument("--test", required=True)
 ap.add_argument("--labels")
 ap.add_argument("--chips")
+ap.add_argument("--pack", nargs="+", help="préfixes complets des tableaux de 29_pack_real.py, tirés à parts égales")
+ap.add_argument("--real-frac", type=float, default=0.25)
 ap.add_argument("--n", type=int, default=0)
 ap.add_argument("--epochs", type=int, default=8)
 ap.add_argument("--real-steps", type=int, default=0)
@@ -45,8 +48,15 @@ pool = np.arange(a.n or len(Y))
 if not HUB:
     pool, k = pool[~np.isnan(Y[pool, 0])], ~np.isnan(Yt[:, 0])
     Xt, Yt = Xt[k][:, 24:152, 24:152], Yt[k]
-R = None
-if a.real_steps:
+R = K = None
+if a.pack:
+    K = []
+    for q in a.pack:
+        k = pd.read_csv(q + ".csv")
+        j = np.flatnonzero(k.label.notna() | HUB)
+        w = k.w.values[j] * (np.where(k.niveau.values[j] == "absent", 0.5, 1) if HUB else 1)
+        K.append((np.load(q + ".npy", mmap_mode="r"), k, j, w / w.sum()))
+elif a.real_steps:
     d = pd.read_csv(a.labels)
     d = d[(d.status == "ok") | (HUB & (d.status != "ambiguous"))].reset_index(drop=True)
     R = [cv2.imread(f"{a.chips}/{f}") for f in d.file]
@@ -85,6 +95,27 @@ def real(n):
         im = cv2.GaussianBlur(R[j], (0, 0), 0.4 / s)
         x[i] = cv2.warpAffine(im, M, (S, S), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         yaw[i], xy[i] = ((d.yaw[j] + r) % 360, M[:, :2] @ h + M[:, 2]) if ok else (np.nan, np.nan)
+    return x, yaw, xy
+
+
+def packed(n):
+    """Vignettes satellite réelles : rotation, échelle et centrage tirés au hasard."""
+    x, yaw, xy = np.empty((n, S, S, 3), np.uint8), np.empty(n, np.float32), np.empty((n, 2), np.float32)
+    for i in range(n):
+        A, k, idx, w = K[rng.integers(len(K))]
+        j = rng.choice(idx, p=w)
+        g, seen = k.gsd[j], k.niveau[j] != "absent"
+        r, s, mid = rng.uniform(0, 360), g / GSD * rng.uniform(0.85, 1.18), (A.shape[1] - 1) / 2
+        h = np.array([k.x[j], k.y[j]]) if seen else np.array([mid, mid])
+        c = np.array([mid, mid]) if HUB else h
+        M = cv2.getRotationMatrix2D(tuple(c), -r, s)
+        M[:, 2] += S / 2 - 0.5 - c + rng.normal(0, 1.6 / GSD * (2.5 if HUB or rng.random() < 0.3 else 1), 2)
+        im = np.asarray(A[j])
+        if s < 0.9:
+            im = cv2.GaussianBlur(im, (0, 0), 0.4 / s)
+        x[i] = cv2.warpAffine(im, M, (S, S), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        # pour le localisateur, seule compte la position : l'azimut peut être inconnu
+        yaw[i], xy[i] = ((np.nan_to_num(k.label[j]) + r) % 360, M[:, :2] @ h + M[:, 2]) if seen else (np.nan, np.nan)
     return x, yaw, xy
 
 
@@ -133,10 +164,10 @@ sch = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=steps, pct_star
 m.train()
 t0, tot = time.time(), 0.0
 for it in range(steps):
-    nr = a.bs // 4 if R else 0
+    nr = round(a.bs * a.real_frac) if R or K else 0
     x, yaw, xy = synth(a.bs - nr)
     if nr:
-        x, yaw, xy = (np.concatenate(q) for q in zip((x, yaw, xy), real(nr)))
+        x, yaw, xy = (np.concatenate(q) for q in zip((x, yaw, xy), (packed if K else real)(nr)))
     x, yaw, xy = sym(x, yaw, xy, int(rng.integers(8)), S)
     with torch.autocast("cpu", torch.bfloat16):
         z = m(tensor(x, True))
