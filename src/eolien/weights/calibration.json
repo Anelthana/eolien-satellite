@@ -1,15 +1,15 @@
 {
  "conf_edges": [
-  0.8901,
-  0.9661
+  0.9558,
+  0.9704
  ],
  "half_width_90": [
-  17.9,
-  7.8,
-  6.4
+  11.4,
+  7.1,
+  5.4
  ],
- "n": 118,
- "source": "toutes les vignettes satellite annotées ; erreur d'axe (modulo 180)",
+ "n": 432,
+ "source": "432 images satellite annotées (real_labels_satellite 73, real_labels_oblique 45, ign_test1 116, ign_test2 198) ; erreur d'axe (modulo 180)",
  "monitor": {
   "sans_eolienne": [
    0,
@@ -28,5 +28,5 @@
    0.1
   ]
  },
- "coverage_leave_one_acquisition_out": 0.915
+ "coverage_leave_one_acquisition_out": 0.907
 }

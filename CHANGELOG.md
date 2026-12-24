@@ -1,9 +1,17 @@
 # Journal des versions
 
-## Non livré
+## 1.2.0
 
-- Successeur appris sur images satellite réelles (IGN – ORTHO-SAT Pléiades et SPOT), archivé dans `models/candidat/`. Premier test : 3 critères sur 4 tenus, donc non livré. Second test, 1 004 images à 1,5 m : 1 erreur sur 499 lectures jugées contre 5 sur 311 pour la 1.1.0, et 59 % de lectures acceptées contre 34 %.
-- Défaut mesuré sur la 1.1.0 : une machine vue à tort sur 14 % des emplacements vides à 0,5 m, 6 % à 1,5 m.
+### Modifié
+- **Nouveaux réseaux de lecture**, appris aussi sur 7 300 machines réelles vues par satellite (IGN – ORTHO-SAT Pléiades et SPOT, Licence Ouverte) et 3 800 lieux sans éolienne. À 1,5 m : 59 % de lectures acceptées au lieu de 34 %, 1 erreur franche sur 499 lectures jugées au lieu de 5 sur 311.
+- **Beaucoup moins de machines vues à tort** sur un emplacement vide : 2 % au lieu de 14 % à 0,5 m, 1 % au lieu de 6 % à 1,5 m.
+- Marges d'erreur recalculées sur 432 images annotées, dont Pléiades et SPOT.
+- Rien ne change dans les commandes, les champs de sortie ni les seuils.
+
+### À savoir avant de mettre à jour
+- Les confiances sont plus élevées qu'en 1.1.0 : ne comparez pas les deux versions sur ce champ.
+- Vues très obliques : une erreur de 65° acceptée sur 99 images Maxar. Sans angle de visée, 14 % d'inversions parmi les lectures acceptées, contre 8 %.
+- Version adoptée par décision du responsable du projet, après l'échec d'un critère fixé d'avance et la réussite d'un second test : `docs/protocole_images_reelles.md`.
 
 ## 1.1.0
 

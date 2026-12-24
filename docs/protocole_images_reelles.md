@@ -100,7 +100,7 @@ lisait mal aussi (74° d'écart) mais renvoyait en vérification. Ni l'annotatio
 À savoir aussi : l'inversion Maxar du candidat est sur une vue oblique, où la 1.1.0 n'en a aucune (1 sur 45 contre 0). Et si l'on
 oublie de fournir l'angle de visée d'une vue oblique, le candidat accepte plus d'erreurs que la 1.1.0.
 
-Les réseaux du candidat sont archivés dans `models/candidat/`, sans être utilisés par le paquet.
+Les réseaux du candidat ont alors été archivés à part, sans être utilisés par le paquet (voir la décision, à la fin).
 
 ## Second test, publié avant toute lecture de ses images
 
@@ -172,3 +172,10 @@ La règle publiée avant le premier test tient : **la 1.1.0 reste la version liv
 pas autrement. Pour le candidat : beaucoup plus de lectures acceptées à 1,5 m, moins d'erreurs, bien moins de machines vues à tort.
 Contre lui : le critère 2 du premier test, et plus d'erreurs acceptées si l'angle de visée d'une vue très oblique n'est pas fourni
 (14 % d'inversions contre 8 %).
+
+**Décision du responsable du projet, le 24 décembre 2026 : le candidat remplace la 1.1.0**, au vu de ces résultats. Il est livré
+sans aucun réapprentissage, avec les empreintes ci-dessus et les mêmes seuils, sous le numéro 1.2.0. Seules les marges d'erreur ont
+été recalculées (`scripts/20_fit_intervals.py`, 432 images). La 1.1.0 reste disponible dans l'historique (commit `0cefcaf`).
+
+Relevé pendant la mise en place : sur les 99 images Maxar, la 1.2.0 accepte une erreur de 65° (vue très oblique, confiance de 0,62) ;
+la 1.1.0 n'en acceptait aucune à cette résolution (`results/v1_2_ombre.json`, `results/ombre_test.json`).

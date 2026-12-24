@@ -30,7 +30,7 @@ for g in (0.31, 0.5, 0.8, 1.0, 1.5, 2.0, 3.0):
     res["resolution"].append(dict(gsd=g, med=s["med"], acc10=s["acc10"], flip=s["flip"], part=float(k.mean()), med_ok=q["med"], acc10_ok=q["acc10"], flip_ok=q["flip"]))
 print(pd.DataFrame(res["resolution"]).round(3).to_string(index=False))
 b = pd.concat(map(pd.read_csv, a.air))
-b = b[~b.status.isin(["ok", "ambiguous"])]
+b = b[~b.status.isin(["ok", "ambiguous", "ambigu"])]
 r = e.predict([cv2.imread(f"{a.air_chips}/{f}") for f in b.file], 0.25)
 bad = r["presence"] >= 0.5
 res["sans_eolienne_aerien"] = dict(n=len(b), fausses=int(bad.sum()), fausses_acceptees=int((bad & (r["conf"] >= 0.6)).sum()))
