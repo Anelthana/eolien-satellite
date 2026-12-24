@@ -1,0 +1,13 @@
+{
+ "conf_edges": [
+  0.8559,
+  0.9675
+ ],
+ "half_width_90": [
+  158.4,
+  9.6,
+  5.1
+ ],
+ "n": 60,
+ "source": "satellite dev + a\u00e9rien test"
+}

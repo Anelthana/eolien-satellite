@@ -10,7 +10,7 @@ import numpy as np
 
 from .data import center_crop
 
-MODELS = Path(__file__).resolve().parents[2] / "models"
+MODELS = Path(__file__).resolve().parent / "weights"
 NB = 72
 
 
@@ -34,18 +34,23 @@ def decode_yaw(P, half=3):
     return np.degrees(np.arctan2((w * np.sin(c)).sum(1), (w * np.cos(c)).sum(1))) % 360, w.sum(1)
 
 
-def decode_hub(z, prior=None, stride=4):
-    """(x, y) du moyeu en pixels de la vue large, et probabilité de présence."""
-    p = softmax(z)
-    q = p[:, 1:] if prior is None else p[:, 1:] * prior
-    n = int(round(np.sqrt(q.shape[1])))
-    out = np.empty((len(q), 2))
-    for b, h in enumerate(q.reshape(-1, n, n)):
-        j, i = np.unravel_index(h.argmax(), h.shape)
-        jj, ii = np.arange(max(j - 2, 0), min(j + 3, n)), np.arange(max(i - 2, 0), min(i + 3, n))
-        w = h[np.ix_(jj, ii)]
-        out[b] = (w.sum(0) * ii).sum() / w.sum(), (w.sum(1) * jj).sum() / w.sum()
-    return (out + 0.5) * stride - 0.5, 1 - p[:, 0]
+def peaks(H, top=3, stride=4, radius=2):
+    """``top`` maxima séparés de cartes (n, h, h) : positions (n, top, 2) en pixels d'entrée, et masses."""
+    n, h = H.shape[:2]
+    xy, w = np.full((n, top, 2), (h - 1) / 2), np.zeros((n, top))
+    for b in range(n):
+        m = H[b].copy()
+        for t in range(top):
+            j, i = np.unravel_index(m.argmax(), m.shape)
+            s = np.s_[max(j - radius, 0):j + radius + 1, max(i - radius, 0):i + radius + 1]
+            q = m[s]
+            w[b, t] = q.sum()
+            if w[b, t] <= 0:
+                break
+            jj, ii = np.arange(s[0].start, s[0].start + q.shape[0]), np.arange(s[1].start, s[1].start + q.shape[1])
+            xy[b, t] = (q.sum(0) * ii).sum() / w[b, t], (q.sum(1) * jj).sum() / w[b, t]
+            m[s] = 0
+    return (xy + 0.5) * stride - 0.5, w
 
 
 class Engine:
@@ -71,12 +76,19 @@ class Engine:
         x = np.ascontiguousarray(X[..., ::-1]).transpose(0, 3, 1, 2).astype(np.float32)
         return np.concatenate([s.run(None, {"x": x[i:i + self.batch]})[0] for i in range(0, len(x), self.batch)])
 
-    def locate(self, imgs, gsd, centers=None, prior=None):
-        """Position du moyeu en pixels source de chaque vignette, et présence."""
-        C = [(im.shape[1] / 2 - 0.5, im.shape[0] / 2 - 0.5) if centers is None else centers[i] for i, im in enumerate(imgs)]
+    def locate(self, imgs, gsd, centers=None, top=3):
+        """Hypothèses de position du moyeu. Renvoie (positions (n, top, 2) en pixels source, poids (n, top), présence)."""
+        C = np.array([(im.shape[1] / 2 - 0.5, im.shape[0] / 2 - 0.5) if centers is None else centers[i] for i, im in enumerate(imgs)])
         X = np.stack([center_crop(im, gsd, self.WIDE_GSD, self.WIDE, *c) for im, c in zip(imgs, C)])
-        xy, p = decode_hub(self._run("hub", X), prior)
-        return (xy - self.WIDE / 2) * self.WIDE_GSD / gsd + np.array(C), p
+        H, none = 0, 0
+        for k in range(8):
+            t = np.rot90(X, k % 4, axes=(1, 2))
+            q = softmax(self._run("hub", t[:, :, ::-1] if k >= 4 else t))
+            m = q[:, 1:].reshape(len(q), 40, 40)
+            H = H + np.rot90(m[:, :, ::-1] if k >= 4 else m, -(k % 4), axes=(1, 2)) / 8
+            none = none + q[:, 0] / 8
+        xy, w = peaks(H, top)
+        return (xy - self.WIDE / 2) * self.WIDE_GSD / gsd + C[:, None], w, 1 - none
 
     def read_yaw(self, imgs, gsd, hubs):
         """Probabilités (n, 72) de l'azimut, moyennées sur les 8 symétries."""
@@ -87,11 +99,23 @@ class Engine:
             P = P + to_canonical(softmax(self._run("yaw", t[:, :, ::-1] if k >= 4 else t)), k)
         return P / 8
 
-    def predict(self, imgs, gsd, prior=None):
-        hubs, pres = self.locate(imgs, gsd, prior=prior)
-        P = self.read_yaw(imgs, gsd, hubs)
+    def predict(self, imgs, gsd, centers=None, min_weight=0.1):
+        """Azimut de chaque vignette. Si la position du moyeu est ambiguë, plusieurs hypothèses sont
+        lues puis mélangées : des lectures contradictoires font baisser la confiance."""
+        n = len(imgs)
+        xy, w, pres = self.locate(imgs, gsd, centers)
+        w = np.where(w >= min_weight * w[:, :1], w, 0)
+        i, h = np.nonzero(w)
+        Q = self.read_yaw([imgs[a] for a in i], gsd, xy[i, h])
+        s = w[i, h] * decode_yaw(Q)[1] ** 2  # poids = plausibilité du moyeu x netteté de la lecture
+        P, best, hub = np.zeros((n, NB)), np.zeros(n), xy[:, 0].copy()
+        for a, b, q, v in zip(i, h, Q, s):
+            P[a] += v * q
+            if v > best[a]:
+                best[a], hub[a] = v, xy[a, b]
+        P /= P.sum(1, keepdims=True)
         yaw, conf = decode_yaw(P)
-        return dict(yaw=yaw, conf=conf, probs=P, hub=hubs, presence=pres)
+        return dict(yaw=yaw, conf=conf, probs=P, hub=hub, presence=pres)
 
 
 def stretch(img, lo_hi=None):

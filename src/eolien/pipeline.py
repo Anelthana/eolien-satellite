@@ -142,15 +142,15 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
                 lohi = np.percentile(m, [0.5, 99.5], axis=1) if m.size else None
             too_coarse = g > s.max_gsd
             half = int(math.ceil(s.half_m / g))
+            inv = ~v.transform
 
             def flush(buf):
                 if not buf:
                     return
                 idx, ims = [b[0] for b in buf], [b[1] for b in buf]
                 c = [(half - 0.5 + ex / g, half - 0.5 - ey / g)] * len(ims)
-                hubs, pres = engine.locate(ims, g, c)
-                P = engine.read_yaw(ims, g, hubs)
-                for i, h, q, p in zip(idx, hubs, pres, P):
+                q = engine.predict(ims, g, c)
+                for i, h, q, p in zip(idx, q["hub"], q["presence"], q["probs"]):
                     r = rows[i]
                     r["presence"] = float(q)
                     r["hub_east_m"], r["hub_north_m"] = (h[0] - half + 0.5) * g, -(h[1] - half + 0.5) * g
@@ -164,7 +164,7 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
             buf = []
             for i, r in enumerate(rows):
                 x, y = to_grid.transform(r["lon"], r["lat"])
-                col, row = ~v.transform * (x, y)
+                col, row = inv.a * x + inv.b * y + inv.c, inv.d * x + inv.e * y + inv.f
                 if not (0 <= col < v.width and 0 <= row < v.height):
                     r["status"], r["reasons"] = "outside", "hors de la scène"
                     continue

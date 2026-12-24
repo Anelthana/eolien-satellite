@@ -6,7 +6,7 @@ import math
 import numpy as np
 import pytest
 
-from eolien.engine import MODELS, decode_hub, decode_yaw, stretch, to_canonical
+from eolien.engine import MODELS, decode_yaw, peaks, stretch, to_canonical
 from eolien.fusion import CENTERS, NB, Interval, consensus, diff, resolve, von_mises, wind_prior
 from eolien.pipeline import (Settings, expected_shift, grid_to_true, group_sites, process_scene, read_positions, utm_epsg,
                              write)
@@ -86,12 +86,13 @@ def test_regroupement_en_parcs():
     assert group_sites([3.0, 3.01, 3.02, 4.0], [48.0] * 4, 8).tolist() == [0, 0, 0, 1]
 
 
-def test_decodage_du_moyeu():
-    z = np.full((2, 1601), -20.0)
-    z[0, 1 + 12 * 40 + 30] = 9  # ligne 12, colonne 30
-    z[1, 0] = 9
-    xy, p = decode_hub(z)
-    assert xy[0] == pytest.approx([30.5 * 4 - 0.5, 12.5 * 4 - 0.5], abs=0.05) and p[0] > 0.99 and p[1] < 0.01
+def test_hypotheses_de_moyeu():
+    """Deux taches séparées donnent deux hypothèses, la plus lourde d'abord."""
+    H = np.zeros((1, 40, 40))
+    H[0, 12, 30], H[0, 25, 5] = 0.6, 0.3  # (ligne, colonne)
+    xy, w = peaks(H)
+    assert w[0] == pytest.approx([0.6, 0.3, 0.0])
+    assert xy[0, 0] == pytest.approx([30.5 * 4 - 0.5, 12.5 * 4 - 0.5]) and xy[0, 1] == pytest.approx([5.5 * 4 - 0.5, 25.5 * 4 - 0.5])
 
 
 @pytest.mark.parametrize("k", range(8))

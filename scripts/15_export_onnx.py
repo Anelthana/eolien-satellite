@@ -11,7 +11,7 @@ from eolien.model import HubNet, YawNet
 ap = argparse.ArgumentParser()
 ap.add_argument("--hub", required=True)
 ap.add_argument("--yaw", required=True)
-ap.add_argument("--out", default="models")
+ap.add_argument("--out", default="src/eolien/weights")
 a = ap.parse_args()
 for name, net, path, n in (("hub", HubNet(), a.hub, 160), ("yaw", YawNet(), a.yaw, 128)):
     net.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))

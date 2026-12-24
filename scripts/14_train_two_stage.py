@@ -66,8 +66,8 @@ def sym(x, yaw, xy, k, n):
 def synth(n):
     j = np.sort(rng.choice(pool, n, replace=False))
     x, y = np.asarray(X[j]), Y[j]
-    if not HUB:  # erreur de centrage du localisateur : sigma 1,6 m
-        o = np.clip(np.round(rng.normal(24, 4, (n, 2))), 0, 48).astype(int)
+    if not HUB:  # erreur de centrage du localisateur : sigma 1,6 m, et 4,8 m dans 30 % des cas
+        o = np.clip(np.round(24 + rng.normal(0, 4, (n, 2)) * np.where(rng.random((n, 1)) < 0.3, 3, 1)), 0, 48).astype(int)
         x = np.stack([q[v:v + S, u:u + S] for q, (u, v) in zip(x, o)])
     return x, y[:, 0], y[:, 1:]
 
@@ -80,7 +80,7 @@ def real(n):
         h = np.array([d.nose_x[j], d.nose_y[j]]) if ok else np.array([320.0, 320.0])
         c = np.array([320.0, 320.0]) if HUB else h
         M = cv2.getRotationMatrix2D(tuple(c), -r, s)
-        M[:, 2] += S / 2 - 0.5 - c + rng.normal(0, 1.6 / GSD * (2 if HUB else 1), 2)
+        M[:, 2] += S / 2 - 0.5 - c + rng.normal(0, 1.6 / GSD * (2 if HUB or rng.random() < 0.3 else 1), 2)
         im = cv2.GaussianBlur(R[j], (0, 0), 0.4 / s)
         x[i] = cv2.warpAffine(im, M, (S, S), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         yaw[i], xy[i] = ((d.yaw[j] + r) % 360, M[:, :2] @ h + M[:, 2]) if ok else (np.nan, np.nan)

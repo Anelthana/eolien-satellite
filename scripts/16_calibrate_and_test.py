@@ -15,7 +15,7 @@ from eolien.engine import Engine
 from eolien.fusion import Interval, diff, resolve, wind_prior
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--models", default="models")
+ap.add_argument("--models", default="src/eolien/weights")
 ap.add_argument("--sat", default="data/real_labels_satellite.csv")
 ap.add_argument("--sat-chips", required=True)
 ap.add_argument("--air", default="data/real_labels_test.csv")
