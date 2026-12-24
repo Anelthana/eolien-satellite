@@ -15,7 +15,9 @@ jobs:
           cache: pip
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -e ".[train,dev]"
-      - run: pytest -q
+      - run: ruff check src tests
+      - run: mypy
+      - run: pytest -q --cov=eolien.pipeline --cov=eolien.engine --cov=eolien.fusion --cov=eolien.cli --cov=eolien.monitor --cov=eolien.sun --cov-fail-under=90
   production:
     # Vérifie que la chaîne tourne avec les seules dépendances de production (sans PyTorch).
     runs-on: ubuntu-latest
@@ -23,3 +25,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t eolien .
       - run: docker run --rm eolien --version
+      - run: docker run --rm --network none eolien selftest

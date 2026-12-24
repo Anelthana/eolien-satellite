@@ -103,7 +103,7 @@ def _parts(t: Turbine):
         rad = e_up * np.cos(p) + side * np.sin(p)
         tan = -e_up * np.sin(p) + side * np.cos(p)
         sec = []
-        for ri, c, h, tw in zip(r, chord, thick, twist):
+        for ri, c, h, tw in zip(r, chord, thick, twist, strict=True):
             g = np.deg2rad(t.pitch + tw)
             u, v = tan * np.cos(g) + axis * np.sin(g), -tan * np.sin(g) + axis * np.cos(g)
             sec.append(hub + rad * ri + np.outer(np.cos(q), u) * c / 2 + np.outer(np.sin(q), v) * h / 2)

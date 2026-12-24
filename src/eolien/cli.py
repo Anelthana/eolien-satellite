@@ -1,4 +1,4 @@
-"""Ligne de commande : ``eolien run`` (scènes géoréférencées) et ``eolien chip`` (vignettes)."""
+"""Ligne de commande : ``eolien run`` (scènes), ``eolien chip`` (vignettes), ``eolien selftest`` (installation)."""
 from __future__ import annotations
 
 import argparse
@@ -29,7 +29,7 @@ def _job(a):
     try:
         rows, rep = process_scene(scene, read_positions(positions), _engine(models, threads), Settings(**opts))
         write(rows, rep, out)
-        return dict(scene=scene, ok=True, counts=rep.counts, seconds=rep.seconds, out=f"{out}.geojson")
+        return dict(scene=scene, ok=True, counts=rep.counts, seconds=rep.seconds, out=f"{out}.geojson", warnings=rep.warnings)
     except Exception as e:
         logging.getLogger("eolien").exception("échec sur %s", scene)
         return dict(scene=scene, ok=False, error=f"{type(e).__name__}: {e}")
@@ -84,6 +84,13 @@ def chip(a):
     return 1 if bad else 0
 
 
+def check(a):
+    from .selftest import selftest
+    ok, detail = selftest(_engine(a.models, a.threads))
+    print(json.dumps(dict(ok=ok) | detail, ensure_ascii=False))
+    return 0 if ok else 1
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="eolien", description="Azimut des éoliennes par imagerie satellitaire ou aérienne.")
     ap.add_argument("--version", action="version", version=__version__)
@@ -107,7 +114,9 @@ def main(argv=None):
     c.add_argument("images", nargs="+")
     c.add_argument("--gsd", type=float, required=True, help="mètres par pixel")
     c.set_defaults(fn=chip)
-    for p in (r, c):
+    k = sub.add_parser("selftest", help="contrôle l'installation sur une scène simulée")
+    k.set_defaults(fn=check)
+    for p in (r, c, k):
         p.add_argument("--models", help="dossier des modèles ONNX")
         p.add_argument("--threads", type=int, default=0)
     a = ap.parse_args(argv)

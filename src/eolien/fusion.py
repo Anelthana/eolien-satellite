@@ -38,8 +38,8 @@ def consensus(P, sigma=12.0, outlier=0.25, ok=None):
     s = L.sum(0)
     j = int(s.argmax())
     # affinage sous le pas de 5° : parabole sur la log-vraisemblance
-    l, c, r = s[j - 1], s[j], s[(j + 1) % NB]
-    d = 0.5 * (l - r) / min(l - 2 * c + r, -1e-9)
+    lo, c, hi = s[j - 1], s[j], s[(j + 1) % NB]
+    d = 0.5 * (lo - hi) / min(lo - 2 * c + hi, -1e-9)
     mu = (CENTERS[j] + np.clip(d, -0.5, 0.5) * 360 / NB) % 360
     return float(mu), float((mass(P, np.full(len(P), mu), 25.0) > 0.5).mean())
 

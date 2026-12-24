@@ -95,7 +95,7 @@ class HubNet(nn.Module):
 
     def __init__(self, ch=(24, 48, 96, 128, 160), size=160):
         super().__init__()
-        self.enc = nn.ModuleList(nn.Sequential(_cbr(i, o, 2), _cbr(o, o)) for i, o in zip((3,) + ch[:-1], ch))
+        self.enc = nn.ModuleList(nn.Sequential(_cbr(i, o, 2), _cbr(o, o)) for i, o in zip((3,) + ch[:-1], ch, strict=True))
         self.lat = nn.ModuleList(nn.Conv2d(c, 48, 1) for c in ch[1:])
         self.dec = nn.ModuleList(_cbr(48, 48) for _ in range(3))
         self.heat = nn.Conv2d(48, 1, 1)

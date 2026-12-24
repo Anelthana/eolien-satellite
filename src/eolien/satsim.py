@@ -149,3 +149,95 @@ def sample_scene(bg, gsd, rng, base_jitter_m=6.0, margin=0.44):
     else:
         a = cv2.GaussianBlur(a, (0, 0), rng.uniform(0.3, 0.9))
     return finish(a, rng), t, (n / 2 - 0.5 + h[0] / gsd, n / 2 - 0.5 - h[1] / gsd)
+
+
+# --- ombre au sol -------------------------------------------------------------
+
+def ground_projection(sun, slope=(0.0, 0.0)):
+    """Projection d'un point 3D le long des rayons du soleil sur un sol incliné (dz/dest, dz/dnord).
+
+    Renvoie la matrice 2x3 telle que (est, nord) = M @ (x, y, z). Sol plat : M = [I | -cot(el) s]."""
+    a, te = np.deg2rad(sun[0] + 180), np.tan(np.deg2rad(sun[1]))
+    d, g = np.array([np.sin(a), np.cos(a)]), np.asarray(slope, float)
+    den = te + g @ d
+    if den < 0.1:
+        raise ValueError("terrain dans l'ombre : soleil sous la pente")
+    return np.hstack([np.eye(2) - np.outer(d, g) / den, d[:, None] / den])
+
+
+def shadow_mask(t, n, gsd, offset, M):
+    """Ombre portée (n, n), 0-1, avec la pénombre due au diamètre du soleil (0,53°)."""
+    N, g = n * SS, gsd / SS
+    m = np.zeros((N, N), np.uint8)
+    for kind, P in _parts(t):
+        q = P @ M.T + offset
+        p = np.round(np.stack([N / 2 + q[:, 0] / g, N / 2 - q[:, 1] / g], 1) * 16).clip(-1e8, 1e8).astype(np.int32)
+        if kind == "bar":
+            cv2.line(m, tuple(map(int, p[0])), tuple(map(int, p[1])), 255, max(1, round(0.28 / g)), cv2.LINE_AA, 4)
+        else:
+            cv2.fillConvexPoly(m, cv2.convexHull(p), 255, cv2.LINE_AA, 4)
+    m = cv2.resize(m, (n, n), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    el, az = np.deg2rad(t.sun[1]), np.deg2rad(t.sun[0])
+    s = 0.25 * 0.00925 * t.hub_h / np.sin(el) / gsd  # écart-type en travers ; étiré de 1/sin(el) dans l'axe du soleil
+    k = 2 * int(np.ceil(3 * s / np.sin(el))) + 1
+    if k <= 1:
+        return m
+    x, y = np.meshgrid(np.arange(k) - k // 2, k // 2 - np.arange(k))
+    u, v = x * np.sin(az) + y * np.cos(az), x * np.cos(az) - y * np.sin(az)
+    G = np.exp(-0.5 * ((u * np.sin(el) / s) ** 2 + (v / s) ** 2)).astype(np.float32)
+    return cv2.filter2D(m, -1, G / G.sum(), borderType=cv2.BORDER_REPLICATE)
+
+
+def canopy(m, gsd, rng):
+    """Ombre tombée sur un couvert (arbres, blocs) : contours brisés. Renvoie (masque, déplacement type en m)."""
+    n, amp = m.shape[0], float(rng.uniform(0.3, 6))
+    k = max(4, int(n * gsd / rng.uniform(3, 9)))
+    f = [cv2.resize(rng.normal(0, 1, (k, k)).astype(np.float32), (n, n), interpolation=cv2.INTER_CUBIC) * amp / gsd for _ in range(2)]
+    x, y = np.meshgrid(np.arange(n, dtype=np.float32), np.arange(n, dtype=np.float32))
+    return cv2.remap(m, x + f[0], y + f[1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), amp
+
+
+def sample_shadow(bg, gsd, rng, visible=True, margin=0.42):
+    """Vignette centrée près de l'ombre du moyeu. Renvoie (image, Turbine de l'ombre, (x, y) de l'ombre du moyeu, lisible).
+
+    L'éolienne visible reçoit un azimut **indépendant** de celui de son ombre : un réseau entraîné
+    là-dessus ne peut lire que l'ombre, et ses erreurs ne copient pas celles de la lecture directe."""
+    n = bg.shape[0]
+    while True:
+        t = sample_turbine(rng)
+        t = dataclasses.replace(t, sun=(t.sun[0], float(rng.uniform(20, 76))))
+        slope = rng.normal(0, 0.05, 2).clip(-0.2, 0.2) if rng.random() < 0.7 else np.zeros(2)
+        try:
+            M = ground_projection(t.sun, slope)
+        except ValueError:
+            continue
+        a, s = np.deg2rad(t.yaw), t.radius / 45.0
+        L = t.nacelle[0]
+        f = 0.25 * L + 1.6 * s
+        h = M @ np.array([np.sin(a) * f, np.cos(a) * f, t.hub_h])
+        d = M[:, 2] / np.hypot(*M[:, 2])
+        # erreur de centrage : surtout le long de l'ombre (hauteur de moyeu mal connue, pente)
+        o = d * rng.normal(0, 0.12) * np.hypot(*h) + rng.normal(0, 5, 2)
+        if np.abs(o).max() < margin * n * gsd:
+            break
+    base = o - h  # pied du mât dans le repère de la vignette
+    img, white, ok = bg.astype(np.float32), rng.uniform(185, 252), visible
+    if rng.random() < 0.25:
+        img, white = snow(img, rng), rng.uniform(150, 250)
+    if visible:
+        sh = shadow_mask(t, n, gsd, base, M)
+        if rng.random() < 0.22:
+            sh, amp = canopy(sh, gsd, rng)
+            ok = amp < 2.5
+        dark = rng.uniform(0.3, 0.88) * np.array([0.86, 1.0, 1.06], np.float32)
+        img = img * (1 - np.clip(sh[..., None] * dark, 0, 0.97))
+    q = dataclasses.replace(t, yaw=float(rng.uniform(0, 360)), phase=float(rng.uniform(0, 120)))
+    if rng.random() < 0.8:
+        off, az = np.deg2rad(rng.uniform(0, 38)), rng.uniform(0, 2 * np.pi)
+        q = dataclasses.replace(q, view=(float(np.tan(off) * np.sin(az)), float(np.tan(off) * np.cos(az))))
+    lum = {"tower": white * rng.uniform(0.6, 0.98), "bar": white * rng.uniform(0.45, 0.75), "nacelle": white * rng.uniform(0.5, 1.0),
+           "hub": white * rng.uniform(0.75, 1.02), "blade": white * rng.uniform(0.85, 1.03)}
+    _, pre, al = _layers(q, n, gsd, base, lum, (white * rng.uniform(0.9, 1.1), []))
+    img = img * (1 - al[..., None]) + pre[..., None]
+    img = pansharpen(img, img, gsd, rng) if rng.random() < 0.6 else cv2.GaussianBlur(img, (0, 0), rng.uniform(0.3, 0.9))
+    return finish(img, rng), t, (n / 2 - 0.5 + o[0] / gsd, n / 2 - 0.5 - o[1] / gsd), ok

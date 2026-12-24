@@ -6,6 +6,7 @@ rapport d'exécution. Les azimuts sont donnés par rapport au **nord vrai**.
 from __future__ import annotations
 
 import csv
+import io
 import json
 import logging
 import math
@@ -20,6 +21,7 @@ from .engine import Engine, decode_yaw, stretch
 from .fusion import Interval, diff, resolve, wind_prior
 
 log = logging.getLogger("eolien")
+UNSURE = "résultats à vérifier"
 FIELDS = ["id", "lon", "lat", "status", "yaw_deg", "half_width_90_deg", "p_front", "confidence", "presence", "yaw_image_deg",
           "sense_from_context", "site_direction_deg", "site_support", "deviation_deg", "wind_from_deg", "wind_speed_ms",
           "hub_east_m", "hub_north_m", "reasons"]
@@ -46,6 +48,13 @@ class Settings:
     wind_speed: float = 0.0
     use_context: bool = True
 
+    def check(self):
+        """Refuse les réglages impossibles, avant tout calcul."""
+        for name, lo, hi in (("off_nadir", 0, 60), ("view_azimuth", -180, 360), ("hub_height", 10, 250), ("wind_from", 0, 360), ("wind_speed", 0, 80)):
+            v = getattr(self, name)
+            if v is not None and not lo <= v <= hi:
+                raise ValueError(f"{name} = {v} : valeur attendue entre {lo} et {hi}")
+
 
 @dataclass
 class Report:
@@ -55,6 +64,7 @@ class Report:
     settings: dict = field(default_factory=dict)
     counts: dict = field(default_factory=dict)
     gsd_m: float = 0.0
+    warnings: list = field(default_factory=list)
     seconds: float = 0.0
     turbines_per_second: float = 0.0
 
@@ -112,88 +122,176 @@ def group_sites(lon, lat, radius_km):
     return lab
 
 
+def check_positions(positions, min_gap_m=10.0):
+    """Motif de rejet de chaque position (chaîne vide si elle est bonne).
+
+    Un doublon compterait deux fois dans la direction du parc : la machine voterait pour elle-même."""
+    out, seen = [], []
+    for p in positions:
+        lon, lat = p["lon"], p["lat"]
+        if not (math.isfinite(lon) and math.isfinite(lat) and abs(lon) <= 180 and abs(lat) <= 90):
+            out.append("position invalide")
+            continue
+        kx = 111320 * math.cos(math.radians(lat))
+        twin = next((i for i, x, y in seen if abs(lat - y) * 111320 < min_gap_m and math.hypot((lon - x) * kx, (lat - y) * 111320) < min_gap_m), None)
+        out.append("" if twin is None else f"doublon de {twin}")
+        if twin is None:
+            seen.append((p["id"], lon, lat))
+    return out
+
+
+class _Scene:
+    """Scène ouverte et reprojetée en UTM : vignettes 8 bits BGR centrées où l'on veut."""
+
+    def __init__(self, src, s):
+        from pyproj import Transformer
+        from rasterio.enums import Resampling
+        from rasterio.vrt import WarpedVRT
+        if src.crs is None:
+            raise ValueError(f"{src.name} : image sans géoréférencement")
+        crs = f"EPSG:{utm_epsg(*src.lnglat())}"
+        self.to_grid = Transformer.from_crs(4326, crs, always_xy=True)
+        self.v = WarpedVRT(src, crs=crs, resampling=Resampling.cubic)
+        self.g, self.inv = abs(self.v.res[0]), ~self.v.transform
+        bands = [b for b in s.bands if b <= src.count] or [1]
+        self.bands, self.lohi = bands if len(bands) == 3 else bands[:1], None
+        if src.dtypes[0] != "uint8":  # même étirement pour toute la scène
+            k = max(1, int(max(src.width, src.height) / 2000))
+            o = src.read(self.bands, out_shape=(len(self.bands), max(1, src.height // k), max(1, src.width // k))).astype(float)
+            m = o[:, (o > 0).all(0)]
+            self.lohi = np.percentile(m, [0.5, 99.5], axis=1) if m.size else None
+
+    def pixel(self, x, y):
+        return self.inv.a * x + self.inv.b * y + self.inv.c, self.inv.d * x + self.inv.e * y + self.inv.f
+
+    def inside(self, x, y):
+        c, r = self.pixel(x, y)
+        return 0 <= c < self.v.width and 0 <= r < self.v.height
+
+    def chip(self, x, y, half_m):
+        """Vignette de demi-côté ``half_m`` autour de (x, y) ; None s'il n'y a pas de données au centre."""
+        from rasterio.windows import Window
+        half, (c, r) = int(math.ceil(half_m / self.g)), self.pixel(x, y)
+        w = Window(round(c) - half, round(r) - half, 2 * half, 2 * half)
+        full = w.col_off >= 0 and w.row_off >= 0 and w.col_off + w.width <= self.v.width and w.row_off + w.height <= self.v.height
+        im = self.v.read(self.bands, window=w, boundless=False) if full else _padded(self.v, self.bands, w)
+        m = im[:, half - half // 3:half + half // 3, half - half // 3:half + half // 3]
+        if (m.max(0) == 0).mean() > 0.2:
+            return None
+        im = stretch(im.transpose(1, 2, 0), self.lohi)
+        return np.repeat(im, 3, 2) if im.shape[2] == 1 else im[..., ::-1]
+
+    def metres(self, p, n):
+        """Pixel ``p`` d'une vignette de ``n`` pixels -> (est, nord) en mètres depuis son centre."""
+        return float((p[0] - n / 2 + 0.5) * self.g), float(-(p[1] - n / 2 + 0.5) * self.g)
+
+
+def check_view(sc, engine, XY, shift, n_max=12):
+    """L'angle de visée fourni est-il celui de l'image ? Renvoie (décalage à utiliser, avertissement).
+
+    Les fournisseurs donnent tantôt l'azimut du satellite vu du sol, tantôt l'inverse. On mesure sur
+    quelques machines de quel côté le moyeu s'écarte du pied, et l'image tranche."""
+    e = np.array(shift)
+    d = float(np.hypot(*e))
+    if d < 12 or len(XY) < 3:
+        return shift, None
+    pick = [XY[i] for i in np.unique(np.linspace(0, len(XY) - 1, n_max).astype(int))]
+    chips = [c for c in (sc.chip(x, y, 66 + d) for x, y in pick) if c is not None]
+    if len(chips) < 3:
+        return shift, None
+    n, best, off = chips[0].shape[0], np.zeros(len(chips)), np.zeros((len(chips), 2))
+    for c in (np.zeros(2), e, -e):
+        at = [(n / 2 - 0.5 + c[0] / sc.g, n / 2 - 0.5 - c[1] / sc.g)] * len(chips)
+        xy, _, p = engine.locate(chips, sc.g, at, top=1)
+        for i in np.where(p > best)[0]:
+            best[i], off[i] = p[i], sc.metres(xy[i, 0], n)
+    off = off[best >= 0.5]
+    if len(off) < 3:
+        return shift, None
+    side = off @ e / d  # écart mesuré, compté du côté annoncé
+    if (side < -0.35 * d).mean() >= 0.7:
+        return (-shift[0], -shift[1]), "azimut de visée inversé de 180° : les moyeux penchent du côté opposé ; sens de l'image retenu"
+    if (np.hypot(*(off - e).T) > max(12.0, 0.6 * d)).mean() >= 0.7:
+        m = np.median(off, 0)
+        agree = np.median(np.hypot(*(off - m).T)) < 10  # les machines s'accordent : on suit l'image
+        txt = "décalage mesuré retenu" if agree else UNSURE
+        return (tuple(m.tolist()) if agree else shift), f"angle de visée incohérent avec l'image : moyeux décalés de {np.hypot(*m):.0f} m vers {math.degrees(math.atan2(*m)) % 360:.0f}°, attendu {d:.0f} m vers {math.degrees(math.atan2(*e)) % 360:.0f}° ; {txt}"
+    return shift, None
+
+
 def process_scene(scene, positions, engine: Engine | None = None, s: Settings | None = None, chunk=64):
     """Traite une scène. Renvoie (liste de résultats, Report)."""
     import rasterio
-    from pyproj import Transformer
-    from rasterio.enums import Resampling
-    from rasterio.vrt import WarpedVRT
-    from rasterio.windows import Window
 
     t0, s, engine = time.time(), s or Settings(), engine or Engine()
+    s.check()
     interval = Interval(engine.meta["conf_edges"], engine.meta["half_width_90"])
     rep = Report(str(scene), models=engine.version(), settings=asdict(s))
     rows = [dict.fromkeys(FIELDS) | dict(id=p["id"], lon=p["lon"], lat=p["lat"], reasons="") for p in positions]
-    probs, keep = [], []
-    ex, ey = expected_shift(s)
+    for r, bad in zip(rows, check_positions(positions), strict=True):
+        if bad:
+            r.update(status="invalid", reasons=bad)
     if s.off_nadir is None or s.view_azimuth is None:
-        log.warning("%s : angle de visée inconnu ; au-delà de 25° d'obliquité, beaucoup de moyeux seront manqués", scene)
+        rep.warnings.append("angle de visée inconnu : au-delà de 25° d'obliquité, beaucoup de moyeux seront manqués")
+    if s.wind_from is not None and s.wind_speed < 3:
+        rep.warnings.append("vent inférieur à 3 m/s ou vitesse absente : direction du vent ignorée")
     with rasterio.open(scene) as src:
-        if src.crs is None:
-            raise ValueError(f"{scene} : image sans géoréférencement")
-        lon0, lat0 = src.lnglat()
-        crs = f"EPSG:{utm_epsg(lon0, lat0)}"
-        to_grid = Transformer.from_crs(4326, crs, always_xy=True)
-        with WarpedVRT(src, crs=crs, resampling=Resampling.cubic) as v:
-            g = abs(v.res[0])
-            rep.gsd_m = round(g, 3)
-            bands = [b for b in s.bands if b <= src.count] or [1]
-            if len(bands) < 3:
-                bands = bands[:1]
-            lohi = None
-            if src.dtypes[0] != "uint8":  # même étirement pour toute la scène
-                k = max(1, int(max(src.width, src.height) / 2000))
-                o = src.read(bands, out_shape=(len(bands), src.height // k, src.width // k)).astype(float)
-                m = o[:, (o > 0).all(0)]
-                lohi = np.percentile(m, [0.5, 99.5], axis=1) if m.size else None
-            too_coarse = g > s.max_gsd
-            half = int(math.ceil(s.half_m / g))
-            inv = ~v.transform
-
-            def flush(buf):
-                if not buf:
-                    return
-                idx, ims = [b[0] for b in buf], [b[1] for b in buf]
-                q = engine.predict(ims, g)
-                for i, h, q, p in zip(idx, q["hub"], q["presence"], q["probs"]):
-                    r = rows[i]
-                    r["presence"] = float(q)
-                    r["hub_east_m"], r["hub_north_m"] = float(ex + (h[0] - half + 0.5) * g), float(ey - (h[1] - half + 0.5) * g)
-                    if q < s.low_presence:
-                        r["status"], r["reasons"] = "no_turbine", "aucune éolienne visible"
-                    else:
-                        probs.append(p)
-                        keep.append(i)
-                buf.clear()
-
-            buf = []
-            for i, r in enumerate(rows):
-                x, y = to_grid.transform(r["lon"], r["lat"])
-                col, row = inv.a * x + inv.b * y + inv.c, inv.d * x + inv.e * y + inv.f
-                if not (0 <= col < v.width and 0 <= row < v.height):
-                    r["status"], r["reasons"] = "outside", "hors de la scène"
-                    continue
-                w = Window(round(col + ex / g) - half, round(row - ey / g) - half, 2 * half, 2 * half)  # centrée sur le moyeu attendu
-                im = v.read(bands, window=w, boundless=False) if (w.col_off >= 0 and w.row_off >= 0 and w.col_off + w.width <= v.width
-                                                                  and w.row_off + w.height <= v.height) else _padded(v, bands, w)
-                c = im[:, half - half // 3:half + half // 3, half - half // 3:half + half // 3]
-                if (c.max(0) == 0).mean() > 0.2:
-                    r["status"], r["reasons"] = "outside", "pas de données à cet endroit"
-                    continue
-                im = im.transpose(1, 2, 0)
-                im = stretch(im, lohi)
-                buf.append((i, np.repeat(im, 3, 2) if im.shape[2] == 1 else im[..., ::-1]))
-                if len(buf) == chunk:
-                    flush(buf)
-            flush(buf)
-    if keep:
-        _finish(rows, keep, np.array(probs), interval, s, to_grid, too_coarse)
+        sc = _Scene(src, s)
+        rep.gsd_m = round(sc.g, 3)
+        todo = []
+        for i, r in enumerate(rows):
+            if r["status"] == "invalid":
+                continue
+            x, y = sc.to_grid.transform(r["lon"], r["lat"])
+            if sc.inside(x, y):
+                todo.append((i, x, y))
+            else:
+                r["status"], r["reasons"] = "outside", "hors de la scène"
+        if rows and not todo:
+            swapped = any(abs(p["lon"]) <= 90 and sc.inside(*sc.to_grid.transform(p["lat"], p["lon"])) for p in positions)
+            rep.warnings.append("aucune position dans la scène" + (" : longitude et latitude semblent inversées" if swapped else ""))
+        shift, warn = check_view(sc, engine, [q[1:] for q in todo], expected_shift(s))
+        if warn:
+            rep.warnings.append(warn)
+        probs: list[np.ndarray] = []
+        keep: list[int] = []
+        for a in range(0, len(todo), chunk):
+            _read(rows, sc, engine, s, shift, todo[a:a + chunk], probs, keep)
+        if keep:
+            doubt = [w for w, on in (("résolution insuffisante", sc.g > s.max_gsd), ("angle de visée incohérent", UNSURE in (warn or ""))) if on]
+            _finish(rows, keep, np.array(probs), interval, s, sc.to_grid, doubt)
+        sc.v.close()
     for r in rows:
         rep.counts[r["status"]] = rep.counts.get(r["status"], 0) + 1
     rep.seconds = round(time.time() - t0, 3)
     rep.turbines_per_second = round(len(rows) / max(rep.seconds, 1e-9), 1)
+    for w in rep.warnings:
+        log.warning("%s : %s", scene, w)
     log.info("%s : %s en %.1f s", scene, rep.counts, rep.seconds)
     return rows, rep
+
+
+def _read(rows, sc, engine, s, shift, todo, probs, keep):
+    """Lit un paquet de machines : présence, moyeu et probabilités d'azimut."""
+    idx, ims = [], []
+    for i, x, y in todo:
+        im = sc.chip(x + shift[0], y + shift[1], s.half_m)  # centrée sur le moyeu attendu
+        if im is None:
+            rows[i]["status"], rows[i]["reasons"] = "outside", "pas de données à cet endroit"
+        else:
+            idx.append(i)
+            ims.append(im)
+    if not ims:
+        return
+    q = engine.predict(ims, sc.g)
+    for i, h, pres, p in zip(idx, q["hub"], q["presence"], q["probs"], strict=True):
+        r, (de, dn) = rows[i], sc.metres(h, ims[0].shape[0])
+        r["presence"], r["hub_east_m"], r["hub_north_m"] = float(pres), shift[0] + de, shift[1] + dn
+        if pres < s.low_presence:
+            r["status"], r["reasons"] = "no_turbine", "aucune éolienne visible"
+        else:
+            probs.append(p)
+            keep.append(i)
 
 
 def _padded(v, bands, w):
@@ -208,8 +306,8 @@ def _padded(v, bands, w):
     return out
 
 
-def _finish(rows, keep, P, interval, s, to_grid, too_coarse):
-    """Contexte, nord vrai, intervalles et contrôle qualité."""
+def _finish(rows, keep, P, interval, s, to_grid, doubt):
+    """Contexte, nord vrai, intervalles et contrôle qualité. ``doubt`` : motifs qui valent pour toute la scène."""
     yaw, conf = decode_yaw(P)
     north = np.array([grid_to_true(to_grid, rows[i]["lon"], rows[i]["lat"]) for i in keep])
     wind = None
@@ -227,15 +325,13 @@ def _finish(rows, keep, P, interval, s, to_grid, too_coarse):
             known = np.isfinite(site) and sup >= 0.6
             dev = float(diff(true, site)) if known else None
             sense = float(c["p_sense"][a] if s.use_context else c["share"][a])
-            why = []
+            why = list(doubt)
             if conf[k] < s.min_conf:
                 why.append("angle peu lisible")
             if sense < s.min_sense:
                 why.append("avant/arrière incertain")
             if r["presence"] < s.min_presence and conf[k] < s.clear_conf:
                 why.append("présence incertaine")
-            if too_coarse:
-                why.append("résolution insuffisante")
             if contradicts_site(dev, sup, conf[k], s):
                 why.append("contredit le parc")
             r.update(status="review" if why else "ok", yaw_deg=float(true), yaw_image_deg=float(img), confidence=float(conf[k]),
@@ -254,20 +350,28 @@ def contradicts_site(dev, support, conf, s):
     return bool(dev is not None and abs(dev) > s.odd_deviation and support >= s.odd_support and conf < s.clear_conf)
 
 
+def _replace(path, text):
+    """Écriture atomique : un arrêt brutal ne laisse jamais un fichier à moitié écrit."""
+    tmp = Path(f"{path}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
 def write(rows, rep, out):
-    """Écrit ``<out>.geojson``, ``<out>.csv`` et ``<out>.report.json``."""
+    """Écrit ``<out>.geojson``, ``<out>.csv`` et, en dernier, ``<out>.report.json`` (sa présence prouve que la scène est finie)."""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    def clean(v):
-        return round(v, 7 if abs(v) > 1e3 else 6) if isinstance(v, float) else v
+    def clean(v):  # JSON n'a pas de NaN : une valeur absente vaut null
+        return (round(v, 6) if math.isfinite(v) else None) if isinstance(v, float) else v
 
     rows = [{k: clean(v) for k, v in r.items()} for r in rows]
-    feats = [dict(type="Feature", id=r["id"], geometry=dict(type="Point", coordinates=[r["lon"], r["lat"]]),
+    feats = [dict(type="Feature", id=r["id"], geometry=None if r["lon"] is None or r["lat"] is None else dict(type="Point", coordinates=[r["lon"], r["lat"]]),
                   properties={k: v for k, v in r.items() if k not in ("lon", "lat")}) for r in rows]
-    Path(f"{out}.geojson").write_text(json.dumps(dict(type="FeatureCollection", features=feats), ensure_ascii=False))
-    with open(f"{out}.csv", "w", newline="") as h:
-        w = csv.DictWriter(h, FIELDS)
-        w.writeheader()
-        w.writerows(rows)
-    Path(f"{out}.report.json").write_text(json.dumps(asdict(rep), ensure_ascii=False, indent=1))
+    _replace(f"{out}.geojson", json.dumps(dict(type="FeatureCollection", features=feats), ensure_ascii=False, allow_nan=False))
+    h = io.StringIO(newline="")
+    w = csv.DictWriter(h, FIELDS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    _replace(f"{out}.csv", h.getvalue())
+    _replace(f"{out}.report.json", json.dumps(asdict(rep), ensure_ascii=False, indent=1))

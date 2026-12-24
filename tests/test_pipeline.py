@@ -7,8 +7,9 @@ import numpy as np
 import pytest
 
 from eolien.engine import MODELS, decode_yaw, peaks, stretch, to_canonical
-from eolien.fusion import CENTERS, NB, Interval, consensus, diff, resolve, von_mises, wind_prior
-from eolien.pipeline import (Settings, contradicts_site, expected_shift, grid_to_true, group_sites, process_scene, read_positions, utm_epsg,
+from eolien.fusion import CENTERS, Interval, consensus, diff, resolve, von_mises, wind_prior
+from eolien.selftest import make_scene
+from eolien.pipeline import (Settings, check_positions, contradicts_site, expected_shift, grid_to_true, group_sites, process_scene, read_positions, utm_epsg,
                              write)
 
 rasterio = pytest.importorskip("rasterio")
@@ -132,49 +133,6 @@ def test_lecture_des_positions(tmp_path):
         read_positions(c)
 
 
-def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12, 0.3)):
-    """Scène de 900 m : ``n`` éoliennes simulées d'azimuts connus. Renvoie [(id, lon, lat, azimut vrai)]."""
-    import dataclasses
-
-    import cv2
-    from pyproj import Transformer
-    from rasterio.transform import from_origin
-    from rasterio.warp import Resampling, calculate_default_transform, reproject
-
-    from eolien.satsim import _layers
-    from eolien.simulator import Turbine
-    rng, lon0, lat0 = np.random.default_rng(seed), 174.9, -40.4
-    epsg = utm_epsg(lon0, lat0)
-    fwd = Transformer.from_crs(4326, epsg, always_xy=True)
-    x0, y0 = fwd.transform(lon0, lat0)
-    N = int(900 / res)
-    tr = from_origin(x0 - 450, y0 + 450, res, res)
-    tex = cv2.GaussianBlur(rng.normal(0, 60, (N, N)).astype(np.float32), (0, 0), 3)
-    img = np.clip(np.array([70, 95, 85], np.float32) + tex[..., None], 0, 255)
-    truth, base = [], Turbine(yaw=0, hub_h=80, radius=45, view=view, sun=(150, 45), nacelle=(11, 3.8, 4))
-    for i in range(n):
-        x, y, yaw = x0 - 300 + 300 * (i % 3), y0 + 300 - 300 * (i // 3), float(rng.uniform(0, 360))
-        t = dataclasses.replace(base, yaw=yaw, phase=float(rng.uniform(0, 120)))
-        c, r, k = int((x - x0 + 450) / res), int((y0 + 450 - y) / res), int(280 / res / 2)
-        sh, pre, al = _layers(t, 2 * k, res, (0, 0), dict(tower=190, bar=150, nacelle=170, hub=225, blade=235), (240, []), (-0.5, 0.87))
-        s = np.s_[r - k:r + k, c - k:c + k]
-        img[s] = img[s] * (1 - 0.6 * sh[..., None]) * (1 - al[..., None]) + pre[..., None]
-        lon, lat = fwd.transform(x, y, direction="INVERSE")
-        truth.append((f"E{i}", lon, lat, (yaw - grid_to_true(fwd, lon, lat)) % 360))
-    img = cv2.GaussianBlur(img, (0, 0), 0.6).transpose(2, 0, 1)
-    if dtype == "uint16":
-        img = img * 11 + 300
-    img, dst = img.astype(dtype), f"EPSG:{epsg}"
-    if crs != "utm":
-        t2, w, h = calculate_default_transform(dst, crs, N, N, *rasterio.transform.array_bounds(N, N, tr))
-        out = np.zeros((3, h, w), dtype)
-        reproject(img, out, src_transform=tr, src_crs=dst, dst_transform=t2, dst_crs=crs, resampling=Resampling.cubic)
-        img, tr, dst = out, t2, crs
-    with rasterio.open(path, "w", driver="GTiff", width=img.shape[2], height=img.shape[1], count=3, dtype=dtype, crs=dst, transform=tr) as d:
-        d.write(img)
-    return truth
-
-
 @pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
 @pytest.mark.parametrize("crs,dtype", [("utm", "uint8"), ("EPSG:4326", "uint8"), ("EPSG:3857", "uint16")])
 def test_bout_en_bout(tmp_path, crs, dtype):
@@ -214,3 +172,47 @@ def test_un_echec_n_arrete_pas_le_lot(tmp_path, capsys):
                  "--out", str(tmp_path / "r")])
     res = [json.loads(x) for x in capsys.readouterr().out.splitlines()]
     assert code == 1 and [r["ok"] for r in res] == [False, True] and (tmp_path / "r" / "bon.geojson").exists()
+
+
+# --- entrées anormales ------------------------------------------------------
+
+def test_positions_invalides_et_doublons():
+    p = [dict(id="A", lon=3.0, lat=48.0), dict(id="B", lon=float("nan"), lat=48.0), dict(id="C", lon=3.0, lat=95.0),
+         dict(id="A2", lon=3.00005, lat=48.0), dict(id="D", lon=3.01, lat=48.0)]
+    assert check_positions(p) == ["", "position invalide", "position invalide", "doublon de A", ""]
+
+
+@pytest.mark.parametrize("bad", [dict(off_nadir=75), dict(view_azimuth=400), dict(hub_height=1000), dict(off_nadir=float("nan"))])
+def test_reglages_impossibles_refuses(bad):
+    with pytest.raises(ValueError, match=next(iter(bad))):
+        Settings(**bad).check()
+
+
+@pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
+def test_azimut_de_visee_inverse(tmp_path):
+    """Convention opposée chez le fournisseur : l'image tranche, le rapport le dit, les azimuts restent bons."""
+    truth = make_scene(tmp_path / "s.tif", view=(0.0, 0.58), seed=5)  # satellite au sud, 30° d'obliquité
+    pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    good, r0 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=180, hub_height=80, use_context=False))
+    bad, r1 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=0, hub_height=80, use_context=False))
+    assert not r0.warnings and len(r1.warnings) == 1 and "inversé" in r1.warnings[0]
+    assert [r["yaw_deg"] for r in good] == [r["yaw_deg"] for r in bad]
+    side, r2 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=90, hub_height=80, use_context=False))
+    assert "décalage mesuré retenu" in r2.warnings[0]
+    e = np.array([abs(diff(a["yaw_deg"], b["yaw_deg"])) for a, b in zip(good, side)])
+    assert np.median(e) < 1 and (e < 10).sum() >= 8
+
+
+@pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
+def test_positions_signalees_dans_les_sorties(tmp_path):
+    truth = make_scene(tmp_path / "s.tif", n=3)
+    pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    rows, rep = process_scene(tmp_path / "s.tif", [*pos, dict(id="x", lon=float("nan"), lat=1.0), dict(pos[0], id="bis")])
+    assert [r["status"] for r in rows[3:]] == ["invalid"] * 2 and rep.counts["invalid"] == 2
+    write(rows, rep, tmp_path / "s")
+    g = json.loads((tmp_path / "s.geojson").read_text())["features"]
+    assert g[3]["geometry"] is None and g[4]["properties"]["reasons"] == "doublon de E0"
+    assert not list(tmp_path.glob("*.tmp"))
+    # la scène est à 175° E : inverser longitude et latitude donne une latitude impossible, donc refusée d'emblée
+    rows, _ = process_scene(tmp_path / "s.tif", [dict(id=p["id"], lon=p["lat"], lat=p["lon"]) for p in pos])
+    assert {r["status"] for r in rows} == {"invalid"}

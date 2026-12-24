@@ -54,7 +54,9 @@ def peaks(H, top=3, stride=4, radius=2):
 
 
 class Engine:
-    """Deux étages : localisation du moyeu (vue large), puis azimut (vue fine, 8 symétries)."""
+    """Deux étages : localisation du moyeu (vue large), puis azimut (vue fine, 8 symétries).
+
+    Deux paires de réseaux : ``""`` lit la machine, ``"shadow_"`` lit son ombre au sol."""
 
     WIDE, WIDE_GSD, FINE, FINE_GSD = 160, 0.8, 128, 0.4
 
@@ -63,7 +65,7 @@ class Engine:
         o = ort.SessionOptions()
         o.intra_op_num_threads = threads
         models = Path(models)
-        self.files = {k: models / f"{k}.onnx" for k in ("hub", "yaw")}
+        self.files = {k: f for k in ("hub", "yaw", "shadow_hub", "shadow_yaw") if (f := models / f"{k}.onnx").exists()}
         self.s = {k: ort.InferenceSession(str(f), o, providers=ort.get_available_providers()) for k, f in self.files.items()}
         self.batch, self.meta = batch, json.loads((models / "calibration.json").read_text())
 
@@ -76,40 +78,40 @@ class Engine:
         x = np.ascontiguousarray(X[..., ::-1]).transpose(0, 3, 1, 2).astype(np.float32)
         return np.concatenate([s.run(None, {"x": x[i:i + self.batch]})[0] for i in range(0, len(x), self.batch)])
 
-    def locate(self, imgs, gsd, centers=None, top=3):
+    def locate(self, imgs, gsd, centers=None, top=3, kind=""):
         """Hypothèses de position du moyeu. Renvoie (positions (n, top, 2) en pixels source, poids (n, top), présence)."""
         C = np.array([(im.shape[1] / 2 - 0.5, im.shape[0] / 2 - 0.5) if centers is None else centers[i] for i, im in enumerate(imgs)])
-        X = np.stack([center_crop(im, gsd, self.WIDE_GSD, self.WIDE, *c) for im, c in zip(imgs, C)])
+        X = np.stack([center_crop(im, gsd, self.WIDE_GSD, self.WIDE, *c) for im, c in zip(imgs, C, strict=True)])
         H, none = 0, 0
         for k in range(8):
             t = np.rot90(X, k % 4, axes=(1, 2))
-            q = softmax(self._run("hub", t[:, :, ::-1] if k >= 4 else t))
+            q = softmax(self._run(kind + "hub", t[:, :, ::-1] if k >= 4 else t))
             m = q[:, 1:].reshape(len(q), 40, 40)
             H = H + np.rot90(m[:, :, ::-1] if k >= 4 else m, -(k % 4), axes=(1, 2)) / 8
             none = none + q[:, 0] / 8
         xy, w = peaks(H, top)
         return (xy - self.WIDE / 2) * self.WIDE_GSD / gsd + C[:, None], w, 1 - none
 
-    def read_yaw(self, imgs, gsd, hubs):
+    def read_yaw(self, imgs, gsd, hubs, kind=""):
         """Probabilités (n, 72) de l'azimut, moyennées sur les 8 symétries."""
-        X = np.stack([center_crop(im, gsd, self.FINE_GSD, self.FINE, *h) for im, h in zip(imgs, hubs)])
+        X = np.stack([center_crop(im, gsd, self.FINE_GSD, self.FINE, *h) for im, h in zip(imgs, hubs, strict=True)])
         P = 0
         for k in range(8):
             t = np.rot90(X, k % 4, axes=(1, 2))
-            P = P + to_canonical(softmax(self._run("yaw", t[:, :, ::-1] if k >= 4 else t)), k)
+            P = P + to_canonical(softmax(self._run(kind + "yaw", t[:, :, ::-1] if k >= 4 else t)), k)
         return P / 8
 
-    def predict(self, imgs, gsd, centers=None, min_weight=0.1):
+    def predict(self, imgs, gsd, centers=None, min_weight=0.1, kind=""):
         """Azimut de chaque vignette. Si la position du moyeu est ambiguë, plusieurs hypothèses sont
         lues puis mélangées : des lectures contradictoires font baisser la confiance."""
         n = len(imgs)
-        xy, w, pres = self.locate(imgs, gsd, centers)
+        xy, w, pres = self.locate(imgs, gsd, centers, kind=kind)
         w = np.where(w >= min_weight * w[:, :1], w, 0)
         i, h = np.nonzero(w)
-        Q = self.read_yaw([imgs[a] for a in i], gsd, xy[i, h])
+        Q = self.read_yaw([imgs[a] for a in i], gsd, xy[i, h], kind)
         s = w[i, h] * decode_yaw(Q)[1] ** 2  # poids = plausibilité du moyeu x netteté de la lecture
         P, best, hub = np.zeros((n, NB)), np.zeros(n), xy[:, 0].copy()
-        for a, b, q, v in zip(i, h, Q, s):
+        for a, b, q, v in zip(i, h, Q, s, strict=True):
             P[a] += v * q
             if v > best[a]:
                 best[a], hub[a] = v, xy[a, b]

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -14,11 +15,11 @@ from .engine import MODELS
 
 
 def summarize(files):
-    p = [f["properties"] for g in files for f in json.load(open(g, encoding="utf-8"))["features"]]
+    p = [f["properties"] for g in files for f in json.loads(Path(g).read_text(encoding="utf-8"))["features"]]
     seen = [q for q in p if q["status"] in ("ok", "review")]
-    inside = [q for q in p if q["status"] != "outside"]
+    inside = [q for q in p if q["status"] not in ("outside", "invalid")]
     n = max(len(seen), 1)
-    return dict(eoliennes=len(p), lues=len(seen), sans_eolienne=round(1 - len(seen) / max(len(inside), 1), 3),
+    return dict(eoliennes=len(p), lues=len(seen), positions_invalides=sum(q["status"] == "invalid" for q in p), sans_eolienne=round(1 - len(seen) / len(inside), 3) if inside else None,
                 a_verifier=round(sum(q["status"] == "review" for q in seen) / n, 3),
                 confiance_mediane=round(float(np.median([q["confidence"] for q in seen])), 3) if seen else None,
                 sens_corrige=round(sum(bool(q["sense_from_context"]) for q in seen) / n, 3))
