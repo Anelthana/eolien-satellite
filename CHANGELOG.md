@@ -1,5 +1,13 @@
 # Journal des versions
 
+## Non publié
+
+Aucun changement du logiciel.
+
+### Ajouté
+- **Seconde validation sur capteurs** : La Haute Borne, 8 lectures à l'aveugle de la 1.2.0 à 1,5 m, écart médian de 2,8°, maximum de 5,4°, aucune inversion (`docs/protocole_haute_borne.md`).
+- `scripts/33_north_by_wakes.py` : calage du nord des nacelles par les sillages, à partir des seules données SCADA.
+
 ## 1.2.0
 
 ### Modifié

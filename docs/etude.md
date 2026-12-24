@@ -121,15 +121,42 @@ La date n'est pas fournie avec l'image. Elle a été établie sans les nacelles,
 
 L'heure a d'abord été estimée à 10:35 UTC par l'ombre. SMV7 ayant pivoté de 16° vers 10:29, l'heure a été revérifiée : sur des scènes d'heure connue, l'ombre se trompe de -1,5 à +5 min, et l'orbite donne 10:27 (10:25-10:30). Cette révision vient après la lecture des mesures ; les deux colonnes sont donc données. Seul l'écart de SMV7 en dépend vraiment.
 
-### La Haute Borne, France : 4 Senvion MM82, 12 lectures, non concluant
+### La Haute Borne, France : 4 Senvion MM82, quatre scènes SPOT 6 à 1,5 m
 
-SPOT 6 (2014 et 2015) et photos aériennes IGN (2014), SCADA Engie 2014-2015 [12]. Médiane des écarts : 16° après correction du nord, 42° en brut, **0 inversion sur 12**. Ce parc ne permet pas de juger une précision de quelques degrés :
+Une première comparaison (2014-2015) était non concluante : nacelles mal calées au nord. Une copie plus longue des mesures d'Engie, de 2013 à janvier 2018, a permis de la refaire [12]. Deux scènes n'avaient jamais été comparées (17 mars 2016, 21 juin 2017), datées à la seconde par l'IGN. Lectures de la version 1.2.0 livrée, puis calage du nord, puis ouverture des nacelles : chaque étape est figée dans un commit (`docs/protocole_haute_borne.md`).
 
-- le zéro des nacelles est faux de 15 à 40° selon les machines (confirmé par les sillages) et dérive dans le temps ;
-- l'heure du fichier est mal étiquetée : elle est en UTC malgré un suffixe +01:00/+02:00 (décalage d'une heure en hiver, deux en été, contre ERA5) ;
-- le vent était faible et les nacelles tournaient de 25 à 60° en 40 minutes.
+Le nord de chaque nacelle est recalé **par les sillages** : quand une machine en masque une autre, la puissance de la seconde chute, et la direction de ce creux est connue par les coordonnées. Décalages trouvés : −9,5° à −31,5°, à 1,5° près ou mieux.
+
+| Écart lecture / nacelle recalée | Lectures | Médiane | Maximum | Inversions |
+|---|---|---|---|---|
+| **Scènes neuves, 2016 et 2017, à l'aveugle** | 8 | **2,8°** | **5,4°** | 0 |
+| Toutes les machines immobiles, 2014-2017 | 12 | 4,4° | 7,4° | 0 |
+| Machines en train de pivoter (27 à 52° en dix minutes) | 4 | 25° | 37° | 0 |
+
+- **Les quatre gros écarts viennent de la mesure, pas de la lecture** : la moyenne sur dix minutes ne dit pas où était la nacelle à l'instant de la photo. Les quatre lectures tombent dans l'arc balayé pendant ces dix minutes, à 0,1° près. Ce classement a été fait après avoir vu les écarts.
+- **Sans recalage du nord, la médiane des lectures neuves serait de 18°.** Avec ERA5 à la place des sillages, elle est de 4,1° (9° au pire).
+- **L'accord n'est pas un hasard** : comparées aux nacelles deux heures plus tard, les mêmes lectures s'écarteraient de 23° (2016) et 91° (2017) en médiane.
+- **Limite** : en 2016 et 2017 le vent était presque nul (moins de 2 m/s) et les machines arrêtées. Et zéro inversion sur 16 lectures reste compatible avec un taux réel allant jusqu'à 17 % (borne à 95 %) : ce contrôle mesure la précision de l'angle, pas la rareté des inversions, évaluée ailleurs sur 499 lectures.
+- L'heure du fichier est mal étiquetée : elle est en UTC malgré un suffixe +01:00/+02:00, et marque la fin des dix minutes.
+
+Détail : `results/scada_haute_borne_ecarts.csv`, `scripts/33_north_by_wakes.py`, `scripts/34_compare_haute_borne.py`.
 
 À retenir pour un client : **avant de comparer, vérifier le nord des nacelles et l'horloge des SCADA.** Un écart image/capteur constant sur une machine désigne d'abord un capteur mal calé.
+
+### Autres mesures publiques examinées
+
+Recherche de décembre 2026. Il faut à la fois la position de nacelle, un lieu connu et une image datée assez fine.
+
+| Parc | Mesures de nacelle | Image libre à 1,5 m ou mieux, aux mêmes dates |
+|---|---|---|
+| Hill of Towie, Écosse, 21 machines [13] | oui, 2016 - avril 2026 | aucune trouvée |
+| Kelmarsh, Angleterre, 6 machines [14] | oui, 2016 - 2024 | aucune : l'Agence de l'environnement n'y a que des photos de nuit de 2013 |
+| Penmanshiel, Écosse, 14 machines [15] | oui, 2016 - 2024 | aucune trouvée |
+| Altahullion, Irlande du Nord [16] | oui, septembre 2025 - mars 2026 | aucune trouvée |
+| ACE, Bristol, 1 machine [17] | oui, depuis juillet 2026 | aucune trouvée |
+| EOLOS, États-Unis, 1 machine | non, vent seulement | oui, mais le mât n'a pas de donnée ce jour-là ; lu 104°, ERA5 100° |
+
+Écartés : lieu non publié (EDP, CARE, SDWPF, Grèce), pas de position de nacelle (Beberibe, Pedra do Sal, Aventa, Björkö), données simulées (Granada). L'archive ouverte Satellogic (2022, 1 m) ne couvre aucun de ces parcs. **Le manque est donc du côté des images, plus des mesures.**
 
 ## Lire l'ombre : un second avis indépendant
 
@@ -209,7 +236,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 ## Suite proposée
 
-1. **Étendre la validation SCADA** : 5 à 10 prises datées à 0,5 m sur un parc dont le nord des nacelles est calé, par vent établi (plus de 6 m/s).
+1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s).
 2. **Obtenir une licence d'usage commercial** pour toute image d'évaluation : Maxar Open Data est en CC-BY-NC.
 3. **Améliorer les vues très obliques et sans angle de visée**, seul point où la 1.2 recule : ajouter à l'apprentissage des images réelles prises à plus de 25°.
 4. Si la précision plafonne ensuite, affiner DINOv3 satellite ou I-JEPA sur GPU.
@@ -233,4 +260,9 @@ Consultées par leurs résumés ou extraits de recherche, pas en texte intégral
 9. [WindEurope Technology Workshop 2025, PO017](https://windeurope.org/tech2025/programme/posters/PO017/)
 10. [WindEurope Annual Event 2025, PO195](https://windeurope.org/annual2025/conference/posters/PO195/)
 11. [SMARTEOLE Wind Farm Control open dataset](https://zenodo.org/records/7342466), Etalab 2.0. Images SPOT et photos aériennes : IGN, [Géoplateforme](https://cartes.gouv.fr/cgu), non redistribuées ici
-12. SCADA de La Haute Borne (Engie), copie incluse dans [OpenOA 3.2](https://zenodo.org/records/18424146)
+12. SCADA de La Haute Borne (Engie) : 2014-2015 dans [OpenOA 3.2](https://zenodo.org/records/18424146) ; 2013 - janvier 2018 dans le dépôt [travisdesell/exact](https://github.com/travisdesell/exact/tree/main/datasets/2020_wind_engine). Non redistribuées ici
+13. [Hill of Towie wind farm open dataset](https://zenodo.org/records/25017004), CC BY 4.0
+14. [Kelmarsh wind farm data](https://zenodo.org/records/16807551), CC BY 4.0
+15. [Penmanshiel wind farm data](https://zenodo.org/records/16807304), CC BY 4.0
+16. [Altahullion wind farm open dataset](https://zenodo.org/records/19948235), CC BY 4.0
+17. [ACE Wind Turbine Data](https://zenodo.org/records/24773622), CC BY 4.0

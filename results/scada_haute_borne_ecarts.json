@@ -1,0 +1,105 @@
+{
+ "neuves": {
+  "lectures": 8,
+  "ecart_brut": {
+   "mediane": 18.1,
+   "moyenne": 18.8,
+   "max": 33.4,
+   "biais": 18.1,
+   "inversions": 0,
+   "sous_10": 1
+  },
+  "ecart": {
+   "mediane": 2.8,
+   "moyenne": 2.7,
+   "max": 5.4,
+   "biais": -0.5,
+   "inversions": 0,
+   "sous_10": 8
+  },
+  "ecart_era5": {
+   "mediane": 4.1,
+   "moyenne": 4.1,
+   "max": 8.8,
+   "biais": 4.1,
+   "inversions": 0,
+   "sous_10": 8
+  }
+ },
+ "2014-2015": {
+  "lectures": 8,
+  "ecart_brut": {
+   "mediane": 31.4,
+   "moyenne": 32.1,
+   "max": 56.6,
+   "biais": 31.4,
+   "inversions": 0,
+   "sous_10": 0
+  },
+  "ecart": {
+   "mediane": 11.9,
+   "moyenne": 16.3,
+   "max": 37.5,
+   "biais": 5.7,
+   "inversions": 0,
+   "sous_10": 4
+  },
+  "ecart_era5": {
+   "mediane": 12.6,
+   "moyenne": 16.5,
+   "max": 40.0,
+   "biais": 6.4,
+   "inversions": 0,
+   "sous_10": 4
+  }
+ },
+ "toutes": {
+  "lectures": 16,
+  "ecart_brut": {
+   "mediane": 21.1,
+   "moyenne": 25.4,
+   "max": 56.6,
+   "biais": 21.1,
+   "inversions": 0,
+   "sous_10": 1
+  },
+  "ecart": {
+   "mediane": 5.2,
+   "moyenne": 9.5,
+   "max": 37.5,
+   "biais": -0.5,
+   "inversions": 0,
+   "sous_10": 12
+  },
+  "ecart_era5": {
+   "mediane": 5.3,
+   "moyenne": 10.3,
+   "max": 40.0,
+   "biais": 4.1,
+   "inversions": 0,
+   "sous_10": 12
+  }
+ },
+ "par_scene": {
+  "SPOT.2014": {
+   "mediane": 11.549999999999999,
+   "biais": 4.9,
+   "max": 32.6
+  },
+  "SPOT.2015": {
+   "mediane": 12.8,
+   "biais": 6.6,
+   "max": 37.5
+  },
+  "SPOT.2016": {
+   "mediane": 1.9,
+   "biais": -1.9,
+   "max": 4.6
+  },
+  "SPOT.2017": {
+   "mediane": 3.6,
+   "biais": 2.4,
+   "max": 5.4
+  }
+ }
+}

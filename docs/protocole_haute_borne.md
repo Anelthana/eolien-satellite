@@ -29,3 +29,27 @@ d'inversions (écart de plus de 90°) ; la médiane et le maximum sur les huit l
 alignés). Le recalage se fait donc avec un modèle de sillage de tout le parc (`scripts/33_north_by_wakes.py`), sur la période de
 calage stable qui contient chaque scène. Résultat figé dans `results/scada_haute_borne_nord.json` : décalages de −9,5° à −31,5°,
 incertitude de 0,4 à 1,5°. Horloge revérifiée sur 2016-2017 contre ERA5 : l'heure écrite est de l'UTC, à 10 minutes près.
+
+## Résultat
+
+Ouvert après le commit `91be6fb`, sans rien changer aux lectures ni au calage.
+
+| Scène | Machine | Lu | Nacelle recalée | Écart | Écart avec le calage ERA5 | Écart brut |
+|---|---|---|---|---|---|---|
+| 17 mars 2016 | R80711 | 70,9° | 73,4° | −2,5° | 4,6° | 10,5° |
+| | R80790 | 67,5° | 68,8° | −1,3° | 3,1° | 8,2° |
+| | R80721 | 68,0° | 72,6° | −4,6° | −0,3° | 14,4° |
+| | R80736 | 81,8° | 81,5° | 0,3° | 3,6° | 22,3° |
+| 21 juin 2017 | R80711 | 88,3° | 87,7° | 0,6° | 4,9° | 19,1° |
+| | R80790 | 78,7° | 74,5° | 4,2° | 5,7° | 17,2° |
+| | R80721 | 66,5° | 61,1° | 5,4° | 8,8° | 33,4° |
+| | R80736 | 60,4° | 63,4° | −3,0° | 1,6° | 25,0° |
+
+**Huit lectures neuves : médiane 2,8°, maximum 5,4°, aucune inversion.** R80721 commençait à pivoter en 2017 (19° sur dix minutes).
+
+Scènes de 2014 et 2015, déjà vues : quatre machines immobiles entre 5,0° et 7,4°, quatre en rotation entre 16° et 38° de la moyenne
+sur dix minutes, mais dans l'arc balayé. Photos aériennes de 2014 (heure tirée de l'ombre, à quelques minutes près) : 6,3°, 1,5°,
+−11,4° et 13,1°, trois des quatre machines pivotant de 32 à 52° à ce moment-là.
+
+Non exploité : les scènes SPOT de 2018 à 2020 et la photo aérienne de 2018 sont lisibles (16 lectures), mais les mesures
+s'arrêtent le 12 janvier 2018 malgré un fichier nommé « 2017-2020 ». Les vues Pléiades de 2013 et 2014 n'ont pas de date connue.

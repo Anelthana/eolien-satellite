@@ -17,7 +17,7 @@ Aucune des images de ce tableau n'a servi à l'apprentissage.
 
 Contrôles indépendants de toute annotation :
 
-- **Capteurs des machines (SCADA)** : sur une image SPOT 7 à 1,5 m du parc SMARTEOLE, les **7 lectures sur 7 tombent à moins de 9° de la nacelle mesurée**, 1,9° en médiane (heure de prise estimée à quelques minutes près). La version 1.1.0 en inversait une.
+- **Capteurs des machines (SCADA)**, images SPOT à 1,5 m. À La Haute Borne, **8 lectures à l'aveugle : 2,8° d'écart médian avec la nacelle, 5,4° au pire**, après recalage du nord des nacelles par les sillages ; machines à l'arrêt, vent faible. À SMARTEOLE, 7 lectures sur 7 à moins de 9°, 1,9° en médiane (contrôle non aveugle, heure estimée à quelques minutes près). Aucune inversion.
 - **Ombre au sol**, lue par des réseaux distincts : sur les 99 images de test, lisible une fois sur deux, 2° d'écart médian, aucune erreur au-delà de 20°, aucune fausse ombre sur 446 essais d'emplacements vides.
 - **Vent ERA5 à l'heure de la prise** : la direction estimée du parc tombe à 2° du vent par 6,8 m/s, et à 10° par 6,0 m/s.
 - **Répétabilité** : la même éolienne vue à 25 s d'intervalle sous deux angles donne 1,6° d'écart médian (13 paires acceptées sur 14).
