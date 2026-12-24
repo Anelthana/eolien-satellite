@@ -1,0 +1,42 @@
+"""Surveillance en exploitation : la distribution des sorties a-t-elle dérivé de la référence ?
+
+Usage : ``python -m eolien.monitor resultats/*.geojson``. Code retour 1 si une alerte est levée,
+pour brancher la commande dans un ordonnanceur.
+"""
+from __future__ import annotations
+
+import json
+import sys
+
+import numpy as np
+
+from .engine import MODELS
+
+
+def summarize(files):
+    p = [f["properties"] for g in files for f in json.load(open(g, encoding="utf-8"))["features"]]
+    seen = [q for q in p if q["status"] in ("ok", "review")]
+    inside = [q for q in p if q["status"] != "outside"]
+    n = max(len(seen), 1)
+    return dict(eoliennes=len(p), lues=len(seen), sans_eolienne=round(1 - len(seen) / max(len(inside), 1), 3),
+                a_verifier=round(sum(q["status"] == "review" for q in seen) / n, 3),
+                confiance_mediane=round(float(np.median([q["confidence"] for q in seen])), 3) if seen else None,
+                sens_corrige=round(sum(bool(q["sense_from_context"]) for q in seen) / n, 3))
+
+
+def alerts(s, ref):
+    """``ref`` : bornes acceptables, clé -> [min, max]."""
+    return [f"{k} = {s[k]} hors de [{lo}, {hi}]" for k, (lo, hi) in ref.items() if s.get(k) is not None and not lo <= s[k] <= hi]
+
+
+def main(files):
+    if not files:
+        sys.exit("usage : python -m eolien.monitor fichier.geojson ...")
+    s = summarize(files)
+    al = alerts(s, json.loads((MODELS / "calibration.json").read_text()).get("monitor", {}))
+    print(json.dumps(s | dict(alertes=al), ensure_ascii=False, indent=1))
+    return 1 if al else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

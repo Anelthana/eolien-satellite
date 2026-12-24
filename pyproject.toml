@@ -1,14 +1,15 @@
 [project]
 name = "eolien"
-version = "0.1.0"
+version = "1.0.0"
 description = "Estimation de l'orientation des éoliennes à partir d'imagerie satellitaire et aérienne"
 requires-python = ">=3.11"
-dependencies = [
-    "numpy", "pandas", "opencv-python-headless", "torch", "timm",
-    "rasterio", "pyproj", "pyarrow", "matplotlib",
-]
+dependencies = ["numpy>=2", "opencv-python-headless>=4.10", "onnxruntime>=1.20", "rasterio>=1.4", "pyproj>=3.6"]
+
+[project.scripts]
+eolien = "eolien.cli:main"
 
 [project.optional-dependencies]
+train = ["pandas", "torch>=2.4", "timm", "onnx", "pyarrow", "matplotlib"]
 dev = ["pytest"]
 vent = ["zarr", "gcsfs", "xarray"]
 

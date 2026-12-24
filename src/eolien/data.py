@@ -1,7 +1,6 @@
 """Chargement : jeu synthétique en mémoire et vignettes réelles annotées."""
 import cv2
 import numpy as np
-import pandas as pd
 
 
 def center_crop(img, src_gsd, gsd, px, cx=None, cy=None):
@@ -16,6 +15,7 @@ def center_crop(img, src_gsd, gsd, px, cx=None, cy=None):
 
 
 def load_real(labels, chips, gsd, px, src_gsd=0.25, status="ok"):
+    import pandas as pd
     d = pd.read_csv(labels)
     d = d[d.status == status].reset_index(drop=True)
     X = np.stack([center_crop(cv2.imread(f"{chips}/{f}"), src_gsd, gsd, px) for f in d.file])

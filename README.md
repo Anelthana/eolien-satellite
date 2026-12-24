@@ -18,7 +18,7 @@ L'étude des approches, leurs coûts et les limites : **[docs/etude.md](docs/etu
 ## Utiliser
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[train,dev]"
 python scripts/predict.py --gsd 0.5 ma_vignette.png
 # ma_vignette.png   azimut 6.2°   confiance 0.98
 ```

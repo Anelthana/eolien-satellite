@@ -1,0 +1,149 @@
+"""Entraîne l'un des deux étages : ``--task hub`` (localisateur) ou ``--task yaw`` (lecture fine).
+
+Phase 1 sur simulation ; phase 2 (``--real-steps``) avec un quart de vignettes réelles par lot.
+"""
+import argparse
+import json
+import time
+
+import cv2
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn.functional as F
+
+from eolien.angles import summary
+from eolien.model import HubNet, YawNet
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--task", choices=["hub", "yaw"], required=True)
+ap.add_argument("--train", required=True)
+ap.add_argument("--test", required=True)
+ap.add_argument("--labels")
+ap.add_argument("--chips")
+ap.add_argument("--n", type=int, default=0)
+ap.add_argument("--epochs", type=int, default=8)
+ap.add_argument("--real-steps", type=int, default=0)
+ap.add_argument("--init")
+ap.add_argument("--bs", type=int, default=64)
+ap.add_argument("--lr", type=float, default=2e-3)
+ap.add_argument("--gsd-aug", type=float, default=4.0)
+ap.add_argument("--threads", type=int, default=4)
+ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--out", required=True)
+a = ap.parse_args()
+torch.set_num_threads(a.threads)
+torch.manual_seed(a.seed)
+cv2.setNumThreads(1)
+rng = np.random.default_rng(a.seed)
+HUB = a.task == "hub"
+S, GSD = (160, 0.8) if HUB else (128, 0.4)
+X, Y = np.load(a.train + ("_c.npy" if HUB else "_f.npy"), mmap_mode="r"), np.load(a.train + "_y.npy")
+Xt, Yt = np.load(a.test + ("_c.npy" if HUB else "_f.npy")), np.load(a.test + "_y.npy")
+pool = np.arange(a.n or len(Y))
+if not HUB:
+    pool, k = pool[~np.isnan(Y[pool, 0])], ~np.isnan(Yt[:, 0])
+    Xt, Yt = Xt[k][:, 24:152, 24:152], Yt[k]
+R = None
+if a.real_steps:
+    d = pd.read_csv(a.labels)
+    d = d[(d.status == "ok") | (HUB & (d.status != "ambiguous"))].reset_index(drop=True)
+    R = [cv2.imread(f"{a.chips}/{f}") for f in d.file]
+
+
+def sym(x, yaw, xy, k, n):
+    """Symétrie n° k sur le lot (exacte), pour l'image, l'azimut et la position."""
+    x = np.rot90(x, k % 4, axes=(1, 2))
+    u, v = xy[:, 0].copy(), xy[:, 1].copy()
+    for _ in range(k % 4):
+        u, v = v, n - 1 - u
+    yaw = yaw - 90 * (k % 4)
+    if k >= 4:
+        x, yaw, u = x[:, :, ::-1], -yaw, n - 1 - u
+    return x, yaw % 360, np.stack([u, v], 1)
+
+
+def synth(n):
+    j = np.sort(rng.choice(pool, n, replace=False))
+    x, y = np.asarray(X[j]), Y[j]
+    if not HUB:  # erreur de centrage du localisateur : sigma 1,6 m
+        o = np.clip(np.round(rng.normal(24, 4, (n, 2))), 0, 48).astype(int)
+        x = np.stack([q[v:v + S, u:u + S] for q, (u, v) in zip(x, o)])
+    return x, y[:, 0], y[:, 1:]
+
+
+def real(n):
+    x, yaw, xy = np.empty((n, S, S, 3), np.uint8), np.empty(n, np.float32), np.empty((n, 2), np.float32)
+    for i in range(n):
+        j = rng.integers(len(R))
+        ok, r, s = d.status[j] == "ok", rng.uniform(0, 360), 0.25 / GSD * rng.uniform(0.85, 1.18)
+        h = np.array([d.nose_x[j], d.nose_y[j]]) if ok else np.array([320.0, 320.0])
+        c = np.array([320.0, 320.0]) if HUB else h
+        M = cv2.getRotationMatrix2D(tuple(c), -r, s)
+        M[:, 2] += S / 2 - 0.5 - c + rng.normal(0, 1.6 / GSD * (2 if HUB else 1), 2)
+        im = cv2.GaussianBlur(R[j], (0, 0), 0.4 / s)
+        x[i] = cv2.warpAffine(im, M, (S, S), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        yaw[i], xy[i] = ((d.yaw[j] + r) % 360, M[:, :2] @ h + M[:, 2]) if ok else (np.nan, np.nan)
+    return x, yaw, xy
+
+
+def tensor(x, train):
+    x = torch.from_numpy(np.ascontiguousarray(x[..., ::-1])).permute(0, 3, 1, 2).float()
+    if train:
+        b = len(x)
+        x = x * torch.empty(b, 3, 1, 1).uniform_(0.87, 1.13) * torch.empty(b, 1, 1, 1).uniform_(0.72, 1.28)
+        x = (x + torch.empty(b, 1, 1, 1).uniform_(-22, 22)).clamp(0, 255)
+        if a.gsd_aug > 1 and rng.random() < 0.55:  # image source plus grossière
+            m = max(8, round(S / np.exp(rng.uniform(0, np.log(a.gsd_aug / (2 if HUB else 1))))))
+            x = F.interpolate(F.interpolate(x, size=m, mode="bilinear", antialias=True), size=S, mode="bicubic").clamp(0, 255)
+    return x.contiguous(memory_format=torch.channels_last)
+
+
+@torch.no_grad()
+def evaluate():
+    m.eval()
+    Z = []
+    for i in range(0, len(Xt), 128):
+        with torch.autocast("cpu", torch.bfloat16):
+            Z.append(m(tensor(Xt[i:i + 128], False)).float())
+    Z = torch.cat(Z)
+    m.train()
+    if not HUB:
+        s = summary(m.head.decode(Z)[0].numpy(), Yt[:, 0])
+        return {k: round(float(s[k]), 3) for k in ("med", "mae", "acc10", "flip")}
+    xy, p = m.decode(Z)
+    ok = ~np.isnan(Yt[:, 0])
+    e = np.hypot(*(xy.numpy() - Yt[:, 1:]).T)[ok] * GSD
+    return dict(med_m=round(float(np.median(e)), 2), under_3m=round(float((e < 3).mean()), 3), under_5m=round(float((e < 5).mean()), 3),
+                recall=round(float((p.numpy()[ok] > 0.5).mean()), 3), false_pos=round(float((p.numpy()[~ok] > 0.5).mean()), 3))
+
+
+m = (HubNet() if HUB else YawNet()).to(memory_format=torch.channels_last)
+if a.init:
+    m.load_state_dict(torch.load(a.init, weights_only=True))
+opt = torch.optim.AdamW(m.parameters(), a.lr, weight_decay=0.03)
+per = len(pool) // a.bs
+steps = a.real_steps or per * a.epochs
+sch = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=steps, pct_start=0.12)
+m.train()
+t0, tot = time.time(), 0.0
+for it in range(steps):
+    nr = a.bs // 4 if R else 0
+    x, yaw, xy = synth(a.bs - nr)
+    if nr:
+        x, yaw, xy = (np.concatenate(q) for q in zip((x, yaw, xy), real(nr)))
+    x, yaw, xy = sym(x, yaw, xy, int(rng.integers(8)), S)
+    with torch.autocast("cpu", torch.bfloat16):
+        z = m(tensor(x, True))
+    loss = m.loss(z.float(), torch.from_numpy(xy.astype(np.float32))) if HUB else m.head.loss(z.float(), torch.from_numpy(yaw.astype(np.float32)))
+    opt.zero_grad(set_to_none=True)
+    loss.backward()
+    opt.step()
+    sch.step()
+    tot += loss.item()
+    if (it + 1) % (steps // min(steps, a.epochs)) == 0 or it + 1 == steps:
+        print(f"pas {it + 1}/{steps} perte {tot / (steps // a.epochs):.3f} {evaluate()} [{time.time() - t0:.0f}s]", flush=True)
+        tot = 0.0
+torch.save(m.state_dict(), a.out + ".pt")
+json.dump(dict(args=vars(a), params_M=sum(p.numel() for p in m.parameters()) / 1e6, train_s=time.time() - t0, synth=evaluate()),
+          open(a.out + ".json", "w"), indent=1)
