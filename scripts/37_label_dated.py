@@ -10,6 +10,7 @@
                 absente   ni machine ni ombre, alors que d'autres années ou les voisines en montrent une
              Tout le reste est écarté.
   empaqueter vues redressées de 224 px (<out>_ombre) et vignettes de 200 m à 1 m, au format de 29_pack_real.py (<out>_machine)
+  chantiers  contre-exemples : fondations et socles que le réseau prend pour des machines, dans des scènes où aucun mât n'a d'ombre
 """
 import argparse
 import multiprocessing as mp
@@ -188,9 +189,19 @@ def empaqueter(a):
     print(len(E), E.niveau.value_counts().to_dict())
 
 
+def chantiers(a):
+    D = load(a.lectures)[0]
+    by = D.groupby("scn")
+    D = D[(D.pres >= 0.3) & (D.opres < 0.2) & ~by.ombre.transform("any") & (by.opres.transform("max") < 0.5)]
+    np.save(f"{a.out}.npy", np.stack([cv2.imread(f"{a.work}/vignettes/{f}")[100:300, 100:300] for f in D.file]))
+    w = D.pres / np.sqrt(D.groupby("scn").scn.transform("size"))
+    pd.DataFrame(dict(file=D.file, parc=D.scn, annee=D.annee, gsd=1.0, niveau="absent", label=np.nan, x=np.nan, y=np.nan, w=w)).to_csv(f"{a.out}.csv", index=False)
+    print(len(D), "vignettes dans", D.scn.nunique(), "scènes")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["lire", "etiqueter", "empaqueter"])
+    ap.add_argument("etape", choices=["lire", "etiqueter", "empaqueter", "chantiers"])
     ap.add_argument("--work", type=Path, help="dossier de travail de 36_dated_scenes.py")
     ap.add_argument("--split", nargs="+", default=["train"])
     ap.add_argument("--models", default="src/eolien/weights")
@@ -199,4 +210,4 @@ if __name__ == "__main__":
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    {"lire": lire, "etiqueter": etiqueter, "empaqueter": empaqueter}[a.etape](a)
+    {"lire": lire, "etiqueter": etiqueter, "empaqueter": empaqueter, "chantiers": chantiers}[a.etape](a)

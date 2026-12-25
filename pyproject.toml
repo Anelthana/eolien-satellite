@@ -43,5 +43,5 @@ mccabe.max-complexity = 16
 ignore_missing_imports = true
 # code de production ; les modules d'entraînement (model, simulator, infer...) ne sont pas livrés
 files = ["src/eolien/pipeline.py", "src/eolien/engine.py", "src/eolien/fusion.py", "src/eolien/cli.py", "src/eolien/monitor.py", "src/eolien/sun.py", "src/eolien/shadow.py",
-         "src/eolien/lean.py", "src/eolien/metadata.py"]
+         "src/eolien/lean.py", "src/eolien/metadata.py", "src/eolien/sheet.py", "src/eolien/offsets.py"]
 follow_imports = "silent"

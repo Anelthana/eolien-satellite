@@ -1,0 +1,90 @@
+# Refaire l'apprentissage et les mesures
+
+Toutes les données sont ouvertes, sans compte ni clé. Aucun GPU : comptez environ cinq heures sur 4 cœurs, téléchargements compris.
+
+## 1. Réseaux de départ : la version 1.2.0
+
+Placez-vous au commit `ab8704e` et suivez la section « Reproduire » de son README : simulation, photos aériennes LINZ, puis deux tours sur images
+IGN Pléiades et SPOT. Les scripts 28, 30 et 32 ne se rejouent qu'à ce commit. On en garde :
+
+- `runs/r2_{hub,yaw}.pt` et `runs/shadow_{hub,yaw}.pt` (aussi disponibles dans `models/` à ce commit) ;
+- `data/syn/sat_{train,test}`, `data/chips`, `data/bg`, `data/pack2_*` ;
+- les lieux sans éolienne, `data/vide_ple` et `data/vide_spot` (`scripts/31_empty_spots.py`, puis `27_fetch_ign.py`).
+
+Ensuite, revenez à la version courante. `data/fond_ple` et `data/fond_spot` sont les lieux vides des mailles d'apprentissage : colonne
+`split = train` de leur `chips.csv`.
+
+## 2. Scènes SPOT datées, avec le vent de l'instant
+
+```bash
+D="python scripts/36_dated_scenes.py"
+$D dater --work data/dates                                    # heure de prise et vent ERA5 de 43 000 vues
+$D vignettes --work data/dates --split train val test
+```
+
+## 3. L'ombre, vue depuis le soleil
+
+```bash
+G="python scripts/24_make_shadow_scenes.py --bg data/bg=0.25 data/fond_ple=0.5 data/fond_spot=1.0"
+$G --n 20000 --seed 7    --looks 0    --out data/syn/sun_train
+$G --n 1000  --seed 1002 --looks 0    --out data/syn/sun_test
+$G --n 10000 --seed 8    --looks 0.75 --out data/syn/look_train    # vues centrées plus bas ou plus haut que 95 m
+$G --n 600   --seed 1004 --looks 1    --out data/syn/look_test
+
+S="python scripts/35_train_sun_view.py --train data/syn/sun_train --test data/syn/sun_test"
+$S --task hub --init runs/shadow_hub.pt --steps 1600 --lr 1.5e-3 --out runs/sun0_hub
+$S --task yaw --init runs/shadow_yaw.pt --steps 2400 --lr 1.5e-3 --out runs/sun0_yaw
+```
+
+## 4. Étiquettes sans annotation
+
+La machine et son ombre doivent concorder, ou l'une des deux avec le parc ou le vent. `modeles0` : réseaux r2 et sun0 exportés par `15_export_onnx.py`.
+
+```bash
+L="python scripts/37_label_dated.py"
+$L lire       --work data/dates --models modeles0 --out l0
+$L etiqueter  --lectures l0 --out e0
+$L empaqueter --work data/dates --lectures e0 --vides data/vide_spot --out data/r1    # data/r1_ombre et data/r1_machine
+$L chantiers  --work data/dates --lectures l0 --out data/r1_chantier                  # fondations prises pour des machines
+```
+
+## 5. Second apprentissage
+
+```bash
+S="python scripts/35_train_sun_view.py --real data/r1_ombre"
+A="--train data/syn/sun_train --test data/syn/sun_test --real-frac 0.6 --lr 8e-4"
+$S $A --task hub --init runs/sun0_hub.pt --steps 2000 --seed 1 --out runs/sun1_hub
+$S $A --task yaw --init runs/sun0_yaw.pt --steps 3200 --seed 2 --out runs/sun1_yaw
+B="--train data/syn/sun_train data/syn/look_train --share 0.33 0.67 --test data/syn/sun_test data/syn/look_test --real-frac 0.4 --lr 7e-4"
+$S $B --task hub --init runs/sun1_hub.pt --steps 1000 --seed 3 --out runs/sun2_hub    # -> shadow_hub.pt
+$S $B --task yaw --init runs/sun1_yaw.pt --steps 1400 --seed 4 --out runs/sun2_yaw    # -> shadow_yaw.pt
+
+P="python scripts/14_train_two_stage.py --train data/syn/sat_train --test data/syn/sat_test --labels data/real_labels_dev.csv --chips data/chips --real-frac 0.55 --aerial-frac 0.1"
+K="data/pack2_PLEIADES data/pack2_SPOT data/r1_machine"
+$P --task yaw --pack $K --init runs/r2_yaw.pt --real-steps 1600 --lr 5e-4 --seed 32 --out runs/r3_yaw                     # -> yaw.pt
+$P --task hub --pack $K --init runs/r2_hub.pt --real-steps 1000 --lr 5e-4 --seed 31 --out runs/r3_hub
+$P --task hub --pack $K data/r1_chantier --init runs/r3_hub.pt --real-steps 800 --lr 4e-4 --seed 41 --out runs/r4_hub     # -> hub.pt
+python scripts/15_export_onnx.py --src runs --out src/eolien/weights
+```
+
+## 6. Réglage, puis test
+
+```bash
+$D scenes --work data/dates --split val --out scenes/val
+eolien run --manifest scenes/val/lot.csv --out sorties/val --workers 4
+python scripts/39_fit_shadow_intervals.py --lectures sorties/val       # intervalles, sans annotation
+
+# banc d'essai « vent » : règle dans docs/protocole_vent.md
+$D scenes --work data/dates --split test --out scenes/test
+eolien run --manifest scenes/test/lot.csv --out sorties/test --workers 4
+V="python scripts/38_wind_bench.py --sorties candidate=sorties/test --out banc"
+$V comparer ; $V planches --chips data/dates/vignettes                 # puis annoter à l'aveugle
+$V taux --jugements data/vent_jugements.csv
+
+# images Maxar annotées
+python scripts/25_eval_chain.py --help
+pytest
+```
+
+La colonne `collection` de `data/real_labels_{dev,test}.csv` donne les campagnes aériennes à télécharger. Les prises Maxar sont listées par `catalog`
+dans `data/real_labels_{satellite,oblique}.csv`.

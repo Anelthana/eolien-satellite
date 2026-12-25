@@ -1,4 +1,5 @@
-"""Ligne de commande : ``eolien run`` (scènes), ``eolien chip`` (vignettes), ``eolien selftest`` (installation)."""
+"""Ligne de commande : ``eolien run`` (scènes), ``sheet`` (planches de contrôle), ``offsets`` (écarts persistants), ``chip`` (vignettes),
+``selftest`` (installation)."""
 from __future__ import annotations
 
 import argparse
@@ -89,6 +90,25 @@ def chip(a):
     return 1 if bad else 0
 
 
+def sheet(a):
+    from .sheet import sheets
+    for f in a.reports:
+        for p in sheets(f, a.status.split(","), a.scene):
+            print(p)
+    return 0
+
+
+def offsets(a):
+    from .offsets import dates_needed, write
+    from .offsets import offsets as measure
+    rows, sigma = measure(a.results)
+    write(rows, a.out)
+    found = [r for r in rows if r["verdict"] == "écart persistant"]
+    print(json.dumps(dict(machines=len(rows), scenes=len(a.results), dispersion_deg=round(sigma, 1), ecarts_persistants=[r["id"] for r in found],
+                          dates_pour_detecter={f"{d} deg": dates_needed(d, sigma, len(rows)) for d in (5, 10, 15)}, out=a.out), ensure_ascii=False))
+    return 0
+
+
 def check(a):
     from .selftest import selftest
     ok, detail = selftest(_engine(a.models, a.threads))
@@ -120,6 +140,15 @@ def main(argv=None):
     r.add_argument("--no-metadata", action="store_true", help="ignore les fichiers du fournisseur livrés à côté de l'image")
     r.add_argument("--workers", type=int, default=1, help="scènes traitées en parallèle")
     r.set_defaults(fn=run)
+    p = sub.add_parser("sheet", help="planches de contrôle : image, ombre redressée et azimut lu, pour vérifier à l'œil")
+    p.add_argument("reports", nargs="+", help="fichiers .report.json écrits par « eolien run »")
+    p.add_argument("--status", default="review", help="statuts à montrer, séparés par des virgules (défaut : review)")
+    p.add_argument("--scene", help="image, si elle n'est plus à l'endroit noté dans le rapport")
+    p.set_defaults(fn=sheet)
+    o = sub.add_parser("offsets", help="machines tournées autrement que leur parc, date après date")
+    o.add_argument("results", nargs="+", help="CSV écrits par « eolien run », un par date, mêmes positions")
+    o.add_argument("--out", default="offsets.csv")
+    o.set_defaults(fn=offsets)
     c = sub.add_parser("chip", help="vignettes nord en haut, centrées sur une éolienne")
     c.add_argument("images", nargs="+")
     c.add_argument("--gsd", type=float, required=True, help="mètres par pixel")

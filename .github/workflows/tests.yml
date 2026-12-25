@@ -17,7 +17,7 @@ jobs:
       - run: pip install -e ".[train,dev]"
       - run: ruff check src tests
       - run: mypy
-      - run: pytest -q --cov=eolien.pipeline --cov=eolien.engine --cov=eolien.fusion --cov=eolien.cli --cov=eolien.monitor --cov=eolien.sun --cov=eolien.shadow --cov=eolien.lean --cov=eolien.metadata --cov-fail-under=90
+      - run: pytest -q --cov=eolien.pipeline --cov=eolien.engine --cov=eolien.fusion --cov=eolien.cli --cov=eolien.monitor --cov=eolien.sun --cov=eolien.shadow --cov=eolien.lean --cov=eolien.metadata --cov=eolien.sheet --cov=eolien.offsets --cov-fail-under=90
   production:
     # Vérifie que la chaîne tourne avec les seules dépendances de production (sans PyTorch).
     runs-on: ubuntu-latest
