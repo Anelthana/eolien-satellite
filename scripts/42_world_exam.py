@@ -190,17 +190,21 @@ def duels(a):
     (x, y), D = names(a), readings(a)
     D["gap"] = np.abs(diff(D[f"{x}_lu"].astype(float), D[f"{y}_lu"].astype(float)))
     known = pd.read_csv(a.deja, usecols=["file", "id"]).assign(connu=True)
-    D = D[D[f"{x}_ok"] & D[f"{y}_ok"] & (D.gap >= 8) & (D.gap < WRONG)].merge(known, on=["file", "id"], how="left")
+    D = D[D[f"{x}_ok"] & D[f"{y}_ok"] & (D.gap < WRONG)]
+    w = D[(D.gap >= 4) & (D.v >= WIND) & (D.vire < 25)]  # le vent, témoin indépendant de l'annotation
+    D = D[D.gap >= 8].merge(known, on=["file", "id"], how="left")
     D = D[D.connu.isna()].sample(frac=1, random_state=4).drop_duplicates("lieu_id").reset_index(drop=True)
     D.insert(0, "no", range(len(D)))
     a.out.mkdir(parents=True, exist_ok=True)
+    D[["no", "file", "id", "lon", "lat", "gsd"]].to_csv(a.out / "duels.csv", index=False)  # sans les lectures : l'annotation reste aveugle
     if not a.jugements:
         return sheets(D, a, a.out / "duel", 3, 3, side=640, half=60, stretch=True)
     J = D.merge(pd.read_csv(a.jugements[0]), on="no", validate="one_to_one")
     q = J[J.etat == "ok"]
     e = {n: np.abs(diff(q[f"{n}_lu"].astype(float), q.azimut.astype(float))) for n in (x, y)}
     res = dict(duels=len(J), annotes=len(q), **{f"plus_proche_{n}": int((e[n] < e[o]).sum()) for n, o in ((x, y), (y, x))},
-               **{f"ecart_median_{n}": round(float(e[n].median()), 1) for n in (x, y)}, **{f"moins_de_10_{n}": int((e[n] <= 10).sum()) for n in (x, y)})
+               **{f"ecart_median_{n}": round(float(e[n].median()), 1) for n in (x, y)}, **{f"moins_de_10_{n}": int((e[n] <= 10).sum()) for n in (x, y)},
+               par_vent_etabli=len(w), **{f"plus_proche_du_vent_{n}": int((w[f"{n}_ecart"] < w[f"{o}_ecart"]).sum()) for n, o in ((x, y), (y, x))})
     print(json.dumps(res, ensure_ascii=False))
     (a.out / "duels.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
 

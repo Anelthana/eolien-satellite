@@ -152,3 +152,24 @@ question que laissent les deux critères manqués (99 images Maxar, 7 machines d
   qui ne se lit pas à 5° près est mise à part, et comptée.
 - **Mesure** : quelle version est la plus proche de l'annotation, et de combien.
 - **Lecture** : si la candidate gagne au moins la moitié des duels, la perte ne se retrouve pas sur des images neuves. Sinon, elle est réelle.
+
+### Résultat des duels : la perte ne se retrouve pas
+
+57 photos sur 64 ont pu être mesurées à 5° près. Les 7 autres (petites machines à treillis, floues ou prises dans des buissons) sont mises à part.
+
+| | 1.2.0 | 1.3.0rc2 |
+|---|---|---|
+| plus proche de l'annotation | 7 duels | **50 duels** sur 57 (88 %, intervalle 77 à 94) |
+| écart médian à l'annotation | 13,3° | **4,7°** |
+| à 10° près ou mieux | 18 | **49** |
+
+**Sur des images neuves, la candidate est la plus précise des deux** quand elles se contredisent. Les deux critères manqués portent sur 99 images
+et sur 7 machines d'un seul parc.
+
+Ce que ces chiffres ne disent pas : les duels ne regardent que les machines où les versions diffèrent de 8 à 30°, soit 78 sur 1 503 acceptées
+par les deux. Dans 94 % des cas elles sont à moins de 8° l'une de l'autre, et rien ne permet de les départager à l'œil.
+
+Contrôle ajouté après coup, sans annotation : par vent établi, 151 machines sont lues à 4 à 30° d'écart. La candidate est la plus proche du vent
+94 fois, la 1.2.0 57 fois (une chance sur 300 d'obtenir un tel partage par hasard).
+
+Annotations : `data/monde_duels.csv` ; chiffres : `results/monde_duels.json`.

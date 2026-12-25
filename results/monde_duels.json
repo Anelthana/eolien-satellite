@@ -1,0 +1,13 @@
+{
+ "duels": 64,
+ "annotes": 57,
+ "plus_proche_v120": 7,
+ "plus_proche_rc2": 50,
+ "ecart_median_v120": 13.3,
+ "ecart_median_rc2": 4.7,
+ "moins_de_10_v120": 18,
+ "moins_de_10_rc2": 49,
+ "par_vent_etabli": 151,
+ "plus_proche_du_vent_v120": 57,
+ "plus_proche_du_vent_rc2": 94
+}
