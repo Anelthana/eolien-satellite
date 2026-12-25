@@ -2,17 +2,40 @@
 
 ## 1.3.0rc2 (candidate, non livrée)
 
-Évaluation en cours, selon `docs/protocole_monde.md` et `docs/protocole_vent.md`. Les chiffres du README décrivent la 1.2.0, livrée au commit
-`ab8704e`. La 1.3.0rc1 (commit `c579b70`) n'a pas tenu deux critères sur cinq : elle n'est pas livrée.
+La version livrée reste la 1.2.0, au commit `ab8704e`. Cette candidate manque deux des huit critères fixés d'avance ; un contrôle fait ensuite sur des
+photos neuves montre pourtant qu'elle est la plus précise des deux. La décision revient au responsable du projet : voir le tableau du README.
+
+### Modifié
+- **Machine et ombre sont réunies en une seule lecture**, au lieu d'un simple contrôle. Erreurs franches parmi les lectures acceptées : 0 % au lieu de 4,0 % dans le monde, 0,1 % au lieu de 1,6 % en France.
+- **L'angle de visée n'est plus nécessaire** : l'inclinaison des mâts est mesurée sur l'image. Un écart de calage de 12 à 25 m entre l'image et les positions est corrigé aussi.
+- **Quatre réseaux neufs**, appris aussi sur des machines de 50 pays. 77 % des machines acceptées dans le monde, au lieu de 61 %.
+- Sans ombre là où le soleil en impose une, la machine part en vérification.
+- Seuils d'acceptation : confiance de 0,7 pour les deux lectures réunies, 0,8 pour la machine seule (0,6 auparavant).
 
 ### Ajouté
-- **Seconde validation sur capteurs** : La Haute Borne, 8 lectures à l'aveugle de la 1.2.0 à 1,5 m, écart médian de 2,8°, maximum de 5,4°, aucune inversion (`docs/protocole_haute_borne.md`).
-- `scripts/33_north_by_wakes.py` : calage du nord des nacelles par les sillages, à partir des seules données SCADA.
+- `eolien sheet` : planches des machines à vérifier à l'œil.
+- `eolien offsets` : défauts d'alignement persistants, sur plusieurs dates.
+- `eolien find` : recherche des machines sans liste de positions, **à l'essai** (78 % retrouvées, 90 % attendus).
+- Lecture automatique des métadonnées Airbus, Maxar, Planet et STAC (`--no-metadata` pour s'en passer).
+- Champs `machine_yaw_deg`, `machine_confidence`, `shadow_presence`, `hub_height_m`, `read_from`.
+- Colonne `hub_height` facultative dans la liste des positions.
+- Deux bancs d'essai à règles publiées d'avance, annotations et chiffres compris : `docs/protocole_vent.md`, `docs/protocole_monde.md`.
+- Seconde validation sur capteurs, à La Haute Borne (`docs/protocole_haute_borne.md`), et calage du nord des nacelles par les sillages (`scripts/33_north_by_wakes.py`).
+
+### À savoir avant de mettre à jour
+- **Donnez l'heure de prise** : sans elle, pas d'ombre, donc moins de machines acceptées.
+- Les confiances ne se comparent pas à celles de la 1.2.0.
+- L'intervalle à 90 % est un peu étroit : 87 % mesurés sur l'examen mondial, 80 % sur 99 images Maxar.
+- Les réseaux ont en partie appris sur l'archive fMoW, à usage non commercial : point de droit à vérifier avant un usage commercial (README).
+
+## 1.3.0rc1 (candidate, non livrée)
+
+Commit `c579b70`. Même méthode, sans les images fMoW. Elle manque deux critères sur cinq de `docs/protocole_vent.md`.
 
 ## 1.2.0
 
 ### Modifié
-- **Nouveaux réseaux de lecture**, appris aussi sur 7 300 machines réelles vues par satellite (IGN – ORTHO-SAT Pléiades et SPOT, Licence Ouverte) et 3 800 lieux sans éolienne. À 1,5 m : 59 % de lectures acceptées au lieu de 34 %, 1 erreur franche sur 499 lectures jugées au lieu de 5 sur 311.
+- **Nouveaux réseaux de lecture**, appris aussi sur 7 300 machines réelles vues par satellite (IGN – ORTHO-SAT Pléiades et SPOT, Licence Ouverte) et 3 800 lieux sans éolienne. À 1,5 m : 59 % de lectures acceptées au lieu de 34 %, 1 erreur franche sur 499 lectures jugées au lieu de 5 sur 311. *(Chiffre trop flatteur, corrigé depuis : environ 1,6 %, voir `docs/protocole_vent.md`.)*
 - **Beaucoup moins de machines vues à tort** sur un emplacement vide : 2 % au lieu de 14 % à 0,5 m, 1 % au lieu de 6 % à 1,5 m.
 - Marges d'erreur recalculées sur 432 images annotées, dont Pléiades et SPOT.
 - Rien ne change dans les commandes, les champs de sortie ni les seuils.

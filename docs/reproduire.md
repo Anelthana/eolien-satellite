@@ -1,6 +1,6 @@
 # Refaire l'apprentissage et les mesures
 
-Toutes les données sont ouvertes, sans compte ni clé. Aucun GPU : comptez environ cinq heures sur 4 cœurs, téléchargements compris.
+Toutes les données sont ouvertes, sans compte ni clé. Aucun GPU : comptez environ sept heures sur 4 cœurs, téléchargements compris.
 
 ## 1. Réseaux de départ : la version 1.2.0
 
@@ -142,6 +142,11 @@ $X comparer ; $X planches                                              # puis an
 $X relire --jugements j1.csv                                           # second regard : j2.csv, puis au besoin un troisième
 $X taux --jugements j1.csv j2.csv
 $X chercher --tirage 150                                               # recherche sans positions
+
+# duels : photos neuves où deux versions diffèrent de 8 à 30°, chacune lue par sa propre commande
+Y="python scripts/42_world_exam.py --work data/monde --sorties v120=sorties/monde_v120 rc2=sorties/monde --out duels"
+$Y duels                                                               # planches, puis annoter à l'aveugle
+$Y duels --jugements data/monde_duels.csv
 
 # images Maxar annotées
 python scripts/25_eval_chain.py --help
