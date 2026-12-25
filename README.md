@@ -23,7 +23,7 @@ Chaque éolienne est lue deux fois, **sur elle-même et dans son ombre**. Si les
 | **99 images Maxar** prises après des catastrophes | 92 % des lectures à moins de 10° |
 | **Vitesse** | environ 19 éoliennes par seconde sur 4 cœurs |
 
-Erreur franche : plus de 30° d'écart, ou pas d'éolienne à cet endroit. Aucune de ces images n'a servi à l'apprentissage. Les règles des deux grands essais ont été écrites avant de les lire, et leurs taux se recalculent depuis les fichiers de ce dépôt.
+Erreur franche : plus de 30° d'écart, ou pas d'éolienne à cet endroit. Les taux réels sont des maximums, à 95 % de confiance. Aucune de ces images n'a servi à l'apprentissage. Les règles des deux grands essais ont été écrites avant de les lire, et leurs taux se recalculent depuis les fichiers de ce dépôt.
 
 ## Démarrer
 
