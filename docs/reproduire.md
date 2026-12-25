@@ -161,7 +161,7 @@ pytest
 
 ## 8. Juger une version de plus
 
-Les lectures de la 1.2.0 (`v120`), de la 1.3.0rc2 (`rc2`) et de la 1.3.0rc3 (`rc3`) sont publiées, comme les annotations. Une version neuve s'y compare
+Les lectures de la 1.2.0 (`v120`), de la 1.3.0rc2 (`rc2`) et de la 1.3.0 (`rc3`, son nom de candidate) sont publiées, comme les annotations. Une version neuve s'y compare
 sans relancer les anciennes. Seuls les cas que personne n'a jugés sont à annoter : les commandes les mettent en planches et s'arrêtent.
 
 ```bash

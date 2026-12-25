@@ -1,45 +1,35 @@
 # Journal des versions
 
-## 1.3.0rc3 (candidate, non livrée)
+## 1.3.0
 
-La version livrée reste la 1.2.0, au commit `ab8704e`. La décision revient au responsable du projet : voir le tableau du README.
-
-- **Les réseaux du paquet n'ont plus rien appris d'images à usage non commercial.** Ce sont ceux de la 1.3.0rc1, avec le code de la 1.3.0rc2. Aucune erreur franche sur les deux bancs d'essai, un intervalle à 90 % qui tient dans le monde (93 %), mais 68 % de machines acceptées au lieu de 77 %.
-- Les réseaux de la 1.3.0rc2, appris aussi sur fMoW, sont dans `models/monde/` : `--models models/monde`.
-- Les lectures des trois versions sur les deux bancs d'essai sont publiées. Un test refait les taux annoncés à partir d'elles, à chaque modification du dépôt.
-- Corrigé : l'écart médian de la 1.2.0 à SMARTEOLE est de 1,9°, et non 1,8°, qui ne portait que sur six des sept machines. Les conclusions ne changent pas.
-
-## 1.3.0rc2 (candidate, non livrée)
-
-Cette candidate manque deux des huit critères fixés d'avance ; un contrôle fait ensuite sur des photos neuves montre pourtant qu'elle est plus précise que
-la 1.2.0.
+Adoptée par décision du responsable du projet, malgré trois critères manqués sur huit fixés d'avance (`docs/protocole_monde.md`). Mesurée sous le nom de 1.3.0rc3.
 
 ### Modifié
-- **Machine et ombre sont réunies en une seule lecture**, au lieu d'un simple contrôle. Erreurs franches parmi les lectures acceptées : 0 % au lieu de 4,0 % dans le monde, 0,1 % au lieu de 1,6 % en France.
-- **L'angle de visée n'est plus nécessaire** : l'inclinaison des mâts est mesurée sur l'image. Un écart de calage de 12 à 25 m entre l'image et les positions est corrigé aussi.
-- **Quatre réseaux neufs**, appris aussi sur des machines de 50 pays. 77 % des machines acceptées dans le monde, au lieu de 61 %.
+- **Machine et ombre sont réunies en une seule lecture**, au lieu d'un simple contrôle. Erreurs franches parmi les lectures acceptées : 0 % (moins de 1,3) au lieu de 4,0 % dans le monde, 0 % (moins de 0,5) au lieu de 1,6 % en France.
+- **L'angle de visée devient facultatif** : l'inclinaison des mâts est mesurée sur l'image. Un écart de calage de 12 à 25 m entre l'image et les positions est corrigé aussi.
+- **Quatre réseaux neufs**, appris seulement sur des images à licence ouverte. 68 % des machines acceptées dans le monde, au lieu de 61 %.
 - Sans ombre là où le soleil en impose une, la machine part en vérification.
 - Seuils d'acceptation : confiance de 0,7 pour les deux lectures réunies, 0,8 pour la machine seule (0,6 auparavant).
 
 ### Ajouté
 - `eolien sheet` : planches des machines à vérifier à l'œil.
 - `eolien offsets` : défauts d'alignement persistants, sur plusieurs dates.
-- `eolien find` : recherche des machines sans liste de positions, **à l'essai** (78 % retrouvées, 90 % attendus).
+- `eolien find` : recherche des machines sans liste de positions, **à l'essai** (77 % retrouvées, 90 % attendus).
 - Lecture automatique des métadonnées Airbus, Maxar, Planet et STAC (`--no-metadata` pour s'en passer).
 - Champs `machine_yaw_deg`, `machine_confidence`, `shadow_presence`, `hub_height_m`, `read_from`.
 - Colonne `hub_height` facultative dans la liste des positions.
 - Deux bancs d'essai à règles publiées d'avance, annotations et chiffres compris : `docs/protocole_vent.md`, `docs/protocole_monde.md`.
 - Seconde validation sur capteurs, à La Haute Borne (`docs/protocole_haute_borne.md`), et calage du nord des nacelles par les sillages (`scripts/33_north_by_wakes.py`).
+- `models/monde/` : seconds réseaux, 77 % de machines acceptées, appris en partie sur l'archive fMoW, à usage non commercial (`--models models/monde`). Avis d'un juriste d'abord : voir le README.
+- Lectures et annotations des deux bancs d'essai publiées ; un test refait les taux annoncés à chaque modification du dépôt.
 
 ### À savoir avant de mettre à jour
 - **Donnez l'heure de prise** : sans elle, pas d'ombre, donc moins de machines acceptées.
 - Les confiances ne se comparent pas à celles de la 1.2.0.
-- L'intervalle à 90 % est un peu étroit : 87 % mesurés sur l'examen mondial, 80 % sur 99 images Maxar.
-- Les réseaux ont en partie appris sur l'archive fMoW, à usage non commercial : point de droit à vérifier avant un usage commercial (README).
+- **Moins bonne que la 1.2.0 sur deux petits jeux** : 91 lectures à moins de 10° sur 99 images Maxar, contre 95 ; 3,6° d'écart médian à SMARTEOLE, contre 1,9°.
+- L'intervalle à 90 % contient l'azimut annoté dans 93 % des cas de l'examen mondial, mais 80 % sur les images Maxar.
 
-## 1.3.0rc1 (candidate, non livrée)
-
-Commit `c579b70`. Même méthode, sans les images fMoW ; ses réseaux sont repris par la 1.3.0rc3. Elle manque deux critères sur cinq de `docs/protocole_vent.md`.
+Candidates : 1.3.0rc1 (commit `c579b70`), premier code et réseaux du paquet ; 1.3.0rc2 (commit `929d0af`), code actuel et réseaux « monde » ; 1.3.0rc3 (commit `c56e7dd`), identique à cette version.
 
 ## 1.2.0
 

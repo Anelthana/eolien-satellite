@@ -4,9 +4,9 @@ Estimer l'**orientation du rotor des éoliennes** (azimut, 0-360°, nord vrai) �
 
 ## Quelle version utiliser
 
-Cette branche contient la **1.3.0rc3, candidate**. La version **livrée reste la 1.2.0**, au commit `ab8704e`, tant que le responsable du projet n'a pas tranché.
+La version livrée est la **1.3.0**, celle de cette branche. La 1.2.0 reste disponible au commit `ab8704e`.
 
-| | 1.2.0 | 1.3.0rc3 | 1.3.0rc3, réseaux « monde » |
+| | 1.2.0 | **1.3.0** | 1.3.0, réseaux « monde » |
 |---|---|---|---|
 | **Erreurs franches parmi les lectures acceptées** | | | |
 | monde entier, 40 pays, 0,3-0,6 m | 4,0 % (2,0 à 7,4) | **0 %** (moins de 1,3) | **0 %** (moins de 1,1) |
@@ -25,7 +25,7 @@ Erreur franche : plus de 30° d'écart, ou pas de machine à cet endroit. Entre 
 
 - **Deux jeux de réseaux, un seul code.** Le paquet contient ceux de la colonne du milieu. Les réseaux « monde » s'emploient avec `--models models/monde` : ils acceptent 9 points de machines en plus, surtout en Inde.
 - **Un point de droit avant d'employer les réseaux « monde ».** Ils ont aussi appris sur l'archive [fMoW](https://github.com/fMoW/dataset), dont les images ne peuvent être copiées que pour un usage non commercial. La [licence](https://github.com/fMoW/dataset/blob/master/LICENSE) précise que les algorithmes appris dessus ne sont pas des « matériaux dérivés ». Faites confirmer ce point par un juriste avant un usage commercial.
-- **Pourquoi la candidate n'est pas livrée d'office.** Huit critères étaient écrits avant de lire les tests. Elle en manque trois : Maxar, SMARTEOLE, et 6 points de machines acceptées en plus au lieu de 10. Les réseaux « monde » manquent les deux premiers. Un contrôle fait ensuite sur des photos neuves, où les versions se contredisent de 8 à 30°, montre pourtant la candidate plus proche de l'annotation que la 1.2.0 : 47 fois sur 51, et 50 fois sur 57 avec les réseaux « monde ».
+- **Version adoptée par décision du responsable du projet, malgré trois critères manqués.** Huit étaient écrits avant de lire les tests. Manqués : les images Maxar, SMARTEOLE, et le gain de machines acceptées (6 points au lieu de 10). Les réseaux « monde » manquent les deux premiers. Un contrôle fait ensuite sur des photos neuves, où les versions se contredisent de 8 à 30°, montre pourtant la 1.3.0 plus proche de l'annotation que la 1.2.0 : 47 fois sur 51, et 50 fois sur 57 avec les réseaux « monde ».
 
 Règles et résultats complets : [docs/protocole_monde.md](docs/protocole_monde.md) et [docs/protocole_vent.md](docs/protocole_vent.md). Les taux se recalculent depuis les lectures publiées, sans image.
 

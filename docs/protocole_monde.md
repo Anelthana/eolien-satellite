@@ -244,3 +244,9 @@ python scripts/42_world_exam.py bilan --lectures results/monde_lectures.csv --so
 ```
 
 Maxar, capteurs, recherche et lieux vides, pour les trois versions : `results/trois_versions.json`.
+
+## Décision
+
+Le 25 décembre 2026, le responsable du projet a choisi de livrer la 1.3.0rc3 sous le nom de **1.3.0**, en connaissant les trois critères manqués. Ni le code
+de lecture, ni les réseaux, ni la calibration n'ont changé entre-temps. Les règles ci-dessus, elles, disaient « non livrée » : c'est une décision, pas un examen
+réussi.
