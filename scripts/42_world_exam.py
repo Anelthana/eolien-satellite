@@ -3,6 +3,9 @@
   comparer  part des machines photographiées dont la lecture est acceptée, écart au vent ERA5, et tirage des cas à juger : toutes les
             lectures acceptées à plus de 45° d'un vent établi, puis un tirage au sort parmi les autres lectures acceptées
   planches  une case par cas, dans le désordre : la photo, nord en haut. Aucun azimut lu, aucun vent, aucune version
+            (--cas 3 17… : ces cas seulement, agrandis et le contraste relevé ; --demi : largeur de terrain montrée)
+  relire    second regard, toujours à l'aveugle : les annotations illisibles ou contredites par une version, mêlées à autant d'autres et
+            renumérotées ; puis troisième regard sur celles qui ont changé (une annotation de plus dans --jugements à chaque fois)
   taux      erreurs franches par version, une fois les cas annotés (colonnes no, etat = ok | aucune | illisible, azimut)
 """
 import argparse
@@ -17,7 +20,7 @@ import pandas as pd
 from eolien.fusion import diff
 
 FAR, WRONG, WIND = 45.0, 30.0, 5.5
-SIDE, HALF_M, COLS, ROWS = 360, 75.0, 5, 4
+SIDE, HALF_M, COLS, ROWS = 480, 75.0, 4, 3
 
 
 def names(a):
@@ -49,7 +52,10 @@ def comparer(a):
         res[n] = dict(photos=len(D), lieux=int(D.lieu_id.nunique()), acceptees=int(ok.sum()), part=round(float(ok.mean()), 4), vent_etabli=len(e),
                       ecart_median_au_vent=round(float(e.median()), 2), **{f"plus_{t}": int((e > t).sum()) for t in (45, 90, 150)})
         print(n, json.dumps(res[n], ensure_ascii=False))
-    seen = np.any([D[f"{n}_ok"] for n in names(a)], 0)
+    both, seen = (f([D[f"{n}_ok"] for n in names(a)], 0) for f in (np.all, np.any))
+    for n in names(a):
+        res[n]["ecart_median_au_vent_en_commun"] = round(float(D[both & steady][f"{n}_ecart"].median()), 2)
+    print(int((both & steady).sum()), "lectures acceptées par toutes, par vent établi ; écart médian", {n: res[n]["ecart_median_au_vent_en_commun"] for n in names(a)})
     calm = D[seen & ~D.suspect]
     C = pd.concat([D[D.suspect].assign(tire=False), calm.sample(min(a.tirage, len(calm)), random_state=1).assign(tire=True)])
     C = C.sample(frac=1, random_state=2).reset_index(drop=True)
@@ -60,17 +66,21 @@ def comparer(a):
     print(int(D.suspect.sum()), "cas suspects et", int(C.tire.sum()), "tirés au sort")
 
 
-def cell(r, folder):
+def cell(r, folder, side=SIDE, half=HALF_M, stretch=False):
     """La machine au centre ; au bord, un repère tous les 30°, vu du centre."""
     import rasterio
 
     from eolien.pipeline import Settings, _Scene
     with rasterio.open(folder / (Path(r.file).stem + ".vrt")) as src:
         sc = _Scene(src, Settings())
-        (c, q), h = sc.pixel(*sc.to_grid.transform(r.lon, r.lat)), round(HALF_M / sc.g)
+        (c, q), h = sc.pixel(*sc.to_grid.transform(r.lon, r.lat)), round(half / sc.g)
         im = sc.render(sc.window(round(c) - h, round(q) - h, 2 * h))
         sc.v.close()
-    im, m = cv2.resize(im, (SIDE, SIDE), interpolation=cv2.INTER_CUBIC), SIDE / 2
+    if stretch:
+        lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB)
+        lab[..., 0] = cv2.createCLAHE(3.0, (4, 4)).apply(lab[..., 0])
+        im = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+    im, m = cv2.resize(im, (side, side), interpolation=cv2.INTER_CUBIC), side / 2
     for t in range(0, 360, 30):
         u = np.array([math.sin(math.radians(t)), -math.cos(math.radians(t))])
         p = m + u * (m - 1) / np.abs(u).max()
@@ -83,42 +93,88 @@ def cell(r, folder):
 
 
 def planches(a):
-    C, per = pd.read_csv(a.out / "cas.csv"), COLS * ROWS
-    cells = [cell(r, a.work / f"sc_{a.part}") for r in C.itertuples()]
+    C = pd.read_csv(a.out / "cas.csv")
+    if a.cas:
+        sheets(C[C.no.isin(a.cas)], a, a.out / "zoom", 3, 3, side=640, half=a.demi, stretch=True)
+    else:
+        sheets(C, a, a.out / "planche", COLS, ROWS)
+
+
+def sheets(C, a, name, cols, rows, **look):
+    cells, per = [cell(r, a.work / f"sc_{a.part}", **look) for r in C.itertuples()], cols * rows
     for k in range(0, len(cells), per):
         q = cells[k:k + per]
         q += [np.zeros_like(cells[0])] * (per - len(q))
-        cv2.imwrite(str(a.out / f"planche_{k // per:02d}.jpg"), np.vstack([np.hstack(q[j:j + COLS]) for j in range(0, per, COLS)]), [cv2.IMWRITE_JPEG_QUALITY, 90])
+        cv2.imwrite(f"{name}_{k // per:02d}.jpg", np.vstack([np.hstack(q[j:j + cols]) for j in range(0, per, cols)]), [cv2.IMWRITE_JPEG_QUALITY, 90])
     print(len(cells), "cas,", -(-len(cells) // per), "planches")
 
 
-def wilson(k, n):
-    z, p = 1.96, k / max(n, 1)
-    m, d = (p + z * z / 2 / n) / (1 + z * z / n), z * math.sqrt(p * (1 - p) / n + z * z / 4 / n / n) / (1 + z * z / n)
-    return max(m - d, 0.0), m + d
+def same(a, b):
+    return a.etat == b.etat and (a.etat != "ok" or abs(diff(float(a.azimut), float(b.azimut))) <= WRONG)
+
+
+def looks(a):
+    """Les regards successifs, par numéro de cas : le premier de tous les cas, les suivants à travers la renumérotation de « relire »."""
+    J = [pd.read_csv(a.jugements[0]).set_index("no")]
+    for k, f in enumerate(a.jugements[1:], 1):
+        q = pd.read_csv(a.out / f"relecture_{k}" / "numeros.csv").merge(pd.read_csv(f), on="no", validate="one_to_one")
+        J.append(q.drop(columns="no").set_index("cas"))
+    return J
+
+
+def settle(J):
+    """Annotation retenue : la réponse donnée deux fois, la plus récente faisant foi ; illisible si aucune ne se répète."""
+    out = {}
+    for no in J[0].index:
+        v = [j.loc[no] for j in J if no in j.index]
+        twice = [b for k, b in enumerate(v) if any(same(x, b) for x in v[:k])]
+        out[no] = v[0] if len(v) == 1 else twice[-1] if twice else pd.Series(dict(etat="illisible", azimut=np.nan))
+    return pd.DataFrame([dict(no=no, etat=r.etat, azimut=r.azimut) for no, r in out.items()])
+
+
+def relire(a):
+    C, J = pd.read_csv(a.out / "cas.csv").set_index("no", drop=False), looks(a)
+    first, k = J[0], len(J)
+    if k == 1:
+        far = np.any([C[f"{n}_ok"] & (np.abs(diff(C[f"{n}_lu"].astype(float), first.azimut.astype(float))) > WRONG) for n in names(a)], 0)
+        again = set(C.no[(first.etat != "ok") | far])
+    else:
+        again = {no for no in J[-1].index if not any(same(j.loc[no], J[-1].loc[no]) for j in J[:-1] if no in j.index)}
+    rng = np.random.default_rng(k)
+    rest = np.array([no for no in C.no if no not in again and all(no not in j.index for j in J[1:])])
+    q = rng.permutation([*again, *rng.choice(rest, min(len(rest), max(len(again), 20)), replace=False)])
+    folder = a.out / f"relecture_{k}"
+    folder.mkdir(exist_ok=True)
+    pd.DataFrame(dict(no=range(len(q)), cas=q)).to_csv(folder / "numeros.csv", index=False)
+    C = C.loc[q].assign(no=range(len(q)))
+    for half in (60, 110):
+        sheets(C, a, folder / f"demi_{half}", 3, 3, side=640, half=half, stretch=True)
+
+
+def rate(bad, suspects, drawn_bad, drawn, total, rng):
+    """Taux d'erreur parmi ``total`` lectures acceptées, et intervalle à 95 %. Les suspects sont tous jugés ; les autres lectures sont
+    représentées par le tirage. Intervalle par simulation (lois bêta de Jeffreys), donc jamais nul, même sans erreur vue."""
+    n, other = 100_000, total - suspects
+    a = rng.beta(bad + 0.5, total - bad + 0.5, n) + rng.beta(drawn_bad + 0.5, drawn - drawn_bad + 0.5, n) * other / total
+    return round((bad + other * drawn_bad / max(drawn, 1)) / total, 4), [round(float(q), 4) for q in np.quantile(a, (0.025, 0.975))]
 
 
 def taux(a):
     D = readings(a)
-    J = pd.read_csv(a.out / "cas.csv").merge(pd.read_csv(a.jugements), on="no", validate="one_to_one")
+    J = pd.read_csv(a.out / "cas.csv").merge(settle(looks(a)), on="no", validate="one_to_one")
     J["azimut"], res = J.azimut.astype(float), {}
     for n in names(a):
         total, q = int(D[f"{n}_ok"].sum()), J[J[f"{n}_ok"]].copy()
         off = np.abs(diff(q[f"{n}_lu"].astype(float), q.azimut))
         q["faux"] = (q.etat == "aucune") | (q.etat == "ok") & (off > WRONG)
-        s, t = q[~q.tire], q[q.tire]
-        other = total - len(s)  # lectures acceptées hors cas suspects, représentées par le tirage
-
-        def rate(bad_s, bad_t):
-            lo, hi = wilson(bad_t, len(t))  # noqa: B023
-            return [round((bad_s + other * p) / total, 4) for p in (bad_t / len(t), lo, hi)]  # noqa: B023
-        blur = [int((x.etat == "illisible").sum()) for x in (s, t)]
-        bad = [int(x.faux.sum()) for x in (s, t)]
+        s, t, rng = q[~q.tire], q[q.tire], np.random.default_rng(0)
+        bad, blur = [int(x.faux.sum()) for x in (s, t)], [int((x.etat == "illisible").sum()) for x in (s, t)]
+        value, span = rate(bad[0], len(s), bad[1], len(t) - blur[1], total, rng)
         fine = off[(q.etat == "ok") & (off <= WRONG)]
-        res[n] = dict(acceptees=total, suspects=dict(juges=len(s), faux=bad[0], dont_sans_machine=int((s.etat == "aucune").sum()), illisibles=blur[0]),
-                      tirage=dict(juges=len(t), faux=bad[1], dont_sans_machine=int((t.etat == "aucune").sum()), illisibles=blur[1]),
-                      taux=rate(*bad)[0], intervalle_95=rate(*bad)[1:], taux_pessimiste=rate(bad[0] + blur[0], bad[1] + blur[1])[0],
-                      ecart_median_a_l_annotation=round(float(fine.median()), 1))
+        res[n] = dict(acceptees=total, **{k: dict(juges=len(x), faux=e, dont_sans_machine=int((x.etat == "aucune").sum()), illisibles=u)
+                                          for k, x, e, u in zip(("suspects", "tirage"), (s, t), bad, blur, strict=True)},
+                      taux=value, intervalle_95=span, taux_pessimiste=rate(bad[0] + blur[0], len(s), bad[1] + blur[1], len(t), total, rng)[0],
+                      lieux_en_erreur=int(q[q.faux].lieu_id.nunique()), ecart_median_a_l_annotation=round(float(fine.median()), 1))
         print(n, json.dumps(res[n], ensure_ascii=False))
         print(q[q.faux][["no", "file", "country_code", "tire", "v", "vent", f"{n}_lu", f"{n}_conf", "etat", "azimut"]].round(1).to_string(index=False))
     (a.out / "taux.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
@@ -126,12 +182,14 @@ def taux(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["comparer", "planches", "taux"])
+    ap.add_argument("etape", choices=["comparer", "planches", "relire", "taux"])
     ap.add_argument("--work", type=Path, default=Path("data/monde"), help="dossier de travail de 40_world_archive.py")
     ap.add_argument("--part", default="test")
     ap.add_argument("--sorties", nargs="+", default=[], help="version=dossier de sorties de « eolien run »")
     ap.add_argument("--tirage", type=int, default=240)
-    ap.add_argument("--jugements", type=Path)
+    ap.add_argument("--cas", nargs="+", type=int, default=[], help="planches : agrandir ces cas")
+    ap.add_argument("--demi", type=float, default=100.0, help="demi-largeur des cases agrandies (m)")
+    ap.add_argument("--jugements", nargs="+", type=Path, default=[], help="un fichier par regard, dans l'ordre")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    dict(comparer=comparer, planches=planches, taux=taux)[a.etape](a)
+    dict(comparer=comparer, planches=planches, relire=relire, taux=taux)[a.etape](a)

@@ -1,0 +1,86 @@
+# Examen mondial à haute résolution : protocole
+
+Écrit et publié avant toute lecture des images de test, par un modèle ou à l'œil. Les règles et les critères ne changent plus ensuite.
+
+## Pourquoi
+
+Les jeux précédents ne disent presque rien du reste du monde : la France à 1,5 m, et 99 images Maxar prises après des catastrophes. Une
+version destinée à des parcs de tous pays doit être jugée sur des machines, des sols et des soleils de tous pays, à la résolution que
+les exploitants achètent.
+
+## Matériel
+
+- **Images** : archive publique « Functional Map of the World » (fMoW), classe « wind_farm ». WorldView-2 et 3, GeoEye-1, QuickBird ;
+  0,3 à 0,6 m ; 2002 à 2017 ; heure à la seconde, soleil et angle de visée fournis. Chaque lieu est une éolienne, photographiée à
+  plusieurs dates. Certaines images précèdent la construction : c'est voulu, une machine absente doit être déclarée absente.
+- **Positions** : OpenStreetMap (diffusion Overture 2026-12-16.0), sans tri.
+- **Vent** : ERA5 à 100 m, au lieu et à l'heure de la prise.
+- **Usage** : la licence réserve les images à un usage non commercial, mais précise que les algorithmes appris dessus ne sont pas soumis
+  à cette limite. Aucune image n'est redistribuée ici.
+
+## Séparation
+
+Mailles de 1° tirées au sort par une empreinte du nom de la maille (`scripts/40_world_archive.py`, fonction `split`), avant toute lecture :
+
+| Part | Images | Lieux | Pays |
+|---|---|---|---|
+| apprentissage | 2 543 | 1 174 | 50 |
+| réglage | 626 | 339 | 30 |
+| **test** | **2 752** | **1 273** | **41** |
+
+La France ne figure pas dans le test, puisque ses parcs ont servi à l'apprentissage. Un lieu de test à moins de 10 km d'un lieu
+d'apprentissage a été versé dans le réglage.
+
+## Versions comparées
+
+La 1.2.0 livrée (commit `ab8704e`) et la candidate 1.3.0rc2 (empreinte de ses poids inscrite ici au moment du gel), chacune par sa ligne de commande, sur les mêmes fichiers : angle de visée et heure
+fournis, aucune donnée de vent transmise. Seule compte, dans chaque image, la machine photographiée (la plus proche du lieu annoncé, à moins
+de 70 m).
+
+## Mesure
+
+1. **Cas suspects, tous jugés.** Lecture acceptée par l'une ou l'autre version, vent d'au moins 5,5 m/s et stable (moins de 25° de rotation
+   en une heure), et écart au vent de plus de 45°.
+2. **Tirage au sort.** 240 autres prises, tirées parmi toutes celles qu'au moins une version accepte, par tous les vents. Elles montrent ce
+   que le vent ne peut pas voir : erreurs par vent faible, erreurs voisines de la direction du vent, machines imaginaires.
+3. **Jugement à l'aveugle.** Tout est mêlé et mis en planches dans le désordre, sans azimut lu, sans vent, sans nom de version. L'azimut est
+   annoté à l'œil sur la machine et sur son ombre, ou bien la prise est notée « pas de machine » ou « illisible ». Une case peut être
+   agrandie avant d'être annotée.
+   **Second regard**, lui aussi à l'aveugle : les annotations illisibles, ou contredites par l'une des versions, sont mêlées à autant d'autres
+   cas (vingt au moins), renumérotées, agrandies et annotées de nouveau. Celles qui changent alors passent à un troisième regard, mêlées de
+   la même façon. On retient la réponse donnée deux fois ; si aucune ne se répète, le cas est illisible.
+4. **Erreur franche** : plus de 30° d'écart à l'annotation, ou pas de machine. Une machine arrêtée qui tourne le dos au vent n'est pas une
+   erreur. Les cas illisibles sont comptés à part, puis comme erreurs dans un second taux, pessimiste.
+5. Taux d'une version = (erreurs parmi ses cas suspects + taux d'erreur de son tirage × nombre de ses autres lectures acceptées) / nombre de
+   ses lectures acceptées. Intervalle à 95 % par simulation des deux comptages (lois bêta de Jeffreys) : il n'est jamais nul, même sans
+   erreur vue. Plusieurs dates d'un même lieu ne sont pas indépendantes : le nombre de lieux distincts en erreur est donné aussi.
+
+## Critères de livraison
+
+La candidate remplace la 1.2.0 si, sur la part de test :
+
+1. son taux d'erreurs franches est au plus de 1 %, et n'est pas supérieur à celui de la 1.2.0 ;
+2. elle accepte **au moins 10 points de plus** de machines photographiées ;
+3. sur les machines que les deux versions acceptent, l'écart médian au vent ne se dégrade pas de plus de 0,5° ;
+
+et si les critères 1 à 5 de [protocole_vent.md](protocole_vent.md) sont tenus, sans en changer un mot. Ces jeux-là ont déjà été lus par la première
+candidate (1.3.0rc1), qui a échoué au critère 3 : c'est donc un **second regard**, annoncé comme tel. Aucun réglage de la nouvelle candidate n'est
+choisi dessus.
+
+Sinon, elle n'est pas livrée et le résultat est publié tel quel.
+
+## Recherche sans liste de positions
+
+Mesurée à part, une seule fois elle aussi : elle n'entre pas dans la décision ci-dessus. `eolien find` parcourt 150 images de test tirées au sort, à
+raison d'une par lieu, sans aucune position. Deux nombres :
+
+- **trouvées** : part des machines lues et acceptées avec leur position que la recherche trouve **et confirme**, à moins de 30 m du pied. Attendu :
+  au moins 90 % ;
+- **fausses** : lieux confirmés à plus de 60 m de toute machine connue, jugés à l'œil un par un. Attendu : au plus une fausse pour 10 km².
+
+Si l'un des deux n'est pas tenu, la commande est livrée avec la mention « à l'essai » et ses chiffres.
+
+## Répétition
+
+La mesure entière a d'abord été faite sur la part de réglage (603 prises, 141 cas annotés deux fois), pour essayer les outils. Elle a servi à
+fixer la règle du second regard : une pale en mouvement, prise pour la nacelle, avait donné une annotation fausse de 180°.

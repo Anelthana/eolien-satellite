@@ -63,7 +63,7 @@ def cut(im, yaw, xy, train):
     r, s, d = 0.0, np.ones(2), np.zeros(2)
     if train:
         r, s = rng.normal(0, 1.5), np.exp(rng.normal(0, 0.06, 2)) * np.exp(rng.normal(0, 0.05))
-        d = rng.normal(0, 5 if HUB else 1.8 * (3 if rng.random() < 0.3 else 1), 2)
+        d = rng.normal(0, (5 if HUB else 1.8) * (3 if rng.random() < 0.3 else 1), 2)
     q = np.radians(r)
     A = np.array([[np.cos(q), -np.sin(q)], [np.sin(q), np.cos(q)]]) * s
     M = np.c_[A, (S - 1) / 2 + d - A @ c].astype(np.float32)

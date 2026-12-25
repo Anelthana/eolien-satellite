@@ -204,7 +204,7 @@ class _Scene:
         crs = f"EPSG:{utm_epsg(*src.lnglat())}"
         self.to_grid = Transformer.from_crs(4326, crs, always_xy=True)
         self.v = WarpedVRT(src, crs=crs, resampling=Resampling.cubic)
-        self.g, self.inv = abs(self.v.res[0]), ~self.v.transform
+        self.g, self.inv, self.whole = abs(self.v.res[0]), ~self.v.transform, None
         bands = [b for b in s.bands if b <= src.count] or [1]
         self.bands, self.lohi = bands if len(bands) == 3 else bands[:1], None
         if src.dtypes[0] != "uint8":  # même étirement pour toute la scène
@@ -223,9 +223,18 @@ class _Scene:
     def window(self, col, row, side):
         """Carré de ``side`` pixels, (bandes, side, side), valeurs d'origine ; des zéros hors de la scène."""
         from rasterio.windows import Window
-        w = Window(col, row, side, side)
-        full = col >= 0 and row >= 0 and col + side <= self.v.width and row + side <= self.v.height
-        return self.v.read(self.bands, window=w, boundless=False) if full else _padded(self.v, self.bands, w)
+        c, r = (np.clip([k, k + side], 0, n) for k, n in ((col, self.v.width), (row, self.v.height)))
+        out = np.zeros((len(self.bands), side, side), self.v.dtypes[0])
+        if c[1] > c[0] and r[1] > r[0]:
+            part = self.whole[:, r[0]:r[1], c[0]:c[1]] if self.whole is not None else self.v.read(self.bands, window=Window(c[0], r[0], c[1] - c[0], r[1] - r[0]))
+            out[:, r[0] - row:r[1] - row, c[0] - col:c[1] - col] = part
+        return out
+
+    def load(self, area=math.inf, limit=3e8):
+        """Lit toute la scène d'un coup si l'on doit de toute façon en lire ``area`` m² ou plus, et si elle tient dans ``limit`` octets."""
+        n = self.v.width * self.v.height
+        if n * self.g**2 <= area and n * len(self.bands) * np.dtype(self.v.dtypes[0]).itemsize <= limit:
+            self.whole = self.v.read(self.bands)
 
     def render(self, im):
         """Valeurs d'origine -> image 8 bits BVR."""
@@ -307,6 +316,7 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         rep.settings = asdict(s)
         rep.warnings += warned
         todo = _place(rows, sc, rep)
+        sc.load(2e5 * len(todo))  # vignettes de la machine et de son ombre, cinq de 200 m de côté environ
         shift, warn = view_shift(sc, engine, [q[1:] for q in todo], None if s.off_nadir is None or s.view_azimuth is None else expected_shift(s))
         rep.mast_lean_m = tuple(round(v, 1) for v in shift)
         if warn:
@@ -378,18 +388,6 @@ def _read(rows, sc, engine, s, shift, todo):
         r, (de, dn) = rows[i], sc.metres(h, ims[0].shape[0])
         r["presence"], r["hub_east_m"], r["hub_north_m"] = float(pres), shift[0] + de, shift[1] + dn
         out[i] = p
-    return out
-
-
-def _padded(v, bands, w):
-    """Lecture d'une fenêtre qui déborde de l'image : complète avec des zéros."""
-    from rasterio.windows import Window
-    out = np.zeros((len(bands), int(w.height), int(w.width)), v.dtypes[0])
-    c0, r0 = max(0, int(w.col_off)), max(0, int(w.row_off))
-    c1, r1 = min(v.width, int(w.col_off + w.width)), min(v.height, int(w.row_off + w.height))
-    if c1 > c0 and r1 > r0:
-        out[:, r0 - int(w.row_off):r1 - int(w.row_off), c0 - int(w.col_off):c1 - int(w.col_off)] = v.read(
-            bands, window=Window(c0, r0, c1 - c0, r1 - r0))
     return out
 
 

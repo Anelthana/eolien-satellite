@@ -10,6 +10,8 @@
               Tout le reste est écarté.
   empaqueter  vignettes de 180 m à 0,4 m (<out>_machine) et vues redressées de 224 px (<out>_ombre), au format de 29_pack_real.py. La
               hauteur de chaque machine, médiane de ses dates, situe le moyeu ou son ombre quand l'un des deux n'est pas lu
+  vides       balaye une image par lieu, et garde ce que les réseaux prennent à tort pour une machine ou pour une ombre, loin de toute
+              éolienne connue ou confirmée ; plus un endroit au hasard. Mêmes paquets, sans machine : <out>_machine et <out>_ombre
 """
 import argparse
 import multiprocessing as mp
@@ -223,14 +225,90 @@ def empaqueter(a):
     print(len(D), D.niveau.value_counts().to_dict(), "| utiles : machine", int((M.w > 0).sum()), "ombre", int((S.w > 0).sum()))
 
 
+def shaded(sc, engine, p, lean, sky):
+    """Une vraie machine a une ombre. Rend vrai si ce moyeu possible en a une, ou si elle tomberait hors de l'image : on ne peut alors rien dire."""
+    from eolien.search import covered
+    for h in (95, 60):
+        (e, n), foot, half = shadow_shift(*sky, h), p - lean * h, shadow.reach(sky[1], h)
+        im = sc.chip(foot[0] + e, foot[1] + n, half)
+        if im is None or not covered(sc, foot + [e, n], 30.0):
+            return True
+        v = shadow.view(sc.g, sc.within(*foot, (foot[0] + e, foot[1] + n), half), *sky, h)
+        if engine.locate([v.warp(im)], shadow.GSD, kind="shadow_")[2][0] > 0.3:
+            return True
+    return False
+
+
+def mine(job):
+    """Fausses machines et fausses ombres d'une image : [(vignette ou None, vue redressée ou None, présence)]."""
+    import cv2
+    import rasterio
+
+    from eolien import search
+    folder, records, models = job
+    cv2.setNumThreads(1)
+    engine, out = Engine(models, threads=1), []
+    for r in records:
+        rng, s = np.random.default_rng(abs(hash(r["scene"])) % 2**32), Settings(off_nadir=r["off_nadir"], view_azimuth=r["view_azimuth"], acquired=r["acquired"], use_metadata=False)
+        with rasterio.open(f"{folder}/{r['scene']}") as src:
+            sc = _Scene(src, s)
+            sc.load()
+            lean, size = np.array(expected_shift(s)) / s.hub_height, np.array([sc.v.width, -sc.v.height]) * sc.g
+            corner = np.array([sc.v.transform.c, sc.v.transform.f])
+            sky = search.sun_over(sc, s, *(corner + size / 2))
+            feet = [np.array(sc.to_grid.transform(p["lon"], p["lat"])) for p in read_positions(f"{folder}/{r['positions']}")]
+            xy, w = search.sweep(sc, engine)
+            hubs, seen, _ = search.refine(sc, engine, xy[search.spread(xy, w, 25.0)])
+            hubs, seen = (v[search.spread(hubs, seen)] for v in (hubs, seen))
+            spots, k = search.sweep_shadows(sc, engine, *sky) if sky else (np.zeros((0, 2)), np.zeros(0))
+            spots, k = (v[search.spread(spots, k)] for v in (spots, k))
+            feet += [q[0] for q in search.shadows(sc, engine, s, hubs).values()] if sky else []
+            F = np.array(feet).reshape(-1, 2)
+
+            def clear(p, move):
+                """Loin de tout moyeu, ou de toute ombre, des machines connues : ``move`` par mètre de hauteur."""
+                return all(np.hypot(*(p - F - h * move).T).min(initial=1e9) > 100 for h in (40, 80, 120))  # noqa: B023
+            chance = [corner + size * rng.random(2) for _ in range(8)]
+            for p, v in [*zip(hubs, seen, strict=True), *[(q, 0.0) for q in chance if clear(q, lean)][:1]] if sky else []:
+                im = sc.chip(*p, SIDE * PIX / 2 + 2) if clear(p, lean) and search.covered(sc, p, 60.0) and not shaded(sc, engine, p, lean, sky) else None
+                if im is not None:
+                    im = cv2.resize(im, None, fx=sc.g / PIX, fy=sc.g / PIX, interpolation=cv2.INTER_AREA if sc.g < PIX else cv2.INTER_CUBIC)
+                    o = (im.shape[0] - SIDE) // 2
+                    out.append((im[o:o + SIDE, o:o + SIDE], None, float(v), r["scene"]))
+            if sky:
+                (az, el), t = sky, np.radians(sky[0])
+                away = -np.array([np.sin(t), np.cos(t)]) / np.tan(np.radians(el))
+                for p, v in [*zip(spots, k, strict=True), *[(q, 0.0) for q in chance if clear(q, away)][:1]]:
+                    half, foot = shadow.reach(el, shadow.HEIGHT), p - shadow.HEIGHT * away
+                    im = sc.chip(*p, half) if clear(p, away) and search.covered(sc, p, 60.0) else None
+                    if im is not None and v < 0.8:  # au-delà, presque toujours la vraie ombre d'une machine qui manque aux listes
+                        out.append((None, shadow.view(sc.g, sc.within(*foot, p, half), az, el, shadow.HEIGHT).warp(im), float(v), r["scene"]))
+            sc.v.close()
+    return out
+
+
+def vides(a):
+    L = pd.read_csv(a.lot)
+    L = L.assign(lieu=L.scene.str.extract(r"(\d+)_\d+_rgb")[0]).sample(frac=1, random_state=0).groupby("lieu").head(1).drop(columns="lieu").to_dict("records")
+    with mp.get_context("spawn").Pool(a.workers) as p:
+        R = sum(p.imap_unordered(mine, [(str(Path(a.lot).parent), L[k:k + 12], a.models) for k in range(0, len(L), 12)]), [])
+    for k, name in ((0, "machine"), (1, "ombre")):
+        q = [x for x in R if x[k] is not None]
+        np.save(f"{a.out}_{name}.npy", np.stack([x[k] for x in q]))
+        n, none = len(q), [np.nan] * len(q)
+        d = dict(file=[x[3] for x in q], niveau="absent", presence=[round(x[2], 3) for x in q], label=none, x=none, y=none, w=[1.0 if x[2] else 0.5 for x in q])
+        pd.DataFrame(d | (dict(parc="", annee="", gsd=PIX) if k == 0 else dict(hauteur_vue=shadow.HEIGHT, w=0.0, w_hub=d["w"]))).to_csv(f"{a.out}_{name}.csv", index=False)
+        print(name, n, "lieux vides dont", sum(x[2] > 0 for x in q), "pris pour une éolienne")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["lire", "etiqueter", "empaqueter"])
+    ap.add_argument("etape", choices=["lire", "etiqueter", "empaqueter", "vides"])
     ap.add_argument("--work", type=Path, default=Path("data/monde"), help="dossier de travail de 40_world_archive.py")
-    ap.add_argument("--lot", help="manifeste des scènes, pour « lire »")
+    ap.add_argument("--lot", help="manifeste des scènes, pour « lire » et « vides »")
     ap.add_argument("--models", default="src/eolien/weights")
     ap.add_argument("--lectures", help="sortie de l'étape précédente, sans extension")
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    dict(lire=lire, etiqueter=etiqueter, empaqueter=empaqueter)[a.etape](a)
+    dict(lire=lire, etiqueter=etiqueter, empaqueter=empaqueter, vides=vides)[a.etape](a)

@@ -64,10 +64,34 @@ K="data/pack2_PLEIADES data/pack2_SPOT data/r1_machine"
 $P --task yaw --pack $K --init runs/r2_yaw.pt --real-steps 1600 --lr 5e-4 --seed 32 --out runs/r3_yaw                     # -> yaw.pt
 $P --task hub --pack $K --init runs/r2_hub.pt --real-steps 1000 --lr 5e-4 --seed 31 --out runs/r3_hub
 $P --task hub --pack $K data/r1_chantier --init runs/r3_hub.pt --real-steps 800 --lr 4e-4 --seed 41 --out runs/r4_hub     # -> hub.pt
-python scripts/15_export_onnx.py --src runs --out src/eolien/weights
+python scripts/15_export_onnx.py --src runs --out src/eolien/weights    # réseaux de la 1.3.0rc1 (commit c579b70)
 ```
 
-## 6. Réglage, puis test
+## 6. Le monde entier, à 0,3-0,6 m
+
+Archive publique fMoW : 1,1 Go d'images RVB d'éoliennes, 60 pays, 2002 à 2017. Images réservées à un usage non commercial ; l'éditeur précise que
+les algorithmes appris dessus ne le sont pas.
+
+```bash
+M="python scripts/40_world_archive.py --work data/monde"
+$M index ; $M images ; $M vent ; $M machines
+$M scenes --split train val                                            # la part « test » ne se lit qu'une fois le modèle figé
+
+L="python scripts/41_label_world.py --work data/monde"
+$L lire       --lot data/monde/sc_train/lot.csv --models src/eolien/weights --out data/monde/l1
+$L etiqueter  --lectures data/monde/l1 --out data/monde/e1
+$L empaqueter --lectures data/monde/e1 --out data/w1                   # data/w1_machine et data/w1_ombre
+
+P="python scripts/14_train_two_stage.py --train data/syn/sat_train --test data/syn/sat_test --labels data/real_labels_dev.csv --chips data/chips --real-frac 0.6 --aerial-frac 0.08 --epochs 6"
+K="data/pack2_PLEIADES data/pack2_SPOT data/r1_machine"                # le paquet mondial compte double
+$P --task hub --pack $K data/r1_chantier data/w1_machine data/w1_machine --init runs/r4_hub.pt --real-steps 1000 --lr 5e-4 --seed 61 --out runs/w1_hub
+$P --task yaw --pack $K data/w1_machine data/w1_machine --init runs/r3_yaw.pt --real-steps 1800 --lr 6e-4 --seed 62 --out runs/w1_yaw
+S="python scripts/35_train_sun_view.py --train data/syn/sun_train data/syn/look_train --share 0.33 0.67 --test data/syn/sun_test data/syn/look_test --real data/r1_ombre data/w1_ombre --real-frac 0.3 0.35"
+$S --task hub --init runs/sun2_hub.pt --steps 1000 --lr 6e-4 --seed 63 --out runs/sun3_hub
+$S --task yaw --init runs/sun2_yaw.pt --steps 1800 --lr 6e-4 --seed 64 --out runs/sun3_yaw
+```
+
+## 7. Réglage, puis test
 
 ```bash
 $D scenes --work data/dates --split val --out scenes/val
@@ -80,6 +104,13 @@ eolien run --manifest scenes/test/lot.csv --out sorties/test --workers 4
 V="python scripts/38_wind_bench.py --sorties candidate=sorties/test --out banc"
 $V comparer ; $V planches --chips data/dates/vignettes                 # puis annoter à l'aveugle
 $V taux --jugements data/vent_jugements.csv
+
+# examen mondial : règle dans docs/protocole_monde.md
+$M scenes --split test
+eolien run --manifest data/monde/sc_test/lot.csv --out sorties/monde --workers 4
+X="python scripts/42_world_exam.py --work data/monde --sorties candidate=sorties/monde --out examen"
+$X comparer ; $X planches                                              # puis annoter à l'aveugle
+$X taux --jugements data/monde_jugements.csv
 
 # images Maxar annotées
 python scripts/25_eval_chain.py --help

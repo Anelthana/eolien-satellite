@@ -111,7 +111,8 @@ def packed(n):
         h = np.array([k.x[j], k.y[j]]) if seen else np.array([mid, mid])
         c = np.array([mid, mid]) if HUB else h
         M = cv2.getRotationMatrix2D(tuple(c), -r, s)
-        M[:, 2] += S / 2 - 0.5 - c + rng.normal(0, 1.6 / GSD * (2.5 if HUB or rng.random() < 0.3 else 1), 2)
+        far = rng.random() < 0.3  # position fausse d'une douzaine de mètres (localisateur), ou localisation imprécise (lecture)
+        M[:, 2] += S / 2 - 0.5 - c + rng.normal(0, 1.6 / GSD * (2.5 if HUB or far else 1) * (3 if HUB and far else 1), 2)
         im = np.asarray(A[j])
         if s < 0.9:
             im = cv2.GaussianBlur(im, (0, 0), 0.4 / s)
