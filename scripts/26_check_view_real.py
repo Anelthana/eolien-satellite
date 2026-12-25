@@ -1,47 +1,49 @@
-"""La vérification de l'angle de visée, sur les prises satellite réelles : angle juste, inversé, ou faux de 90°."""
+"""L'inclinaison des mâts mesurée sur l'image, prise par prise : angle de visée absent, juste, inversé, faux de 90° ou hauteur fausse.
+
+Scènes reconstituées par ``25_eval_chain.py scenes``."""
 import argparse
 import json
+from pathlib import Path
 
-import cv2
 import numpy as np
 import pandas as pd
+import rasterio
 
 from eolien.engine import Engine
-from eolien.pipeline import Settings, check_view, expected_shift
+from eolien.pipeline import Settings, _Scene, expected_shift, view_shift
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--chips", required=True, help="vignettes de 440 m à 0,25 m")
+ap.add_argument("--scenes", required=True)
+ap.add_argument("--models", default="src/eolien/weights")
+ap.add_argument("--threads", type=int, default=4)
 ap.add_argument("--out")
 a = ap.parse_args()
+e, out = Engine(a.models, a.threads), []
 
 
-class Chips:
-    """Même interface que la scène ouverte, à partir de vignettes : la « position » est le numéro de vignette."""
-    g = 0.25
-
-    def __init__(self, files):
-        self.im = [cv2.imread(f"{a.chips}/{f}") for f in files]
-
-    def chip(self, i, _, half_m):
-        h, m = int(np.ceil(half_m / self.g)), self.im[i].shape[0] // 2
-        return self.im[i][m - h:m + h, m - h:m + h]
-
-    def metres(self, p, n):
-        return float((p[0] - n / 2 + 0.5) * self.g), float(-(p[1] - n / 2 + 0.5) * self.g)
+def word(w):
+    for k in ("inconnu", "inversé", "hauteur", "incohérent"):
+        if k in (w or ""):
+            return k
+    return "rien à signaler"
 
 
-d = pd.concat([pd.read_csv(f"data/real_labels_{f}.csv", dtype={"catalog": str}) for f in ("satellite", "oblique")])
-d, e, out = d[d.status == "ok"], Engine(threads=4), []
-for c, q in d.groupby("catalog"):
-    sc, o, v = Chips(q.file), q.off_nadir.iloc[0], q.view_az.iloc[0]
-    m = np.where(q.split == "oblique", 520, 320)[0] - 0.5  # centre des vignettes annotées
-    vrai = np.median(np.stack([(q.hx - m) * 0.25, (m - q.hy) * 0.25], 1), 0)  # décalage annoté du moyeu
-    r = dict(catalog=c, n=len(q), off_nadir=float(o))
-    for name, dv in (("juste", 0), ("inverse", 180), ("faux_90", 90)):
-        got, w = check_view(sc, e, [(i, 0) for i in range(len(q))], expected_shift(Settings(off_nadir=o, view_azimuth=(v + dv) % 360)))
-        r[name] = "rien à signaler" if w is None else "inversé" if "inversé" in w else "hauteur" if "hauteur" in w else "incohérent"
-        r[name + "_ecart_m"] = round(float(np.hypot(got[0] - vrai[0], got[1] - vrai[1])), 1)
-    out.append(r)
-    print(r)
+for _, r in pd.read_csv(Path(a.scenes) / "lot_angle.csv").iterrows():
+    q = pd.read_csv(Path(a.scenes) / r.positions)
+    q = q[q.etat == "ok"]
+    true, res = q[["east", "north"]].median().values, dict(prise=r.scene[:-4], n=len(q), off_nadir=round(float(r.off_nadir), 1))
+    with rasterio.open(Path(a.scenes) / r.scene) as src:
+        sc = _Scene(src, Settings())
+        xy = [sc.to_grid.transform(lo, la) for lo, la in zip(q.lon, q.lat, strict=True)]
+        given = lambda dv, h=95.0: expected_shift(Settings(off_nadir=r.off_nadir, view_azimuth=(r.view_azimuth + dv) % 360, hub_height=h))  # noqa: B023,E731
+        for name, g in (("absent", None), ("juste", given(0)), ("inverse", given(180)), ("faux_90", given(90)), ("hauteur_60", given(0, 60.0))):
+            got, w = view_shift(sc, e, xy, g)
+            res[name], res[name + "_ecart_m"] = word(w), round(float(np.hypot(*(np.array(got) - true))), 1)
+        alone = [view_shift(sc, e, [p], None) for p in xy]  # chaque machine traitée comme si elle était seule dans la scène
+        far = np.array([np.hypot(*(np.array(s) - v)) for (s, _), v in zip(alone, q[["east", "north"]].values, strict=True)])
+        found = np.array([w is None for _, w in alone])
+        res.update(seules_trouvees=int(found.sum()), seules_justes=int((far[found] < 8).sum()))
+    out.append(res)
+    print(json.dumps(res, ensure_ascii=False), flush=True)
 if a.out:
-    json.dump(out, open(a.out, "w"), indent=1, ensure_ascii=False)
+    Path(a.out).write_text(json.dumps(out, indent=1, ensure_ascii=False))

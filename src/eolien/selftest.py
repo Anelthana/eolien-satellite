@@ -16,11 +16,11 @@ from .simulator import Turbine
 SCENE = Settings(off_nadir=18, view_azimuth=202, sun_azimuth=150, sun_elevation=45, hub_height=80, use_context=False)  # vérité de la scène simulée
 
 
-def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12, 0.3), odd=(), hidden=()):
+def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12, 0.3), odd=(), hidden=(), bare=(), size=1.0):
     """Scène de 900 m : ``n`` éoliennes simulées d'azimuts connus. Renvoie [(id, lon, lat, azimut vrai)].
 
     Soleil à 150° et 45° de hauteur. Machines ``odd`` : dessinées à l'envers de leur ombre, qui reste juste ;
-    ``hidden`` : invisibles, seule leur ombre est là."""
+    ``hidden`` : invisibles, seule leur ombre est là ; ``bare`` : sans ombre. ``size`` : échelle des machines (1 : moyeu à 80 m, rotor de 90 m)."""
     import rasterio
     from pyproj import Transformer
     from rasterio.transform import from_origin
@@ -30,21 +30,24 @@ def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12,
     epsg = utm_epsg(lon0, lat0)
     fwd = Transformer.from_crs(4326, epsg, always_xy=True)
     x0, y0 = fwd.transform(lon0, lat0)
-    N = int(900 / res)
-    tr = from_origin(x0 - 450, y0 + 450, res, res)
+    k = max(size, 1.0)  # le terrain et l'écartement suivent la taille des machines
+    N, half = int(900 * k / res), 450 * k
+    tr = from_origin(x0 - half, y0 + half, res, res)
     tex = cv2.GaussianBlur(rng.normal(0, 60, (N, N)).astype(np.float32), (0, 0), 3)
     img = np.clip(np.array([70, 95, 85], np.float32) + tex[..., None], 0, 255)
-    truth, base = [], Turbine(yaw=0, hub_h=80, radius=45, view=view, sun=(150, 45), nacelle=(11, 3.8, 4))
+    truth, base = [], Turbine(yaw=0, hub_h=80 * size, radius=45 * size, view=view, sun=(150, 45), nacelle=(11 * size, 3.8 * size, 4 * size))
     for i in range(n):
-        x, y, yaw = x0 - 300 + 300 * (i % 3), y0 + 300 - 300 * (i // 3), float(rng.uniform(0, 360))
+        x, y, yaw = x0 + 300 * k * (i % 3 - 1), y0 + 300 * k * (1 - i // 3), float(rng.uniform(0, 360))
         t = dataclasses.replace(base, yaw=yaw, phase=float(rng.uniform(0, 120)))
-        c, r, k = int((x - x0 + 450) / res), int((y0 + 450 - y) / res), int(280 / res / 2)
-        sh, pre, al = _layers(t, 2 * k, res, (0, 0), dict(tower=190, bar=150, nacelle=170, hub=225, blade=235), (240, []), (-0.5, 0.87))
-        s = np.s_[r - k:r + k, c - k:c + k]
+        c, r, h = int((x - x0 + half) / res), int((y0 + half - y) / res), int(280 * k / res / 2)
+        sh, pre, al = _layers(t, 2 * h, res, (0, 0), dict(tower=190, bar=150, nacelle=170, hub=225, blade=235), (240, []), (-0.5, 0.87))
+        s = np.s_[r - h:r + h, c - h:c + h]
         if i in odd:
-            _, pre, al = _layers(dataclasses.replace(t, yaw=yaw + 180), 2 * k, res, (0, 0), dict(tower=190, bar=150, nacelle=170, hub=225, blade=235), (240, []))
+            _, pre, al = _layers(dataclasses.replace(t, yaw=yaw + 180), 2 * h, res, (0, 0), dict(tower=190, bar=150, nacelle=170, hub=225, blade=235), (240, []))
         if i in hidden:
             pre, al = 0 * pre, 0 * al
+        if i in bare:
+            sh = 0 * sh
         img[s] = img[s] * (1 - 0.6 * sh[..., None]) * (1 - al[..., None]) + pre[..., None]
         lon, lat = fwd.transform(x, y, direction="INVERSE")
         truth.append((f"E{i}", lon, lat, (yaw - grid_to_true(fwd, lon, lat)) % 360))

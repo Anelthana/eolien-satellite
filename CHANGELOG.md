@@ -1,8 +1,8 @@
 # Journal des versions
 
-## Non publié
+## 1.3.0rc1 (candidate, non livrée)
 
-Aucun changement du logiciel.
+Évaluation en cours, selon `docs/protocole_vent.md`. Les chiffres du README décrivent la 1.2.0, livrée au commit `ab8704e`.
 
 ### Ajouté
 - **Seconde validation sur capteurs** : La Haute Borne, 8 lectures à l'aveugle de la 1.2.0 à 1,5 m, écart médian de 2,8°, maximum de 5,4°, aucune inversion (`docs/protocole_haute_borne.md`).

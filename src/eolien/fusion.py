@@ -28,6 +28,24 @@ def mass(P, angle, half=20.0):
     return (P * (np.abs(diff(CENTERS[None], np.asarray(angle)[:, None])) <= half)).sum(1)
 
 
+def rotate(P, degrees):
+    """Tourne chaque distribution (n, 72) de ``degrees`` (une valeur par ligne), dans le sens horaire."""
+    s = np.asarray(degrees, float) * NB / 360
+    k = np.floor(s).astype(int)
+    a, i = (s - k)[:, None], np.arange(NB)[None]
+    return (1 - a) * np.take_along_axis(P, (i - k[:, None]) % NB, 1) + a * np.take_along_axis(P, (i - k[:, None] - 1) % NB, 1)
+
+
+def blend(P, Q, a, b):
+    """Produit de deux lectures indépendantes de la même machine. ``a`` et ``b`` (n,) : crédit accordé à chacune, 0 à 1.
+
+    Le reste du crédit va à « je ne sais pas » (uniforme) : une lecture à crédit nul ne change rien, et deux lectures qui se
+    contredisent laissent deux modes, donc une confiance basse."""
+    a, b = np.asarray(a, float)[:, None], np.asarray(b, float)[:, None]
+    F = (a * P + (1 - a) / NB) * (b * Q + (1 - b) / NB)
+    return F / F.sum(1, keepdims=True)
+
+
 def consensus(P, sigma=12.0, outlier=0.25, ok=None):
     """Direction dominante d'un parc. Renvoie (direction, part des machines qui la suivent)."""
     P = np.asarray(P)[slice(None) if ok is None else np.asarray(ok)]

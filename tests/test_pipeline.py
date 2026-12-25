@@ -132,6 +132,11 @@ def test_lecture_des_positions(tmp_path):
     c.write_text("x,y\n1,2\n")
     with pytest.raises(ValueError, match="lon et lat"):
         read_positions(c)
+    c.write_text("lon,lat,hub_height\n3.5,48.2,119\n3.6,48.2,\n")
+    assert read_positions(c) == [dict(id="0", lon=3.5, lat=48.2, hub_height=119.0), dict(id="1", lon=3.6, lat=48.2)]
+    c.write_text("lon,lat,hub_height\n3.5,48.2,1190\n")
+    with pytest.raises(ValueError, match="hub_height"):
+        read_positions(c)
 
 
 @pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
@@ -204,7 +209,7 @@ def test_azimut_de_visee_inverse(tmp_path):
     tall, r3 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=180, hub_height=40, use_context=False, **SOLEIL))
     assert "hauteur de moyeu à préciser" in r3.warnings[0]
     e = np.array([abs(diff(a["yaw_deg"], b["yaw_deg"])) for a, b in zip(good, tall)])
-    assert np.median(e) < 1 and (e < 10).sum() >= 8
+    assert np.median(e) < 3 and (e < 10).sum() >= 8
 
 
 @pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")

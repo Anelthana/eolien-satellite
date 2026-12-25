@@ -1,7 +1,10 @@
-"""Jeu synthétique pour la lecture de l'ombre, mêmes fichiers que ``13_make_scenes.py`` (vue large, vue fine, étiquettes).
+"""Jeu synthétique pour la lecture de l'ombre, vue depuis le soleil (``eolien.shadow.view``).
 
-Vue large centrée sur la position attendue de l'ombre du moyeu ; vue fine centrée sur cette ombre.
-Étiquette NaN : pas d'ombre, ou ombre brisée par la végétation au point d'être illisible.
+* ``*_v.npy`` : vues de 224 pixels à 0,8 m, centrées à 95 m au-dessus du pied du mât. ``--looks`` : part des vues centrées plus bas ou
+  plus haut, comme les cherche ``eolien.shadow.read`` (petites machines, positions décalées, très grands mâts) ;
+* ``*_y.npy`` : azimut dans la vue, x et y du moyeu ; NaN s'il n'y a pas d'ombre, ou si la végétation la rend illisible.
+
+``--bg`` : dossiers de fonds sans éolienne, avec leur résolution, par exemple ``data/bg=0.25 data/vide_spot=1.0``.
 """
 import argparse
 import glob
@@ -10,45 +13,44 @@ from concurrent.futures import ProcessPoolExecutor
 import cv2
 import numpy as np
 
-from eolien.satsim import sample_shadow
-
-G, N, NC, NF = 0.4, 320, 160, 176
+from eolien.satsim import sample_sun_view
+from eolien.shadow import HEIGHT, LOOKS
 
 
 def work(a):
-    files, i0, n, seed, out, neg = a
+    sets, i0, n, seed, out, neg, looks = a
     cv2.setNumThreads(1)
     rng = np.random.default_rng(seed)
-    C, F, Y = (np.load(out + s, mmap_mode="r+") for s in ("_c.npy", "_f.npy", "_y.npy"))
+    X, Y = (np.load(out + s, mmap_mode="r+") for s in ("_v.npy", "_y.npy"))
     for i in range(i0, i0 + n):
-        b = cv2.imread(files[rng.integers(len(files))])
-        o = rng.integers(0, b.shape[0] - 512 + 1, 2)
-        b = np.rot90(b[o[0]:o[0] + 512, o[1]:o[1] + 512], rng.integers(4))
-        b = cv2.resize(b[:, ::-1] if rng.random() < 0.5 else b, (N, N), interpolation=cv2.INTER_AREA)
-        im, t, h, ok = sample_shadow(b, G, rng, rng.random() >= neg)
-        Y[i] = (t.yaw, (h[0] + 0.5) / 2 - 0.5, (h[1] + 0.5) / 2 - 0.5) if ok else (np.nan,) * 3
-        C[i] = cv2.resize(im, (NC, NC), interpolation=cv2.INTER_AREA)
-        M = np.float32([[1, 0, NF / 2 - 0.5 - h[0]], [0, 1, NF / 2 - 0.5 - h[1]]])
-        F[i] = cv2.warpAffine(im, M, (NF, NF), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        files, g = sets[rng.integers(len(sets))]
+        b = np.rot90(cv2.imread(files[rng.integers(len(files))]), rng.integers(4))
+        height = HEIGHT * (rng.choice(LOOKS[1:], p=[0.75, 0.25]) if rng.random() < looks else 1.0)
+        X[i], t, h, ok = sample_sun_view(b[:, ::-1] if rng.random() < 0.5 else b, g, rng, rng.random() >= neg, height, 12.0 if rng.random() < looks / 2 else 4.0)
+        Y[i] = (t.yaw, *h) if ok else (np.nan,) * 3
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--bg", required=True)
+    ap.add_argument("--bg", nargs="+", required=True)
     ap.add_argument("--n", type=int, required=True)
     ap.add_argument("--seed", type=int, default=0, help=">= 1000 : fonds réservés au test")
-    ap.add_argument("--neg", type=float, default=0.12)
+    ap.add_argument("--neg", type=float, default=0.15)
+    ap.add_argument("--looks", type=float, default=0.4)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    files = [f for i, f in enumerate(sorted(glob.glob(a.bg))) if (i % 10 == 0) == (a.seed >= 1000)]
+    sets = []
+    for q in a.bg:
+        d, g = q.split("=")
+        f = sorted(glob.glob(d + "/*.png") + glob.glob(d + "/*.jpg"))
+        sets.append(([x for i, x in enumerate(f) if (i % 10 == 0) == (a.seed >= 1000)], float(g)))
     new = np.lib.format.open_memmap
-    new(a.out + "_c.npy", "w+", np.uint8, (a.n, NC, NC, 3)).flush()
-    new(a.out + "_f.npy", "w+", np.uint8, (a.n, NF, NF, 3)).flush()
+    new(a.out + "_v.npy", "w+", np.uint8, (a.n, 224, 224, 3)).flush()
     new(a.out + "_y.npy", "w+", np.float32, (a.n, 3)).flush()
-    k = 200
-    jobs = [(files, i, min(k, a.n - i), a.seed * 10000 + i // k + 5_000_000, a.out, a.neg) for i in range(0, a.n, k)]
+    k = 100
+    jobs = [(sets, i, min(k, a.n - i), a.seed * 10000 + i // k + 5_000_000, a.out, a.neg, a.looks) for i in range(0, a.n, k)]
     with ProcessPoolExecutor(a.workers) as ex:
         list(ex.map(work, jobs))
     y = np.load(a.out + "_y.npy")
-    print(len(files), "fonds ;", a.n, "scènes dont", int(np.isnan(y[:, 0]).sum()), "sans ombre lisible ->", a.out)
+    print([len(f) for f, _ in sets], "fonds ;", a.n, "vues dont", int(np.isnan(y[:, 0]).sum()), "sans ombre lisible ->", a.out)

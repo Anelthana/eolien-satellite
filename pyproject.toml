@@ -1,6 +1,6 @@
 [project]
 name = "eolien"
-version = "1.2.0"
+version = "1.3.0rc1"
 description = "Estimation de l'orientation des éoliennes à partir d'imagerie satellitaire et aérienne"
 requires-python = ">=3.11"
 dependencies = ["numpy>=2", "opencv-python-headless>=4.10", "onnxruntime>=1.20", "rasterio>=1.4", "pyproj>=3.6"]
@@ -42,5 +42,6 @@ mccabe.max-complexity = 16
 [tool.mypy]
 ignore_missing_imports = true
 # code de production ; les modules d'entraînement (model, simulator, infer...) ne sont pas livrés
-files = ["src/eolien/pipeline.py", "src/eolien/engine.py", "src/eolien/fusion.py", "src/eolien/cli.py", "src/eolien/monitor.py", "src/eolien/sun.py"]
+files = ["src/eolien/pipeline.py", "src/eolien/engine.py", "src/eolien/fusion.py", "src/eolien/cli.py", "src/eolien/monitor.py", "src/eolien/sun.py", "src/eolien/shadow.py",
+         "src/eolien/lean.py", "src/eolien/metadata.py"]
 follow_imports = "silent"

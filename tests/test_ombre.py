@@ -5,12 +5,13 @@ import numpy as np
 import pytest
 
 from eolien.engine import MODELS
-from eolien.fusion import diff
-from eolien.pipeline import Settings, process_scene, shadow_plausible
+from eolien.fusion import Interval, diff
+from eolien.pipeline import FIELDS, Settings, _finish, process_scene
 from eolien.satsim import ground_projection, shadow_mask
 from eolien.selftest import make_scene
+from eolien.shadow import plausible, read
 from eolien.simulator import Turbine
-from eolien.sun import shadow_shift
+from eolien.sun import SunView, shadow_shift
 
 HAS_SHADOW = (MODELS / "shadow_yaw.onnx").exists()
 SUN = dict(sun_azimuth=150.0, sun_elevation=45.0, hub_height=80)
@@ -40,9 +41,66 @@ def test_ombre_dessinee_au_bon_endroit():
 
 
 def test_ombre_plausible():
-    e = np.array(shadow_shift(150, 45, 80))
-    assert shadow_plausible(e, e) and shadow_plausible(1.8 * e, e) and shadow_plausible(e + [10, 5], e)
-    assert not shadow_plausible(0.2 * e, e) and not shadow_plausible(-e, e) and not shadow_plausible(e + [40, 20], e)
+    assert plausible(0, 80, 80) and plausible(-20, 60, 95) and plausible(10, 30, 95)
+    assert not plausible(30, 80, 80) and not plausible(0, 10, 80) and not plausible(0, 200, 80)
+
+
+@pytest.mark.parametrize("az,el", [(150, 45), (200, 25), (335, 65)])
+def test_vue_depuis_le_soleil(az, el):
+    """Un point à h mètres de haut arrive h mètres au-dessus du pied, au milieu de la vue, quelle que soit l'heure."""
+    v = SunView(0.5, (300, 280), az, el, 95, 224, 0.8)
+    e, n = shadow_shift(az, el, 60)
+    assert v.ground(0, 60) == pytest.approx([300 + e / 0.5, 280 - n / 0.5])
+    assert v.metres(v.pixel(12, 60)) == pytest.approx((12, 60))
+    img = np.zeros((900, 900, 3), np.uint8)
+    p = (np.array(v.ground(0, 95)) + [0, 0]).round().astype(int)
+    if (p > 10).all() and (p < 890).all():
+        img[p[1] - 3:p[1] + 4, p[0] - 3:p[0] + 4] = 255
+        w = v.warp(img)[..., 0].astype(float)
+        yy, xx = np.mgrid[:224, :224]
+        assert ((w * xx).sum() / w.sum(), (w * yy).sum() / w.sum()) == pytest.approx((111.5, 111.5), abs=1.5)
+    assert v.to_image(v.from_image(77.0)) == pytest.approx(77.0)
+
+
+def test_recherche_a_trois_hauteurs():
+    """Une petite machine est cherchée plus bas, une très grande plus haut ; celles déjà trouvées ne sont pas relues."""
+    asked = []
+
+    class Fake:
+        def predict(self, imgs, gsd, kind):
+            assert kind == "shadow_" and gsd == 0.8
+            n = len(imgs)
+            asked.append(n)
+            seen = np.array([im[0, 0, 0] for im in imgs]) > 0
+            P = np.zeros((n, 72))
+            P[:, 6] = 1
+            return dict(presence=np.where(seen, 0.9, 0.1), hub=np.full((n, 2), 111.5), probs=P)
+
+    true = {0: 95.0, 1: 50.35, 2: 142.5, 3: -1.0}  # la dernière n'a pas d'ombre
+
+    def make(i, h):
+        return SunView(1.0, (0, 0), 150.0, 45.0, h, 224, 0.8), np.full((4, 4, 3), int(abs(h - true[i]) < 1), np.uint8)
+
+    presence, found = read(Fake(), make, dict.fromkeys(true, 95.0))
+    assert asked == [4, 3, 2] and sorted(found) == [0, 1, 2] and presence[3] == pytest.approx(0.1)
+    assert [found[i]["height"] for i in range(3)] == pytest.approx([95, 50.35, 142.5])
+    assert found[0]["yaw"] == pytest.approx(30 + 150 + 180 - 360)
+    asked.clear()
+    assert sorted(read(Fake(), make, dict.fromkeys(true, 95.0), insist={1})[1]) == [0, 1] and asked == [4, 1]
+    assert read(Fake(), lambda i, h: None, {0: 95.0}) == ({}, {})
+
+
+@pytest.mark.parametrize("gap,peak,doubt,width", [(5, 0.75, False, 6), (50, 0.75, True, 12), (50, 0.96, False, 12)])
+def test_machine_et_ombre_en_desaccord(gap, peak, doubt, width):
+    """Désaccord : il faut que l'une l'emporte nettement, et l'intervalle est alors celui d'une lecture seule."""
+    same = type("Grille", (), {"transform": staticmethod(lambda lon, lat: (lon, lat))})  # grille orientée au nord vrai
+    row = dict.fromkeys(FIELDS) | dict(id="A", lon=3.0, lat=48.0, presence=1.0, machine_yaw_deg=100.0, shadow_yaw_deg=100.0 + gap, shadow_presence=1.0,
+                                       read_from="machine+ombre")
+    P = np.zeros((1, 72))
+    P[0, 20], P[0, 56] = peak, 1 - peak  # 100° contre 280°
+    _finish([row], [0], P, {True: Interval([], [12]), False: Interval([], [6])}, Settings(min_sense=0.7), same, [])
+    assert ("contredit son ombre" in row["reasons"]) == doubt and (row["status"] == "review") == doubt
+    assert row["yaw_deg"] == pytest.approx(100, abs=1) and row["half_width_90_deg"] == width
 
 
 def test_soleil_requis():
@@ -55,7 +113,7 @@ def test_soleil_requis():
 
 @pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
 def test_l_ombre_confirme_et_denonce(tmp_path):
-    """Deux machines dessinées à l'envers de leur ombre partent en vérification ; les autres sont confirmées."""
+    """Deux machines dessinées à l'envers de leur ombre partent en vérification ; les autres réunissent les deux lectures."""
     truth = make_scene(tmp_path / "s.tif", odd=(2, 6))
     pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
     s = Settings(off_nadir=18, view_azimuth=202, use_context=False, **SUN)
@@ -70,7 +128,44 @@ def test_l_ombre_confirme_et_denonce(tmp_path):
         assert r["status"] == "review" or r["id"] not in ("E2", "E6")
     off, _ = process_scene(tmp_path / "s.tif", pos, s=dataclasses.replace(s, use_shadow=False))
     assert all(r["shadow_yaw_deg"] is None for r in off)
-    assert [r["yaw_deg"] for r in off] == [r["yaw_deg"] for r in rows]  # l'ombre ne modifie jamais l'angle
+    assert [r["yaw_deg"] for r in off] == pytest.approx([r["machine_yaw_deg"] for r in rows])  # la lecture directe reste consultable
+    good = [i for i in range(9) if i not in (2, 6)]
+    assert np.median([abs(diff(rows[i]["yaw_deg"], truth[i][3])) for i in good]) < 3
+    assert {rows[i]["read_from"] for i in good} == {"machine+ombre"} and {r["read_from"] for r in off} == {"machine"}
+
+
+@pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
+def test_machine_sans_ombre(tmp_path):
+    """Au soleil, tout mât a une ombre : une « machine » qui n'en a pas part en vérification. Sans ce contrôle, elle serait acceptée."""
+    truth = make_scene(tmp_path / "s.tif", bare=(4,))
+    pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    s = Settings(off_nadir=18, view_azimuth=202, use_context=False, **SUN)
+    on, _ = process_scene(tmp_path / "s.tif", pos, s=s)
+    off, _ = process_scene(tmp_path / "s.tif", pos, s=dataclasses.replace(s, use_shadow=False))
+    assert [r["id"] for r in on if "aucune ombre" in r["reasons"]] == ["E4"] and on[4]["status"] == "review"
+    assert on[4]["read_from"] == "machine" and off[4]["status"] == "ok"
+
+
+@pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
+def test_heure_fausse(tmp_path):
+    """Soleil annoncé à 60° de sa vraie place : la chaîne prévient et s'en remet aux machines, au lieu de tout rejeter."""
+    truth = make_scene(tmp_path / "s.tif")
+    pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    rows, rep = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=18, view_azimuth=202, use_context=False, **SUN | dict(sun_azimuth=210.0)))
+    assert any("heure de prise" in w for w in rep.warnings)
+    good = [r for r, t in zip(rows, truth) if r["status"] == "ok" and abs(diff(r["yaw_deg"], t[3])) < 10]
+    assert len(good) >= 7 and rep.counts.get("ok", 0) == len(good)
+
+
+@pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
+def test_tres_grande_machine(tmp_path):
+    """Moyeu à 144 m, rotor de 162 m : lue aussi bien, que sa hauteur soit donnée ou non."""
+    truth = make_scene(tmp_path / "s.tif", size=1.8, n=3, view=(0.05, 0.1))
+    for extra in ({}, dict(hub_height=144.0)):
+        pos = [dict(id=i, lon=lo, lat=la) | extra for i, lo, la, _ in truth]
+        rows, _ = process_scene(tmp_path / "s.tif", pos, s=Settings(use_context=False, sun_azimuth=150.0, sun_elevation=45.0))
+        assert max(abs(diff(r["yaw_deg"], t[3])) for r, t in zip(rows, truth)) < 8
+        assert all(r["read_from"] == "machine+ombre" and 125 < r["hub_height_m"] < 165 for r in rows)
 
 
 @pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")

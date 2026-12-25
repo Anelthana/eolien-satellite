@@ -11,22 +11,26 @@ import json
 import logging
 import math
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
 
-from . import __version__
+from . import __version__, shadow
 from .engine import Engine, decode_yaw, stretch
-from .fusion import Interval, diff, resolve, wind_prior
+from .fusion import Interval, blend, diff, resolve, wind_prior
+from .lean import measure
+from .metadata import read_metadata
 from .sun import parse_time, shadow_shift, sun
 
 log = logging.getLogger("eolien")
 UNSURE = "résultats à vérifier"
+MIN_SUPPORT, MIN_LEAD = 0.35, 0.1  # inclinaison commune : part des machines qui la suivent, avance sur la rivale
 FIELDS = ["id", "lon", "lat", "status", "yaw_deg", "half_width_90_deg", "p_front", "confidence", "presence", "yaw_image_deg",
           "sense_from_context", "site_direction_deg", "site_support", "deviation_deg", "wind_from_deg", "wind_speed_ms",
           "hub_east_m", "hub_north_m",
-          "shadow_yaw_deg", "shadow_confidence", "shadow_deviation_deg", "reasons"]
+          "machine_yaw_deg", "machine_confidence", "shadow_yaw_deg", "shadow_confidence", "shadow_deviation_deg", "shadow_presence", "hub_height_m",
+          "read_from", "reasons"]
 
 
 @dataclass
@@ -36,7 +40,8 @@ class Settings:
     min_presence: float = 0.5  # présence jugée sûre
     low_presence: float = 0.2  # en dessous : pas d'éolienne ; entre les deux, il faut un angle très net
     clear_conf: float = 0.9
-    min_conf: float = 0.6
+    min_conf: float = 0.7  # machine et ombre réunies
+    min_conf_alone: float = 0.8  # machine seule, quand le soleil est inconnu ou l'ombre illisible
     min_sense: float = 0.9
     max_gsd: float = 1.6  # au-delà, le modèle n'est plus fiable
     site_radius_km: float = 8.0
@@ -54,8 +59,8 @@ class Settings:
     sun_elevation: float | None = None
     use_shadow: bool = True
     shadow_presence: float = 0.5
-    shadow_conf: float = 0.7
-    shadow_gap: float = 30.0  # au-delà, l'ombre contredit la lecture
+    shadow_gap: float = 30.0  # machine et ombre en désaccord au-delà : ``clear_conf`` exigé au lieu de ``min_conf``
+    use_metadata: bool = True  # complète les réglages absents avec les fichiers livrés à côté de l'image
 
     def check(self):
         """Refuse les réglages impossibles, avant tout calcul."""
@@ -74,12 +79,30 @@ class Settings:
         return sun(parse_time(self.acquired), lon, lat) if self.acquired else None
 
 
+def complete(s, scene, lon, lat):
+    """Complète les réglages absents avec les métadonnées de l'image. Renvoie (réglages, fichier lu, avertissements).
+
+    Ce que l'utilisateur fournit l'emporte toujours. Heure et soleil annoncés doivent concorder : une heure locale prise pour
+    de l'UTC déplacerait l'ombre attendue."""
+    found, name = read_metadata(scene) if s.use_metadata else ({}, None)
+    view, sky = ("off_nadir", "view_azimuth"), ("acquired", "sun_azimuth", "sun_elevation")
+    new = {k: found[k] for g in (view, sky) if all(getattr(s, k) is None for k in g) for k in g if k in found}
+    s, warn = replace(s, **new), []
+    if s.acquired and s.sun_azimuth is not None and s.sun_elevation is not None:
+        az, el = sun(parse_time(s.acquired), lon, lat)
+        if el < 0 or abs(el - s.sun_elevation) > 3 or abs(diff(az, s.sun_azimuth)) * math.cos(math.radians(el)) > 3:
+            warn.append(f"heure de prise et position du soleil incompatibles (calculé : azimut {az:.0f}°, hauteur {el:.0f}°) : position annoncée retenue")
+    return s, name if new else None, warn
+
+
 @dataclass
 class Report:
     scene: str
     version: str = __version__
     models: dict = field(default_factory=dict)
     settings: dict = field(default_factory=dict)
+    metadata: str | None = None  # fichier du fournisseur qui a complété les réglages
+    mast_lean_m: tuple | None = None  # décalage pied -> moyeu (est, nord) commun à la scène
     counts: dict = field(default_factory=dict)
     gsd_m: float = 0.0
     warnings: list = field(default_factory=list)
@@ -88,19 +111,25 @@ class Report:
 
 
 def read_positions(path):
-    """CSV (colonnes id, lon, lat) ou GeoJSON de points, en WGS 84."""
+    """CSV (colonnes id, lon, lat) ou GeoJSON de points, en WGS 84. ``hub_height`` (mètres) facultatif."""
     path = Path(path)
     if path.suffix.lower() in (".geojson", ".json"):
-        out = []
+        rows = []
         for i, f in enumerate(json.loads(path.read_text())["features"]):
-            lon, lat = f["geometry"]["coordinates"][:2]
-            out.append(dict(id=str(f.get("id", f.get("properties", {}).get("id", i))), lon=float(lon), lat=float(lat)))
-        return out
-    with open(path, newline="") as h:
-        rows = list(csv.DictReader(h))
-    if rows and not {"lon", "lat"} <= set(rows[0]):
-        raise ValueError(f"{path} : colonnes lon et lat attendues, trouvé {list(rows[0])}")
-    return [dict(id=str(r.get("id") or i), lon=float(r["lon"]), lat=float(r["lat"])) for i, r in enumerate(rows)]
+            q, (lon, lat) = f.get("properties") or {}, f["geometry"]["coordinates"][:2]
+            rows.append(dict(id=f.get("id", q.get("id", i)), lon=lon, lat=lat, hub_height=q.get("hub_height")))
+    else:
+        with open(path, newline="") as h:
+            rows = list(csv.DictReader(h))
+        if rows and not {"lon", "lat"} <= set(rows[0]):
+            raise ValueError(f"{path} : colonnes lon et lat attendues, trouvé {list(rows[0])}")
+    out = []
+    for i, r in enumerate(rows):
+        p, h = dict(id=str(r.get("id") or i), lon=float(r["lon"]), lat=float(r["lat"])), float(r.get("hub_height") or 0)
+        if h and not 10 <= h <= 250:
+            raise ValueError(f"{path} : hub_height = {h} pour {p['id']}, valeur attendue entre 10 et 250")
+        out.append(p | dict(hub_height=h) if h else p)
+    return out
 
 
 def utm_epsg(lon, lat):
@@ -199,45 +228,44 @@ class _Scene:
         im = stretch(im.transpose(1, 2, 0), self.lohi)
         return np.repeat(im, 3, 2) if im.shape[2] == 1 else im[..., ::-1]
 
+    def within(self, x, y, centre, half_m):
+        """Pixel (colonne, ligne) d'un point du terrain dans la vignette ``chip(*centre, half_m)``."""
+        half, (c, r), (u, v) = int(math.ceil(half_m / self.g)), self.pixel(*centre), self.pixel(x, y)
+        return u - round(c) + half - 0.5, v - round(r) + half - 0.5
+
     def metres(self, p, n):
         """Pixel ``p`` d'une vignette de ``n`` pixels -> (est, nord) en mètres depuis son centre."""
         return float((p[0] - n / 2 + 0.5) * self.g), float(-(p[1] - n / 2 + 0.5) * self.g)
 
 
-def check_view(sc, engine, XY, shift, n_max=12):
-    """L'angle de visée fourni est-il celui de l'image ? Renvoie (décalage à utiliser, avertissement).
+def view_shift(sc, engine, XY, given=None, n_max=12):
+    """Décalage commun pied -> moyeu (est, nord), en mètres. Renvoie (décalage, avertissement).
 
-    Les fournisseurs donnent tantôt l'azimut du satellite vu du sol, tantôt l'inverse. On mesure sur
-    quelques machines de quel côté le moyeu s'écarte du pied, et l'image tranche."""
-    e = np.array(shift)
+    L'angle annoncé (``given``) n'est qu'une indication : les fournisseurs donnent tantôt l'azimut du satellite vu du sol,
+    tantôt l'inverse. On cherche les moyeux de quelques machines tout autour de leur pied, et l'image tranche."""
+    e = np.zeros(2) if given is None else np.array(given, float)
     d = float(np.hypot(*e))
-    if d < 12 or len(XY) < 3:
-        return shift, None
-    pick = [XY[i] for i in np.unique(np.linspace(0, len(XY) - 1, n_max).astype(int))]
-    chips = [c for c in (sc.chip(x, y, 66 + d) for x, y in pick) if c is not None]
-    if len(chips) < 3:
-        return shift, None
-    n, best, off = chips[0].shape[0], np.zeros(len(chips)), np.zeros((len(chips), 2))
-    for c in (np.zeros(2), e, -e):
-        at = [(n / 2 - 0.5 + c[0] / sc.g, n / 2 - 0.5 - c[1] / sc.g)] * len(chips)
-        xy, _, p = engine.locate(chips, sc.g, at, top=1)
-        for i in np.where(p > best)[0]:
-            best[i], off[i] = p[i], sc.metres(xy[i, 0], n)
-    off = off[best >= 0.5]
-    if len(off) < 3:
-        return shift, None
-    side = off @ e / d  # écart mesuré, compté du côté annoncé
-    if (side < -0.35 * d).mean() >= 0.7:
-        return (-shift[0], -shift[1]), "azimut de visée inversé de 180° : les moyeux penchent du côté opposé ; sens de l'image retenu"
-    if (np.hypot(*(off - e).T) > max(12.0, 0.6 * d)).mean() >= 0.7:
-        m = np.median(off, 0)
-        far, agree = float(np.hypot(*m)), np.median(np.hypot(*(off - m).T)) < 10
-        if agree and far >= 0.4 * d and m @ e >= 0.9 * far * d:  # bonne direction : c'est la hauteur qui est fausse
-            return tuple(m.tolist()), f"moyeux {far / d:.1f} fois plus loin du pied que prévu : hauteur de moyeu à préciser ; décalage mesuré retenu"
-        return (tuple(m.tolist()) if agree else shift), (
-            f"angle de visée incohérent avec l'image : moyeux décalés de {far:.0f} m vers {math.degrees(math.atan2(*m)) % 360:.0f}°, "
-            f"attendu {d:.0f} m vers {math.degrees(math.atan2(*e)) % 360:.0f}° ; {UNSURE}")
-    return shift, None
+    if given is not None and d < 12:
+        return tuple(e), None
+    unknown = None if given is not None else "angle de visée inconnu, et l'inclinaison des mâts n'a pas pu être mesurée : au-delà de 25° d'obliquité, des moyeux seront manqués"
+    pick = [XY[i] for i in np.unique(np.linspace(0, len(XY) - 1, n_max).astype(int))] if len(XY) else []
+    chips = [c for c in (sc.chip(x, y, 130) for x, y in pick) if c is not None]
+    if not chips or given is not None and len(chips) < 3:  # une ou deux machines ne suffisent pas à démentir l'angle annoncé
+        return tuple(e), unknown
+    m, votes, top, rival = measure(engine, chips, sc.g)
+    if top - rival < MIN_LEAD or not (votes >= 1.5 and top >= MIN_SUPPORT or len(chips) < 3 and top >= 0.5):
+        return tuple(e), unknown
+    m = np.asarray(m, float)
+    far = float(np.hypot(*m))
+    if given is None or np.hypot(*(m - e)) <= max(12.0, 0.3 * d):
+        return tuple(m.tolist()), None
+    if np.hypot(*(m + e)) <= max(12.0, 0.6 * d):
+        return tuple(m.tolist()), "azimut de visée inversé de 180° : les moyeux penchent du côté opposé ; sens de l'image retenu"
+    if far >= 0.4 * d and m @ e >= 0.9 * far * d:  # bonne direction : c'est la hauteur qui est fausse
+        return tuple(m.tolist()), f"moyeux {far / d:.1f} fois plus loin du pied que prévu : hauteur de moyeu à préciser ; décalage mesuré retenu"
+    return tuple(m.tolist()), (
+        f"angle de visée incohérent avec l'image : moyeux décalés de {far:.0f} m vers {math.degrees(math.atan2(*m)) % 360:.0f}°, "
+        f"attendu {d:.0f} m vers {math.degrees(math.atan2(*e)) % 360:.0f}° ; {UNSURE}")
 
 
 def process_scene(scene, positions, engine: Engine | None = None, s: Settings | None = None, chunk=64):
@@ -246,42 +274,48 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
 
     t0, s, engine = time.time(), s or Settings(), engine or Engine()
     s.check()
-    interval = Interval(engine.meta["conf_edges"], engine.meta["half_width_90"])
+    interval = {k: Interval(m["conf_edges"], m["half_width_90"]) for k, m in ((True, engine.meta), (False, engine.meta.get("with_shadow", engine.meta)))}
     rep = Report(str(scene), models=engine.version(), settings=asdict(s))
     rows = [dict.fromkeys(FIELDS) | dict(id=p["id"], lon=p["lon"], lat=p["lat"], reasons="") for p in positions]
     for r, bad in zip(rows, check_positions(positions), strict=True):
         if bad:
             r.update(status="invalid", reasons=bad)
-    if s.off_nadir is None or s.view_azimuth is None:
-        rep.warnings.append("angle de visée inconnu : au-delà de 25° d'obliquité, beaucoup de moyeux seront manqués")
     if s.wind_from is not None and s.wind_speed < 3:
         rep.warnings.append("vent inférieur à 3 m/s ou vitesse absente : direction du vent ignorée")
     with rasterio.open(scene) as src:
         sc = _Scene(src, s)
         rep.gsd_m = round(sc.g, 3)
+        s, rep.metadata, warned = complete(s, scene, *src.lnglat())
+        s.check()
+        rep.settings = asdict(s)
+        rep.warnings += warned
         todo = _place(rows, sc, rep)
-        shift, warn = check_view(sc, engine, [q[1:] for q in todo], expected_shift(s))
+        shift, warn = view_shift(sc, engine, [q[1:] for q in todo], None if s.off_nadir is None or s.view_azimuth is None else expected_shift(s))
+        rep.mast_lean_m = tuple(round(v, 1) for v in shift)
         if warn:
             rep.warnings.append(warn)
         shadows = s.use_shadow and "shadow_yaw" in engine.s and s.sun_at(0, 0) is not None
         if s.use_shadow and not shadows:
-            rep.warnings.append("position du soleil inconnue (date et heure absentes) : pas de contrôle par l'ombre")
+            rep.warnings.append("position du soleil inconnue (date et heure absentes) : l'ombre n'est pas lue, moins de lectures acceptées")
+        heights = {i: p["hub_height"] for i, p in enumerate(positions) if p.get("hub_height")}
         probs: list[np.ndarray] = []
         keep: list[int] = []
         for a in range(0, len(todo), chunk):
             part = todo[a:a + chunk]
             read = _read(rows, sc, engine, s, shift, part)
-            if shadows:
-                _read_shadow(rows, sc, engine, s, [q for q in part if q[0] in read])
+            shade = _read_shadow(rows, sc, engine, s, [q for q in part if q[0] in read], heights) if shadows else {}
             for i, p in read.items():
-                if rows[i]["presence"] >= s.low_presence or rows[i]["shadow_yaw_deg"] is not None:
-                    probs.append(p)
+                if rows[i]["presence"] >= s.low_presence or i in shade:
+                    probs.append(_merge(rows[i], p, shade.get(i)))
                     keep.append(i)
                 else:
                     rows[i]["status"], rows[i]["reasons"] = "no_turbine", "aucune éolienne visible"
         if keep:
             doubt = [w for w, on in (("résolution insuffisante", sc.g > s.max_gsd), ("angle de visée incohérent", UNSURE in (warn or ""))) if on]
-            _finish(rows, keep, np.array(probs), interval, s, sc.to_grid, doubt)
+            blind = _no_shadows([rows[i] for i in keep], s)
+            if blind:
+                rep.warnings.append("machines nettes mais ombres introuvables : heure de prise à vérifier (UTC ?), ou sol qui les cache (neige, forêt) ; lecture sur les machines seules")
+            _finish(rows, keep, np.array(probs), interval, s, sc.to_grid, doubt, blind)
         sc.v.close()
     for r in rows:
         rep.counts[r["status"]] = rep.counts.get(r["status"], 0) + 1
@@ -342,44 +376,61 @@ def _padded(v, bands, w):
     return out
 
 
-def shadow_plausible(found, expected):
-    """L'ombre trouvée (est, nord, depuis le pied) est-elle dans l'axe du soleil et à une distance crédible ?
-
-    La pente et une hauteur de moyeu mal connue changent la distance, jamais la direction : le pied du
-    mât est au sol. L'écart en travers ne vient que de la position fournie."""
-    q, e = np.asarray(found, float), np.asarray(expected, float)
-    d = np.hypot(*e)
-    u = e / d
-    along, across = float(q @ u), abs(float(q[0] * u[1] - q[1] * u[0]))
-    return 0.4 * d <= along <= 2.2 * d and across <= 20
-
-
-def _read_shadow(rows, sc, engine, s, todo):
-    """Second avis, indépendant : l'azimut lu dans l'ombre au sol. Ne remplit rien si l'ombre est illisible."""
-    idx, ims, want = [], [], []
+def _read_shadow(rows, sc, engine, s, todo, heights):
+    """Lit l'ombre des machines de ``todo``. Renvoie {ligne: probabilités d'azimut} pour celles dont l'ombre est trouvée."""
+    at = {}
     for i, x, y in todo:
-        pos = s.sun_at(rows[i]["lon"], rows[i]["lat"])
-        if pos is None or not 15 <= pos[1] <= 80:  # trop bas : ombre démesurée ; trop haut : cachée sous la machine
-            continue
-        north = grid_to_true(sc.to_grid, rows[i]["lon"], rows[i]["lat"])
-        e = shadow_shift(pos[0] + north, pos[1], s.hub_height)
-        im = sc.chip(x + e[0], y + e[1], s.half_m)
-        if im is not None:
-            idx.append(i)
-            ims.append(im)
-            want.append(e)
-    if not ims:
-        return
-    q = engine.predict(ims, sc.g, kind="shadow_")
-    for i, e, h, pres, yaw, conf in zip(idx, want, q["hub"], q["presence"], q["yaw"], q["conf"], strict=True):
-        de, dn = sc.metres(h, ims[0].shape[0])
-        if pres >= s.shadow_presence and conf >= s.shadow_conf and shadow_plausible((e[0] + de, e[1] + dn), e):
-            north = grid_to_true(sc.to_grid, rows[i]["lon"], rows[i]["lat"])
-            rows[i].update(shadow_yaw_deg=float((yaw - north) % 360), shadow_confidence=float(conf))
+        north, pos = grid_to_true(sc.to_grid, rows[i]["lon"], rows[i]["lat"]), s.sun_at(rows[i]["lon"], rows[i]["lat"])
+        if pos is not None and shadow.SUN_RANGE[0] <= pos[1] <= shadow.SUN_RANGE[1]:
+            at[i] = x, y, pos[0] + north, pos[1], north
+
+    def make(i, h):
+        x, y, az, el, _ = at[i]
+        (e, n), half = shadow_shift(az, el, h), shadow.reach(el, h)
+        im = sc.chip(x + e, y + n, half)
+        if im is None:
+            return None
+        v = shadow.view(sc.g, sc.within(x, y, (x + e, y + n), half), az, el, h)
+        return v, v.warp(im)
+
+    # les autres hauteurs ne sont essayées que là où l'on voit une machine : inutile de fouiller les lieux vides
+    presence, found = shadow.read(engine, make, {i: heights.get(i) or s.hub_height for i in at}, s.shadow_presence,
+                                  {i for i in at if rows[i]["presence"] >= s.low_presence})
+    for i, p in presence.items():
+        rows[i]["shadow_presence"] = p
+    for i, q in found.items():
+        rows[i].update(shadow_yaw_deg=(q["yaw"] - at[i][4]) % 360, shadow_confidence=q["conf"], hub_height_m=q["height"])
+    return {i: q["probs"] for i, q in found.items()}
 
 
-def _finish(rows, keep, P, interval, s, to_grid, doubt):
-    """Contexte, nord vrai, intervalles et contrôle qualité. ``doubt`` : motifs qui valent pour toute la scène."""
+def _merge(r, p, q):
+    """Réunit les deux lectures d'une machine, chacune à hauteur de sa netteté et de sa présence. ``q`` vaut None sans ombre."""
+    yaw, conf = decode_yaw(p[None])
+    r.update(machine_yaw_deg=float(yaw[0]), machine_confidence=float(conf[0]), read_from="machine")
+    if q is None:
+        return p
+    seen = r["presence"] >= 0.5
+    r["read_from"] = "machine+ombre" if seen else "ombre"
+    return blend(p[None], q[None], [credit(conf[0]) * r["presence"]], [credit(r["shadow_confidence"]) * r["shadow_presence"]])[0]
+
+
+def credit(conf):
+    """Crédit d'une lecture selon sa netteté ; jamais entier, pour qu'une lecture très sûre d'elle puisse être démentie."""
+    return min(math.sqrt(max(conf, 0.0)), 0.98)
+
+
+def _no_shadows(rows, s):
+    """L'ombre manque-t-elle à presque toute la scène ? C'est alors l'heure ou le sol qui est en cause, pas les machines.
+
+    Trois machines nettes au moins : une fausse machine isolée, elle, doit rester suspecte."""
+    sharp = [r for r in rows if r["shadow_presence"] is not None and r["presence"] >= 0.9 and r["machine_confidence"] >= s.min_conf_alone]
+    return len(sharp) >= 3 and sum(r["shadow_yaw_deg"] is not None for r in sharp) <= len(sharp) / 3
+
+
+def _finish(rows, keep, P, interval, s, to_grid, doubt, blind=False):
+    """Contexte, nord vrai, intervalles et contrôle qualité. ``doubt`` : motifs qui valent pour toute la scène.
+
+    ``interval`` : largeurs d'intervalle quand une seule lecture porte le résultat (vrai), ou quand machine et ombre concordent (faux)."""
     yaw, conf = decode_yaw(P)
     north = np.array([grid_to_true(to_grid, rows[i]["lon"], rows[i]["lat"]) for i in keep])
     wind = None
@@ -396,29 +447,43 @@ def _finish(rows, keep, P, interval, s, to_grid, doubt):
             site, sup = (c["consensus"][a] - north[k]) % 360, float(c["support"][a])
             known = np.isfinite(site) and sup >= 0.6
             dev = float(diff(true, site)) if known else None
-            sense = float(c["p_sense"][a] if s.use_context else c["share"][a])
-            why = list(doubt)
-            if conf[k] < s.min_conf:
-                why.append("angle peu lisible")
-            if sense < s.min_sense:
-                why.append("avant/arrière incertain")
-            if r["presence"] < s.low_presence:
-                why.append("machine peu visible, ombre nette")
-            elif r["presence"] < s.min_presence and conf[k] < s.clear_conf:
-                why.append("présence incertaine")
-            shade = None if r["shadow_yaw_deg"] is None else float(diff(true, r["shadow_yaw_deg"]))
-            r["shadow_deviation_deg"] = shade
-            if shade is not None and abs(shade) > s.shadow_gap:
-                why.append("contredit son ombre")
-            if contradicts_site(dev, sup, conf[k], s) and (shade is None or abs(shade) > s.shadow_gap):
-                why.append("contredit le parc")
-            r.update(status="review" if why else "ok", yaw_deg=float(true), yaw_image_deg=float(img), confidence=float(conf[k]),
-                     half_width_90_deg=float(interval(conf[k])), p_front=sense, sense_from_context=turned,
-                     site_direction_deg=float(site) if known else None, site_support=sup, deviation_deg=dev,
+            r.update(yaw_deg=float(true), yaw_image_deg=float(img), confidence=float(conf[k]), machine_yaw_deg=(r["machine_yaw_deg"] - north[k]) % 360,
+                     p_front=float(c["p_sense"][a] if s.use_context else c["share"][a]),
+                     sense_from_context=turned, site_direction_deg=float(site) if known else None, site_support=sup, deviation_deg=dev,
+                     shadow_deviation_deg=None if r["shadow_yaw_deg"] is None else float(diff(true, r["shadow_yaw_deg"])),
                      wind_from_deg=s.wind_from, wind_speed_ms=s.wind_speed if s.wind_from is not None else None)
+            r["half_width_90_deg"] = float(interval[r["read_from"] != "machine+ombre" or _apart(r, s)](conf[k]))
+            why = doubt + _doubts(r, s, blind)
+            r["status"] = "review" if why else "ok"
             if dev is not None and abs(dev) > max(s.deviation_alert, r["half_width_90_deg"]) and not why:
                 why.append("écart au parc")  # information métier, ne dégrade pas le statut
             r["reasons"] = " ; ".join(why)
+
+
+def _apart(r, s):
+    """Machine et ombre donnent-elles deux orientations différentes ? L'une des deux est alors fausse, pas imprécise."""
+    return r["shadow_yaw_deg"] is not None and abs(diff(r["machine_yaw_deg"], r["shadow_yaw_deg"])) > s.shadow_gap
+
+
+def _doubts(r, s, blind=False):
+    """Motifs qui envoient une lecture en vérification. Une ombre cherchée et introuvable en est un : tout mât au soleil en a une.
+    ``blind`` : aucune ombre n'est lisible dans la scène, leur absence ne prouve rien."""
+    why, conf, shade = [], r["confidence"], r["shadow_deviation_deg"]
+    if conf < (s.min_conf_alone if shade is None else s.min_conf):
+        why.append("angle peu lisible")
+    if r["p_front"] < s.min_sense:
+        why.append("avant/arrière incertain")
+    if shade is None and r["shadow_presence"] is not None and not blind:
+        why.append("aucune ombre de mât à l'endroit attendu")
+    elif r["presence"] < s.low_presence:
+        why.append("machine peu visible, ombre nette")
+    elif shade is None and r["presence"] < s.min_presence and conf < s.clear_conf:
+        why.append("présence incertaine")
+    if _apart(r, s) and r["presence"] >= s.low_presence and conf < s.clear_conf:  # il faut que l'une l'emporte nettement
+        why.append("contredit son ombre")
+    if contradicts_site(r["deviation_deg"], r["site_support"], conf, s):
+        why.append("contredit le parc")
+    return why
 
 
 def contradicts_site(dev, support, conf, s):

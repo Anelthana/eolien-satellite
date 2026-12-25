@@ -1,0 +1,34 @@
+"""Intervalles des lectures où machine et ombre concordent, sans annotation : les deux lectures jugent l'une l'autre.
+
+Machine et ombre sont lues par des réseaux différents, sur des pixels différents : leurs erreurs sont indépendantes, et la variance de
+leur écart est la somme de leurs deux variances. La lecture réunie étant au moins aussi bonne que la meilleure des deux, son erreur ne
+dépasse pas l'écart divisé par racine de 2 : c'est une borne prudente. À contrôler ensuite sur des images annotées.
+Au-delà de 30° d'écart, l'une des deux est fausse et l'autre porte seule le résultat : la table des lectures seules s'applique.
+
+``--lectures`` : fichiers CSV écrits par ``eolien run`` sur des parcs de réglage. Écrit ``with_shadow`` dans calibration.json.
+"""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from eolien.engine import MODELS
+from eolien.fusion import Interval, diff
+from eolien.pipeline import Settings
+
+ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap.add_argument("--lectures", type=Path, required=True, help="dossier des CSV")
+ap.add_argument("--models", type=Path, default=MODELS)
+a = ap.parse_args()
+D = pd.concat([pd.read_csv(f).assign(scn=f.stem) for f in sorted(a.lectures.glob("*.csv"))], ignore_index=True)
+gap = np.abs(diff(D.machine_yaw_deg, D.shadow_yaw_deg))
+k = (D.status == "ok") & (D.read_from == "machine+ombre") & (gap <= Settings.shadow_gap)
+D, gap = D[k], gap[k]
+iv = Interval.fit(D.confidence, gap / np.sqrt(2), n_groups=5)
+got = dict(conf_edges=iv.edges.round(4).tolist(), half_width_90=iv.width.round(1).tolist(), n=len(D),
+           source=f"écart entre machine et ombre sur {len(D)} lectures concordantes de {D.scn.nunique()} scènes de réglage, divisé par racine de 2")
+f = a.models / "calibration.json"
+f.write_text(json.dumps(json.loads(f.read_text()) | dict(with_shadow=got), indent=1, ensure_ascii=False))
+print(got, "écart médian", round(float(gap.median()), 1))

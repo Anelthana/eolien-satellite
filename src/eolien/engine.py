@@ -31,7 +31,7 @@ def decode_yaw(P, half=3):
     k = P.argmax(1)[:, None]
     idx = (k + np.arange(-half, half + 1)) % NB
     w, c = np.take_along_axis(P, idx, 1), np.deg2rad(idx * 360.0 / NB)
-    return np.degrees(np.arctan2((w * np.sin(c)).sum(1), (w * np.cos(c)).sum(1))) % 360, w.sum(1)
+    return np.degrees(np.arctan2((w * np.sin(c)).sum(1), (w * np.cos(c)).sum(1))) % 360 % 360, w.sum(1)  # deux fois : -1e-14 % 360 vaut 360,0
 
 
 def peaks(H, top=3, stride=4, radius=2):
@@ -54,11 +54,13 @@ def peaks(H, top=3, stride=4, radius=2):
 
 
 class Engine:
-    """Deux étages : localisation du moyeu (vue large), puis azimut (vue fine, 8 symétries).
+    """Deux étages : localisation du moyeu (vue large), puis azimut (vue fine).
 
-    Deux paires de réseaux : ``""`` lit la machine, ``"shadow_"`` lit son ombre au sol."""
+    Deux paires de réseaux : ``""`` lit la machine, sur 8 symétries ; ``"shadow_"`` lit son ombre redressée par
+    ``sun.SunView``, où seul le miroir gauche-droite est une symétrie."""
 
-    WIDE, WIDE_GSD, FINE, FINE_GSD = 160, 0.8, 128, 0.4
+    WIDE, WIDE_GSD, FINE = 160, 0.8, 128
+    FINE_GSD, SYM = {"": 0.4, "shadow_": 0.8}, {"": tuple(range(8)), "shadow_": (0, 4)}
 
     def __init__(self, models=MODELS, threads=0, batch=32):
         import onnxruntime as ort
@@ -78,28 +80,30 @@ class Engine:
         x = np.ascontiguousarray(X[..., ::-1]).transpose(0, 3, 1, 2).astype(np.float32)
         return np.concatenate([s.run(None, {"x": x[i:i + self.batch]})[0] for i in range(0, len(x), self.batch)])
 
-    def locate(self, imgs, gsd, centers=None, top=3, kind=""):
-        """Hypothèses de position du moyeu. Renvoie (positions (n, top, 2) en pixels source, poids (n, top), présence)."""
+    def locate(self, imgs, gsd, centers=None, top=3, kind="", sym=None):
+        """Hypothèses de position du moyeu. Renvoie (positions (n, top, 2) en pixels source, poids (n, top), présence).
+
+        ``sym`` : symétrie(s) à moyenner, toutes par défaut ; une seule suffit pour une recherche grossière."""
         C = np.array([(im.shape[1] / 2 - 0.5, im.shape[0] / 2 - 0.5) if centers is None else centers[i] for i, im in enumerate(imgs)])
         X = np.stack([center_crop(im, gsd, self.WIDE_GSD, self.WIDE, *c) for im, c in zip(imgs, C, strict=True)])
-        H, none = 0, 0
-        for k in range(8):
+        H, none, sym = 0, 0, sym or self.SYM[kind]
+        for k in sym:
             t = np.rot90(X, k % 4, axes=(1, 2))
             q = softmax(self._run(kind + "hub", t[:, :, ::-1] if k >= 4 else t))
             m = q[:, 1:].reshape(len(q), 40, 40)
-            H = H + np.rot90(m[:, :, ::-1] if k >= 4 else m, -(k % 4), axes=(1, 2)) / 8
-            none = none + q[:, 0] / 8
+            H = H + np.rot90(m[:, :, ::-1] if k >= 4 else m, -(k % 4), axes=(1, 2)) / len(sym)
+            none = none + q[:, 0] / len(sym)
         xy, w = peaks(H, top)
         return (xy - self.WIDE / 2) * self.WIDE_GSD / gsd + C[:, None], w, 1 - none
 
     def read_yaw(self, imgs, gsd, hubs, kind=""):
-        """Probabilités (n, 72) de l'azimut, moyennées sur les 8 symétries."""
-        X = np.stack([center_crop(im, gsd, self.FINE_GSD, self.FINE, *h) for im, h in zip(imgs, hubs, strict=True)])
-        P = 0
-        for k in range(8):
+        """Probabilités (n, 72) de l'azimut, moyennées sur les symétries."""
+        X = np.stack([center_crop(im, gsd, self.FINE_GSD[kind], self.FINE, *h) for im, h in zip(imgs, hubs, strict=True)])
+        P, sym = 0, self.SYM[kind]
+        for k in sym:
             t = np.rot90(X, k % 4, axes=(1, 2))
             P = P + to_canonical(softmax(self._run(kind + "yaw", t[:, :, ::-1] if k >= 4 else t)), k)
-        return P / 8
+        return P / len(sym)
 
     def predict(self, imgs, gsd, centers=None, min_weight=0.1, kind=""):
         """Azimut de chaque vignette. Si la position du moyeu est ambiguë, plusieurs hypothèses sont

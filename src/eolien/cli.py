@@ -7,6 +7,7 @@ import json
 import logging
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 from . import __version__
@@ -36,7 +37,7 @@ def _job(a):
 
 
 def run(a):
-    base = dict(use_context=not a.image_only)
+    base = dict(use_context=not a.image_only, use_shadow=not a.no_shadow, use_metadata=not a.no_metadata)
     if a.bands:
         base["bands"] = tuple(int(b) for b in a.bands.split(","))
     num = ("off_nadir", "view_azimuth", "hub_height", "wind_from", "wind_speed", "sun_azimuth", "sun_elevation")
@@ -61,7 +62,7 @@ def run(a):
     if len({j[2] for j in jobs}) < len(jobs):
         sys.exit("deux scènes portent le même nom de fichier : leurs résultats s'écraseraient")
     if a.workers > 1:
-        with ProcessPoolExecutor(a.workers) as ex:
+        with ProcessPoolExecutor(min(a.workers, len(jobs)), get_context("spawn")) as ex:  # « fork » peut bloquer un programme qui a déjà des fils
             res = list(ex.map(_job, jobs))
     else:
         res = [_job(j) for j in jobs]
@@ -102,19 +103,21 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="scènes GeoTIFF + positions -> GeoJSON, CSV, rapport")
     r.add_argument("scenes", nargs="*")
-    r.add_argument("--positions", help="CSV (id, lon, lat) ou GeoJSON, WGS 84")
+    r.add_argument("--positions", help="CSV (id, lon, lat, et au choix hub_height) ou GeoJSON, WGS 84")
     r.add_argument("--manifest", help="CSV : une ligne par scène (scene, positions, off_nadir, view_azimuth, wind_from...)")
     r.add_argument("--out", required=True, help="dossier de sortie")
     r.add_argument("--bands", help="rouge,vert,bleu (défaut 1,2,3) ou une seule bande")
     r.add_argument("--off-nadir", type=float)
     r.add_argument("--view-azimuth", type=float)
     r.add_argument("--hub-height", type=float)
-    r.add_argument("--acquired", help="date et heure de prise de vue, UTC (ex. 2024-03-07T17:32:00Z) : contrôle par l'ombre")
+    r.add_argument("--acquired", help="date et heure de prise de vue, UTC (ex. 2024-03-07T17:32:00Z) : lecture de l'ombre")
     r.add_argument("--sun-azimuth", type=float, help="à la place de --acquired")
     r.add_argument("--sun-elevation", type=float)
     r.add_argument("--wind-from", type=float)
     r.add_argument("--wind-speed", type=float)
     r.add_argument("--image-only", action="store_true", help="n'utilise ni le parc ni le vent")
+    r.add_argument("--no-shadow", action="store_true", help="ne lit pas l'ombre")
+    r.add_argument("--no-metadata", action="store_true", help="ignore les fichiers du fournisseur livrés à côté de l'image")
     r.add_argument("--workers", type=int, default=1, help="scènes traitées en parallèle")
     r.set_defaults(fn=run)
     c = sub.add_parser("chip", help="vignettes nord en haut, centrées sur une éolienne")

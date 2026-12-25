@@ -1,0 +1,96 @@
+# Banc d'essai « vent » : protocole
+
+Écrit et publié avant toute lecture des parcs de test. Les critères ne changent plus ensuite.
+
+## Pourquoi un nouveau banc d'essai
+
+Les contrôles précédents avaient deux faiblesses :
+
+- **« 1 erreur sur 499 »** (version 1.2.0, 1,5 m) ne comptait que les images lisibles à l'œil. Les 86 autres lectures acceptées, trop
+  floues pour être jugées, étaient justement les plus risquées. Le chiffre était trop flatteur.
+- **Les capteurs** ne couvrent que deux parcs et 15 lectures, le plus souvent machines à l'arrêt.
+
+Une éolienne en marche se tourne face au vent. En datant les images à la seconde, on peut donc contrôler des centaines de parcs, sur
+des machines qui travaillent, sans annotation et sans choisir les images faciles.
+
+## Matériel
+
+- **Images** : mosaïques IGN – ORTHO-SAT SPOT de 2014 à 2017 (1,5 m, Licence Ouverte). Le graphe de mosaïquage donne la scène
+  d'origine de chaque point, et son nom contient l'heure de prise à la seconde.
+- **Vent** : ERA5 à 100 m, interpolé à l'endroit et à l'heure de la prise. Il est lui-même juste à une dizaine de degrés près : ce banc
+  repère les erreurs franches, il ne mesure pas la précision fine.
+- **Machines** : positions Overture / OpenStreetMap, sans tri. Beaucoup ne sont pas encore construites à la date de l'image : c'est
+  voulu, un parc absent doit être déclaré absent.
+- **Prises retenues** : vent d'au moins 5,5 m/s. Une scène = un parc et une date.
+
+## Séparation
+
+Mailles géographiques de 0,5° (`scripts/27_fetch_ign.py`, fonction `split`), les mêmes que pour la 1.2.0 : 75 % apprentissage, 10 %
+réglage, 15 % test. Les mailles des parcs à capteurs restent à part. Les parcs de test n'ont servi ni à étiqueter, ni à
+entraîner, ni à choisir un seuil de la version candidate.
+
+## Versions comparées
+
+La 1.2.0 livrée et la version candidate, chacune par sa ligne de commande, sur les mêmes fichiers, avec les mêmes réglages :
+heure de prise fournie, angle de visée inconnu.
+
+## Mesure
+
+1. Pour chaque version : nombre de lectures acceptées (`ok`) sur les prises retenues, écart médian au vent, part au-delà de 45°.
+2. **Jugement à l'aveugle de tous les cas suspects.** Toute lecture acceptée par l'une ou l'autre version et à plus de 45° du vent est
+   mise en planche, dans le désordre, sans les azimuts lus ni le nom de la version. L'azimut est annoté à l'œil sur l'image et sur
+   l'ombre redressée, ou bien la prise est notée « pas de machine » ou « illisible ». Une vingtaine de lectures sans rien de suspect
+   sont mêlées aux planches, pour mesurer la précision de l'annotation elle-même.
+3. Une lecture est une **erreur franche** si elle s'écarte de plus de 30° de l'annotation, ou s'il n'y a pas de machine. Une machine
+   vraiment tournée ailleurs (arrêt, mise en service) n'est pas une erreur. Les cas illisibles sont comptés à part, puis comme
+   erreurs dans un second taux, pessimiste.
+4. Une erreur au hasard a une chance sur quatre de tomber à moins de 45° du vent : le taux publié est donc aussi donné multiplié
+   par 4/3.
+
+## Critères de livraison
+
+La candidate remplace la 1.2.0 si, sur les parcs de test :
+
+1. son taux d'erreurs franches parmi les lectures acceptées est **au plus la moitié** de celui de la 1.2.0, et au plus 1,5 % ;
+2. elle accepte **au moins autant** de lectures, sur les mêmes prises ;
+
+et si, sans rien changer :
+
+3. sur les 99 images Maxar de test, angle de visée fourni, ni la part de lectures à moins de 10° ni les inversions ne se dégradent de
+   plus de 2 points, et le nombre d'erreurs acceptées de plus de 30° n'augmente pas ;
+4. sur les mêmes images **sans** angle de visée, la part d'erreurs acceptées de plus de 30° baisse ;
+5. à La Haute Borne et à SMARTEOLE, aucune erreur franche parmi les lectures acceptées, et un écart médian aux nacelles qui
+   n'augmente pas de plus de 1°.
+
+Sinon, elle n'est pas livrée et le résultat est publié tel quel.
+
+## Candidate figée (25 décembre 2026, version 1.3.0rc1)
+
+| Réseau | sha256 |
+|---|---|
+| `hub.onnx` | `b6287e78b16bd6b8157aa8eadb692359adebc39340ad1165aa2449a1488ee099` |
+| `yaw.onnx` | `5f92758c3c3231c38caef39e284728e70603545116bf91217edfb2da6c9e4c7e` |
+| `shadow_hub.onnx` | `0eb2efce578fc63e591c89b9ac7e507f719792f1112c7b4d2112ca4a4a00ad97` |
+| `shadow_yaw.onnx` | `728630086d51fcaeae4879c7135ef128178d93d5a205f8fd25ed84c589b15896` |
+
+Règles choisies sur les parcs d'apprentissage et de réglage :
+
+- machine et ombre réunies : confiance d'au moins 0,7, et 0,9 si elles se contredisent de plus de 30° ;
+- machine seule (soleil inconnu, ou ombres illisibles dans toute la scène) : 0,8 ;
+- aucune ombre de mât là où le soleil en impose une : à vérifier, quelle que soit la confiance.
+
+Sur les parcs de **réglage** (421 scènes, 3 120 positions), chiffres flatteurs par construction pour la candidate :
+
+| | 1.2.0 | candidate |
+|---|---|---|
+| lectures acceptées, tous vents | 1 400 | 1 469 |
+| lectures acceptées, vent ≥ 5,5 m/s | 470 | 492 |
+| écart médian au vent | 8,9° | 8,0° |
+| à plus de 45° du vent | 25 | 13 |
+| dont machine et ombre ne disent pas la même chose | 17 | 1 |
+
+Défaut déjà connu de la candidate : un mât dont le rotor n'est pas encore monté, pales au sol, est lu comme une éolienne complète (un cas,
+accepté à tort).
+
+Les positions et les heures de prise des parcs de réglage et de test sont dans `data/spot_dates.csv`. Les parcs des mailles à capteurs
+seront lus aussi, pour information.
