@@ -35,7 +35,6 @@ Erreur franche : plus de 30° d'écart, ou pas de machine. Entre parenthèses, l
 - **Adoptée par décision du responsable du projet, malgré trois critères manqués** sur huit écrits d'avance : les 99 images Maxar (91 lectures à moins de 10°, contre 95), SMARTEOLE, et 6 points de machines acceptées en plus au lieu de 10. Les réseaux « monde » manquent les deux premiers.
 - **La perte ne se retrouve pas sur des images neuves.** Sur les photos de l'examen mondial prises à plus de 25° et acceptées aussi par la 1.2.0, 97 % de ses lectures jugées sont à moins de 10°, et 99 % avec les réseaux « monde », contre 84 % pour la 1.2.0. La perte Maxar vient surtout de 45 vues très obliques des Caraïbes.
 - **Se passer des images fMoW coûte des machines lues, pas de la justesse** : 9 points d'acceptation, surtout en Inde (48 % au lieu de 64 %). Les deux jeux de réseaux acceptent 1 791 machines en commun, et leurs lectures y diffèrent de 0,7° en médiane.
-- **Le « 1 sur 499 » publié avec la 1.2.0 était trop flatteur** : il ne comptait que les images lisibles à l'œil. Le taux juste est voisin de 1,6 % à 1,5 m, et de 4 % dans le monde. Douze des treize erreurs mondiales sont des azimuts faux, dont huit en Inde, sur de petites machines à mât en treillis ; la dernière est une machine imaginaire.
 - **L'intervalle à 90 % ne tient pas partout** : sur les images Maxar, il ne contient l'annotation que dans 80 % des cas, erreur d'annotation comprise (94 % pour la 1.2.0, ajustée en partie sur ces images).
 
 Règles, annotations et chiffres : [protocole_monde.md](protocole_monde.md), [protocole_vent.md](protocole_vent.md), `results/monde_bilan.json`, `results/vent_1.3.0rc3.json`, `results/vent_1.3.0rc2.json`, `results/monde_duels.json`, `results/trois_versions.json`.
@@ -278,14 +277,13 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 ## Limites
 
 - **Peu de vérité terrain par capteur** : deux parcs français et 15 lectures, presque toujours machines à l'arrêt ou vent faible. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
-- **Des erreurs franches restent possibles.** Zéro sur 256 lectures jugées reste compatible avec un taux réel de 1 %.
-- **Machines imaginaires** : devenues rares, pas impossibles. Une acceptée en France avec les réseaux « monde », aucune avec ceux du paquet. Un mât dont le rotor n'est pas encore monté, pales au sol, a aussi été lu comme une éolienne complète sur la part de réglage.
-- **Petites machines à mât en treillis, images floues** : c'est là que la 1.3.0 refuse le plus de machines (la moitié en Inde). La plupart des photos de duel impossibles à annoter à 5° près en étaient. Le contrôle y est donc moins sûr aussi.
+- **Une erreur franche reste possible** : zéro sur 256 lectures jugées est compatible avec un taux réel de 1 %. Un mât dont le rotor n'est pas encore monté, pales au sol, peut être lu comme une éolienne complète.
+- **Petites machines à mât en treillis, images floues** : la moitié des machines ne sont pas acceptées en Inde, et le contrôle à l'œil y est moins sûr aussi.
 - **Sans heure de prise, pas d'ombre** : la machine est lue seule, avec moins de lectures acceptées et plus d'erreurs. Soleil trop bas, neige, forêt ou relief : même effet.
-- **Capteurs vérifiés** : WorldView-2 et 3, GeoEye-1, SPOT, et un peu QuickBird (80 images) ; Pléiades l'a été avec la 1.2.0. Les autres restent à vérifier.
+- **Capteurs vérifiés** : WorldView-2 et 3, GeoEye-1, SPOT, et un peu QuickBird (80 images). Pléiades n'a été vérifié qu'avec la version précédente. Les autres restent à vérifier.
 - **Positions supposées connues**, à une trentaine de mètres près. La recherche sans liste est à l'essai.
 - **L'azimut du rotor n'est pas le désalignement au vent.** Une machine en marche s'écarte de ses voisines d'une dizaine de degrés sans défaut. Pour voir un défaut de 5°, il faut une vingtaine de dates pour une machine suivie seule, et 40 à 60 quand on surveille tout un parc sans fausse alerte (`eolien offsets`).
-- **Droit** : les réseaux du paquet n'ont appris que sur des images à licence ouverte. Une partie de celles des réseaux « monde » (fMoW) ne peut être copiée que pour un usage non commercial. La licence exclut les algorithmes appris de ses « matériaux dérivés » [18] ; à faire confirmer par un juriste avant d'employer ces réseaux dans un usage commercial.
+- **Réseaux « monde »** : une partie de leurs images d'apprentissage ne peut être copiée que pour un usage non commercial [18]. À réserver à cet usage tant qu'un juriste n'a pas confirmé le reste.
 
 ## Suite proposée
 

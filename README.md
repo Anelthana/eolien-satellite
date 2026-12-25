@@ -1,116 +1,96 @@
 # Eolien
 
-Estimer l'**orientation du rotor des éoliennes** (azimut, 0-360°, nord vrai) à partir d'images satellite, à l'échelle de milliers de machines, sans GPU. Chaque machine est lue deux fois : **sur elle-même et dans son ombre**.
+**Trouver vers où sont tournées les éoliennes, à partir d'images satellite.** Pour des milliers de machines à la fois, sur un ordinateur ordinaire, sans GPU.
 
-## Quelle version utiliser
+[![Tests](https://github.com/Anelthana/eolien/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Anelthana/eolien/actions/workflows/tests.yml)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
-La version livrée est la **1.3.0**. La 1.2.0 reste disponible au commit `ab8704e`.
+![Huit éoliennes vues du ciel, avec une flèche dans la direction lue par le programme](docs/exemples.jpg)
 
-| | 1.2.0 | **1.3.0** | 1.3.0, réseaux « monde » |
-|---|---|---|---|
-| **Erreurs franches parmi les lectures acceptées** | | | |
-| monde entier, 40 pays, 0,3-0,6 m | 4,0 % (2,0 à 7,4) | **0 %** (moins de 1,3) | **0 %** (moins de 1,1) |
-| France, machines en marche, 1,5 m | 1,6 % (0,9 à 2,6) | **0 %** (moins de 0,5) | 0,1 % (0,02 à 0,6) |
-| **Machines lues et acceptées**, monde entier | 61 % | 68 % | **77 %** |
-| **Précision** | | | |
-| monde entier : lectures à moins de 10° de l'annotation | 87 % | **96 %** | **95 %** |
-| 99 images Maxar : idem | **96 %** | 92 % | 90 % |
-| capteurs de nacelle, La Haute Borne : écart médian, 8 lectures | 2,7° | **1,7°** | **1,9°** |
-| capteurs de nacelle, SMARTEOLE : écart médian, 7 lectures | **1,9°** | 3,6° | 3,7° |
-| **Intervalle annoncé à 90 %** : part qui contient l'azimut annoté | 90 % | 93 % | 87 % |
-| **Angle de visée du satellite** | à fournir | facultatif | facultatif |
-| **Licence des images d'apprentissage** | ouverte | ouverte | en partie **usage non commercial** |
+*Direction lue par la version 1.3.0, en degrés depuis le nord, sur des exemples choisis. Photos aériennes : [LINZ](https://www.linz.govt.nz/), CC-BY-4.0, recadrées et annotées.*
 
-Erreur franche : plus de 30° d'écart, ou pas de machine à cet endroit. Entre parenthèses, l'intervalle à 95 %. Aucune image de ce tableau n'a servi à l'apprentissage des réseaux.
+Chaque éolienne est lue deux fois, **sur elle-même et dans son ombre**. Si les deux lectures se contredisent et qu'aucune ne l'emporte nettement, la machine est signalée « à vérifier ».
 
-- **Deux jeux de réseaux, un seul code.** Le paquet contient ceux de la colonne du milieu. Les réseaux « monde » s'emploient avec `--models models/monde` : ils acceptent 9 points de machines en plus, surtout en Inde.
-- **Un point de droit avant d'employer les réseaux « monde ».** Ils ont aussi appris sur l'archive [fMoW](https://github.com/fMoW/dataset), dont les images ne peuvent être copiées que pour un usage non commercial. La [licence](https://github.com/fMoW/dataset/blob/master/LICENSE) précise que les algorithmes appris dessus ne sont pas des « matériaux dérivés ». Faites confirmer ce point par un juriste avant un usage commercial.
-- **Version adoptée par décision du responsable du projet, malgré trois critères manqués.** Huit étaient écrits avant de lire les tests. Manqués : les images Maxar, SMARTEOLE, et le gain de machines acceptées (6 points au lieu de 10). Les réseaux « monde » manquent les deux premiers. Un contrôle fait ensuite sur des photos neuves, où les versions se contredisent de 8 à 30°, montre pourtant la 1.3.0 plus proche de l'annotation que la 1.2.0 : 47 fois sur 51, et 50 fois sur 57 avec les réseaux « monde ».
+## Résultats
 
-Règles et résultats complets : [docs/protocole_monde.md](docs/protocole_monde.md) et [docs/protocole_vent.md](docs/protocole_vent.md). Les taux se recalculent depuis les lectures publiées, sans image.
+| Essai | Version 1.3.0 |
+|---|---|
+| **40 pays**, 2 664 machines, images de 0,3 à 0,6 m | 68 % lues et acceptées ; **aucune erreur franche** sur 256 lectures vérifiées (taux réel : moins de 1,3 %) |
+| | **96 %** des lectures vérifiées à moins de 10° de la référence ; écart médian de 3,5° |
+| **France**, machines en marche, images de 1,5 m | **aucune erreur franche** parmi 892 lectures acceptées (taux réel : moins de 0,5 %) |
+| **Capteurs des machines**, 15 lectures dans deux parcs français | écart médian de 1,7° et de 3,6° |
+| **99 images Maxar** prises après des catastrophes | 92 % des lectures à moins de 10° |
+| **Vitesse** | environ 19 éoliennes par seconde sur 4 cœurs |
 
-## À savoir avant de s'en servir
+Erreur franche : plus de 30° d'écart, ou pas d'éolienne à cet endroit. Aucune de ces images n'a servi à l'apprentissage. Les règles des deux grands essais ont été écrites avant de les lire, et leurs taux se recalculent depuis les fichiers de ce dépôt.
 
-- **Une erreur franche acceptée reste possible**, dans toutes les versions. Le « 1 cas sur 499 » annoncé avec la 1.2.0 était trop flatteur : il ne comptait que les images lisibles à l'œil.
-- **Les azimuts de référence ont été annotés par Claude, à l'aveugle**, pas par un expert. Les capteurs de nacelle ne couvrent que deux parcs français et 15 lectures : il faut étendre ce contrôle avant tout usage contractuel.
-- **L'intervalle à 90 % ne tient pas partout** : sur les 99 images Maxar, il ne contient l'azimut annoté que dans 80 % des cas, erreur d'annotation comprise.
-- **L'azimut du rotor n'est pas le désalignement au vent.** Une seule image ne suffit pas pour dire qu'une machine est mal réglée : voir `eolien offsets`.
-
-Détails, échecs et comparaison des approches (dont JEPA) : [docs/etude.md](docs/etude.md).
-
-## Utiliser
+## Démarrer
 
 ```bash
-pip install .                                   # dépendances légères, sans PyTorch
-eolien selftest                                 # contrôle l'installation, sans réseau
+git clone https://github.com/Anelthana/eolien.git && cd eolien
+pip install .
+eolien selftest          # vérifie l'installation, en quelques secondes
 eolien run scene.tif --positions parc.csv --acquired 2024-03-07T17:32:00Z --out resultats/
-eolien sheet resultats/scene.report.json        # planche des machines à vérifier à l'œil
-eolien offsets resultats/2024-*.csv --out ecarts.csv    # défauts d'alignement, sur plusieurs dates
-eolien find scene.tif --out positions.csv       # à l'essai : chercher les machines sans liste
-eolien chip --gsd 0.5 vignette.png              # vignette nord en haut, centrée sur une machine
 ```
 
-En conteneur : `docker build -t eolien . && docker run --rm -v "$PWD:/data" eolien run /data/scene.tif --positions /data/parc.csv --out /data/resultats`
+- **Il faut** une image GeoTIFF orthorectifiée, à 0,8 m par pixel ou mieux (1,5 m possible), la liste des éoliennes (`id,lon,lat`) et l'heure de prise en UTC. L'heure est lue toute seule si les métadonnées Airbus, Maxar, Planet ou STAC sont à côté de l'image.
+- **On obtient** un GeoJSON, un CSV et un rapport : direction, marge d'erreur, et statut de chaque machine (acceptée, à vérifier, absente).
 
-- **Entrée** : GeoTIFF orthorectifié, 8 ou 16 bits, toute projection, et positions des éoliennes. Pas de 0,8 m ou mieux conseillé, 1,5 m possible.
-- **Donnez toujours l'heure de prise** (`--acquired`, en UTC). Elle donne la position du soleil, donc l'ombre. Elle est lue toute seule si les métadonnées du fournisseur (Airbus, Maxar, Planet, STAC) sont à côté de l'image.
-- **Sortie** : GeoJSON, CSV et rapport ; azimut, intervalle à 90 %, probabilité du bon sens, statut, écart au parc.
-- **`eolien find` est à l'essai** : la commande retrouve 77 % des machines que `run` lit avec leur position (90 % attendus), avec une fausse machine sur 30 km².
-
-Le mode d'emploi complet : **[docs/exploitation.md](docs/exploitation.md)**.
-
-## Fonctionnement
-
-1. L'inclinaison commune des mâts est mesurée sur l'image : la chaîne sait où chercher les moyeux.
-2. Un premier réseau (0,9 M de paramètres) trouve le moyeu, ou répond qu'il n'y a pas d'éolienne. Un second (2,2 M) lit l'azimut dans une vue à 0,4 m centrée sur lui.
-3. Deux autres réseaux, de même taille, font le même travail sur l'ombre, redressée comme si l'on regardait depuis le soleil.
-4. Les deux lectures sont réunies, chacune selon sa netteté. Si elles se contredisent et qu'aucune ne l'emporte nettement, la machine part en vérification.
-5. Le parc et le vent départagent l'avant de l'arrière si l'image hésite. **Ils ne modifient jamais l'angle.**
-
-Les réseaux apprennent d'abord sur des scènes simulées en 3D, dont on connaît l'azimut exact, puis sur des machines réelles vues par satellite : en France pour ceux du paquet, dans une cinquantaine d'autres pays aussi pour les réseaux « monde ». Ces dernières sont **étiquetées sans annotation** : la machine et son ombre, ou le parc et le vent, doivent concorder.
-
-## Reproduire
-
-Toutes les données sont ouvertes, sans compte ni clé, et aucun GPU n'est nécessaire. Les commandes, dans l'ordre : **[docs/reproduire.md](docs/reproduire.md)**.
-
-## Organisation
-
-| Chemin | Contenu |
+| Commande | Usage |
 |---|---|
-| `src/eolien/pipeline.py`, `cli.py`, `monitor.py` | chaîne de production, ligne de commande, surveillance |
-| `src/eolien/engine.py`, `fusion.py` | inférence ONNX ; réunion des lectures, parc, vent et intervalles |
-| `src/eolien/lean.py`, `shadow.py`, `sun.py` | inclinaison des mâts, vue depuis le soleil, position du soleil |
-| `src/eolien/metadata.py`, `selftest.py` | métadonnées des fournisseurs ; contrôle d'installation |
-| `src/eolien/sheet.py`, `offsets.py`, `search.py` | planches à vérifier, défauts d'alignement, recherche sans positions |
-| `src/eolien/weights/` | réseaux du paquet (25 Mo) et calibration |
-| `models/monde/` | réseaux « monde » et leur calibration, pour `--models` |
-| `src/eolien/satsim.py`, `simulator.py` | simulateur d'images satellite d'éoliennes et d'ombres |
-| `requirements.lock`, `CHANGELOG.md` | versions figées ; journal des versions |
-| `scripts/` | données, entraînement, comparaisons, évaluations (numérotés dans l'ordre) |
-| `data/monde_*.csv`, `data/vent_jugements.csv` | annotations à l'aveugle de l'examen mondial, des duels et du banc français |
-| `data/spot_dates.csv` | heure de prise et vent des vues SPOT utilisées |
-| `data/real_labels_*.csv`, `data/ign_*.csv` | azimuts annotés, éoliennes et parcs français |
-| `models/*.pt`, `models/monde/*.pt` | poids PyTorch des deux jeux, pour poursuivre l'apprentissage |
-| `results/` | métriques brutes citées ; lectures des trois versions sur les deux bancs d'essai |
+| `eolien run` | lire une image ou tout un lot |
+| `eolien sheet` | planche des machines à vérifier à l'œil |
+| `eolien offsets` | repérer les machines mal alignées, à partir de plusieurs dates |
+| `eolien find` | chercher les éoliennes sans liste de positions (à l'essai) |
+
+Avec Docker : `docker build -t eolien . && docker run --rm -v "$PWD:/data" eolien run /data/scene.tif --positions /data/parc.csv --out /data/resultats`
+
+## Comment ça marche
+
+1. L'inclinaison des mâts est mesurée sur l'image, pour savoir où chercher les machines.
+2. Deux petits réseaux trouvent l'éolienne, puis lisent sa direction.
+3. Deux autres font de même sur l'ombre, redressée comme si l'on regardait depuis le soleil.
+4. Les deux lectures sont réunies. Le reste du parc et le vent ne servent qu'à départager l'avant de l'arrière.
+
+Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies machines étiquetées sans intervention humaine.
+
+## Limites
+
+- **Peu de mesures de capteurs** : 15 lectures dans deux parcs. Les autres références ont été annotées par une IA (Claude), sans voir les résultats, et non par un expert. À compléter avant tout usage contractuel.
+- **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues.
+- **L'ombre compte** : sans heure de prise, ou avec un soleil bas, de la neige ou de la forêt, moins de machines sont acceptées.
+- **La marge d'erreur annoncée à 90 %** est juste dans l'essai mondial (93 %), mais trop étroite sur les images Maxar (80 %).
+- **`eolien find`** ne retrouve que 77 % des machines.
+- **Une seule image ne révèle pas un défaut d'alignement** : il en faut une vingtaine pour voir 5° d'écart sur une machine.
+
+## Aller plus loin
+
+| | |
+|---|---|
+| [Mode d'emploi](docs/exploitation.md) | toutes les options, les champs de sortie, les bonnes pratiques |
+| [Étude](docs/etude.md) | approches comparées (dont JEPA), résultats détaillés, coûts |
+| [Refaire les mesures](docs/reproduire.md) | données, apprentissage et essais, commande par commande |
+| [Essai mondial](docs/protocole_monde.md), [essai France](docs/protocole_vent.md) | règles fixées d'avance et résultats complets |
+| [Journal des versions](CHANGELOG.md) | ce qui a changé |
+
+Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annotations dans `data/`, les mesures dans `results/`.
 
 ## Licence
 
-Projet sous licence **[MIT](LICENSE)** : le code, la documentation, les annotations et les réseaux du paquet. Deux exceptions :
+**[MIT](LICENSE)** pour le code, la documentation, les annotations et les réseaux livrés avec le programme. Exceptions :
 
-- **les réseaux « monde »** (`models/monde/`), à réserver à un usage non commercial tant qu'un juriste n'a pas confirmé le reste ;
-- **les données de tiers** reprises dans `data/` et `results/`, qui gardent la licence de leur source : positions d'éoliennes (OpenStreetMap, ODbL), vent ERA5, mesures de nacelles, références des photos.
+- **`models/monde/`** : des réseaux en option (`--models models/monde`), qui acceptent 77 % des machines dans l'essai mondial. Ils ont en partie appris sur des images réservées à un usage non commercial ([fMoW](https://github.com/fMoW/dataset)) : réservez-les à cet usage.
+- **Les données de tiers** reprises dans `data/` et `results/` gardent la licence de leur source.
 
-Citez les sources ci-dessous si vous redistribuez le projet ou ses réseaux : plusieurs de ces licences l'exigent.
-
-## Sources des données
-
-| Usage | Source | Licence |
+| Source | Usage | Licence |
 |---|---|---|
-| apprentissage | photos aériennes [LINZ](https://www.linz.govt.nz/) | CC-BY-4.0 |
-| apprentissage et test | **IGN – ORTHO-SAT Pléiades et SPOT**, [Géoplateforme](https://cartes.gouv.fr/) | Licence Ouverte |
-| apprentissage des réseaux « monde » seulement ; examen mondial | [Functional Map of the World](https://github.com/fMoW/dataset) (images Maxar) | images : usage non commercial ; voir plus haut |
-| test et réglage des intervalles, jamais l'apprentissage | [Maxar Open Data](https://www.maxar.com/open-data) | **CC-BY-NC-4.0** |
-| positions | Overture Maps / © contributeurs OpenStreetMap | ODbL |
-| vent | ERA5 (Copernicus/ECMWF), miroir ARCO | |
+| [LINZ](https://www.linz.govt.nz/), photos aériennes | apprentissage, illustration | CC-BY-4.0 |
+| **IGN – ORTHO-SAT Pléiades et SPOT**, [Géoplateforme](https://cartes.gouv.fr/) | apprentissage, essais | Licence Ouverte |
+| [Functional Map of the World](https://github.com/fMoW/dataset), images Maxar | essai mondial, réseaux de `models/monde/` | images : usage non commercial |
+| [Maxar Open Data](https://www.maxar.com/open-data) | essais, réglage des marges d'erreur | CC-BY-NC-4.0 |
+| Overture Maps, © contributeurs OpenStreetMap | positions des éoliennes | ODbL |
+| [SMARTEOLE](https://zenodo.org/records/7342466), La Haute Borne (Engie) | mesures de nacelles | Licence Ouverte pour SMARTEOLE ; voir la source pour l'autre |
+| ERA5 (Copernicus/ECMWF) | vent | licence Copernicus |
 
-Aucune image n'est redistribuée ici. Les tables de l'examen mondial (`data/monde_*.csv`, `results/monde_lectures.csv`) ne reprennent des photos fMoW que leur nom, leur heure, leur résolution et leur angle de visée.
+Hors de l'illustration ci-dessus, aucune photo n'est redistribuée ici.
