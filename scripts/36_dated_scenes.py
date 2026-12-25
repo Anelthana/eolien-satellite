@@ -138,7 +138,7 @@ def scenes(a):
     D, out, lots = pd.read_csv(a.work / "prises.csv"), Path(a.out), []
     out.mkdir(parents=True, exist_ok=True)
     chips = a.work / "vignettes"
-    D = D[D.split.isin(a.split) & [(chips / f).exists() for f in D.file]]
+    D = D[D.split.isin(a.split) & np.array([(chips / f).exists() for f in D.file])]
     for s, q in D.groupby("scn"):
         g = 1 / math.cos(math.radians(q.lat.mean()))  # 1 m au sol
         x, y = mercator(q.lon.values, q.lat.values)

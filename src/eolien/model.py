@@ -10,6 +10,17 @@ import torch.nn.functional as F
 MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 
 
+def autocast():
+    """Calcul en bfloat16 sur les processeurs qui le savent faire. Ailleurs il est simulé, et trois fois plus lent que float32."""
+    try:
+        with open("/proc/cpuinfo") as h:
+            flags = h.read()
+        fast = "amx_bf16" in flags or "avx512_bf16" in flags
+    except OSError:
+        fast = False
+    return torch.autocast("cpu", torch.bfloat16, enabled=fast)
+
+
 class TinyCNN(nn.Module):
     """CNN compact (~2 M paramètres). Garde une grille 4x4 : la position relative
     nacelle/rotor porte l'information avant/arrière."""

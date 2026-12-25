@@ -1,5 +1,5 @@
-"""Ligne de commande : ``eolien run`` (scènes), ``sheet`` (planches de contrôle), ``offsets`` (écarts persistants), ``chip`` (vignettes),
-``selftest`` (installation)."""
+"""Ligne de commande : ``eolien run`` (scènes), ``find`` (recherche sans liste de positions), ``sheet`` (planches de contrôle), ``offsets``
+(écarts persistants), ``chip`` (vignettes), ``selftest`` (installation)."""
 from __future__ import annotations
 
 import argparse
@@ -14,6 +14,7 @@ from pathlib import Path
 from . import __version__
 
 _ENGINE = None
+NUMBERS = ("off_nadir", "view_azimuth", "hub_height", "wind_from", "wind_speed", "sun_azimuth", "sun_elevation")
 
 
 def _engine(models, threads):
@@ -27,9 +28,18 @@ def _engine(models, threads):
 def _job(a):
     """Une scène ; une erreur est rapportée sans arrêter le lot."""
     from .pipeline import Settings, process_scene, read_positions, write
+    from .search import find as search
+    from .search import trusted
     scene, positions, out, opts, models, threads = a
     try:
-        rows, rep = process_scene(scene, read_positions(positions), _engine(models, threads), Settings(**opts))
+        engine, s, note = _engine(models, threads), Settings(**opts), []
+        if positions:
+            where = read_positions(positions)
+        else:
+            where = trusted(*search(scene, engine, s))
+            note = [f"aucune liste de positions : {len(where)} éoliennes cherchées et trouvées dans l'image"]
+        rows, rep = process_scene(scene, where, engine, s)
+        rep.warnings += note
         write(rows, rep, out)
         return dict(scene=scene, ok=True, counts=rep.counts, seconds=rep.seconds, out=f"{out}.geojson", warnings=rep.warnings)
     except Exception as e:
@@ -37,26 +47,28 @@ def _job(a):
         return dict(scene=scene, ok=False, error=f"{type(e).__name__}: {e}")
 
 
-def run(a):
-    base = dict(use_context=not a.image_only, use_shadow=not a.no_shadow, use_metadata=not a.no_metadata)
+def _settings(a):
+    """Réglages de prise de vue donnés en ligne de commande, communs à ``run`` et ``find``."""
+    base = dict(use_shadow=not a.no_shadow, use_metadata=not a.no_metadata) | {k: getattr(a, k) for k in NUMBERS if getattr(a, k, None) is not None}
     if a.bands:
         base["bands"] = tuple(int(b) for b in a.bands.split(","))
-    num = ("off_nadir", "view_azimuth", "hub_height", "wind_from", "wind_speed", "sun_azimuth", "sun_elevation")
-    base.update({k: getattr(a, k) for k in num if getattr(a, k) is not None})
     if a.acquired:
         base["acquired"] = a.acquired
+    return base
+
+
+def run(a):
+    base = _settings(a) | dict(use_context=not a.image_only)
     jobs, out = [], Path(a.out)
     if a.manifest:  # colonnes scene, positions et, au choix, les réglages de prise de vue
         root = Path(a.manifest).parent
         for r in csv.DictReader(open(a.manifest, newline="")):
-            o = dict(base) | {k: float(r[k]) for k in num if r.get(k)}
+            o = dict(base) | {k: float(r[k]) for k in NUMBERS if r.get(k)}
             if r.get("acquired"):
                 o["acquired"] = r["acquired"]
-            p = r.get("positions") or a.positions
-            jobs.append((str(root / r["scene"]), str(root / p) if r.get("positions") else p, str(out / Path(r["scene"]).stem), o, a.models, a.threads))
+            p = str(root / r["positions"]) if r.get("positions") else a.positions
+            jobs.append((str(root / r["scene"]), p, str(out / Path(r["scene"]).stem), o, a.models, a.threads))
     else:
-        if not a.positions:
-            sys.exit("--positions est obligatoire sans --manifest")
         jobs = [(s, a.positions, str(out / Path(s).stem), base, a.models, a.threads) for s in a.scenes]
     if not jobs:
         sys.exit("aucune scène à traiter")
@@ -70,6 +82,17 @@ def run(a):
     for r in res:
         print(json.dumps(r, ensure_ascii=False))
     return 0 if all(r["ok"] for r in res) else 1
+
+
+def find(a):
+    from .pipeline import Settings
+    from .search import find as search
+    from .search import trusted, write
+    rows, rep = search(a.scene, _engine(a.models, a.threads), Settings(**_settings(a)))
+    kept = rows if a.all else trusted(rows, rep)
+    write(kept, a.out)
+    print(json.dumps(rep | dict(written=len(kept), out=a.out), ensure_ascii=False))
+    return 0
 
 
 def chip(a):
@@ -123,23 +146,29 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="scènes GeoTIFF + positions -> GeoJSON, CSV, rapport")
     r.add_argument("scenes", nargs="*")
-    r.add_argument("--positions", help="CSV (id, lon, lat, et au choix hub_height) ou GeoJSON, WGS 84")
+    r.add_argument("--positions", help="CSV (id, lon, lat, et au choix hub_height) ou GeoJSON, WGS 84 ; sans liste, les éoliennes sont cherchées dans l'image")
     r.add_argument("--manifest", help="CSV : une ligne par scène (scene, positions, off_nadir, view_azimuth, wind_from...)")
     r.add_argument("--out", required=True, help="dossier de sortie")
-    r.add_argument("--bands", help="rouge,vert,bleu (défaut 1,2,3) ou une seule bande")
-    r.add_argument("--off-nadir", type=float)
-    r.add_argument("--view-azimuth", type=float)
     r.add_argument("--hub-height", type=float)
-    r.add_argument("--acquired", help="date et heure de prise de vue, UTC (ex. 2024-03-07T17:32:00Z) : lecture de l'ombre")
-    r.add_argument("--sun-azimuth", type=float, help="à la place de --acquired")
-    r.add_argument("--sun-elevation", type=float)
     r.add_argument("--wind-from", type=float)
     r.add_argument("--wind-speed", type=float)
     r.add_argument("--image-only", action="store_true", help="n'utilise ni le parc ni le vent")
-    r.add_argument("--no-shadow", action="store_true", help="ne lit pas l'ombre")
-    r.add_argument("--no-metadata", action="store_true", help="ignore les fichiers du fournisseur livrés à côté de l'image")
     r.add_argument("--workers", type=int, default=1, help="scènes traitées en parallèle")
     r.set_defaults(fn=run)
+    f = sub.add_parser("find", help="cherche les éoliennes d'une scène, sans liste -> fichier de positions pour « eolien run »")
+    f.add_argument("scene")
+    f.add_argument("--out", required=True, help="CSV de positions à écrire")
+    f.add_argument("--all", action="store_true", help="garde aussi les candidates que leur ombre n'a pas confirmées")
+    f.set_defaults(fn=find)
+    for p in (r, f):
+        p.add_argument("--bands", help="rouge,vert,bleu (défaut 1,2,3) ou une seule bande")
+        p.add_argument("--off-nadir", type=float)
+        p.add_argument("--view-azimuth", type=float)
+        p.add_argument("--acquired", help="date et heure de prise de vue, UTC (ex. 2024-03-07T17:32:00Z) : lecture de l'ombre")
+        p.add_argument("--sun-azimuth", type=float, help="à la place de --acquired")
+        p.add_argument("--sun-elevation", type=float)
+        p.add_argument("--no-shadow", action="store_true", help="ne lit pas l'ombre")
+        p.add_argument("--no-metadata", action="store_true", help="ignore les fichiers du fournisseur livrés à côté de l'image")
     p = sub.add_parser("sheet", help="planches de contrôle : image, ombre redressée et azimut lu, pour vérifier à l'œil")
     p.add_argument("reports", nargs="+", help="fichiers .report.json écrits par « eolien run »")
     p.add_argument("--status", default="review", help="statuts à montrer, séparés par des virgules (défaut : review)")
@@ -155,7 +184,7 @@ def main(argv=None):
     c.set_defaults(fn=chip)
     k = sub.add_parser("selftest", help="contrôle l'installation sur une scène simulée")
     k.set_defaults(fn=check)
-    for p in (r, c, k):
+    for p in (r, f, c, k):
         p.add_argument("--models", help="dossier des modèles ONNX")
         p.add_argument("--threads", type=int, default=0)
     a = ap.parse_args(argv)

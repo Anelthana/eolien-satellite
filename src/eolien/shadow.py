@@ -22,13 +22,13 @@ def reach(el, height):
     return math.hypot(1 / math.tan(math.radians(el)), 1) * SIZE * GSD * max(1.0, height / HEIGHT) / 2 + 3
 
 
-def plausible(across, height, expected):
+def plausible(across, height, expected, slack=25.0):
     """L'ombre trouvée peut-elle être celle du moyeu ? Le pied du mât est au sol : l'écart en travers des rayons ne vient que de
-    la position fournie. Dans l'axe, il s'ajoute une hauteur mal connue et la pente."""
-    return abs(across) <= 25 and 0.2 <= height / expected <= 2.0
+    la position fournie, à ``slack`` mètres près. Dans l'axe, il s'ajoute une hauteur mal connue et la pente."""
+    return abs(across) <= slack and 0.2 <= height / expected <= 2.0
 
 
-def read(engine, make, expected, min_presence=0.5, insist=None):
+def read(engine, make, expected, min_presence=0.5, insist=None, slack=25.0):
     """Cherche l'ombre de chaque machine à la hauteur attendue, puis plus bas et plus haut si elle n'y est pas.
 
     ``make(i, h)`` : (vue, image redressée) de la machine ``i`` centrée à ``h`` m, ou None ; ``expected`` : {machine: hauteur} ;
@@ -46,7 +46,7 @@ def read(engine, make, expected, min_presence=0.5, insist=None):
         for j, (i, v, _) in enumerate(got):
             p, (across, height) = float(q["presence"][j]), v.metres(q["hub"][j])
             presence[i] = max(p, presence.get(i, 0.0))
-            if p >= min_presence and plausible(across, height, expected[i]):
+            if p >= min_presence and plausible(across, height, expected[i], slack):
                 presence[i] = p
                 found[i] = dict(across=float(across), height=float(height), probs=P[j], yaw=float(yaw[j]), conf=float(conf[j]))
     return presence, found

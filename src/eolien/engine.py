@@ -80,12 +80,10 @@ class Engine:
         x = np.ascontiguousarray(X[..., ::-1]).transpose(0, 3, 1, 2).astype(np.float32)
         return np.concatenate([s.run(None, {"x": x[i:i + self.batch]})[0] for i in range(0, len(x), self.batch)])
 
-    def locate(self, imgs, gsd, centers=None, top=3, kind="", sym=None):
-        """Hypothèses de position du moyeu. Renvoie (positions (n, top, 2) en pixels source, poids (n, top), présence).
+    def heat(self, X, kind="", sym=None):
+        """Cartes (n, 40, 40) de position du moyeu et présence, pour des vues ``X`` de 160 pixels déjà à 0,8 m.
 
         ``sym`` : symétrie(s) à moyenner, toutes par défaut ; une seule suffit pour une recherche grossière."""
-        C = np.array([(im.shape[1] / 2 - 0.5, im.shape[0] / 2 - 0.5) if centers is None else centers[i] for i, im in enumerate(imgs)])
-        X = np.stack([center_crop(im, gsd, self.WIDE_GSD, self.WIDE, *c) for im, c in zip(imgs, C, strict=True)])
         H, none, sym = 0, 0, sym or self.SYM[kind]
         for k in sym:
             t = np.rot90(X, k % 4, axes=(1, 2))
@@ -93,8 +91,14 @@ class Engine:
             m = q[:, 1:].reshape(len(q), 40, 40)
             H = H + np.rot90(m[:, :, ::-1] if k >= 4 else m, -(k % 4), axes=(1, 2)) / len(sym)
             none = none + q[:, 0] / len(sym)
+        return H, 1 - none
+
+    def locate(self, imgs, gsd, centers=None, top=3, kind="", sym=None):
+        """Hypothèses de position du moyeu. Renvoie (positions (n, top, 2) en pixels source, poids (n, top), présence)."""
+        C = np.array([(im.shape[1] / 2 - 0.5, im.shape[0] / 2 - 0.5) if centers is None else centers[i] for i, im in enumerate(imgs)])
+        H, presence = self.heat(np.stack([center_crop(im, gsd, self.WIDE_GSD, self.WIDE, *c) for im, c in zip(imgs, C, strict=True)]), kind, sym)
         xy, w = peaks(H, top)
-        return (xy - self.WIDE / 2) * self.WIDE_GSD / gsd + C[:, None], w, 1 - none
+        return (xy - self.WIDE / 2) * self.WIDE_GSD / gsd + C[:, None], w, presence
 
     def read_yaw(self, imgs, gsd, hubs, kind=""):
         """Probabilités (n, 72) de l'azimut, moyennées sur les symétries."""

@@ -1,7 +1,8 @@
 """Entraîne la lecture de l'ombre vue depuis le soleil : ``--task hub`` (position du moyeu) ou ``--task yaw`` (azimut).
 
 Une seule symétrie est exacte dans cette vue, le miroir gauche-droite. ``--real`` : vues réelles étiquetées par 37_label_dated.py,
-mélangées à la simulation (24_make_shadow_scenes.py). Plusieurs jeux simulés : ``--train a b --share 0.6 0.4``.
+mélangées à la simulation (24_make_shadow_scenes.py). Plusieurs jeux simulés : ``--train a b --share 0.6 0.4`` ; plusieurs jeux
+réels : ``--real a b --real-frac 0.3 0.3``.
 """
 import argparse
 import json
@@ -14,15 +15,15 @@ import torch
 import torch.nn.functional as F
 
 from eolien.angles import summary
-from eolien.model import HubNet, YawNet
+from eolien.model import HubNet, YawNet, autocast
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--task", choices=["hub", "yaw"], required=True)
 ap.add_argument("--train", nargs="+", required=True, help="préfixes des fichiers _v.npy et _y.npy")
 ap.add_argument("--share", type=float, nargs="+", help="part de chaque jeu simulé (défaut : selon sa taille)")
 ap.add_argument("--test", nargs="+", required=True)
-ap.add_argument("--real", help="préfixe .npy et .csv (x, y, label, w, w_hub)")
-ap.add_argument("--real-frac", type=float, default=0.6)
+ap.add_argument("--real", nargs="+", default=[], help="préfixes .npy et .csv (x, y, label, w, w_hub)")
+ap.add_argument("--real-frac", type=float, nargs="+", default=[0.6], help="part de chaque jeu réel dans un lot")
 ap.add_argument("--steps", type=int, default=3000)
 ap.add_argument("--init")
 ap.add_argument("--bs", type=int, default=64)
@@ -31,6 +32,7 @@ ap.add_argument("--threads", type=int, default=2)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
+AMP = autocast()
 torch.set_num_threads(a.threads)
 torch.manual_seed(a.seed)
 cv2.setNumThreads(1)
@@ -45,13 +47,14 @@ for f in a.train:
 share = np.array(a.share or [len(q[2]) for q in sets], float)
 share = share / share.sum()
 if a.real:
-    share = np.r_[share * (1 - a.real_frac), a.real_frac]
-    k = pd.read_csv(a.real + ".csv")
+    share = np.r_[share * (1 - sum(a.real_frac)), a.real_frac]
+for f in a.real:
+    k = pd.read_csv(f + ".csv")
     weight = k.w_hub if HUB else k.w  # une position déduite, et non lue, ne sert qu'à centrer la lecture de l'azimut
     j = np.flatnonzero((k.label.notna() | HUB) & (weight > 0))
     w = weight.values[j]
     # colonne x vide : pas d'ombre. Azimut inconnu mais position sûre : utile au localisateur seulement.
-    sets.append((np.load(a.real + ".npy", mmap_mode="r"), np.c_[k.label.fillna(0), k.x, k.y].astype(np.float32), j, w / w.sum()))
+    sets.append((np.load(f + ".npy", mmap_mode="r"), np.c_[k.label.fillna(0), k.x, k.y].astype(np.float32), j, w / w.sum()))
 
 
 def cut(im, yaw, xy, train):
@@ -103,7 +106,7 @@ tests = {k: frozen(*v) for k, v in tests.items()}
 def score(Xv, yv, hv):
     Z = []
     for i in range(0, len(Xv), 128):
-        with torch.autocast("cpu", torch.bfloat16):
+        with AMP:
             Z.append(m(tensor(Xv[i:i + 128], False)).float())
     Z = torch.cat(Z)
     if not HUB:
@@ -132,7 +135,7 @@ m.train()
 t0, tot, every = time.time(), 0.0, max(1, a.steps // 8)
 for it in range(a.steps):
     x, yaw, xy = batch(a.bs)
-    with torch.autocast("cpu", torch.bfloat16):
+    with AMP:
         z = m(tensor(x, True))
     loss = m.loss(z.float(), torch.from_numpy(xy)) if HUB else m.head.loss(z.float(), torch.from_numpy(yaw))
     opt.zero_grad(set_to_none=True)

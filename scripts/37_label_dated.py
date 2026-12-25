@@ -58,7 +58,7 @@ def read_group(job):
 def lire(a):
     D = pd.read_csv(a.work / "prises.csv")
     chips = a.work / "vignettes"
-    D = D[D.split.isin(a.split) & [(chips / f).exists() for f in D.file]].sort_values(["scn", "id"]).reset_index(drop=True)
+    D = D[D.split.isin(a.split) & np.array([(chips / f).exists() for f in D.file])].sort_values(["scn", "id"]).reset_index(drop=True)
     t, g = time.time(), D.groupby("scn", sort=False).ngroup().values
     jobs = [(q, str(chips), a.models) for _, q in D.groupby(g % min(400, g.max() + 1))]
     with mp.get_context("spawn").Pool(a.workers) as p:

@@ -90,8 +90,8 @@ def test_nord_vrai(lon, lat):
 
 
 def test_decalage_oppose_au_satellite():
-    e, n = expected_shift(Settings(off_nadir=45, view_azimuth=180, hub_height=100))  # satellite au sud
-    assert abs(e) < 1e-6 and n == pytest.approx(100)
+    e, n = expected_shift(Settings(off_nadir=30, view_azimuth=180, hub_height=100))  # satellite au sud ; 33,4° vu du sol
+    assert abs(e) < 1e-6 and n == pytest.approx(65.9, abs=0.1)
 
 
 def test_regroupement_en_parcs():
@@ -205,7 +205,9 @@ def test_azimut_de_visee_inverse(tmp_path):
     assert [r["yaw_deg"] for r in good] == [r["yaw_deg"] for r in bad]
     side, r2 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=90, hub_height=80, use_context=False, **SOLEIL))
     assert "résultats à vérifier" in r2.warnings[0]
-    assert not any(r["status"] == "ok" for r in side)  # rien d'accepté tant que la métadonnée est fausse
+    kept = [(r, t) for r, t in zip(side, truth, strict=True) if r["status"] == "ok"]  # métadonnée fausse : l'ombre doit confirmer chaque machine
+    assert all(r["read_from"] == "machine+ombre" and abs(diff(r["yaw_deg"], t[3])) < 10 for r, t in kept)
+    assert not any(r["status"] == "ok" for r in process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=90, hub_height=80, use_shadow=False))[0])
     tall, r3 = process_scene(tmp_path / "s.tif", pos, s=Settings(off_nadir=30, view_azimuth=180, hub_height=40, use_context=False, **SOLEIL))
     assert "hauteur de moyeu à préciser" in r3.warnings[0]
     e = np.array([abs(diff(a["yaw_deg"], b["yaw_deg"])) for a, b in zip(good, tall)])

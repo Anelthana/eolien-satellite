@@ -13,7 +13,7 @@ from .pipeline import Settings, grid_to_true, process_scene, utm_epsg
 from .satsim import _layers
 from .simulator import Turbine
 
-SCENE = Settings(off_nadir=18, view_azimuth=202, sun_azimuth=150, sun_elevation=45, hub_height=80, use_context=False)  # vérité de la scène simulée
+SCENE = Settings(off_nadir=16.3, view_azimuth=202, sun_azimuth=150, sun_elevation=45, hub_height=80, use_context=False)  # vérité de la scène simulée
 
 
 def make_scene(path, crs="utm", dtype="uint8", seed=0, n=9, res=0.5, view=(0.12, 0.3), odd=(), hidden=(), bare=(), size=1.0):

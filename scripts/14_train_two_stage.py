@@ -14,7 +14,7 @@ import torch
 import torch.nn.functional as F
 
 from eolien.angles import summary
-from eolien.model import HubNet, YawNet
+from eolien.model import HubNet, YawNet, autocast
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--task", choices=["hub", "yaw"], required=True)
@@ -37,6 +37,7 @@ ap.add_argument("--threads", type=int, default=4)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
+AMP = autocast()
 torch.set_num_threads(a.threads)
 torch.manual_seed(a.seed)
 cv2.setNumThreads(1)
@@ -137,7 +138,7 @@ def evaluate():
     m.eval()
     Z = []
     for i in range(0, len(Xt), 128):
-        with torch.autocast("cpu", torch.bfloat16):
+        with AMP:
             Z.append(m(tensor(Xt[i:i + 128], False)).float())
     Z = torch.cat(Z)
     m.train()
@@ -170,7 +171,7 @@ for it in range(steps):
     parts = [synth(a.bs - nr - na)] + ([(packed if K else real)(nr)] if nr else []) + ([real(na)] if na else [])
     x, yaw, xy = (np.concatenate(q) for q in zip(*parts))
     x, yaw, xy = sym(x, yaw, xy, int(rng.integers(8)), S)
-    with torch.autocast("cpu", torch.bfloat16):
+    with AMP:
         z = m(tensor(x, True))
     loss = m.loss(z.float(), torch.from_numpy(xy.astype(np.float32))) if HUB else m.head.loss(z.float(), torch.from_numpy(yaw.astype(np.float32)))
     opt.zero_grad(set_to_none=True)

@@ -26,6 +26,8 @@ from .sun import parse_time, shadow_shift, sun
 log = logging.getLogger("eolien")
 UNSURE = "résultats à vérifier"
 MIN_SUPPORT, MIN_LEAD = 0.35, 0.1  # inclinaison commune : part des machines qui la suivent, avance sur la rivale
+GROUND = 1.1  # sinus de l'angle de visée au sol / au satellite, entre 450 et 770 km d'altitude : la Terre est ronde
+MAX_OFFSET = 25.0  # écart de calage ordinaire entre une image et des positions relevées ailleurs, en mètres
 FIELDS = ["id", "lon", "lat", "status", "yaw_deg", "half_width_90_deg", "p_front", "confidence", "presence", "yaw_image_deg",
           "sense_from_context", "site_direction_deg", "site_support", "deviation_deg", "wind_from_deg", "wind_speed_ms",
           "hub_east_m", "hub_north_m",
@@ -144,10 +146,13 @@ def grid_to_true(to_grid, lon, lat):
 
 
 def expected_shift(s: Settings):
-    """Décalage (est, nord) attendu du moyeu, en mètres : il penche à l'opposé du satellite."""
+    """Décalage (est, nord) attendu du moyeu, en mètres : il penche à l'opposé du satellite.
+
+    L'angle annoncé est mesuré au satellite ; vu du sol, il est un peu plus grand."""
     if s.off_nadir is None or s.view_azimuth is None:
         return 0.0, 0.0
-    d, a = s.hub_height * math.tan(math.radians(s.off_nadir)), math.radians(s.view_azimuth + 180)
+    d = s.hub_height * math.tan(math.asin(min(GROUND * math.sin(math.radians(s.off_nadir)), 0.96)))
+    a = math.radians(s.view_azimuth + 180)
     return d * math.sin(a), d * math.cos(a)
 
 
@@ -215,18 +220,24 @@ class _Scene:
         c, r = self.pixel(x, y)
         return 0 <= c < self.v.width and 0 <= r < self.v.height
 
-    def chip(self, x, y, half_m):
-        """Vignette de demi-côté ``half_m`` autour de (x, y) ; None s'il n'y a pas de données au centre."""
+    def window(self, col, row, side):
+        """Carré de ``side`` pixels, (bandes, side, side), valeurs d'origine ; des zéros hors de la scène."""
         from rasterio.windows import Window
-        half, (c, r) = int(math.ceil(half_m / self.g)), self.pixel(x, y)
-        w = Window(round(c) - half, round(r) - half, 2 * half, 2 * half)
-        full = w.col_off >= 0 and w.row_off >= 0 and w.col_off + w.width <= self.v.width and w.row_off + w.height <= self.v.height
-        im = self.v.read(self.bands, window=w, boundless=False) if full else _padded(self.v, self.bands, w)
-        m = im[:, half - half // 3:half + half // 3, half - half // 3:half + half // 3]
-        if (m.max(0) == 0).mean() > 0.2:
-            return None
+        w = Window(col, row, side, side)
+        full = col >= 0 and row >= 0 and col + side <= self.v.width and row + side <= self.v.height
+        return self.v.read(self.bands, window=w, boundless=False) if full else _padded(self.v, self.bands, w)
+
+    def render(self, im):
+        """Valeurs d'origine -> image 8 bits BVR."""
         im = stretch(im.transpose(1, 2, 0), self.lohi)
         return np.repeat(im, 3, 2) if im.shape[2] == 1 else im[..., ::-1]
+
+    def chip(self, x, y, half_m):
+        """Vignette de demi-côté ``half_m`` autour de (x, y) ; None s'il n'y a pas de données au centre."""
+        half, (c, r) = int(math.ceil(half_m / self.g)), self.pixel(x, y)
+        im = self.window(round(c) - half, round(r) - half, 2 * half)
+        m = im[:, half - half // 3:half + half // 3, half - half // 3:half + half // 3]
+        return None if (m.max(0) == 0).mean() > 0.2 else self.render(im)
 
     def within(self, x, y, centre, half_m):
         """Pixel (colonne, ligne) d'un point du terrain dans la vignette ``chip(*centre, half_m)``."""
@@ -256,16 +267,22 @@ def view_shift(sc, engine, XY, given=None, n_max=12):
     if top - rival < MIN_LEAD or not (votes >= 1.5 and top >= MIN_SUPPORT or len(chips) < 3 and top >= 0.5):
         return tuple(e), unknown
     m = np.asarray(m, float)
-    far = float(np.hypot(*m))
-    if given is None or np.hypot(*(m - e)) <= max(12.0, 0.3 * d):
+    if given is None:
         return tuple(m.tolist()), None
-    if np.hypot(*(m + e)) <= max(12.0, 0.6 * d):
-        return tuple(m.tolist()), "azimut de visée inversé de 180° : les moyeux penchent du côté opposé ; sens de l'image retenu"
-    if far >= 0.4 * d and m @ e >= 0.9 * far * d:  # bonne direction : c'est la hauteur qui est fausse
+    # l'inclinaison mesurée s'explique-t-elle par une autre hauteur de moyeu, à un écart de calage près ?
+    k = float(np.clip(m @ e / d**2, 0.3, 1.8))
+    off, far = float(np.hypot(*(m - k * e))), float(np.hypot(*m))
+    if off > MAX_OFFSET:
+        if np.hypot(*(m + e)) <= max(12.0, 0.6 * d):
+            return tuple(m.tolist()), "azimut de visée inversé de 180° : les moyeux penchent du côté opposé ; sens de l'image retenu"
+        return tuple(m.tolist()), (
+            f"angle de visée incohérent avec l'image : moyeux décalés de {far:.0f} m vers {math.degrees(math.atan2(*m)) % 360:.0f}°, "
+            f"attendu {d:.0f} m vers {math.degrees(math.atan2(*e)) % 360:.0f}° ; {UNSURE}")
+    if off > 12:
+        return tuple(m.tolist()), f"positions et image décalées d'environ {off:.0f} m ; décalage mesuré retenu"
+    if d > 20 and abs(far / d - 1) > 0.3:  # bonne direction : c'est la hauteur qui est fausse
         return tuple(m.tolist()), f"moyeux {far / d:.1f} fois plus loin du pied que prévu : hauteur de moyeu à préciser ; décalage mesuré retenu"
-    return tuple(m.tolist()), (
-        f"angle de visée incohérent avec l'image : moyeux décalés de {far:.0f} m vers {math.degrees(math.atan2(*m)) % 360:.0f}°, "
-        f"attendu {d:.0f} m vers {math.degrees(math.atan2(*e)) % 360:.0f}° ; {UNSURE}")
+    return tuple(m.tolist()), None
 
 
 def process_scene(scene, positions, engine: Engine | None = None, s: Settings | None = None, chunk=64):
@@ -311,11 +328,11 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
                 else:
                     rows[i]["status"], rows[i]["reasons"] = "no_turbine", "aucune éolienne visible"
         if keep:
-            doubt = [w for w, on in (("résolution insuffisante", sc.g > s.max_gsd), ("angle de visée incohérent", UNSURE in (warn or ""))) if on]
+            doubt = ["résolution insuffisante"] if sc.g > s.max_gsd else []
             blind = _no_shadows([rows[i] for i in keep], s)
             if blind:
                 rep.warnings.append("machines nettes mais ombres introuvables : heure de prise à vérifier (UTC ?), ou sol qui les cache (neige, forêt) ; lecture sur les machines seules")
-            _finish(rows, keep, np.array(probs), interval, s, sc.to_grid, doubt, blind)
+            _finish(rows, keep, np.array(probs), interval, s, sc.to_grid, doubt, blind, UNSURE in (warn or ""))
         sc.v.close()
     for r in rows:
         rep.counts[r["status"]] = rep.counts.get(r["status"], 0) + 1
@@ -427,8 +444,9 @@ def _no_shadows(rows, s):
     return len(sharp) >= 3 and sum(r["shadow_yaw_deg"] is not None for r in sharp) <= len(sharp) / 3
 
 
-def _finish(rows, keep, P, interval, s, to_grid, doubt, blind=False):
-    """Contexte, nord vrai, intervalles et contrôle qualité. ``doubt`` : motifs qui valent pour toute la scène.
+def _finish(rows, keep, P, interval, s, to_grid, doubt, blind=False, tilted=False):
+    """Contexte, nord vrai, intervalles et contrôle qualité. ``doubt`` : motifs qui valent pour toute la scène ; ``tilted`` : les mâts
+    ne penchent pas comme annoncé, chaque machine doit alors être confirmée par son ombre.
 
     ``interval`` : largeurs d'intervalle quand une seule lecture porte le résultat (vrai), ou quand machine et ombre concordent (faux)."""
     yaw, conf = decode_yaw(P)
@@ -454,6 +472,8 @@ def _finish(rows, keep, P, interval, s, to_grid, doubt, blind=False):
                      wind_from_deg=s.wind_from, wind_speed_ms=s.wind_speed if s.wind_from is not None else None)
             r["half_width_90_deg"] = float(interval[r["read_from"] != "machine+ombre" or _apart(r, s)](conf[k]))
             why = doubt + _doubts(r, s, blind)
+            if tilted and (r["read_from"] != "machine+ombre" or _apart(r, s)):
+                why.append("angle de visée incohérent")
             r["status"] = "review" if why else "ok"
             if dev is not None and abs(dev) > max(s.deviation_alert, r["half_width_90_deg"]) and not why:
                 why.append("écart au parc")  # information métier, ne dégrade pas le statut
