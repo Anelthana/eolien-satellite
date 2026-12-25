@@ -193,6 +193,8 @@ def chantiers(a):
     D = load(a.lectures)[0]
     by = D.groupby("scn")
     D = D[(D.pres >= 0.3) & (D.opres < 0.2) & ~by.ombre.transform("any") & (by.opres.transform("max") < 0.5)]
+    if D.empty:
+        raise SystemExit("aucune machine imaginaire dans ces lectures : rien à écrire")
     np.save(f"{a.out}.npy", np.stack([cv2.imread(f"{a.work}/vignettes/{f}")[100:300, 100:300] for f in D.file]))
     w = D.pres / np.sqrt(D.groupby("scn").scn.transform("size"))
     pd.DataFrame(dict(file=D.file, parc=D.scn, annee=D.annee, gsd=1.0, niveau="absent", label=np.nan, x=np.nan, y=np.nan, w=w)).to_csv(f"{a.out}.csv", index=False)

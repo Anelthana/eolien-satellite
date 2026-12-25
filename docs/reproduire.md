@@ -69,8 +69,9 @@ python scripts/15_export_onnx.py --src runs --out src/eolien/weights    # résea
 
 ## 6. Le monde entier, à 0,3-0,6 m
 
-Archive publique fMoW : 1,1 Go d'images RVB d'éoliennes, 60 pays, 2002 à 2017. Images réservées à un usage non commercial ; l'éditeur précise que
-les algorithmes appris dessus ne le sont pas.
+Archive publique [fMoW](https://github.com/fMoW/dataset) : 1,1 Go d'images RVB d'éoliennes, 60 pays, 2002 à 2017. **Sa licence ne permet de copier les
+images que pour un usage non commercial.** Elle précise que les algorithmes appris dessus ne sont pas des « matériaux dérivés » : avant un usage
+commercial de ces réseaux, faites relire ce point par un juriste.
 
 ```bash
 M="python scripts/40_world_archive.py --work data/monde"

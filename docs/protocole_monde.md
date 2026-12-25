@@ -15,8 +15,9 @@ les exploitants achètent.
   plusieurs dates. Certaines images précèdent la construction : c'est voulu, une machine absente doit être déclarée absente.
 - **Positions** : OpenStreetMap (diffusion Overture 2026-12-16.0), sans tri.
 - **Vent** : ERA5 à 100 m, au lieu et à l'heure de la prise.
-- **Usage** : la licence réserve les images à un usage non commercial, mais précise que les algorithmes appris dessus ne sont pas soumis
-  à cette limite. Aucune image n'est redistribuée ici.
+- **Usage** : la [licence](https://github.com/fMoW/dataset/blob/master/LICENSE) n'autorise la copie et le partage des images que pour un
+  usage non commercial (article 2a). Elle précise que les algorithmes appris dessus ne sont pas des « matériaux dérivés » (article 1a).
+  Aucune image n'est redistribuée ici. *(Précision ajoutée après le gel, licence relue mot à mot ; rien d'autre ne change.)*
 
 ## Séparation
 
