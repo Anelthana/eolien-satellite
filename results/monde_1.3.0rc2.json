@@ -1,0 +1,88 @@
+{
+ "comparaison": {
+  "v120": {
+   "photos": 2664,
+   "lieux": 1237,
+   "acceptees": 1634,
+   "part": 0.6134,
+   "vent_etabli": 712,
+   "ecart_median_au_vent": 11.94,
+   "plus_45": 59,
+   "plus_90": 32,
+   "plus_150": 16,
+   "ecart_median_au_vent_en_commun": 11.7
+  },
+  "rc2": {
+   "photos": 2664,
+   "lieux": 1237,
+   "acceptees": 2049,
+   "part": 0.7691,
+   "vent_etabli": 856,
+   "ecart_median_au_vent": 11.31,
+   "plus_45": 52,
+   "plus_90": 28,
+   "plus_150": 11,
+   "ecart_median_au_vent_en_commun": 11.31
+  }
+ },
+ "taux": {
+  "v120": {
+   "acceptees": 1634,
+   "suspects": {
+    "juges": 61,
+    "faux": 6,
+    "dont_sans_machine": 1,
+    "illisibles": 0
+   },
+   "tirage": {
+    "juges": 185,
+    "faux": 7,
+    "dont_sans_machine": 0,
+    "illisibles": 0
+   },
+   "taux": 0.0401,
+   "intervalle_95": [
+    0.0201,
+    0.0741
+   ],
+   "taux_pessimiste": 0.0401,
+   "lieux_en_erreur": 13,
+   "ecart_median_a_l_annotation": 3.6
+  },
+  "rc2": {
+   "acceptees": 2049,
+   "suspects": {
+    "juges": 62,
+    "faux": 0,
+    "dont_sans_machine": 0,
+    "illisibles": 0
+   },
+   "tirage": {
+    "juges": 225,
+    "faux": 0,
+    "dont_sans_machine": 0,
+    "illisibles": 0
+   },
+   "taux": 0.0,
+   "intervalle_95": [
+    0.0,
+    0.011
+   ],
+   "taux_pessimiste": 0.0,
+   "lieux_en_erreur": 0,
+   "ecart_median_a_l_annotation": 3.7
+  }
+ },
+ "recherche": {
+  "scenes": 150,
+  "km2": 29.8,
+  "acceptees_avec_position": 197,
+  "confirmees_sans_position": 153,
+  "part": 0.7766,
+  "ecart_median_au_pied_m": 6.3,
+  "confirmees": 196,
+  "loin_de_toute_position": 7,
+  "vraies_machines_absentes_de_la_liste": 6,
+  "fausses": 1
+ }
+}

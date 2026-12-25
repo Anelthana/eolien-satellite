@@ -1,0 +1,64 @@
+{
+ "comparaison": {
+  "v120": {
+   "prises": 1869,
+   "scenes": 271,
+   "acceptees": 887,
+   "ecart_median_au_vent": 9.5,
+   "plus_45": 39,
+   "plus_90": 27,
+   "plus_150": 8
+  },
+  "rc2": {
+   "prises": 1869,
+   "scenes": 271,
+   "acceptees": 894,
+   "ecart_median_au_vent": 9.0,
+   "plus_45": 23,
+   "plus_90": 16,
+   "plus_150": 5
+  }
+ },
+ "taux": {
+  "v120": {
+   "acceptees": 887,
+   "a_plus_de_45_du_vent": 39,
+   "erreurs_franches": 14,
+   "dont_sans_machine": 11,
+   "illisibles": 2,
+   "vraiment_tournees": 23,
+   "taux": 0.0158,
+   "intervalle_95": [
+    0.0094,
+    0.0263
+   ],
+   "taux_pessimiste": 0.018,
+   "taux_corrige_4_3": 0.021,
+   "temoins": {
+    "juges": 16,
+    "faux": 0,
+    "ecart_median_a_l_annotation": 3.8
+   }
+  },
+  "rc2": {
+   "acceptees": 894,
+   "a_plus_de_45_du_vent": 23,
+   "erreurs_franches": 1,
+   "dont_sans_machine": 1,
+   "illisibles": 0,
+   "vraiment_tournees": 22,
+   "taux": 0.0011,
+   "intervalle_95": [
+    0.0002,
+    0.0063
+   ],
+   "taux_pessimiste": 0.0011,
+   "taux_corrige_4_3": 0.0015,
+   "temoins": {
+    "juges": 16,
+    "faux": 0,
+    "ecart_median_a_l_annotation": 3.4
+   }
+  }
+ }
+}

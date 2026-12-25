@@ -120,3 +120,31 @@ Lue une seule fois, le 25 décembre 2026, sur 754 scènes de test. Deux critère
 La suite : apprendre aussi sur des images fines du monde entier, et juger la candidate suivante sur un examen neuf
 ([protocole_monde.md](protocole_monde.md)). Elle devra aussi tenir les cinq critères ci-dessus, inchangés. Ce sera un second regard sur ces
 jeux-là, à lire comme tel.
+
+## Résultat de la deuxième candidate, 1.3.0rc2 : non livrée
+
+Second regard, annoncé comme tel, le 25 décembre 2026. Mêmes scènes, mêmes critères. Deux sur cinq ne sont pas tenus.
+
+| Critère | 1.2.0 | 1.3.0rc2 | |
+|---|---|---|---|
+| 1. erreurs franches parmi les lectures acceptées | 14 sur 887 (1,6 %) | 1 sur 894 (0,1 %, intervalle 0,02 à 0,6) | tenu |
+| 2. lectures acceptées | 887 | 894 | tenu |
+| 3. Maxar, angle fourni : lectures à moins de 10° | 95 sur 99 | 89 sur 99 | **non tenu** |
+| 3. inversions ; erreurs acceptées de plus de 30° | 0 ; 1 sur 97 | 1 ; 0 sur 79 | tenu |
+| 4. Maxar sans angle : erreurs acceptées de plus de 30° | 2 sur 72 | 0 sur 79 | tenu |
+| 5. La Haute Borne, écart médian de 8 lectures | 2,7° | 1,9° | tenu |
+| 5. SMARTEOLE, écart médian de 7 lectures | 1,8° | 3,7° | **non tenu** |
+
+**D'où viennent les deux pertes** (examiné une fois la décision prise) : de l'ombre, et non de la machine.
+
+| Écart médian aux nacelles ou part à moins de 10° | machine seule | ombre seule | les deux réunies |
+|---|---|---|---|
+| SMARTEOLE | 2,3° | 5,5°, toujours du même côté | 3,7° |
+| La Haute Borne | 2,1° | 1,2° | 1,9° |
+| Maxar, 99 images | 94 | | 89 |
+
+Le sol en pente et une heure de prise mal connue dévient toutes les ombres d'une scène du même côté. La fusion ne le savait pas : elle croyait
+l'ombre aussi juste que nette. La correction est simple, et ne demande aucun nouvel apprentissage : dire à la fusion quelle erreur propre
+porte l'ombre. L'ombre tranche alors entre l'avant et l'arrière, et la machine garde le dernier mot sur l'angle fin.
+
+Ces deux jeux ont servi à trouver la correction : les réussir ensuite ne la prouvera pas. Il faudra un contrôle neuf.

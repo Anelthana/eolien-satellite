@@ -119,7 +119,7 @@ def same(a, b):
 
 def looks(a):
     """Les regards successifs, par numéro de cas : le premier de tous les cas, les suivants à travers la renumérotation de « relire »."""
-    J = [pd.read_csv(a.jugements[0]).set_index("no")]
+    J = [pd.read_csv(a.jugements[0]).set_index("no").sort_index()]  # « relire » compare ligne à ligne avec cas.csv
     for k, f in enumerate(a.jugements[1:], 1):
         q = pd.read_csv(a.out / f"relecture_{k}" / "numeros.csv").merge(pd.read_csv(f), on="no", validate="one_to_one")
         J.append(q.drop(columns="no").set_index("cas"))

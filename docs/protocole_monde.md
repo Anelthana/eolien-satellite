@@ -109,3 +109,33 @@ Sur la part de **réglage**, qui a servi à choisir la candidate : ces chiffres 
 | écart médian au vent, sur les machines que les deux acceptent | 10,5° | 10,6° |
 | recherche sans positions : trouvées et confirmées | | 165 sur 176 (94 %) |
 | recherche : fausses | | 1 sur 25 km² |
+
+## Résultat : examen mondial réussi, candidate non livrée
+
+Lue une seule fois, le 25 décembre 2026 : 2 664 machines photographiées, 1 237 lieux. 313 cas jugés à l'aveugle.
+
+| Critère | 1.2.0 | 1.3.0rc2 | |
+|---|---|---|---|
+| 1. erreurs franches parmi les lectures acceptées | 4,0 % (intervalle 2,0 à 7,4) : 13 sur 246 jugées | 0 % (moins de 1,1) : 0 sur 287 jugées | tenu |
+| 2. machines photographiées acceptées | 1 634 (61,3 %) | 2 049 (76,9 %) | tenu : 15,6 points de plus |
+| 3. écart médian au vent, 670 machines acceptées par les deux | 11,7° | 11,3° | tenu |
+
+Elle échoue pourtant à deux des cinq critères de [protocole_vent.md](protocole_vent.md) : **elle n'est donc pas livrée**.
+
+- Les 13 erreurs de la 1.2.0 : douze azimuts faux, dont huit en Inde, sur de petites machines à mât en treillis, et une machine imaginaire.
+- Annotations : 33 cas revus une deuxième fois, 21 une troisième, 21 une quatrième. Deux seulement ont changé. Le cas 154 était illisible au premier
+  regard, puis lu 176° deux fois. Le cas 87, pris très en biais, a été lu 175°, 278°, puis 182° : le deuxième regard avait pris une pale pour la nacelle.
+  Le taux de la candidate ne dépend pas de lui : s'il était illisible, son taux pessimiste serait de 0,4 %.
+- Correction d'outil faite après le gel : « relire » comparait les annotations aux mauvaises lectures quand le fichier n'était pas trié. Vu et
+  corrigé avant le deuxième regard. Ni les lectures ni les taux n'en dépendent.
+- Les annotations sont dans `data/monde_jugements.csv`, les chiffres dans `results/monde_1.3.0rc2.json`.
+
+**Recherche sans liste de positions**, sur 150 images et 29,8 km² :
+
+| | attendu | mesuré | |
+|---|---|---|---|
+| machines acceptées avec leur position que la recherche trouve et confirme | au moins 90 % | 153 sur 197 (77,7 %) | **non tenu** |
+| fausses, par 10 km² | au plus 1 | 0,3 (une seule) | tenu |
+
+Sept machines confirmées étaient loin de toute position connue. Six existent bien et manquaient à la liste ; la septième est fausse. La commande
+est donc livrée « à l'essai ».
