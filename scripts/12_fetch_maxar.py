@@ -12,7 +12,6 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 import cv2
-import numpy as np
 import pandas as pd
 import rasterio
 from pyproj import Transformer

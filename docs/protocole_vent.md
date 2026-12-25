@@ -94,3 +94,29 @@ accepté à tort).
 
 Les positions et les heures de prise des parcs de réglage et de test sont dans `data/spot_dates.csv`. Les parcs des mailles à capteurs
 seront lus aussi, pour information.
+
+## Résultat de la première candidate : non livrée
+
+Lue une seule fois, le 25 décembre 2026, sur 754 scènes de test. Deux critères sur cinq ne sont pas tenus.
+
+| Critère | 1.2.0 | 1.3.0rc1 | |
+|---|---|---|---|
+| 1. erreurs franches parmi les lectures acceptées | 14 sur 887 (1,6 %, intervalle 0,9 à 2,6) | 0 sur 893 (moins de 0,5 %) | tenu |
+| 2. lectures acceptées | 887 | 893 | tenu |
+| 3. Maxar, angle fourni : lectures à moins de 10° | 95 sur 99 | 91 sur 99 | **non tenu** |
+| 3. inversions ; erreurs acceptées de plus de 30° | 0 ; 1 sur 97 | 0 ; 0 sur 81 | tenu |
+| 4. Maxar sans angle : erreurs acceptées de plus de 30° | 2 sur 72 | 0 sur 78 | tenu |
+| 5. La Haute Borne, écart médian de 8 lectures | 2,6° | 1,7° | tenu |
+| 5. SMARTEOLE, écart médian de 7 lectures | 1,9° | 3,6° | **non tenu** |
+
+- 11 des 14 erreurs de la 1.2.0 sont des machines imaginaires : fondations, chantiers, parcs pas encore construits. Les 3 autres sont des
+  azimuts faux. Le « 1 sur 499 » annoncé avec la 1.2.0 était donc bien trop flatteur : le taux juste est voisin de 1,6 %, et de 2 % si l'on
+  compte les erreurs que ce banc ne peut pas voir.
+- 23 lectures de la 1.2.0 et 21 de la candidate sont à plus de 45° du vent, et pourtant justes : la machine était vraiment tournée ailleurs.
+- 16 témoins jugés : aucune fausse alerte, 3° d'écart médian entre l'annotation et la lecture.
+- La candidate perd sur les images fines (0,3 à 0,5 m). Explication la plus probable : ses réseaux n'avaient presque rien appris à cette
+  résolution.
+
+La suite : apprendre aussi sur des images fines du monde entier, et juger la candidate suivante sur un examen neuf
+([protocole_monde.md](protocole_monde.md)). Elle devra aussi tenir les cinq critères ci-dessus, inchangés. Ce sera un second regard sur ces
+jeux-là, à lire comme tel.

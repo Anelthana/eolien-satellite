@@ -7,10 +7,14 @@
   relire    second regard, toujours à l'aveugle : les annotations illisibles ou contredites par une version, mêlées à autant d'autres et
             renumérotées ; puis troisième regard sur celles qui ont changé (une annotation de plus dans --jugements à chaque fois)
   taux      erreurs franches par version, une fois les cas annotés (colonnes no, etat = ok | aucune | illisible, azimut)
+  chercher  recherche sans positions sur --tirage images, une par lieu : part des machines acceptées par --sorties qu'elle confirme, et
+            planche des machines qu'elle confirme loin de toute position connue, à juger une par une
 """
 import argparse
 import json
 import math
+import multiprocessing as mp
+import os
 from pathlib import Path
 
 import cv2
@@ -180,9 +184,51 @@ def taux(a):
     (a.out / "taux.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
 
+def seek(job):
+    """Recherche sans positions sur quelques scènes."""
+    from eolien.engine import Engine
+    from eolien.pipeline import Settings
+    from eolien.search import find
+    folder, rows = job
+    engine, out = Engine(threads=1), []
+    for r in rows:
+        found, rep = find(folder / r["scene"], engine, Settings(**{k: r[k] for k in ("off_nadir", "view_azimuth", "acquired")}))
+        out += [dict(scene=r["scene"], km2=rep["km2"], secondes=rep["seconds"], soleil=rep["shadow_checked"], **q) for q in found or [{}]]
+    return out
+
+
+def chercher(a):
+    folder, readings_dir = a.work / f"sc_{a.part}", Path(a.sorties[0].split("=")[1])
+    lot = pd.read_csv(folder / "lot.csv")
+    lot = lot[[(readings_dir / s.replace(".vrt", ".csv")).exists() for s in lot.scene]]
+    lot["lieu"] = pd.read_csv(a.work / "images.csv").set_index("file").lieu_id.reindex(lot.scene.str.replace(".vrt", ".jpg")).to_numpy()
+    lot = lot.sample(frac=1, random_state=3).drop_duplicates("lieu").head(a.tirage)
+    with mp.get_context("spawn").Pool(a.ouvriers) as p:
+        F = pd.DataFrame(sum(p.map(seek, [(folder, lot[k::4 * a.ouvriers].to_dict("records")) for k in range(4 * a.ouvriers)]), []))
+    a.out.mkdir(parents=True, exist_ok=True)
+    F.to_csv(a.out / "recherche.csv", index=False)
+    sure, known = F[F.confirmed == 1], pd.read_csv(a.work / "osm.csv")
+
+    def nearest(P, lon, lat):
+        return float(np.hypot((P.lon - lon) * np.cos(np.radians(lat)), P.lat - lat).min() * 111320) if len(P) else np.inf
+    T = pd.concat([pd.read_csv(readings_dir / s.replace(".vrt", ".csv")).assign(scene=s) for s in lot.scene])
+    T = T[T.status == "ok"]
+    d = np.array([nearest(sure[sure.scene == r.scene], r.lon, r.lat) for r in T.itertuples()])
+    far = sure[[nearest(known, x, y) > 60 for x, y in zip(sure.lon, sure.lat, strict=True)]].reset_index(drop=True)
+    far = far.assign(no=far.index, file=far.scene.str.replace(".vrt", ".jpg"))
+    far.to_csv(a.out / "loin.csv", index=False)
+    area = float(F.drop_duplicates("scene").km2.sum())
+    res = dict(scenes=len(lot), km2=round(area, 1), acceptees_avec_position=len(T), confirmees_sans_position=int((d < 30).sum()), part=round(float((d < 30).mean()), 4),
+               ecart_median_au_pied_m=round(float(np.median(d[d < 30])), 1), confirmees=len(sure), loin_de_toute_position=len(far))
+    print(json.dumps(res, ensure_ascii=False))
+    (a.out / "recherche.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    if len(far):
+        sheets(far, a, a.out / "loin", COLS, ROWS)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["comparer", "planches", "relire", "taux"])
+    ap.add_argument("etape", choices=["comparer", "planches", "relire", "taux", "chercher"])
     ap.add_argument("--work", type=Path, default=Path("data/monde"), help="dossier de travail de 40_world_archive.py")
     ap.add_argument("--part", default="test")
     ap.add_argument("--sorties", nargs="+", default=[], help="version=dossier de sorties de « eolien run »")
@@ -190,6 +236,7 @@ if __name__ == "__main__":
     ap.add_argument("--cas", nargs="+", type=int, default=[], help="planches : agrandir ces cas")
     ap.add_argument("--demi", type=float, default=100.0, help="demi-largeur des cases agrandies (m)")
     ap.add_argument("--jugements", nargs="+", type=Path, default=[], help="un fichier par regard, dans l'ordre")
+    ap.add_argument("--ouvriers", type=int, default=os.cpu_count())
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    dict(comparer=comparer, planches=planches, relire=relire, taux=taux)[a.etape](a)
+    dict(comparer=comparer, planches=planches, relire=relire, taux=taux, chercher=chercher)[a.etape](a)

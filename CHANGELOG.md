@@ -1,8 +1,9 @@
 # Journal des versions
 
-## 1.3.0rc1 (candidate, non livrée)
+## 1.3.0rc2 (candidate, non livrée)
 
-Évaluation en cours, selon `docs/protocole_vent.md`. Les chiffres du README décrivent la 1.2.0, livrée au commit `ab8704e`.
+Évaluation en cours, selon `docs/protocole_monde.md` et `docs/protocole_vent.md`. Les chiffres du README décrivent la 1.2.0, livrée au commit
+`ab8704e`. La 1.3.0rc1 (commit `c579b70`) n'a pas tenu deux critères sur cinq : elle n'est pas livrée.
 
 ### Ajouté
 - **Seconde validation sur capteurs** : La Haute Borne, 8 lectures à l'aveugle de la 1.2.0 à 1,5 m, écart médian de 2,8°, maximum de 5,4°, aucune inversion (`docs/protocole_haute_borne.md`).

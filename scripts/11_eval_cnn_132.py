@@ -28,7 +28,7 @@ for spec in models:
             pk.append(m(torch.from_numpy(q[..., ::-1].copy()).permute(0, 3, 1, 2).float()).float().softmax(1))
             yk.append(z)
     ms = (time.time() - t) / (4 * len(X)) * 1000
-    dec = lambda p: [v.numpy() for v in m.head.decode(p.clamp_min(1e-9).log())]
+    dec = lambda p, m=m: [v.numpy() for v in m.head.decode(p.clamp_min(1e-9).log())]
     yaw, conf = dec(sum(_bins_to_canonical(p, k) for k, p in enumerate(pk)) / 4)
     c = conf >= 0.6
     r = res[name] = dict(latency_ms=ms, reel_1passe=summary(np.concatenate([dec(p)[0] for p in pk]), np.concatenate(yk)),

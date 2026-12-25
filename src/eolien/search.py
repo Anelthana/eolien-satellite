@@ -25,8 +25,9 @@ from .sun import SunView, shadow_shift
 STEP, BLOCK = 120, 8  # pas du balayage en pixels de 0,8 m (96 m, pour des vues de 128 m) ; vues lues d'un coup, par côté
 COARSE, FINE, SURE = 0.3, 0.5, 0.8  # présence exigée au balayage, puis à la relecture, et de l'ombre qui confirme
 APART = 40.0  # deux éoliennes ne sont jamais plus proches, en mètres
-TALL = 30, 200  # hauteurs de moyeu possibles ; en dessous, le « moyeu » est en fait posé sur l'ombre
+TALL = 20, 200  # hauteurs de moyeu possibles ; en dessous, le « moyeu » est en fait posé sur l'ombre
 SLACK = {True: (30.0, 15.0), False: (50.0, 40.0)}  # angle de visée connu ou non : écart admis entre moyeu et ombre, et écart courant
+CLEAR, FAINT = 0.6, 0.25  # solidité d'une paire moyeu-ombre : elle se suffit, ou bien elle doit s'accorder avec les autres machines de la scène
 FIELDS = ["id", "lon", "lat", "hub_height", "confirmed", "presence", "shadow_presence", "misfit_m"]
 
 
@@ -138,19 +139,53 @@ def solve(hub, shade, lean, cot, az):
 
 
 def credible(h, gap, usual):
-    """Vraisemblance d'une paire moyeu-ombre : elles s'alignent, et la hauteur de moyeu est courante."""
-    return math.exp(-((gap / usual) ** 2) - 2 * math.log(h / 85) ** 2)
+    """Vraisemblance d'une paire moyeu-ombre, pour choisir entre plusieurs : elles s'alignent ; la hauteur ne fait que départager."""
+    return math.exp(-((1.5 * gap / usual) ** 2) - 0.5 * math.log(h / 85) ** 2)
+
+
+def agree(options, hubs):
+    """Une paire par moyeu, parmi {indice: [(vraisemblance, paire), ...]} : à vraisemblance proche, celle dont la hauteur revient chez d'autres
+    machines de la scène (autre moyeu, autre ombre)."""
+    def echo(i, q):
+        return sum(max((v * math.exp(-((math.log(q[1] / p[1]) / 0.2) ** 2)) for v, p in o if math.hypot(*(p[4] - q[4])) > APART), default=0.0)
+                   for j, o in options.items() if math.hypot(*(hubs[i] - hubs[j])) > APART)
+    return {i: max(o, key=lambda c: c[0] * (0.3 + echo(i, c[1])))[1] for i, o in options.items() if o}
+
+
+def vouched(pairs):
+    """Paires à croire parmi {indice: (solidité, hauteur)}. Une paire faible réunit parfois une machine et l'ombre d'une autre : sa hauteur
+    de moyeu doit alors être, à un quart près, celle des paires nettes de la scène, s'il y en a."""
+    clear = [h for v, h in pairs.values() if v >= CLEAR]
+    alike = (lambda h: abs(math.log(h / np.median(clear))) < 0.22) if clear else (lambda h: True)
+    return {i for i, (v, h) in pairs.items() if v >= CLEAR or v >= FAINT and alike(h)}
+
+
+def settle(hubs, presence, like, shade, usual):
+    """Choisit entre les candidats. Renvoie (indices retenus, indices confirmés par leur ombre)."""
+    proof = {i: float(presence[i]) * seen * math.exp(-((gap / usual) ** 2)) for i, (_, _, gap, seen, _) in shade.items()}
+    score = np.array([v * (1 + 9 * proof[i] * credible(shade[i][1], 0, usual) if i in shade else 1) for i, v in enumerate(like)])
+    keep = spread(hubs, score)
+    paired = [i for i in keep if i in shade]  # une ombre ne sert qu'une machine, celle qui lui convient le mieux
+    paired = [paired[j] for j in spread([shade[i][4] for i in paired], score[paired])]
+    sure = vouched({i: (proof[i], shade[i][1]) for i in paired})
+
+    def cast(i):
+        """Est-ce l'ombre d'une autre machine, bien plus nette, qui passe pour une machine ?"""
+        return any(math.hypot(*(hubs[i] - shade[j][4])) < (25 if i in sure else 0.6 * shade[j][1]) for j in sure if j != i and score[j] > 2 * score[i])
+    keep = [i for i in keep if not cast(i)]
+    return keep, sure & set(keep)
 
 
 def shadows(sc, engine, s, hubs):
-    """Cherche l'ombre de chaque moyeu. Renvoie {indice: (pied, hauteur, écart, présence, ombre au sol)}."""
+    """Cherche l'ombre de chaque moyeu, à plusieurs hauteurs tant qu'aucune ne s'aligne bien. Renvoie {indice: (pied, hauteur, écart,
+    présence, ombre au sol)}."""
     known = s.off_nadir is not None and s.view_azimuth is not None
     lean, sky = np.array(expected_shift(s)) / s.hub_height, {i: q for i, p in enumerate(hubs) if (q := sun_over(sc, s, *p))}
-    (limit, usual), out = SLACK[known], {}
+    (limit, usual), options = SLACK[known], {i: [] for i in sky}
     for high in (shadow.HEIGHT * k for k in shadow.LOOKS):
         views = []
         for i, (az, el) in sky.items():
-            if i in out:
+            if any(q[2] < usual / 3 for _, q in options[i]):
                 continue
             foot, half = hubs[i] - lean * high, shadow.reach(el, high)
             e, n = shadow_shift(az, el, high)
@@ -162,17 +197,15 @@ def shadows(sc, engine, s, hubs):
             continue
         spots, weights, seen = engine.locate([im for *_, im in views], shadow.GSD, kind="shadow_")
         for (i, foot, v, _), xy, w, p in zip(views, spots, weights, seen, strict=True):
-            (az, el), best = sky[i], None
+            az, el = sky[i]
             cot, t = 1 / math.tan(math.radians(el)), math.radians(az)
             for q, k in zip(xy, w, strict=True):
                 across, height = v.metres(q)
                 spot = foot + across * np.array([-math.cos(t), math.sin(t)]) - height * cot * np.array([math.sin(t), math.cos(t)])
                 base, h, gap = solve(hubs[i], spot, lean, cot, az)
-                if p >= SURE and k >= 0.1 and TALL[0] <= h <= TALL[1] and gap <= limit and (best is None or k * credible(h, gap, usual) > best[0]):
-                    best = k * credible(h, gap, usual), (base, h, gap, float(p), spot)
-            if best and covered(sc, best[1][4]):
-                out[i] = best[1]
-    return out
+                if p >= SURE and k >= 0.1 and TALL[0] <= h <= TALL[1] and gap <= limit and covered(sc, spot):
+                    options[i].append((k * credible(h, gap, usual), (base, h, gap, float(p), spot)))
+    return agree(options, hubs)
 
 
 def sun_over(sc, s, x, y):
@@ -206,18 +239,13 @@ def find(scene, engine: Engine | None = None, s: Settings | None = None):
             xy = np.concatenate([xy, np.array(more).reshape(-1, 2)])
         hubs, presence, like = refine(sc, engine, xy)
         shade = shadows(sc, engine, s, hubs) if lit else {}
-        usual = SLACK[s.off_nadir is not None and s.view_azimuth is not None][1]
-        score = np.array([v * (1 + 9 * shade[i][3] * credible(shade[i][1], shade[i][2], usual) if i in shade else 1) for i, v in enumerate(like)])
-        keep = spread(hubs, score)
-        paired = [i for i in keep if i in shade]  # une ombre ne sert qu'une machine, celle qui lui convient le mieux
-        paired = [paired[j] for j in spread([shade[i][4] for i in paired], score[paired])]
-        keep = [i for i in keep if i in paired or i not in shade]
+        keep, sure = settle(hubs, presence, like, shade, SLACK[s.off_nadir is not None and s.view_azimuth is not None][1])
         if not lit and len(hubs):
             warned.append("position du soleil inconnue ou hors limites : aucune éolienne n'a pu être confirmée par son ombre")
         rows = []
         for i in keep:
             p, q = hubs[i], presence[i]
-            base, h, gap, seen, _ = shade.get(i, (p - lean, None, None, None, None))
+            base, h, gap, seen, _ = shade[i] if i in sure else (p - lean, None, None, None, None)
             lon, lat = sc.to_grid.transform(*base, direction="INVERSE")
             rows.append(dict(lon=round(lon, 7), lat=round(lat, 7), hub_height=None if h is None else round(h), confirmed=int(h is not None), presence=round(float(q), 3),
                              shadow_presence=None if seen is None else round(seen, 3), misfit_m=None if gap is None else round(gap, 1)))

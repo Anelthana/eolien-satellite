@@ -91,12 +91,40 @@ $S --task hub --init runs/sun2_hub.pt --steps 1000 --lr 6e-4 --seed 63 --out run
 $S --task yaw --init runs/sun2_yaw.pt --steps 1800 --lr 6e-4 --seed 64 --out runs/sun3_yaw
 ```
 
+Second tour : ces réseaux relisent les mêmes photos, et ce qu'ils prennent à tort pour une machine devient un contre-exemple. `tour1` et
+`tour2` rangent les quatre réseaux de chaque tour sous les noms attendus : `hub.pt`, `yaw.pt`, `shadow_hub.pt`, `shadow_yaw.pt`.
+
+```bash
+mkdir -p tour1 tour2 modeles1
+cp runs/w1_hub.pt tour1/hub.pt ; cp runs/w1_yaw.pt tour1/yaw.pt
+cp runs/sun3_hub.pt tour1/shadow_hub.pt ; cp runs/sun3_yaw.pt tour1/shadow_yaw.pt
+python scripts/15_export_onnx.py --src tour1 --out modeles1 ; cp src/eolien/weights/calibration.json modeles1/
+
+T="--lot data/monde/sc_train/lot.csv --models modeles1"
+$L lire $T --out data/monde/l2 ; $L etiqueter --lectures data/monde/l2 --out data/monde/e2
+$L empaqueter --lectures data/monde/e2 --out data/w2
+$L vides $T --out data/w2_vide                                         # data/w2_vide_machine et data/w2_vide_ombre
+
+P="python scripts/14_train_two_stage.py --train data/syn/sat_train --test data/syn/sat_test --labels data/real_labels_dev.csv --chips data/chips --real-frac 0.6 --aerial-frac 0.08 --epochs 4"
+$P --task hub --pack $K data/r1_chantier data/w2_machine data/w2_machine data/w2_vide_machine --init runs/w1_hub.pt --real-steps 900 --lr 5e-4 --seed 71 --out runs/w2_hub
+$P --task yaw --pack $K data/w2_machine data/w2_machine --init runs/w1_yaw.pt --real-steps 1500 --lr 6e-4 --seed 72 --out runs/w2_yaw
+S="python scripts/35_train_sun_view.py --train data/syn/sun_train data/syn/look_train --share 0.33 0.67 --test data/syn/sun_test data/syn/look_test"
+$S --task hub --real data/r1_ombre data/w2_ombre data/w2_vide_ombre --real-frac 0.25 0.3 0.12 --init runs/sun3_hub.pt --steps 900 --lr 6e-4 --seed 73 --out runs/sun4_hub
+$S --task yaw --real data/r1_ombre data/w2_ombre --real-frac 0.3 0.4 --init runs/sun3_yaw.pt --steps 1300 --lr 6e-4 --seed 74 --out runs/sun4_yaw
+cp runs/w2_hub.pt tour2/hub.pt ; cp runs/w2_yaw.pt tour2/yaw.pt
+cp runs/sun4_hub.pt tour2/shadow_hub.pt ; cp runs/sun4_yaw.pt tour2/shadow_yaw.pt
+python scripts/15_export_onnx.py --src tour1 tour2 --out src/eolien/weights    # moyenne des deux tours : réseaux de la 1.3.0rc2
+```
+
+Le premier tour voit davantage de petites machines difficiles, le second en imagine moins : leur moyenne garde les deux qualités.
+
 ## 7. Réglage, puis test
 
 ```bash
 $D scenes --work data/dates --split val --out scenes/val
 eolien run --manifest scenes/val/lot.csv --out sorties/val --workers 4
-python scripts/39_fit_shadow_intervals.py --lectures sorties/val       # intervalles, sans annotation
+eolien run --manifest data/monde/sc_val/lot.csv --out sorties/monde_val --workers 4
+python scripts/39_fit_shadow_intervals.py --lectures sorties/val sorties/monde_val    # intervalles, sans annotation
 
 # banc d'essai « vent » : règle dans docs/protocole_vent.md
 $D scenes --work data/dates --split test --out scenes/test
@@ -109,8 +137,10 @@ $V taux --jugements data/vent_jugements.csv
 $M scenes --split test
 eolien run --manifest data/monde/sc_test/lot.csv --out sorties/monde --workers 4
 X="python scripts/42_world_exam.py --work data/monde --sorties candidate=sorties/monde --out examen"
-$X comparer ; $X planches                                              # puis annoter à l'aveugle
-$X taux --jugements data/monde_jugements.csv
+$X comparer ; $X planches                                              # puis annoter à l'aveugle : j1.csv
+$X relire --jugements j1.csv                                           # second regard : j2.csv, puis au besoin un troisième
+$X taux --jugements j1.csv j2.csv
+$X chercher --tirage 150                                               # recherche sans positions
 
 # images Maxar annotées
 python scripts/25_eval_chain.py --help

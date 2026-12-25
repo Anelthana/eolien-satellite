@@ -5,9 +5,8 @@ images IGN (Géoplateforme). Deux étapes séparées pour que les lectures soien
 l'ouverture des mesures : --predict puis --compare.
 """
 import argparse
-import json
 import math
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, UTC
 
 import cv2
 import numpy as np
@@ -29,7 +28,7 @@ SHOTS = [("SPOT6 1,5 m", "SPOT.2014", 0.5, "2014-07-02T10:18:17", {}),
 def shadow_time(day, lon, lat, shadow, conv):
     """Heure UTC à laquelle le soleil est à l'opposé de l'ombre, et hauteur prédite pour contrôle."""
     want = (math.degrees(math.atan2(*shadow)) + 180 + conv) % 360
-    d0 = datetime.fromisoformat(day).replace(tzinfo=timezone.utc)
+    d0 = datetime.fromisoformat(day).replace(tzinfo=UTC)
     T = [d0 + timedelta(minutes=m) for m in range(5 * 60, 19 * 60)]
     t = min(T, key=lambda t: abs((sun(t, lon, lat)[0] - want + 180) % 360 - 180))
     return t, sun(t, lon, lat)[1]

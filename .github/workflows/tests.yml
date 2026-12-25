@@ -15,7 +15,7 @@ jobs:
           cache: pip
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -e ".[train,dev]"
-      - run: ruff check src tests
+      - run: ruff check .
       - run: mypy
       - run: pytest -q --cov=eolien.pipeline --cov=eolien.engine --cov=eolien.fusion --cov=eolien.cli --cov=eolien.monitor --cov=eolien.sun --cov=eolien.shadow --cov=eolien.lean --cov=eolien.metadata --cov=eolien.sheet --cov=eolien.offsets --cov=eolien.search --cov-fail-under=90
   production:

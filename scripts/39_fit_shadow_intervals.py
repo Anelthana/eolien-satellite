@@ -19,10 +19,10 @@ from eolien.fusion import Interval, diff
 from eolien.pipeline import Settings
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument("--lectures", type=Path, required=True, help="dossier des CSV")
+ap.add_argument("--lectures", type=Path, nargs="+", required=True, help="dossiers des CSV")
 ap.add_argument("--models", type=Path, default=MODELS)
 a = ap.parse_args()
-D = pd.concat([pd.read_csv(f).assign(scn=f.stem) for f in sorted(a.lectures.glob("*.csv"))], ignore_index=True)
+D = pd.concat([pd.read_csv(f).assign(scn=f.stem) for d in a.lectures for f in sorted(d.glob("*.csv"))], ignore_index=True)
 gap = np.abs(diff(D.machine_yaw_deg, D.shadow_yaw_deg))
 k = (D.status == "ok") & (D.read_from == "machine+ombre") & (gap <= Settings.shadow_gap)
 D, gap = D[k], gap[k]

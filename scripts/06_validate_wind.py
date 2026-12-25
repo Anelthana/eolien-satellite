@@ -14,7 +14,6 @@ import pandas as pd
 import torch
 
 from eolien.angles import circ_mean, err
-from eolien.data import center_crop
 from eolien.era5 import open_store, wind_100m
 from eolien.infer import YawEstimator
 

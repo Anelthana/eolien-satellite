@@ -33,9 +33,9 @@ d'apprentissage a été versé dans le réglage.
 
 ## Versions comparées
 
-La 1.2.0 livrée (commit `ab8704e`) et la candidate 1.3.0rc2 (empreinte de ses poids inscrite ici au moment du gel), chacune par sa ligne de commande, sur les mêmes fichiers : angle de visée et heure
-fournis, aucune donnée de vent transmise. Seule compte, dans chaque image, la machine photographiée (la plus proche du lieu annoncé, à moins
-de 70 m).
+La 1.2.0 livrée (commit `ab8704e`) et la candidate 1.3.0rc2, figée ci-dessous, chacune par sa ligne de commande, sur les mêmes fichiers :
+angle de visée et heure fournis, aucune donnée de vent transmise. Seule compte, dans chaque image, la machine photographiée (la plus proche
+du lieu annoncé, à moins de 70 m).
 
 ## Mesure
 
@@ -71,12 +71,13 @@ Sinon, elle n'est pas livrée et le résultat est publié tel quel.
 
 ## Recherche sans liste de positions
 
-Mesurée à part, une seule fois elle aussi : elle n'entre pas dans la décision ci-dessus. `eolien find` parcourt 150 images de test tirées au sort, à
-raison d'une par lieu, sans aucune position. Deux nombres :
+Mesurée à part, une seule fois elle aussi : elle n'entre pas dans la décision ci-dessus. `eolien find` parcourt 150 images de test tirées au
+sort, à raison d'une par lieu, sans aucune position. Deux nombres :
 
-- **trouvées** : part des machines lues et acceptées avec leur position que la recherche trouve **et confirme**, à moins de 30 m du pied. Attendu :
-  au moins 90 % ;
-- **fausses** : lieux confirmés à plus de 60 m de toute machine connue, jugés à l'œil un par un. Attendu : au plus une fausse pour 10 km².
+- **trouvées** : part des machines lues et acceptées avec leur position que la recherche trouve **et confirme**, à moins de 30 m du pied.
+  Attendu : au moins 90 % ;
+- **fausses** : lieux confirmés à plus de 60 m de toute machine connue, jugés à l'œil un par un. Fausse, s'il n'y a pas de mât à moins de
+  30 m du point annoncé : une vraie machine mal placée compte donc comme fausse. Attendu : au plus une pour 10 km².
 
 Si l'un des deux n'est pas tenu, la commande est livrée avec la mention « à l'essai » et ses chiffres.
 
@@ -84,3 +85,26 @@ Si l'un des deux n'est pas tenu, la commande est livrée avec la mention « à l
 
 La mesure entière a d'abord été faite sur la part de réglage (603 prises, 141 cas annotés deux fois), pour essayer les outils. Elle a servi à
 fixer la règle du second regard : une pale en mouvement, prise pour la nacelle, avait donné une annotation fausse de 180°.
+
+## Candidate figée (25 décembre 2026, version 1.3.0rc2)
+
+| Fichier | sha256 |
+|---|---|
+| `hub.onnx` | `99c18689a774a6cbb5cd5625088b49fa7d8b0e22ab53e9f69dd8cfc07575ed47` |
+| `yaw.onnx` | `9e18e5069844b3bf137e473f19d170e59ec609f93824faed6cc679802a109216` |
+| `shadow_hub.onnx` | `1a8a5b3ed778b054303b76b6483645766928eef9278719f20c9d84b66290f493` |
+| `shadow_yaw.onnx` | `ffc50034bda6b8a9e8b88c8ded5fb0d478a4e4358ab88763a636b065bc0fa4ad` |
+| `calibration.json` | `5b91e72f6502fdc672d4cc21cc378972153d2af04491433912d3579d2ad146bb` |
+
+Le code est celui du commit qui contient ce tableau. Les règles d'acceptation sont celles de la 1.3.0rc1. Chaque réseau est la moyenne des
+poids de deux apprentissages successifs, le second avec les fausses machines du premier.
+
+Sur la part de **réglage**, qui a servi à choisir la candidate : ces chiffres sont donc flatteurs.
+
+| 603 machines photographiées, 326 lieux | 1.2.0 | 1.3.0rc2 |
+|---|---|---|
+| acceptées | 398 (66 %) | 527 (87 %) |
+| à plus de 45° d'un vent établi | 31 | 38 |
+| écart médian au vent, sur les machines que les deux acceptent | 10,5° | 10,6° |
+| recherche sans positions : trouvées et confirmées | | 165 sur 176 (94 %) |
+| recherche : fausses | | 1 sur 25 km² |

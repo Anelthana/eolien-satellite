@@ -10,7 +10,7 @@ from test_pipeline import HAS_MODELS
 from eolien.cli import main
 from eolien.fusion import diff
 from eolien.pipeline import process_scene, read_positions
-from eolien.search import find, solve, spread
+from eolien.search import agree, find, settle, solve, spread, vouched
 from eolien.selftest import SCENE, make_scene
 
 needs_models = pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
@@ -33,6 +33,31 @@ def test_un_seul_candidat_par_machine():
     xy = np.array([[0, 0], [10, 0], [200, 0], [215, 5]], float)
     assert spread(xy, [0.5, 0.9, 0.8, 0.3]) == [1, 2]
     assert spread(np.zeros((0, 2)), []) == []
+
+
+def test_paire_douteuse():
+    """Une paire faible doit avoir la hauteur des machines nettes de la scène ; seule dans sa scène, elle passe, sauf si elle ne vaut rien."""
+    clear = {0: (0.95, 80), 1: (0.9, 85)}
+    assert vouched(clear | {2: (0.5, 160)}) == {0, 1} and vouched(clear | {2: (0.5, 75)}) == vouched(clear | {2: (0.9, 160)}) == {0, 1, 2}
+    assert vouched({2: (0.5, 160)}) == {2} and vouched({2: (0.1, 160)}) == set() == vouched({})
+
+
+def test_une_ombre_n_est_pas_une_machine():
+    """Moyeux 0 et 1, chacun avec son ombre à 100 m. Le 2 est posé sur l'ombre du 0 ; le 3 prétend à l'ombre du 1 ; le 4 est isolé, sans ombre."""
+    hubs = np.array([[0, 0], [500, 0], [5, 98], [560, 40], [900, 900]], float)
+    shade = {0: (None, 80, 1.0, 1.0, np.array([0, 100.0])), 1: (None, 85, 1.0, 1.0, np.array([500, 100.0])),
+             2: (None, 60, 5.0, 0.9, np.array([5, 170.0])), 3: (None, 120, 12.0, 1.0, np.array([503, 102.0]))}
+    keep, sure = settle(hubs, np.array([1, 1, 0.9, 0.7, 0.8]), np.array([1, 1, 0.2, 1, 1]), shade, 15.0)
+    assert sorted(keep) == [0, 1, 3, 4] and sure == {0, 1}
+
+
+def test_la_hauteur_des_voisines_departage():
+    """Deux machines de 70 m ; la seconde s'aligne un peu mieux avec l'ombre de la première, pour une hauteur de 160 m."""
+    hubs = np.array([[0, 0], [100, -80], [900, 900]], float)
+    own, other = (np.zeros(2), 72, 12.0, 1.0, np.array([50.0, 0.0])), (np.zeros(2), 160, 8.0, 1.0, np.array([-50.0, 72.0]))
+    first = (np.zeros(2), 68, 7.0, 1.0, np.array([-50.0, 70.0]))
+    assert agree({0: [(0.6, first)], 1: [(0.25, own), (0.35, other)]}, hubs)[1] is own
+    assert agree({1: [(0.25, own), (0.35, other)], 2: []}, hubs) == {1: other}
 
 
 @needs_models
