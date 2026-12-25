@@ -150,5 +150,17 @@ la fusion ignorerait. Vérification sur les parts de réglage :
 - quand machine et ombre, toutes deux lisibles, diffèrent de 8 à 30°, le vent donne raison à l'ombre au moins aussi souvent qu'à la machine
   (101 lectures, en France et dans le monde).
 
-Atténuer l'ombre ferait réussir ces deux petits jeux et dégraderait le reste. La fusion n'est donc pas modifiée. Un contrôle neuf dit si la
-perte de précision est réelle : voir les « duels » de [protocole_monde.md](protocole_monde.md).
+Atténuer l'ombre ferait réussir ces deux petits jeux et dégraderait le reste. La fusion n'est donc pas modifiée.
+
+**Sur Maxar, la perte vient surtout des vues très obliques** (détail ajouté ensuite, `results/maxar_1.3.0rc2.json`) :
+
+| Angle de visée fourni | 1.2.0 | 1.3.0rc2 |
+|---|---|---|
+| test principal, 54 images : écart médian ; à moins de 10° | 3,2° ; 53 | **2,5°** ; 51 |
+| Caraïbes, visée de 27 à 39°, 45 images | **2,7°** ; 42 | 3,6° ; 38 |
+
+Ce n'est pas pour autant un défaut des vues obliques en général : sur les 77 machines de l'examen mondial vues à plus de 25°, acceptées par les
+deux versions et annotées, 99 % des lectures de la candidate sont à moins de 10° de l'annotation, contre 84 % pour la 1.2.0.
+
+**La perte est-elle réelle ?** Le contrôle neuf annoncé dans [protocole_monde.md](protocole_monde.md), les « duels », répond non : sur 57 photos
+jamais regardées, la candidate est la plus proche de l'annotation 50 fois. La décision ne change pas pour autant : la règle était écrite d'avance.

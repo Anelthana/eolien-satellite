@@ -173,3 +173,33 @@ Contrôle ajouté après coup, sans annotation : par vent établi, 151 machines 
 94 fois, la 1.2.0 57 fois (une chance sur 300 d'obtenir un tel partage par hasard).
 
 Annotations : `data/monde_duels.csv` ; chiffres : `results/monde_duels.json`.
+
+## Précision et intervalles sur les cas jugés
+
+Calculé après la décision, sur les annotations de l'examen (étape `precision` de `scripts/42_world_exam.py`, chiffres dans
+`results/monde_precision.json`).
+
+| | 1.2.0 | 1.3.0rc2 |
+|---|---|---|
+| lectures acceptées et annotées | 245 | 287 |
+| à moins de 10° de l'annotation | 87 % | **95 %** |
+| idem, sur les 220 que les deux acceptent | 91 % | **97 %** |
+| idem, parmi celles-ci, visée de plus de 25° (77) | 84 % | **99 %** |
+| écart médian à l'annotation | 3,6° | 3,7° |
+| intervalle à 90 % : contient l'annotation (cas tirés au sort) | 185 lectures, **89,7 %** | 225 lectures, 87,1 % |
+| demi-largeur médiane de cet intervalle | 11,4° | **7,1°** |
+
+- L'écart médian ne départage rien : il est du même ordre que l'erreur d'annotation. La différence est dans les écarts de plus de 10°.
+- L'intervalle de la candidate est plus étroit, et un peu trop : il manque 3 points de couverture. Une partie vient de l'annotation elle-même.
+
+## Troisième voie : sans les images fMoW
+
+Annoncé le 25 décembre 2026, avant d'ouvrir les lectures. **Pour information : ce n'est pas une nouvelle chance de réussir l'examen.**
+
+- **Pourquoi** : les réseaux de la 1.3.0rc2 ont en partie appris sur des images à usage non commercial. Ceux de la 1.3.0rc1 n'en ont vu aucune. Si un
+  juriste écarte les premiers, que perd-on avec les seconds ?
+- **Quoi** : le code de la 1.3.0rc2, inchangé, avec les réseaux et la calibration de la 1.3.0rc1 (commit `c579b70`, option `--models`).
+- **Mêmes jeux, mêmes règles** : examen mondial, banc France, 99 images Maxar, deux parcs à capteurs. Les cas déjà annotés gardent leur annotation ;
+  un cas que personne n'a jugé l'est à l'aveugle avant d'ouvrir la lecture.
+- **Déjà connu** : avec son propre code, la 1.3.0rc1 a échoué à deux critères du banc France, les mêmes que la 1.3.0rc2. Sur l'examen mondial, elle accepte
+  67 % des machines, sans erreur franche sur 248 lectures jugées.

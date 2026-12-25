@@ -7,6 +7,7 @@
   relire    second regard, toujours à l'aveugle : les annotations illisibles ou contredites par une version, mêlées à autant d'autres et
             renumérotées ; puis troisième regard sur celles qui ont changé (une annotation de plus dans --jugements à chaque fois)
   taux      erreurs franches par version, une fois les cas annotés (colonnes no, etat = ok | aucune | illisible, azimut)
+  precision écart à l'annotation et tenue des intervalles à 90 %, sur les cas annotés (--jugements data/monde_jugements.csv)
   duels     contrôle de précision : photos jamais jugées où deux versions, qui acceptent toutes deux la machine, diffèrent de 8 à 30° ;
             planches sans --jugements, puis, une fois annotées, laquelle est la plus proche
   chercher  recherche sans positions sur --tirage images, une par lieu : part des machines acceptées par --sorties qu'elle confirme, et
@@ -40,8 +41,8 @@ def readings(a):
     D = D.merge(pd.read_csv(a.work / "vent.csv"), on="file")
     for x in a.sorties:
         n, folder = x.split("=")
-        T = pd.concat([pd.read_csv(f, usecols=["id", "lon", "lat", "status", "yaw_deg", "confidence", "reasons"]).assign(file=f.stem + ".jpg") for f in sorted(Path(folder).glob("*.csv"))])
-        T = T.rename(columns=dict(status=f"{n}_statut", yaw_deg=f"{n}_lu", confidence=f"{n}_conf", reasons=f"{n}_motif", lon=f"{n}_lon", lat=f"{n}_lat"))
+        T = pd.concat([pd.read_csv(f, usecols=["id", "lon", "lat", "status", "yaw_deg", "half_width_90_deg", "confidence", "reasons"]).assign(file=f.stem + ".jpg") for f in sorted(Path(folder).glob("*.csv"))])
+        T = T.rename(columns=dict(status=f"{n}_statut", yaw_deg=f"{n}_lu", half_width_90_deg=f"{n}_marge", confidence=f"{n}_conf", reasons=f"{n}_motif", lon=f"{n}_lon", lat=f"{n}_lat"))
         D = D.merge(T, on=["file", "id"], how="inner", validate="one_to_one")
         D[f"{n}_ok"], D[f"{n}_ecart"] = D[f"{n}_statut"] == "ok", np.abs(diff(D[f"{n}_lu"].astype(float), D.vent))
         D["suspect"] = D.get("suspect", False) | D[f"{n}_ok"] & (D.v >= WIND) & (D.vire < 25) & (D[f"{n}_ecart"] > FAR)
@@ -186,6 +187,23 @@ def taux(a):
     (a.out / "taux.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
 
+def precision(a):
+    J = pd.read_csv(a.jugements[0])[["file", "id", "etat", "azimut", "tirage"]].merge(readings(a), on=["file", "id"], validate="one_to_one")
+    J = J[J.etat == "ok"].merge(pd.read_csv(a.work / "images.csv")[["file", "off_nadir_angle_dbl"]], on="file")
+    every, res = np.all([J[f"{n}_ok"] for n in names(a)], 0), {}
+    for n in names(a):
+        ok, off = J[f"{n}_ok"], np.abs(diff(J[f"{n}_lu"].astype(float), J.azimut.astype(float)))
+        axis = np.abs((off + 90) % 180 - 90)  # l'intervalle porte sur l'axe ; le risque de demi-tour est donné à part
+        res[n] = {k: dict(n=int(m.sum()), ecart_median=round(float(off[m].median()), 1), **{f"sous_{t}": round(float((off[m] <= t).mean()), 3) for t in (10, 20, 30)})
+                  for k, m in (("acceptees", ok), ("acceptees_par_toutes", every), ("dont_visee_plus_de_25", every & (J.off_nadir_angle_dbl > 25)))}
+        m = ok & J.tirage
+        res[n]["intervalle_90"] = dict(n=int(m.sum()), contient_l_annotation=round(float((axis <= J[f"{n}_marge"])[m].mean()), 3),
+                                       demi_largeur_mediane=round(float(J[f"{n}_marge"][m].median()), 1))
+        print(n, json.dumps(res[n], ensure_ascii=False))
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "precision.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+
+
 def duels(a):
     (x, y), D = names(a), readings(a)
     D["gap"] = np.abs(diff(D[f"{x}_lu"].astype(float), D[f"{y}_lu"].astype(float)))
@@ -253,7 +271,7 @@ def chercher(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["comparer", "planches", "relire", "taux", "duels", "chercher"])
+    ap.add_argument("etape", choices=["comparer", "planches", "relire", "taux", "precision", "duels", "chercher"])
     ap.add_argument("--work", type=Path, default=Path("data/monde"), help="dossier de travail de 40_world_archive.py")
     ap.add_argument("--part", default="test")
     ap.add_argument("--sorties", nargs="+", default=[], help="version=dossier de sorties de « eolien run »")
@@ -265,4 +283,4 @@ if __name__ == "__main__":
     ap.add_argument("--ouvriers", type=int, default=os.cpu_count())
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    dict(comparer=comparer, planches=planches, relire=relire, taux=taux, duels=duels, chercher=chercher)[a.etape](a)
+    dict(comparer=comparer, planches=planches, relire=relire, taux=taux, precision=precision, duels=duels, chercher=chercher)[a.etape](a)
