@@ -21,6 +21,7 @@ Adoptée par décision du responsable du projet, malgré trois critères manqué
 - Deux bancs d'essai à règles publiées d'avance, annotations et chiffres compris : `docs/protocole_vent.md`, `docs/protocole_monde.md`.
 - Seconde validation sur capteurs, à La Haute Borne (`docs/protocole_haute_borne.md`), et calage du nord des nacelles par les sillages (`scripts/33_north_by_wakes.py`).
 - `models/monde/` : seconds réseaux, 77 % de machines acceptées, appris en partie sur l'archive fMoW, à usage non commercial (`--models models/monde`). Avis d'un juriste d'abord : voir le README.
+- Licence MIT, sauf pour les réseaux « monde » et les données de tiers (README).
 - Lectures et annotations des deux bancs d'essai publiées ; un test refait les taux annoncés à chaque modification du dépôt.
 
 ### À savoir avant de mettre à jour

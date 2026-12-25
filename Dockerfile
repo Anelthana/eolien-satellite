@@ -7,7 +7,7 @@ WORKDIR /app
 # Versions figées et vérifiées par empreinte : la même image dans un an donne les mêmes résultats.
 COPY requirements.lock ./
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 RUN pip install --no-cache-dir --no-deps .
 USER eolien

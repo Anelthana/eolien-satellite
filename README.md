@@ -4,7 +4,7 @@ Estimer l'**orientation du rotor des éoliennes** (azimut, 0-360°, nord vrai) �
 
 ## Quelle version utiliser
 
-La version livrée est la **1.3.0**, celle de cette branche. La 1.2.0 reste disponible au commit `ab8704e`.
+La version livrée est la **1.3.0**. La 1.2.0 reste disponible au commit `ab8704e`.
 
 | | 1.2.0 | **1.3.0** | 1.3.0, réseaux « monde » |
 |---|---|---|---|
@@ -93,7 +93,16 @@ Toutes les données sont ouvertes, sans compte ni clé, et aucun GPU n'est néce
 | `models/*.pt`, `models/monde/*.pt` | poids PyTorch des deux jeux, pour poursuivre l'apprentissage |
 | `results/` | métriques brutes citées ; lectures des trois versions sur les deux bancs d'essai |
 
-## Sources et licences
+## Licence
+
+Projet sous licence **[MIT](LICENSE)** : le code, la documentation, les annotations et les réseaux du paquet. Deux exceptions :
+
+- **les réseaux « monde »** (`models/monde/`), à réserver à un usage non commercial tant qu'un juriste n'a pas confirmé le reste ;
+- **les données de tiers** reprises dans `data/` et `results/`, qui gardent la licence de leur source : positions d'éoliennes (OpenStreetMap, ODbL), vent ERA5, mesures de nacelles, références des photos.
+
+Citez les sources ci-dessous si vous redistribuez le projet ou ses réseaux : plusieurs de ces licences l'exigent.
+
+## Sources des données
 
 | Usage | Source | Licence |
 |---|---|---|
