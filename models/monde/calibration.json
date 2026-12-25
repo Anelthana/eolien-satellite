@@ -1,0 +1,53 @@
+{
+ "conf_edges": [
+  0.9558,
+  0.9704
+ ],
+ "half_width_90": [
+  11.4,
+  7.1,
+  5.4
+ ],
+ "n": 432,
+ "source": "432 images satellite annotées (real_labels_satellite 73, real_labels_oblique 45, ign_test1 116, ign_test2 198) ; erreur d'axe (modulo 180)",
+ "monitor": {
+  "sans_eolienne": [
+   0,
+   0.25
+  ],
+  "a_verifier": [
+   0,
+   0.4
+  ],
+  "confiance_mediane": [
+   0.8,
+   1
+  ],
+  "sens_corrige": [
+   0,
+   0.1
+  ],
+  "sans_ombre": [
+   0,
+   0.35
+  ]
+ },
+ "coverage_leave_one_acquisition_out": 0.907,
+ "with_shadow": {
+  "conf_edges": [
+   0.9917,
+   0.9959,
+   0.9972,
+   0.998
+  ],
+  "half_width_90": [
+   13.8,
+   7.1,
+   6.1,
+   5.0,
+   4.0
+  ],
+  "n": 2006,
+  "source": "écart entre machine et ombre sur 2006 lectures concordantes de 698 scènes de réglage, divisé par racine de 2"
+ }
+}

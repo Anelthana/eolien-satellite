@@ -3,7 +3,8 @@
   comparer  lectures de plusieurs versions sur les mêmes scènes (36_dated_scenes.py), contre ERA5. Écrit la liste des cas à juger :
             toute lecture acceptée à plus de 45° du vent, par l'une ou l'autre version, plus des témoins tirés au hasard
   planches  une case par cas, dans le désordre : l'image, nord en haut, et l'ombre redressée. Aucun azimut lu, aucune version, aucun vent
-  taux      erreurs franches par version, une fois les cas annotés (colonnes no, etat = ok | aucune | illisible, azimut)
+            (--jugements : seulement les cas que ce fichier n'a pas encore)
+  taux      erreurs franches par version, une fois les cas annotés (colonnes no, ou scn et id ; etat = ok | aucune | illisible ; azimut)
 """
 import argparse
 import json
@@ -20,14 +21,13 @@ FAR, WRONG = 45.0, 30.0
 
 
 def readings(a):
-    """Une ligne par prise au-dessus du vent demandé, une colonne par version."""
-    D = pd.read_csv(a.prises)
+    """Une ligne par prise au-dessus du vent demandé ; quelques colonnes par version, prises dans --lectures ou dans ses sorties."""
+    D = pd.read_csv(a.lectures or a.prises)
     D = D[D.v >= a.wind]
-    for x in a.sorties:
-        name, folder = x.split("=")
+    for name, folder in (x.split("=") for x in a.sorties if "=" in x):
         T = [pd.read_csv(f, usecols=["id", "status", "yaw_deg", "confidence", "reasons"]).assign(scn=f.stem) for f in sorted(Path(folder).glob("*.csv"))]
         T = pd.concat(T).rename(columns=dict(status=f"{name}_statut", yaw_deg=f"{name}_lu", confidence=f"{name}_conf", reasons=f"{name}_motif"))
-        D = D.merge(T, on=["id", "scn"], how="inner", validate="one_to_one")
+        D = D.drop(columns=[c for c in D if c.startswith(f"{name}_")]).merge(T, on=["id", "scn"], how="inner", validate="one_to_one")
         D[f"{name}_ok"], D[f"{name}_ecart"] = D[f"{name}_statut"] == "ok", np.abs(diff(D[f"{name}_lu"].astype(float), D.vent))
     return D
 
@@ -51,8 +51,19 @@ def comparer(a):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     C.to_csv(out / "cas.csv", index=False)
+    D.round(dict.fromkeys(D.select_dtypes("float"), 3) | dict(lon=5, lat=5)).to_csv(out / "lectures.csv", index=False)
     (out / "comparaison.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
     print(int(odd.sum()), "cas suspects et", int(C.temoin.sum()), "témoins")
+
+
+def judged(a):
+    """Les cas et leur annotation, vide s'il n'y en a pas encore. Repérés par scène et machine, les cas d'un autre tour servent aussi."""
+    C = pd.read_csv(Path(a.out) / "cas.csv")
+    if not a.jugements:
+        return C.assign(etat=None, azimut=np.nan)
+    J = pd.read_csv(a.jugements)
+    key = ["scn", "id"] if "scn" in J else ["no"]
+    return C.merge(J[[*key, "etat", "azimut"]], on=key, how="left", validate="one_to_one")
 
 
 def cell(r, chips):
@@ -73,8 +84,8 @@ def cell(r, chips):
 
 
 def planches(a):
-    C, per = pd.read_csv(Path(a.out) / "cas.csv"), 4
-    cells = [cell(r, a.chips) for r in C.itertuples()]
+    C, per = judged(a), 4
+    cells = [cell(r, a.chips) for r in C[C.etat.isna()].itertuples()]
     for k in range(0, len(cells), per):
         q = cells[k:k + per]
         q += [np.zeros_like(cells[0])] * (per - len(q))
@@ -92,10 +103,10 @@ def interval(k, n):
 
 
 def taux(a):
-    D, C, J = readings(a), pd.read_csv(Path(a.out) / "cas.csv"), pd.read_csv(a.jugements)
-    J = C.merge(J, on="no", validate="one_to_one")
+    D, J, res = readings(a), judged(a), {}
+    if J.etat.isna().any():
+        raise SystemExit(f"cas à annoter d'abord (étape planches) : {J.no[J.etat.isna()].tolist()}")
     J["azimut"] = J.azimut.astype(float)
-    res = {}
     for n in names(a):
         total, q = int(D[f"{n}_ok"].sum()), J[J[f"{n}_ok"]].copy()
         q["faux"] = (q.etat == "aucune") | ((q.etat == "ok") & (np.abs(diff(q[f"{n}_lu"].astype(float), q.azimut)) > WRONG))
@@ -113,7 +124,8 @@ def taux(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("etape", choices=["comparer", "planches", "taux"])
-    ap.add_argument("--sorties", nargs="+", default=[], help="version=dossier de sorties de « eolien run »")
+    ap.add_argument("--sorties", nargs="+", default=[], help="version=dossier de sorties de « eolien run » ; sans dossier, version prise dans --lectures")
+    ap.add_argument("--lectures", help="lectures.csv écrit par « comparer » (publié pour trois versions : results/vent_lectures.csv)")
     ap.add_argument("--prises", default="data/spot_dates.csv", help="prises.csv de 36_dated_scenes.py")
     ap.add_argument("--wind", type=float, default=5.5, help="vent minimal, m/s")
     ap.add_argument("--temoins", type=int, default=20)

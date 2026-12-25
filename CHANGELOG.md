@@ -1,9 +1,18 @@
 # Journal des versions
 
+## 1.3.0rc3 (candidate, non livrée)
+
+La version livrée reste la 1.2.0, au commit `ab8704e`. La décision revient au responsable du projet : voir le tableau du README.
+
+- **Les réseaux du paquet n'ont plus rien appris d'images à usage non commercial.** Ce sont ceux de la 1.3.0rc1, avec le code de la 1.3.0rc2. Aucune erreur franche sur les deux bancs d'essai, un intervalle à 90 % qui tient dans le monde (93 %), mais 68 % de machines acceptées au lieu de 77 %.
+- Les réseaux de la 1.3.0rc2, appris aussi sur fMoW, sont dans `models/monde/` : `--models models/monde`.
+- Les lectures des trois versions sur les deux bancs d'essai sont publiées. Un test refait les taux annoncés à partir d'elles, à chaque modification du dépôt.
+- Corrigé : l'écart médian de la 1.2.0 à SMARTEOLE est de 1,9°, et non 1,8°, qui ne portait que sur six des sept machines. Les conclusions ne changent pas.
+
 ## 1.3.0rc2 (candidate, non livrée)
 
-La version livrée reste la 1.2.0, au commit `ab8704e`. Cette candidate manque deux des huit critères fixés d'avance ; un contrôle fait ensuite sur des
-photos neuves montre pourtant qu'elle est la plus précise des deux. La décision revient au responsable du projet : voir le tableau du README.
+Cette candidate manque deux des huit critères fixés d'avance ; un contrôle fait ensuite sur des photos neuves montre pourtant qu'elle est plus précise que
+la 1.2.0.
 
 ### Modifié
 - **Machine et ombre sont réunies en une seule lecture**, au lieu d'un simple contrôle. Erreurs franches parmi les lectures acceptées : 0 % au lieu de 4,0 % dans le monde, 0,1 % au lieu de 1,6 % en France.
@@ -30,7 +39,7 @@ photos neuves montre pourtant qu'elle est la plus précise des deux. La décisio
 
 ## 1.3.0rc1 (candidate, non livrée)
 
-Commit `c579b70`. Même méthode, sans les images fMoW. Elle manque deux critères sur cinq de `docs/protocole_vent.md`.
+Commit `c579b70`. Même méthode, sans les images fMoW ; ses réseaux sont repris par la 1.3.0rc3. Elle manque deux critères sur cinq de `docs/protocole_vent.md`.
 
 ## 1.2.0
 

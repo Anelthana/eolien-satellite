@@ -312,3 +312,8 @@ no,file,id,country_code,timestamp,lon,lat,tirage,etat,azimut,regards
 310,v_wind_farm_68_0_rgb.jpg,e009b724-fb1e-32c6-a9cf-a9a8a6ad533c,EGY,2017-01-09T08:52:28Z,32.588881,29.229347,False,ok,354,354
 311,t_wind_farm_792_8_rgb.jpg,ef60fa36-b4b2-303c-b61d-b9bff7b6178b,CHN,2010-10-16T03:05:29Z,119.702789,45.501637,False,ok,12,12
 312,t_wind_farm_473_1_rgb.jpg,1872511b-1f29-373d-87f8-388442903f9b,IND,2013-08-13T05:55:03Z,77.606541,8.280756,True,ok,251,251
+313,t_wind_farm_35_4_rgb.jpg,14333a89-3f04-3dcd-b145-169c80546c40,IND,2017-04-06T05:28:51Z,77.559265,8.231614,False,ok,280,280
+314,t_wind_farm_456_0_rgb.jpg,0a299de1-4f52-3291-a96c-23fdd4ca055a,IND,2012-11-04T05:49:49Z,77.579044,8.249693,False,ok,272,272
+315,t_wind_farm_2276_0_rgb.jpg,d85e83db-c8a9-31c7-a43d-fe299096825a,PRT,2015-02-09T11:22:36Z,-8.056142,40.095085,False,ok,125,125
+316,v_wind_farm_7_0_rgb.jpg,3d255cc6-df27-3bb2-871d-13fef8080de9,IND,2012-11-04T05:49:49Z,77.526966,8.260375,False,ok,284,284
+317,t_wind_farm_1818_0_rgb.jpg,5ce408ee-97de-36d4-ac6f-7b8f67a415bf,IND,2015-03-22T05:48:42Z,77.18137,10.950364,False,ok,95,95

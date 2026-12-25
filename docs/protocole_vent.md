@@ -106,7 +106,7 @@ Lue une seule fois, le 25 décembre 2026, sur 754 scènes de test. Deux critère
 | 3. Maxar, angle fourni : lectures à moins de 10° | 95 sur 99 | 91 sur 99 | **non tenu** |
 | 3. inversions ; erreurs acceptées de plus de 30° | 0 ; 1 sur 97 | 0 ; 0 sur 81 | tenu |
 | 4. Maxar sans angle : erreurs acceptées de plus de 30° | 2 sur 72 | 0 sur 78 | tenu |
-| 5. La Haute Borne, écart médian de 8 lectures | 2,6° | 1,7° | tenu |
+| 5. La Haute Borne, écart médian de 8 lectures | 2,7° | 1,7° | tenu |
 | 5. SMARTEOLE, écart médian de 7 lectures | 1,9° | 3,6° | **non tenu** |
 
 - 11 des 14 erreurs de la 1.2.0 sont des machines imaginaires : fondations, chantiers, parcs pas encore construits. Les 3 autres sont des
@@ -133,7 +133,7 @@ Second regard, annoncé comme tel, le 25 décembre 2026. Mêmes scènes, mêmes 
 | 3. inversions ; erreurs acceptées de plus de 30° | 0 ; 1 sur 97 | 1 ; 0 sur 79 | tenu |
 | 4. Maxar sans angle : erreurs acceptées de plus de 30° | 2 sur 72 | 0 sur 79 | tenu |
 | 5. La Haute Borne, écart médian de 8 lectures | 2,7° | 1,9° | tenu |
-| 5. SMARTEOLE, écart médian de 7 lectures | 1,8° | 3,7° | **non tenu** |
+| 5. SMARTEOLE, écart médian de 7 lectures | 1,9° | 3,7° | **non tenu** |
 
 **D'où viennent les deux pertes** (examiné une fois la décision prise) : de l'ombre, et non de la machine.
 
@@ -164,3 +164,9 @@ deux versions et annotées, 99 % des lectures de la candidate sont à moins de 1
 
 **La perte est-elle réelle ?** Le contrôle neuf annoncé dans [protocole_monde.md](protocole_monde.md), les « duels », répond non : sur 57 photos
 jamais regardées, la candidate est la plus proche de l'annotation 50 fois. La décision ne change pas pour autant : la règle était écrite d'avance.
+
+## Pour information : la 1.3.0rc3
+
+Le code de la deuxième candidate avec les réseaux de la première, qui n'ont vu aucune image à usage non commercial. Zéro erreur franche sur 892 lectures
+acceptées (moins de 0,5 %). Les critères 3 et 5 resteraient manqués : 91 lectures Maxar sur 99 à moins de 10°, 3,6° d'écart médian à SMARTEOLE.
+Tableau complet dans [protocole_monde.md](protocole_monde.md).

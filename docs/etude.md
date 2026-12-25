@@ -8,34 +8,37 @@ C'est l'option la plus précise de toutes celles mesurées, et la moins chère :
 
 Le poste dominant est l'achat d'images, pas le calcul.
 
-## Résultats des deux dernières versions
+## Résultats de la version livrée et de la candidate
 
-La **1.2.0** est la version livrée. La **1.3.0rc2** est une candidate : elle réunit les deux lectures au lieu de se servir de l'ombre comme simple contrôle, mesure l'inclinaison des mâts sur l'image et a appris sur des machines du monde entier. Règles et critères ont été publiés avant de lire les tests.
+La **1.2.0** est la version livrée. La **1.3.0rc3** est la candidate : elle réunit les deux lectures au lieu de se servir de l'ombre comme simple contrôle, et mesure l'inclinaison des mâts sur l'image. Elle existe avec deux jeux de réseaux : ceux du paquet, appris sur des images à licence ouverte, et les réseaux « monde » (`models/monde/`, version 1.3.0rc2), appris aussi sur une archive à usage non commercial [18]. Règles et critères ont été publiés avant de lire les tests.
 
-| Test | | 1.2.0 | 1.3.0rc2 |
-|---|---|---|---|
-| **Monde entier**, 0,3-0,6 m, 41 pays, 2 664 machines [18] | erreurs franches parmi les acceptées | 4,0 % (2,0 à 7,4) | **0 %** (moins de 1,1) |
-| | machines acceptées | 61 % | **77 %** |
-| | lectures jugées à moins de 10° de l'annotation | 87 % sur 245 | **95 %** sur 287 |
-| **France**, 1,5 m, vent établi, 1 869 positions | erreurs franches parmi les acceptées | 1,6 % (0,9 à 2,6) | **0,1 %** (0,02 à 0,6) |
-| | lectures acceptées | 887 | 894 |
-| **Duels** : 57 photos neuves où elles diffèrent de 8 à 30° | la plus proche de l'annotation | 7 | **50** |
-| | écart médian à l'annotation | 13,3° | **4,7°** |
-| **Maxar**, test principal, 54 images | médiane ; à moins de 10° | 3,2° ; **98 %** | **2,5°** ; 94 % |
-| **Maxar**, visée de 27 à 39°, 45 images, angle fourni | idem | **2,7° ; 93 %** | 3,6° ; 84 % |
-| Mêmes 45 images, angle de visée inconnu | idem | 8,4° ; 58 % | **3,6° ; 84 %** |
-| | inversions avant/arrière | 16 % | **0 %** |
-| **Nacelles de La Haute Borne**, 8 lectures à 1,5 m | écart médian | 2,7° | **1,9°** |
-| **Nacelles de SMARTEOLE**, 7 lectures à 1,5 m | écart médian | **1,8°** | 3,7° |
+| Test | | 1.2.0 | 1.3.0rc3 | réseaux « monde » |
+|---|---|---|---|---|
+| **Monde entier**, 0,3-0,6 m, 40 pays, 2 664 machines [18] | erreurs franches parmi les acceptées | 4,0 % (2,0 à 7,4) | **0 %** (moins de 1,3) | **0 %** (moins de 1,1) |
+| | machines acceptées | 61 % | 68 % | **77 %** |
+| | lectures jugées à moins de 10° de l'annotation | 87 % sur 245 | **96 %** sur 256 | **95 %** sur 287 |
+| | intervalle à 90 % : contient l'annotation | 90 % | 93 % | 87 % |
+| **France**, 1,5 m, vent établi, 1 869 positions | erreurs franches parmi les acceptées | 1,6 % (0,9 à 2,6) | **0 %** (moins de 0,5) | 0,1 % (0,02 à 0,6) |
+| | lectures acceptées | 887 | 892 | 894 |
+| **Duels** : photos neuves où 1.2.0 et « monde » diffèrent de 8 à 30° | plus proche de l'annotation que la 1.2.0 | | **47 sur 51** | **50 sur 57** |
+| | écart médian à l'annotation | 13,3° | **5,0°** | **4,7°** |
+| **Maxar**, test principal, 54 images | médiane ; à moins de 10° | 3,2° ; **98 %** | 2,9° ; 96 % | **2,5°** ; 94 % |
+| **Maxar**, visée de 27 à 39°, 45 images, angle fourni | idem | **2,7° ; 93 %** | 3,7° ; 87 % | 3,6° ; 84 % |
+| Mêmes 45 images, angle de visée inconnu | idem | 8,4° ; 58 % | 3,5° ; 73 % | **3,6° ; 84 %** |
+| | inversions avant/arrière | 16 % | **0 %** | **0 %** |
+| **Nacelles de La Haute Borne**, 8 lectures à 1,5 m | écart médian | 2,7° | **1,7°** | **1,9°** |
+| **Nacelles de SMARTEOLE**, 7 lectures à 1,5 m | écart médian | **1,9°** | 3,6° | 3,7° |
+| **Lieux vides** : machine vue à tort, à 0,5 m ; à 1,5 m | sur 327 ; sur 718 | 2,1 % ; 1,1 % | 1,5 % ; **0 %** | **1,2 %** ; 0,3 % |
 
 Erreur franche : plus de 30° d'écart, ou pas de machine. Entre parenthèses, l'intervalle à 95 %.
 
-- **La candidate manque deux critères sur huit** : les 99 images Maxar (89 lectures à moins de 10°, contre 95) et SMARTEOLE. D'après la règle fixée d'avance, elle n'est pas livrée.
-- **La perte ne se retrouve pas sur des images neuves.** Sur les photos de l'examen mondial prises à plus de 25° et acceptées par les deux versions, 99 % de ses lectures jugées sont à moins de 10°, contre 84 % pour la 1.2.0. La perte Maxar vient surtout de 45 vues très obliques des Caraïbes.
+- **La candidate n'est pas livrée d'office.** Sur huit critères écrits d'avance, elle en manque trois : les 99 images Maxar (91 lectures à moins de 10°, contre 95), SMARTEOLE, et 6 points de machines acceptées en plus au lieu de 10. Les réseaux « monde » manquent les deux premiers.
+- **La perte ne se retrouve pas sur des images neuves.** Sur les photos de l'examen mondial prises à plus de 25° et acceptées aussi par la 1.2.0, 97 % de ses lectures jugées sont à moins de 10°, et 99 % avec les réseaux « monde », contre 84 % pour la 1.2.0. La perte Maxar vient surtout de 45 vues très obliques des Caraïbes.
+- **Se passer des images fMoW coûte des machines lues, pas de la justesse** : 9 points d'acceptation, surtout en Inde (48 % au lieu de 64 %). Les deux jeux de réseaux acceptent 1 791 machines en commun, et leurs lectures y diffèrent de 0,7° en médiane.
 - **Le « 1 sur 499 » publié avec la 1.2.0 était trop flatteur** : il ne comptait que les images lisibles à l'œil. Le taux juste est voisin de 1,6 % à 1,5 m, et de 4 % dans le monde. Douze des treize erreurs mondiales sont des azimuts faux, dont huit en Inde, sur de petites machines à mât en treillis ; la dernière est une machine imaginaire.
-- **L'intervalle à 90 % de la candidate est un peu étroit** : il contient l'annotation dans 87 % des cas tirés au sort de l'examen mondial (90 % pour la 1.2.0, dont les intervalles sont plus larges) et 80 % sur Maxar (94 %), erreur d'annotation comprise.
+- **L'intervalle à 90 % ne tient pas partout** : sur les images Maxar, il ne contient l'annotation que dans 80 % des cas, erreur d'annotation comprise (94 % pour la 1.2.0, ajustée en partie sur ces images).
 
-Règles, annotations et chiffres : [protocole_monde.md](protocole_monde.md), [protocole_vent.md](protocole_vent.md), `results/monde_1.3.0rc2.json`, `results/monde_duels.json`, `results/vent_1.3.0rc2.json`, `results/maxar_1.3.0rc2.json`.
+Règles, annotations et chiffres : [protocole_monde.md](protocole_monde.md), [protocole_vent.md](protocole_vent.md), `results/monde_bilan.json`, `results/vent_1.3.0rc3.json`, `results/vent_1.3.0rc2.json`, `results/monde_duels.json`, `results/trois_versions.json`.
 
 ## Versions précédentes
 
@@ -113,7 +116,7 @@ Ces 41 images ont servi à mettre au point la version 1.0 : sa ligne est indicat
 - **Classer l'angle, ne pas régresser (sin, cos).** Face à deux réponses opposées plausibles, la régression fait la moyenne et s'annule. Une étude de 2026 trouve aussi la classification la plus précise [1].
 - **Le parc et le vent n'ont corrigé aucune lecture sur ces jeux.** Le mécanisme est en place et testé, mais son gain réel reste à démontrer.
 - **Réunir la machine et son ombre vaut mieux que choisir la machine et contrôler par l'ombre** : c'est ce qui fait disparaître presque toutes les erreurs franches de la 1.2.0, dont les machines imaginaires, qui n'ont pas d'ombre.
-- **Apprendre sur le monde entier fait surtout lire plus de machines** : sur la part de réglage de l'examen mondial, 87 % acceptées, contre 79 % avec la même méthode apprise sans ces images (1.3.0rc1).
+- **Apprendre sur le monde entier fait surtout lire plus de machines** : 77 % acceptées à l'examen mondial, contre 68 % avec le même code et des réseaux qui n'ont pas vu ces images. La justesse des lectures acceptées ne change pas.
 
 ## Validation contre les capteurs des machines (SCADA)
 
@@ -137,7 +140,7 @@ Lectures de la version 1.0 :
 
 **Avec la version 1.2, les 7 machines sont acceptées et justes** : écarts de 0,7° à 8,2°, 1,9° en médiane (`results/scada_smarteole_candidat.csv`). SMV1, inversée ci-dessus, est lue à 8,2° près ; SMV6 et SMV7, à peine vues, le sont maintenant nettement. Aucune machine d'apprentissage ne se trouve à moins de 20 km, mais ce contrôle a été fait en connaissant déjà les mesures du parc.
 
-**La 1.3.0rc2 est moins bonne ici** : 7 machines acceptées et justes aussi, mais 3,7° d'écart médian. Ses ombres sont toutes lues du même côté de la nacelle (5,5° en médiane), et tirent la lecture avec elles.
+**La candidate est moins bonne ici** : 7 machines acceptées et justes aussi, mais 3,6° d'écart médian (3,7° avec les réseaux « monde »). Ses ombres sont toutes lues du même côté de la nacelle, à 5° environ en médiane, et tirent la lecture avec elles.
 
 - **Quand la lecture est bonne, elle l'est à 1-3° près**, sur une image à 1,5 m, soit la limite basse de ce que la chaîne accepte.
 - **SMV1 est une erreur franche.** Elle contredisait un parc unanime et n'était que signalée. Depuis, une lecture peu nette (confiance < 0,9) à plus de 45° d'un parc unanime part en vérification. Cette règle a été écrite après avoir vu l'erreur ; elle ne change rien aux 110 lectures acceptées des jeux annotés.
@@ -165,7 +168,7 @@ Le nord de chaque nacelle est recalé **par les sillages** : quand une machine e
 - **Limite** : en 2016 et 2017 le vent était presque nul (moins de 2 m/s) et les machines arrêtées. Et zéro inversion sur 16 lectures reste compatible avec un taux réel allant jusqu'à 17 % (borne à 95 %) : ce contrôle mesure la précision de l'angle, pas la rareté des inversions, évaluée ailleurs sur des centaines de machines.
 - L'heure du fichier est mal étiquetée : elle est en UTC malgré un suffixe +01:00/+02:00, et marque la fin des dix minutes.
 
-Sur les 8 lectures neuves, la 1.3.0rc2 est à 1,9° en médiane, contre 2,7° pour la 1.2.0 relue avec l'heure de prise.
+Sur les 8 lectures neuves, la candidate est à 1,7° en médiane (1,9° avec les réseaux « monde »), contre 2,7° pour la 1.2.0 relue avec l'heure de prise.
 
 Détail : `results/scada_haute_borne_ecarts.csv`, `scripts/33_north_by_wakes.py`, `scripts/34_compare_haute_borne.py`.
 
@@ -206,26 +209,26 @@ Les seuils ont été fixés sur 19 images satellite et 132 aériennes, puis publ
 - **Elle est illisible une fois sur deux** : forêt, relief, soleil bas sur la neige. Une prise entière (13 machines, soleil à 28°) n'a donné aucune ombre lisible.
 - Aucune fausse ombre sur 446 essais (223 emplacements vides, à deux résolutions).
 
-### Version 1.3.0rc2 : l'ombre comme seconde lecture
+### Version 1.3.0 : l'ombre comme seconde lecture
 
-L'ombre est redressée comme si l'on regardait la machine depuis le soleil. Elle devient une vue ordinaire de la machine, que des réseaux de même taille savent lire. Les deux lectures sont ensuite réunies, chacune selon sa netteté : 90 % des lectures acceptées dans le monde, et 98 % en France, s'appuient sur les deux.
+L'ombre est redressée comme si l'on regardait la machine depuis le soleil. Elle devient une vue ordinaire de la machine, que des réseaux de même taille savent lire. Les deux lectures sont ensuite réunies, chacune selon sa netteté : 94 % des lectures acceptées à l'examen mondial, et 98 % en France, s'appuient sur les deux.
 
 - **Erreurs presque indépendantes** : quand les deux sont lisibles, elles s'écartent de 5 à 6° (écart type), et l'erreur commune à toutes les ombres d'une scène n'est que de 2°.
 - **Pas d'ombre, pas de machine** : c'est ce qui écarte les fondations, les chantiers et les parcs pas encore construits, soit 11 des 14 erreurs de la 1.2.0 en France.
 - **L'angle de visée devient inutile** : les moyeux d'une même scène sont tous décalés du même vecteur. La chaîne le mesure sur l'image.
-- **Des étiquettes gratuites** : machine et ombre se vérifient l'une l'autre. C'est ce qui a permis d'apprendre sur le monde entier sans annotation.
+- **Des étiquettes gratuites** : machine et ombre se vérifient l'une l'autre. C'est ce qui a permis d'apprendre sans annotation, en France puis dans le monde entier.
 - **La limite** : quand l'une des deux est un peu fausse sans être floue, elle tire la moyenne. C'est le cas à SMARTEOLE et sur une partie des images Maxar.
 
 ## Chercher les machines sans liste de positions (à l'essai)
 
-`eolien find` balaye toute l'image et ne confirme une machine que si son ombre tombe où le soleil l'impose. Mesuré une seule fois, sur 150 images de test et 29,8 km² :
+`eolien find` balaye toute l'image et ne confirme une machine que si son ombre tombe où le soleil l'impose. Mesuré une seule fois par jeu de réseaux, sur 150 images de test et 29,8 km² :
 
-| | attendu | mesuré |
-|---|---|---|
-| machines lues avec leur position que la recherche retrouve et confirme | au moins 90 % | **77,7 %** (153 sur 197) |
-| fausses machines confirmées, pour 10 km² | au plus 1 | 0,3 (une seule) |
+| | attendu | 1.3.0rc3 | réseaux « monde » |
+|---|---|---|---|
+| machines lues avec leur position que la recherche retrouve et confirme | au moins 90 % | **77,1 %** (108 sur 140) | **77,7 %** (153 sur 197) |
+| fausses machines confirmées, pour 10 km² | au plus 1 | 0,3 (une seule) | 0,3 (une seule) |
 
-La commande rate donc une machine sur cinq environ, et se trompe rarement quand elle en confirme une. Six machines réelles qu'elle a trouvées manquaient à la liste publique : elle sert déjà à contrôler une liste, pas encore à la remplacer.
+La commande rate donc une machine sur cinq environ, et se trompe rarement quand elle en confirme une. Elle a aussi trouvé des machines réelles qui manquaient à la liste publique, trois avec les réseaux du paquet et six avec les réseaux « monde » : elle sert déjà à contrôler une liste, pas encore à la remplacer.
 
 ## Contrôles sans annotation
 
@@ -266,7 +269,7 @@ Sous 3 m/s environ, une éolienne ne suit plus le vent : seules les deux premiè
 
 | Poste | Ordre de grandeur |
 |---|---|
-| Simulation et entraînement | 1.2.0 : environ 2 h 30 sur 4 cœurs, téléchargement compris ; candidate : environ 4 h de plus |
+| Simulation et entraînement | 1.2.0 : environ 2 h 30 sur 4 cœurs, téléchargement compris ; la suite, réseaux « monde » compris : environ 4 h de plus |
 | Lecture, ombre comprise | environ 19 éoliennes/s sur 4 cœurs (5 315 machines en 4 min 45), soit 1 million en 15 h |
 | Images | Pléiades Neo 30 cm en archive à partir de 22,50 $/km² [2], minimum de 5 à 25 km² selon le revendeur [2][3], soit 110 à 560 $ par scène |
 
@@ -275,19 +278,19 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 ## Limites
 
 - **Peu de vérité terrain par capteur** : deux parcs français et 15 lectures, presque toujours machines à l'arrêt ou vent faible. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
-- **Des erreurs franches restent possibles.** Zéro sur 287 lectures jugées reste compatible avec un taux réel de 1 %.
-- **Machines imaginaires** : devenues rares, pas impossibles. C'est la seule erreur franche de la candidate en France, que la 1.2.0 fait aussi. Un mât dont le rotor n'est pas encore monté, pales au sol, a aussi été lu comme une éolienne complète sur la part de réglage.
-- **Petites machines à mât en treillis, images floues** : la plupart des photos de duel impossibles à annoter à 5° près en étaient. Le contrôle y est donc moins sûr aussi.
+- **Des erreurs franches restent possibles.** Zéro sur 256 lectures jugées reste compatible avec un taux réel de 1 %.
+- **Machines imaginaires** : devenues rares, pas impossibles. Une acceptée en France avec les réseaux « monde », aucune avec ceux du paquet. Un mât dont le rotor n'est pas encore monté, pales au sol, a aussi été lu comme une éolienne complète sur la part de réglage.
+- **Petites machines à mât en treillis, images floues** : c'est là que la candidate refuse le plus de machines (la moitié en Inde). La plupart des photos de duel impossibles à annoter à 5° près en étaient. Le contrôle y est donc moins sûr aussi.
 - **Sans heure de prise, pas d'ombre** : la machine est lue seule, avec moins de lectures acceptées et plus d'erreurs. Soleil trop bas, neige, forêt ou relief : même effet.
 - **Capteurs vérifiés** : WorldView-2 et 3, GeoEye-1, SPOT, et un peu QuickBird (80 images) ; Pléiades l'a été avec la 1.2.0. Les autres restent à vérifier.
 - **Positions supposées connues**, à une trentaine de mètres près. La recherche sans liste est à l'essai.
 - **L'azimut du rotor n'est pas le désalignement au vent.** Une machine en marche s'écarte de ses voisines d'une dizaine de degrés sans défaut. Pour voir un défaut de 5°, il faut une vingtaine de dates pour une machine suivie seule, et 40 à 60 quand on surveille tout un parc sans fausse alerte (`eolien offsets`).
-- **Droit** : une partie des images d'apprentissage de la candidate (fMoW) ne peut être copiée que pour un usage non commercial. La licence exclut les algorithmes appris de ses « matériaux dérivés » [18] ; à faire confirmer par un juriste.
+- **Droit** : les réseaux du paquet n'ont appris que sur des images à licence ouverte. Une partie de celles des réseaux « monde » (fMoW) ne peut être copiée que pour un usage non commercial. La licence exclut les algorithmes appris de ses « matériaux dérivés » [18] ; à faire confirmer par un juriste avant d'employer ces réseaux dans un usage commercial.
 
 ## Suite proposée
 
 1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). C'est le seul moyen de trancher la question de la précision à 2° près.
-2. **Si le doute sur la licence fMoW persiste**, refaire le second apprentissage sur des images payées ou ouvertes : la 1.3.0rc1 (commit `c579b70`) montre que tout le reste de la méthode tient sans elles.
+2. **Regagner les 9 points de machines acceptées sans images à usage non commercial** : refaire l'apprentissage « monde » (section 6 de [reproduire.md](reproduire.md)) sur des images fines, ouvertes ou achetées. Il faut l'heure de prise, qui donne l'ombre et donc les étiquettes.
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
 4. Si la précision plafonne ensuite, affiner DINOv3 satellite ou I-JEPA sur GPU.
 

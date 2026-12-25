@@ -176,8 +176,8 @@ Annotations : `data/monde_duels.csv` ; chiffres : `results/monde_duels.json`.
 
 ## Précision et intervalles sur les cas jugés
 
-Calculé après la décision, sur les annotations de l'examen (étape `precision` de `scripts/42_world_exam.py`, chiffres dans
-`results/monde_precision.json`).
+Calculé après la décision, sur les annotations de l'examen (étape `bilan` de `scripts/42_world_exam.py`, chiffres dans
+`results/monde_bilan.json`).
 
 | | 1.2.0 | 1.3.0rc2 |
 |---|---|---|
@@ -203,3 +203,44 @@ Annoncé le 25 décembre 2026, avant d'ouvrir les lectures. **Pour information :
   un cas que personne n'a jugé l'est à l'aveugle avant d'ouvrir la lecture.
 - **Déjà connu** : avec son propre code, la 1.3.0rc1 a échoué à deux critères du banc France, les mêmes que la 1.3.0rc2. Sur l'examen mondial, elle accepte
   67 % des machines, sans erreur franche sur 248 lectures jugées.
+
+### Résultat : la candidate la plus simple à employer, mais elle ne passerait pas l'examen non plus
+
+Lue une seule fois, le 25 décembre 2026. Cinq cas que personne n'avait jugés l'ont été à l'aveugle (numéros 313 à 317 de
+`data/monde_jugements.csv`). Cette association est devenue la **1.3.0rc3** : ses réseaux sont ceux du paquet, ceux de la 1.3.0rc2 sont dans
+`models/monde/`.
+
+| Critère | 1.2.0 | 1.3.0rc3, sans fMoW | 1.3.0rc2 | la 1.3.0rc3 le tiendrait-elle ? |
+|---|---|---|---|---|
+| Monde 1. erreurs franches parmi les lectures acceptées | 4,0 % (2,0 à 7,4) | 0 % (moins de 1,3) : 0 sur 256 jugées | 0 % (moins de 1,1) | oui |
+| Monde 2. machines photographiées acceptées | 1 634 (61,3 %) | 1 803 (67,7 %) | 2 049 (76,9 %) | **non** : 6,4 points de plus, pas 10 |
+| Monde 3. écart médian au vent, 645 machines acceptées par les deux | 11,7° | 11,2° | | oui |
+| France 1. erreurs franches | 14 sur 887 | 0 sur 892 | 1 sur 894 | oui |
+| France 2. lectures acceptées | 887 | 892 | 894 | oui |
+| France 3. Maxar, angle fourni : à moins de 10° | 95 sur 99 | 91 sur 99 | 89 sur 99 | **non** |
+| France 4. Maxar sans angle : erreurs acceptées de plus de 30° | 2 sur 72 | 0 sur 77 | 0 sur 79 | oui |
+| France 5. nacelles de La Haute Borne ; de SMARTEOLE | 2,7° ; 1,9° | 1,7° ; 3,6° | 1,9° ; 3,7° | **non** pour SMARTEOLE |
+
+**Ce que l'on perd sans fMoW : des machines lues, pas de la justesse.**
+
+- 9 points de machines acceptées en moins que la 1.3.0rc2, surtout en Inde (48 % au lieu de 64 %) : ailleurs, 81 % au lieu de 87 %.
+- Les deux candidates acceptent 1 791 machines en commun. Leurs lectures y diffèrent de 0,7° en médiane, et jamais de plus de 30°.
+- Lectures jugées à moins de 10° de l'annotation : 96 %, comme la 1.3.0rc2 (95 %), contre 87 % pour la 1.2.0.
+- Sur les photos des duels, elle est plus proche de l'annotation que la 1.2.0 dans 47 cas sur 51 (écart médian 5,0° contre 13,3°).
+- **Son intervalle à 90 % tient mieux** : il contient l'annotation dans 93 % des 197 cas tirés au sort. Il est plus large, 11,4° de demi-largeur médiane.
+- Recherche sans positions : 108 machines retrouvées et confirmées sur 140 (77 %, attendu 90 %). Quatre étaient loin de toute position connue : trois
+  existent bien ; la quatrième est une vraie machine placée à environ 75 m de son pied, donc comptée comme fausse.
+
+Les 240 cas tirés au sort l'avaient été parmi les lectures des deux autres versions. Cela ne change rien ici : quatre photos seulement ne sont acceptées
+que par la 1.3.0rc3, et toutes les quatre ont été jugées.
+
+## Refaire les comptes
+
+Les lectures des trois versions sont dans `results/monde_lectures.csv` et `results/vent_lectures.csv`, les annotations dans `data/`. Les taux ci-dessus
+s'en déduisent sans image ni réseau, et `tests/test_published.py` le vérifie à chaque modification du dépôt :
+
+```bash
+python scripts/42_world_exam.py bilan --lectures results/monde_lectures.csv --sorties v120 rc2 rc3 --jugements data/monde_jugements.csv --out bilan
+```
+
+Maxar, capteurs, recherche et lieux vides, pour les trois versions : `results/trois_versions.json`.

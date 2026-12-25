@@ -1,0 +1,181 @@
+{
+ "v120": {
+  "photos": 2664,
+  "part_acceptee": 0.6134,
+  "acceptees": 1634,
+  "suspects": {
+   "juges": 61,
+   "faux": 6,
+   "dont_sans_machine": 1,
+   "illisibles": 0
+  },
+  "tirage": {
+   "juges": 185,
+   "faux": 7,
+   "dont_sans_machine": 0,
+   "illisibles": 0
+  },
+  "taux": 0.0401,
+  "intervalle_95": [
+   0.0201,
+   0.0741
+  ],
+  "taux_pessimiste": 0.0401,
+  "lieux_en_erreur": 13,
+  "ecart_median_a_l_annotation": 3.6,
+  "precision": {
+   "n": 245,
+   "ecart_median": 3.6,
+   "sous_10": 0.873,
+   "sous_20": 0.935,
+   "sous_30": 0.951
+  },
+  "intervalle_90": {
+   "n": 185,
+   "contient_l_annotation": 0.897,
+   "demi_largeur_mediane": 11.4
+  }
+ },
+ "rc2": {
+  "photos": 2664,
+  "part_acceptee": 0.7691,
+  "acceptees": 2049,
+  "suspects": {
+   "juges": 62,
+   "faux": 0,
+   "dont_sans_machine": 0,
+   "illisibles": 0
+  },
+  "tirage": {
+   "juges": 225,
+   "faux": 0,
+   "dont_sans_machine": 0,
+   "illisibles": 0
+  },
+  "taux": 0.0,
+  "intervalle_95": [
+   0.0,
+   0.011
+  ],
+  "taux_pessimiste": 0.0,
+  "lieux_en_erreur": 0,
+  "ecart_median_a_l_annotation": 3.7,
+  "precision": {
+   "n": 287,
+   "ecart_median": 3.7,
+   "sous_10": 0.951,
+   "sous_20": 0.997,
+   "sous_30": 1.0
+  },
+  "intervalle_90": {
+   "n": 225,
+   "contient_l_annotation": 0.871,
+   "demi_largeur_mediane": 7.1
+  },
+  "machines_acceptees_aussi_par_v120": {
+   "toutes": {
+    "v120": {
+     "n": 220,
+     "ecart_median": 3.6,
+     "sous_10": 0.914,
+     "sous_20": 0.973,
+     "sous_30": 0.986
+    },
+    "rc2": {
+     "n": 220,
+     "ecart_median": 3.5,
+     "sous_10": 0.973,
+     "sous_20": 1.0,
+     "sous_30": 1.0
+    }
+   },
+   "visee_plus_de_25": {
+    "v120": {
+     "n": 77,
+     "ecart_median": 3.9,
+     "sous_10": 0.844,
+     "sous_20": 0.948,
+     "sous_30": 0.987
+    },
+    "rc2": {
+     "n": 77,
+     "ecart_median": 3.7,
+     "sous_10": 0.987,
+     "sous_20": 1.0,
+     "sous_30": 1.0
+    }
+   }
+  }
+ },
+ "rc3": {
+  "photos": 2664,
+  "part_acceptee": 0.6768,
+  "acceptees": 1803,
+  "suspects": {
+   "juges": 59,
+   "faux": 0,
+   "dont_sans_machine": 0,
+   "illisibles": 0
+  },
+  "tirage": {
+   "juges": 197,
+   "faux": 0,
+   "dont_sans_machine": 0,
+   "illisibles": 0
+  },
+  "taux": 0.0,
+  "intervalle_95": [
+   0.0,
+   0.0126
+  ],
+  "taux_pessimiste": 0.0,
+  "lieux_en_erreur": 0,
+  "ecart_median_a_l_annotation": 3.5,
+  "precision": {
+   "n": 256,
+   "ecart_median": 3.5,
+   "sous_10": 0.961,
+   "sous_20": 0.992,
+   "sous_30": 1.0
+  },
+  "intervalle_90": {
+   "n": 197,
+   "contient_l_annotation": 0.934,
+   "demi_largeur_mediane": 11.4
+  },
+  "machines_acceptees_aussi_par_v120": {
+   "toutes": {
+    "v120": {
+     "n": 213,
+     "ecart_median": 3.5,
+     "sous_10": 0.915,
+     "sous_20": 0.977,
+     "sous_30": 0.991
+    },
+    "rc3": {
+     "n": 213,
+     "ecart_median": 3.4,
+     "sous_10": 0.972,
+     "sous_20": 1.0,
+     "sous_30": 1.0
+    }
+   },
+   "visee_plus_de_25": {
+    "v120": {
+     "n": 76,
+     "ecart_median": 3.7,
+     "sous_10": 0.842,
+     "sous_20": 0.947,
+     "sous_30": 0.987
+    },
+    "rc3": {
+     "n": 76,
+     "ecart_median": 3.4,
+     "sous_10": 0.974,
+     "sous_20": 1.0,
+     "sous_30": 1.0
+    }
+   }
+  }
+ }
+}

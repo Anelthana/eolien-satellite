@@ -64,12 +64,14 @@ K="data/pack2_PLEIADES data/pack2_SPOT data/r1_machine"
 $P --task yaw --pack $K --init runs/r2_yaw.pt --real-steps 1600 --lr 5e-4 --seed 32 --out runs/r3_yaw                     # -> yaw.pt
 $P --task hub --pack $K --init runs/r2_hub.pt --real-steps 1000 --lr 5e-4 --seed 31 --out runs/r3_hub
 $P --task hub --pack $K data/r1_chantier --init runs/r3_hub.pt --real-steps 800 --lr 4e-4 --seed 41 --out runs/r4_hub     # -> hub.pt
-python scripts/15_export_onnx.py --src runs --out src/eolien/weights    # réseaux de la 1.3.0rc1 (commit c579b70)
+python scripts/15_export_onnx.py --src runs --out src/eolien/weights    # réseaux du paquet
 ```
 
-## 6. Le monde entier, à 0,3-0,6 m
+Les poids PyTorch de ces quatre réseaux sont dans `models/` (`hub.pt`, `yaw.pt`, `shadow_hub.pt`, `shadow_yaw.pt`).
 
-Archive publique [fMoW](https://github.com/fMoW/dataset) : 1,1 Go d'images RVB d'éoliennes, 60 pays, 2002 à 2017. **Sa licence ne permet de copier les
+## 6. Réseaux « monde » : le monde entier, à 0,3-0,6 m
+
+Facultatif : ces réseaux ne sont pas ceux du paquet. Poids PyTorch dans `models/monde/`. Archive publique [fMoW](https://github.com/fMoW/dataset) : 1,1 Go d'images RVB d'éoliennes, 60 pays, 2002 à 2017. **Sa licence ne permet de copier les
 images que pour un usage non commercial.** Elle précise que les algorithmes appris dessus ne sont pas des « matériaux dérivés » : avant un usage
 commercial de ces réseaux, faites relire ce point par un juriste.
 
@@ -114,7 +116,7 @@ $S --task hub --real data/r1_ombre data/w2_ombre data/w2_vide_ombre --real-frac 
 $S --task yaw --real data/r1_ombre data/w2_ombre --real-frac 0.3 0.4 --init runs/sun3_yaw.pt --steps 1300 --lr 6e-4 --seed 74 --out runs/sun4_yaw
 cp runs/w2_hub.pt tour2/hub.pt ; cp runs/w2_yaw.pt tour2/yaw.pt
 cp runs/sun4_hub.pt tour2/shadow_hub.pt ; cp runs/sun4_yaw.pt tour2/shadow_yaw.pt
-python scripts/15_export_onnx.py --src tour1 tour2 --out src/eolien/weights    # moyenne des deux tours : réseaux de la 1.3.0rc2
+python scripts/15_export_onnx.py --src tour1 tour2 --out models/monde    # moyenne des deux tours
 ```
 
 Le premier tour voit davantage de petites machines difficiles, le second en imagine moins : leur moyenne garde les deux qualités.
@@ -122,10 +124,14 @@ Le premier tour voit davantage de petites machines difficiles, le second en imag
 ## 7. Réglage, puis test
 
 ```bash
+# intervalles, sans annotation : écrits dans le calibration.json de chaque jeu de réseaux
 $D scenes --work data/dates --split val --out scenes/val
 eolien run --manifest scenes/val/lot.csv --out sorties/val --workers 4
-eolien run --manifest data/monde/sc_val/lot.csv --out sorties/monde_val --workers 4
-python scripts/39_fit_shadow_intervals.py --lectures sorties/val sorties/monde_val    # intervalles, sans annotation
+python scripts/39_fit_shadow_intervals.py --lectures sorties/val
+R="--models models/monde"                                              # réseaux « monde » : ajouter $R à chaque commande run, find ou chercher
+eolien run $R --manifest scenes/val/lot.csv --out sorties/val_m --workers 4
+eolien run $R --manifest data/monde/sc_val/lot.csv --out sorties/monde_val_m --workers 4
+python scripts/39_fit_shadow_intervals.py $R --lectures sorties/val_m sorties/monde_val_m
 
 # banc d'essai « vent » : règle dans docs/protocole_vent.md
 $D scenes --work data/dates --split test --out scenes/test
@@ -152,6 +158,25 @@ $Y duels --jugements data/monde_duels.csv
 python scripts/25_eval_chain.py --help
 pytest
 ```
+
+## 8. Juger une version de plus
+
+Les lectures de la 1.2.0 (`v120`), de la 1.3.0rc2 (`rc2`) et de la 1.3.0rc3 (`rc3`) sont publiées, comme les annotations. Une version neuve s'y compare
+sans relancer les anciennes. Seuls les cas que personne n'a jugés sont à annoter : les commandes les mettent en planches et s'arrêtent.
+
+```bash
+B="python scripts/42_world_exam.py bilan --jugements data/monde_jugements.csv"
+$B --lectures results/monde_lectures.csv --sorties v120 rc2 rc3 --out bilan                          # refait les taux publiés, sans image
+$B --work data/monde --lectures results/monde_lectures.csv --sorties v120 rc2 neuve=sorties/monde --out bilan
+
+V="python scripts/38_wind_bench.py --lectures results/vent_lectures.csv --sorties v120 neuve=sorties/test --out banc --jugements data/vent_jugements.csv"
+$V comparer
+$V planches --chips data/dates/vignettes                               # seulement les cas à juger, à ajouter au fichier d'annotations
+$V taux
+```
+
+Ces deux jeux ont déjà été lus trois fois. Plus on y choisit de versions, plus leurs chiffres deviennent flatteurs : pour une décision importante, ouvrez
+des images neuves.
 
 La colonne `collection` de `data/real_labels_{dev,test}.csv` donne les campagnes aériennes à télécharger. Les prises Maxar sont listées par `catalog`
 dans `data/real_labels_{satellite,oblique}.csv`.
