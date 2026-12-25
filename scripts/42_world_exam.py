@@ -7,6 +7,8 @@
   relire    second regard, toujours à l'aveugle : les annotations illisibles ou contredites par une version, mêlées à autant d'autres et
             renumérotées ; puis troisième regard sur celles qui ont changé (une annotation de plus dans --jugements à chaque fois)
   taux      erreurs franches par version, une fois les cas annotés (colonnes no, etat = ok | aucune | illisible, azimut)
+  duels     contrôle de précision : photos jamais jugées où deux versions, qui acceptent toutes deux la machine, diffèrent de 8 à 30° ;
+            planches sans --jugements, puis, une fois annotées, laquelle est la plus proche
   chercher  recherche sans positions sur --tirage images, une par lieu : part des machines acceptées par --sorties qu'elle confirme, et
             planche des machines qu'elle confirme loin de toute position connue, à juger une par une
 """
@@ -184,6 +186,25 @@ def taux(a):
     (a.out / "taux.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
 
+def duels(a):
+    (x, y), D = names(a), readings(a)
+    D["gap"] = np.abs(diff(D[f"{x}_lu"].astype(float), D[f"{y}_lu"].astype(float)))
+    known = pd.read_csv(a.deja, usecols=["file", "id"]).assign(connu=True)
+    D = D[D[f"{x}_ok"] & D[f"{y}_ok"] & (D.gap >= 8) & (D.gap < WRONG)].merge(known, on=["file", "id"], how="left")
+    D = D[D.connu.isna()].sample(frac=1, random_state=4).drop_duplicates("lieu_id").reset_index(drop=True)
+    D.insert(0, "no", range(len(D)))
+    a.out.mkdir(parents=True, exist_ok=True)
+    if not a.jugements:
+        return sheets(D, a, a.out / "duel", 3, 3, side=640, half=60, stretch=True)
+    J = D.merge(pd.read_csv(a.jugements[0]), on="no", validate="one_to_one")
+    q = J[J.etat == "ok"]
+    e = {n: np.abs(diff(q[f"{n}_lu"].astype(float), q.azimut.astype(float))) for n in (x, y)}
+    res = dict(duels=len(J), annotes=len(q), **{f"plus_proche_{n}": int((e[n] < e[o]).sum()) for n, o in ((x, y), (y, x))},
+               **{f"ecart_median_{n}": round(float(e[n].median()), 1) for n in (x, y)}, **{f"moins_de_10_{n}": int((e[n] <= 10).sum()) for n in (x, y)})
+    print(json.dumps(res, ensure_ascii=False))
+    (a.out / "duels.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+
+
 def seek(job):
     """Recherche sans positions sur quelques scènes."""
     from eolien.engine import Engine
@@ -228,7 +249,7 @@ def chercher(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["comparer", "planches", "relire", "taux", "chercher"])
+    ap.add_argument("etape", choices=["comparer", "planches", "relire", "taux", "duels", "chercher"])
     ap.add_argument("--work", type=Path, default=Path("data/monde"), help="dossier de travail de 40_world_archive.py")
     ap.add_argument("--part", default="test")
     ap.add_argument("--sorties", nargs="+", default=[], help="version=dossier de sorties de « eolien run »")
@@ -236,7 +257,8 @@ if __name__ == "__main__":
     ap.add_argument("--cas", nargs="+", type=int, default=[], help="planches : agrandir ces cas")
     ap.add_argument("--demi", type=float, default=100.0, help="demi-largeur des cases agrandies (m)")
     ap.add_argument("--jugements", nargs="+", type=Path, default=[], help="un fichier par regard, dans l'ordre")
+    ap.add_argument("--deja", type=Path, default=Path("data/monde_jugements.csv"), help="duels : photos déjà jugées, à écarter")
     ap.add_argument("--ouvriers", type=int, default=os.cpu_count())
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    dict(comparer=comparer, planches=planches, relire=relire, taux=taux, chercher=chercher)[a.etape](a)
+    dict(comparer=comparer, planches=planches, relire=relire, taux=taux, duels=duels, chercher=chercher)[a.etape](a)

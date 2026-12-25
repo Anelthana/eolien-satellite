@@ -143,8 +143,12 @@ Second regard, annoncé comme tel, le 25 décembre 2026. Mêmes scènes, mêmes 
 | La Haute Borne | 2,1° | 1,2° | 1,9° |
 | Maxar, 99 images | 94 | | 89 |
 
-Le sol en pente et une heure de prise mal connue dévient toutes les ombres d'une scène du même côté. La fusion ne le savait pas : elle croyait
-l'ombre aussi juste que nette. La correction est simple, et ne demande aucun nouvel apprentissage : dire à la fusion quelle erreur propre
-porte l'ombre. L'ombre tranche alors entre l'avant et l'arrière, et la machine garde le dernier mot sur l'angle fin.
+**Explication essayée, puis écartée** : une erreur commune à toutes les ombres d'une scène, due à la pente du sol ou à l'heure de prise, que
+la fusion ignorerait. Vérification sur les parts de réglage :
 
-Ces deux jeux ont servi à trouver la correction : les réussir ensuite ne la prouvera pas. Il faudra un contrôle neuf.
+- l'erreur commune à une scène n'est que de 2° (189 scènes d'au moins trois machines nettes) ;
+- quand machine et ombre, toutes deux lisibles, diffèrent de 8 à 30°, le vent donne raison à l'ombre au moins aussi souvent qu'à la machine
+  (101 lectures, en France et dans le monde).
+
+Atténuer l'ombre ferait réussir ces deux petits jeux et dégraderait le reste. La fusion n'est donc pas modifiée. Un contrôle neuf dit si la
+perte de précision est réelle : voir les « duels » de [protocole_monde.md](protocole_monde.md).

@@ -139,3 +139,16 @@ Elle échoue pourtant à deux des cinq critères de [protocole_vent.md](protocol
 
 Sept machines confirmées étaient loin de toute position connue. Six existent bien et manquaient à la liste ; la septième est fausse. La commande
 est donc livrée « à l'essai ».
+
+## Contrôle de précision : les duels
+
+Ajouté le 25 décembre 2026, après la décision et avant d'ouvrir la moindre photo ci-dessous. Il ne change pas la décision : il répond à la
+question que laissent les deux critères manqués (99 images Maxar, 7 machines de SMARTEOLE). **La candidate est-elle moins précise que la 1.2.0 ?**
+
+- **Photos** : celles de la part de test que personne n'a encore regardées, où les deux versions acceptent la machine et la lisent à 8 à 30°
+  l'une de l'autre. Toutes sont prises, une par lieu : il y en a 64. En dessous de 8°, l'œil ne départage plus ; au-delà de 30°, c'est une
+  erreur franche, déjà comptée.
+- **Annotation à l'aveugle** : axe du rotor mesuré sur les bouts de pales, la nacelle et l'ombre, sans voir aucune des deux lectures. Une photo
+  qui ne se lit pas à 5° près est mise à part, et comptée.
+- **Mesure** : quelle version est la plus proche de l'annotation, et de combien.
+- **Lecture** : si la candidate gagne au moins la moitié des duels, la perte ne se retrouve pas sur des images neuves. Sinon, elle est réelle.
