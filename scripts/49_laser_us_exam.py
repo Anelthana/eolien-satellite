@@ -97,7 +97,7 @@ def passages(f):
 def mesurer(a):
     with ProcessPoolExecutor() as p:
         L = [r for q in p.map(passages, sorted((a.work / "pts").glob("*.npy")), chunksize=8) for r in q]
-    pd.DataFrame(L).to_csv(RESULTS / "laser_us_passages.csv", index=False)
+    pd.DataFrame(L).to_csv(RESULTS / f"{a.nom}_passages.csv", index=False)
 
 
 def shadow_scores(f, lon, lat, moyeu, bx, by, times):
@@ -133,7 +133,7 @@ def shadow_scores(f, lon, lat, moyeu, bx, by, times):
 
 def heure(a):
     """Heure commune aux machines voisines (1,2 km), pesées par leur hauteur."""
-    d, t, L, S = pd.read_csv(RESULTS / "laser_us_passages.csv"), pd.read_csv(a.work / "couples.csv").drop_duplicates("id").set_index("id"), [], []
+    d, t, L, S = pd.read_csv(RESULTS / f"{a.nom}_passages.csv"), pd.read_csv(a.work / "couples.csv").drop_duplicates("id").set_index("id"), [], []
     for i, g in d.groupby("id"):
         if not (a.work / "ph" / f"{i}.tif").exists():
             continue
@@ -142,12 +142,13 @@ def heure(a):
         az, over = np.radians(q.azimut), 0.035 * q.rayon.median() + 1  # le mât est un peu en arrière du rotor
         base = np.median(q.cx - over * np.sin(az)), np.median(q.cy - over * np.cos(az))
         w = t.loc[i]
-        t0 = datetime.fromisoformat(w.jour).replace(tzinfo=UTC) + timedelta(hours=14)
+        t0 = datetime.fromisoformat(w.jour).replace(tzinfo=UTC) + timedelta(hours=a.debut)
         S.append(shadow_scores(a.work / "ph" / f"{i}.tif", w.lon, w.lat, q.moyeu.median(), *base, [t0 + timedelta(minutes=3 * k) for k in range(220)]))
         L.append((i, w.lon, w.lat, w.jour, q.moyeu.median()))
     m, S = pd.DataFrame(L, columns=["id", "lon", "lat", "jour", "moyeu"]), np.array(S)
     xy = np.c_[m.lon * np.cos(np.radians(m.lat)), m.lat] * 111.2
-    m["utc"] = [round(14 + 0.05 * (S[n] * m.moyeu.to_numpy()[n, None]).sum(0).argmax(), 2) for n in cKDTree(xy).query_ball_point(xy, 1.2)]
+    near = [[k for k in n if m.jour[k] == j] for j, n in zip(m.jour, cKDTree(xy).query_ball_point(xy, 1.2))]
+    m["utc"] = [round(a.debut + 0.05 * (S[n] * m.moyeu.to_numpy()[n, None]).sum(0).argmax(), 2) for n in near]
     for q in a.fixe:  # jour=heure : relevée à l'œil quand les ombres se perdent dans la forêt
         m.loc[m.jour == q.split("=")[0], "utc"] = float(q.split("=")[1])
     m.to_csv(a.work / "heures.csv", index=False)
@@ -177,7 +178,7 @@ def resume(d, e):
 
 
 def comparer(a):
-    p, h, L = pd.read_csv(RESULTS / "laser_us_passages.csv"), pd.read_csv(a.work / "heures.csv").set_index("id"), []
+    p, h, L = pd.read_csv(RESULTS / f"{a.nom}_passages.csv"), pd.read_csv(a.work / "heures.csv").set_index("id"), []
     p = p[(p.part >= PART) & (p.marge >= MARGE)]
     for i, g in p[p.id.isin(h.index)].groupby("id"):
         dt = abs(g.utc - h.utc[i]) * 60
@@ -191,7 +192,7 @@ def comparer(a):
         d = d.merge(r.rename(columns=lambda c, e=e: c if c == "id" else f"{c}_{e}"), on="id")
         d[f"ecart_{e}"] = turn(d[f"lu_{e}"], d.laser).round(1)
         d[f"lu_{e}"] = d[f"lu_{e}"].round(1)
-    d.to_csv(RESULTS / "laser_us.csv", index=False)
+    d.to_csv(RESULTS / f"{a.nom}.csv", index=False)
     d = d[d.etalement <= 10]
     for e in ESSAIS:
         T = {f"{j} rayon {k}": resume(g, e) for (j, k), g in d.groupby(["jour", pd.cut(d.rayon, RAYONS, right=False)], observed=True)}
@@ -208,5 +209,7 @@ if __name__ == "__main__":
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--essai", choices=list(ESSAIS), default="seule")
     ap.add_argument("--fixe", nargs="*", default=[], help="jour=heure UTC décimale, relevée à l'œil")
+    ap.add_argument("--nom", default="laser_us", help="début du nom des fichiers écrits dans results/ (laser_estonie : quatrième essai)")
+    ap.add_argument("--debut", type=float, default=14, help="première heure UTC essayée pour la photo ; les 11 suivantes le sont aussi")
     a = ap.parse_args()
     globals()[a.etape](a)

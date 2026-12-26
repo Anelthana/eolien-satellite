@@ -108,3 +108,48 @@ Version 1.4.0, réseaux du paquet, position d'OpenStreetMap, photo à sa finesse
 Lectures acceptées, écart médian, 90 % des écarts, erreurs de plus de 30°, inversions, part des écarts sous la marge annoncée ; par parc et par taille de rotor (rayon de moins de 15 m, 15 à 30 m, plus de 30 m).
 Les machines d'un même parc le même jour ne sont pas indépendantes : l'incertitude est calculée en retirant au hasard des groupes de machines voisines (carrés de 2 km), pas des machines.
 Les désaccords de plus de 30° seront regardés à l'œil, laser et photo côte à côte ; le compte publié restera celui d'avant ce contrôle, et les erreurs éventuelles de la référence seront dites à côté.
+
+# Quatrième essai : Estonie, règle fixée avant de comparer
+
+Écrit le 26 décembre 2026. À cet instant, l'outil n'a lu aucune photo d'Estonie, et aucun de ses réseaux n'y a appris.
+
+## Pourquoi
+
+Aux États-Unis, la photo et le laser étaient du même jour, mais séparés de plus d'une heure : l'essai jugeait le sens, pas la précision. En Estonie, l'État fait voler l'appareil photo et le laser
+**dans le même avion**. L'écart de temps devrait presque disparaître, et les machines sont grandes.
+
+## Quels parcs
+
+Les 233 éoliennes estoniennes d'OpenStreetMap, croisées avec les relevés laser et les photos de la Maa- ja Ruumiamet (données ouvertes, source à citer). **Toutes** les machines et toutes les dates sont gardées,
+sans trier sur l'aspect des photos, si :
+
+- le jour du laser est connu (relevés dont les points portent une heure GPS complète, à partir de 2017 environ) ;
+- une photo de la même campagne a été prise ce jour-là, d'après le nom de son fichier ;
+- un passage laser au moins est valable.
+
+Une même machine peut compter à plusieurs dates, plusieurs années de suite.
+
+## Mesure laser et heure de la photo
+
+Celles du troisième essai, **sans aucun réglage** : même code, mêmes seuils. Deux adaptations de forme : points gardés jusqu'à 100 m de la machine au lieu de 70, car des pales atteignent 82 m ;
+heures de photo essayées de 5 h à 16 h UTC. L'heure vient toujours de l'ombre des mâts. Elle vérifie que la photo et le laser sont bien simultanés, au lieu de le supposer.
+
+## Lecture
+
+Version 1.4.0, réseaux du paquet, position d'OpenStreetMap, photo ramenée à **50 cm par pixel** (son origine est de 10 à 40 cm). Mesure principale : machine seule (ni ombre, ni parc, ni vent).
+À titre d'information : lecture complète avec l'heure ; réseaux `models/monde`.
+
+## Ce qui sera publié
+
+- **Précision** : passages à moins de 10 minutes de la photo, photo datée d'un seul jour, passages d'accord à 10° près. Lectures acceptées, écart médian, 90 % des écarts, part des écarts sous la marge annoncée.
+- **Fiabilité** : erreurs de plus de 30° et inversions parmi les lectures acceptées, sur le même ensemble ; les autres couples sont donnés à part.
+- Par taille de rotor, comme au troisième essai. Incertitude calculée en retirant au hasard des carrés de 2 km, toutes dates ensemble.
+- Désaccords de plus de 30° regardés à l'œil ; le compte publié reste celui d'avant ce contrôle.
+
+## Ce qui a été vu avant d'écrire
+
+Une seule machine (dalle 580677), pour vérifier l'accès aux photos et le nombre de points laser. Aucune lecture.
+
+## Limites connues d'avance
+
+Photos d'avion et non de satellite. Peu de parcs, donc peu de sites indépendants. Un paysage plat et du nord.
