@@ -267,6 +267,18 @@ Recherche de décembre 2026. Il faut à la fois la position de nacelle, un lieu 
 
 Copernicus les réserve aux services européens, autorités publiques et projets financés par l'Union. L'ESA ouvre l'archive Pléiades à la recherche non commerciale, sur dossier [24] ; cette voie n'est pas suivie, le projet étant personnel. La photo aérienne de La Haute Borne de 2018 est nette sur les quatre machines, mais les mesures publiques s'arrêtent en janvier 2018.
 
+**Pays examinés pour leurs données publiques**, décembre 2026 :
+
+| Pays | Ce qui est libre | Pour nous |
+|---|---|---|
+| **Estonie** | photos (10 à 40 cm) et laser de l'État, dans le même avion, presque chaque année | oui : quatrième essai de [protocole_laser.md](protocole_laser.md), en cours |
+| Pays-Bas | satellite à 50 cm | non : réservé aux utilisateurs néerlandais, et aucun parc à terre avec capteurs publics |
+| Danemark (Nørrekær Enge) | position de nacelle de 42 machines | non : petites machines anciennes, de 330 kW |
+| Belgique (Norther, en mer) | position de nacelle d'une machine | aucune image trouvée |
+| États-Unis (King Plains, projet AWAKEN) | position de nacelle ; photos NAIP | aucune date commune |
+
+Restent à croiser, photo et laser : Pologne, Finlande, Danemark, Suisse, Allemagne, Lettonie, Flandre.
+
 ## Lire l'ombre : du second avis à la seconde lecture
 
 ### Versions 1.1 et 1.2 : l'ombre comme contrôle
