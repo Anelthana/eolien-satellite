@@ -40,3 +40,17 @@ Erreur franche : plus de 30° d'écart à l'annotation, ou pas d'éolienne. Anno
 
 Si l'un manque, la candidate n'est pas livrée et le résultat est publié tel quel. S'ils sont tous tenus, elle est proposée **en option**, jamais par défaut avant
 qu'un juriste ait relu la licence de DINOv3 (propre à Meta).
+
+## Candidate figée
+
+Écrit le 26 décembre 2026, après le réglage et avant l'examen. Empreintes SHA-256 (début) : poids `61a3883b76ccc728`, réseau ONNX `aba700e2cf7b2315`.
+
+- **Apprentissage** : 4 000 pas, comme prévu. Il a été coupé par un redémarrage de la machine après le pas 3 000, puis repris avec les mêmes poids et la même cadence,
+  mais un autre tirage au sort et des moyennes d'optimiseur remises à zéro. Seul le réseau final a été réglé.
+- **Température** : 1,15 (essais : 1 et 1,15). L'ombre sert d'arbitre. Au seuil de confiance de 0,8, la machine lue seule s'écarte de plus de 30° de son ombre dans 6 cas
+  sur 417 dans le monde (1.4.0 : 5 sur 378) et 11 sur 1 203 en France (1.4.0 : 15 sur 1 149).
+- **Intervalles** : ceux de la 1.4.0, inchangés ; ils couvrent encore 90 % des écarts à l'ombre, à moins de 1° près.
+- **Ce que le réglage montre déjà** : la machine lue seule fait 35 erreurs franches au lieu de 59 (monde, 505 machines) et 36 au lieu de 69 (France, 1 303). Avec l'ombre,
+  2 % de lectures acceptées en plus dans le monde, 0,6 % en France. Presque aucun écart de 8 à 30° entre les deux versions : le point 3 pourrait compter moins de 60 cas.
+  Il se fera alors sur tous ceux qui existent.
+- **En plus, hors critères** : les photos de Tehachapi et d'Out Newton, sans ombre. Elles ne comptent pas dans le verdict.
