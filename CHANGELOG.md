@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.4.0
+
+Sans option, les lectures sont celles de la 1.3.1.
+
+### Ajouté
+- **`--close-up 1.7` : seconde lecture, en gros plan, des machines refusées.** Examen à règles publiées d'avance (`docs/protocole_gros_plan.md`), sur 2 344 photos : 113 machines de plus (82 → 87 %), aucune erreur franche parmi elles, aucune lecture perdue ni modifiée. **Éteinte par défaut** : en Inde, le gain est de 8 points, pas les 15 exigés.
+- Champ `close_up` : vrai si la machine a été repêchée ainsi.
+
 ## 1.3.1
 
 Aucun réseau ni seuil ne change : les lectures acceptées sont celles de la 1.3.0. Corrige des cas où le résultat était faux ou trompeur sans prévenir.

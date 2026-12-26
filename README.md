@@ -58,7 +58,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 ## Limites
 
 - **Peu de mesures de capteurs** : 15 lectures dans deux parcs. Les autres références ont été annotées par une IA (Claude), sans voir les résultats, et non par un expert. À compléter avant tout usage contractuel.
-- **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues : 48 % sont acceptées en Inde, 81 % ailleurs.
+- **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues : 48 % sont acceptées en Inde, 81 % ailleurs. L'option `--close-up 1.7` en repêche une partie ([mode d'emploi](docs/exploitation.md)).
 - **Les nuages** : une machine sous un nuage épais est signalée « à vérifier », pas absente. Un voile partiel peut encore tromper le programme.
 - **L'ombre compte** : sans heure de prise, ou avec un soleil bas, de la neige ou de la forêt, moins de machines sont acceptées.
 - **La marge d'erreur annoncée à 90 %** est juste dans l'essai mondial (93 %), mais trop étroite sur les images Maxar (80 %).
@@ -72,7 +72,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 | [Mode d'emploi](docs/exploitation.md) | toutes les options, les champs de sortie, les bonnes pratiques |
 | [Étude](docs/etude.md) | approches comparées (dont JEPA), résultats détaillés, coûts |
 | [Refaire les mesures](docs/reproduire.md) | données, apprentissage et essais, commande par commande |
-| [Essai mondial](docs/protocole_monde.md), [essai France](docs/protocole_vent.md) | règles fixées d'avance et résultats complets |
+| [Essai mondial](docs/protocole_monde.md), [essai France](docs/protocole_vent.md), [gros plan](docs/protocole_gros_plan.md) | règles fixées d'avance et résultats complets |
 | [Journal des versions](CHANGELOG.md) | ce qui a changé |
 
 Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annotations dans `data/`, les mesures dans `results/`.

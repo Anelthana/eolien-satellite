@@ -237,7 +237,7 @@ L'ombre est redressée comme si l'on regardait la machine depuis le soleil. Elle
 - **Des étiquettes gratuites** : machine et ombre se vérifient l'une l'autre. C'est ce qui a permis d'apprendre sans annotation, en France puis dans le monde entier.
 - **La limite** : quand l'une des deux est un peu fausse sans être floue, elle tire la moyenne. C'est le cas à SMARTEOLE et sur une partie des images Maxar.
 
-## Regarder les petites machines de plus près (piste, non livrée)
+## Regarder les petites machines de plus près (en option)
 
 Les réseaux voient toutes les machines à la même échelle : une machine de 45 m de haut occupe deux fois moins de pixels qu'une de 90 m. Les 603 photos de réglage de l'essai mondial ont été relues avec un cadrage 1,7 fois plus serré, **sans réentraîner** (`scripts/43_close_up.py`).
 
@@ -251,7 +251,9 @@ Les réseaux voient toutes les machines à la même échelle : une machine de 45
 - **Les deux cadrages s'accordent** : 1,5° d'écart médian sur 442 machines acceptées deux fois, une seule à plus de 30°.
 - **La justesse des lectures ajoutées n'est pas établie** : par vent établi, 5 sur 29 s'écartent de plus de 45° du vent (1 sur 14 en Inde). C'est comparable au cadrage normal (33 sur 239), mais une partie peut être fausse.
 
-Mesuré sur 40 photos indiennes de réglage : à confirmer par un essai à règles fixées d'avance avant toute livraison.
+**L'examen a démenti la moitié du gain** ([protocole](protocole_gros_plan.md)). En seconde chance, sur 2 344 photos neuves : 82 → 87 % de machines acceptées, aucune erreur franche sur 113 machines repêchées, mais 8 points de gain en Inde, et non les 32 mesurés sur ces 40 photos de réglage. Critère manqué (15 points) : l'option existe, éteinte par défaut.
+
+En Inde, 29 des 66 machines refusées le sont parce que les réseaux n'en voient aucune. Un cadrage plus serré n'y suffit pas : il faut réentraîner.
 
 ## Chercher les machines sans liste de positions (à l'essai)
 
@@ -325,8 +327,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). C'est le seul moyen de trancher la question de la précision à 2° près.
 2. **Regagner les 9 points de machines acceptées sans images à usage non commercial** : refaire l'apprentissage « monde » (section 6 de [reproduire.md](reproduire.md)) sur des images fines, ouvertes ou achetées. Il faut l'heure de prise, qui donne l'ombre et donc les étiquettes.
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
-4. **Relire les petites machines en gros plan**, en seconde chance, après un essai à règles fixées d'avance.
-5. **Affiner DINOv3 ConvNeXt-T dans la chaîne complète**, et le comparer aux réseaux livrés sur les mêmes scènes.
+4. **Affiner DINOv3 ConvNeXt-T dans la chaîne complète**, et le comparer aux réseaux livrés sur les mêmes scènes.
 
 ## Travaux voisins
 

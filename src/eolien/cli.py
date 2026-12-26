@@ -174,7 +174,7 @@ def main(argv=None):
         p.add_argument("--sun-azimuth", type=float, help="à la place de --acquired")
         p.add_argument("--sun-elevation", type=float)
         p.add_argument("--no-shadow", action="store_true", help="ne lit pas l'ombre")
-        p.add_argument("--close-up", type=float, help="relit les machines refusées, cadrées ce nombre de fois plus serré (à l'essai : 1.7) ; 1 : jamais")
+        p.add_argument("--close-up", type=float, help="seconde lecture des machines refusées, cadrées ce nombre de fois plus serré (examiné : 1.7) ; éteinte par défaut")
         p.add_argument("--no-metadata", action="store_true", help="ignore les fichiers du fournisseur livrés à côté de l'image")
     p = sub.add_parser("sheet", help="planches de contrôle : image, ombre redressée et azimut lu, pour vérifier à l'œil")
     p.add_argument("reports", nargs="+", help="fichiers .report.json écrits par « eolien run »")

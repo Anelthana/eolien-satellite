@@ -52,6 +52,8 @@ def vides(a):
 
 
 def readings(a):
+    if a.lectures:
+        return pd.read_csv(a.lectures, dtype=dict(id=str), keep_default_na=False, na_values=[""])
     a.sorties = [f"avant={a.avant}", f"apres={a.apres}"]
     D, img = E.readings(a), pd.read_csv(a.work / "images.csv").groupby("lieu_id").agg(lon=("lon", "median"), lat=("lat", "median"), split=("split", "first"))
     val = img[img.split == "val"]
@@ -82,7 +84,11 @@ def relire(a):
 
 
 def bilan(a):
-    D, C = readings(a), pd.read_csv(a.out / "cas.csv").merge(E.settle(E.looks(a)), on="no", validate="one_to_one")
+    D = readings(a)
+    if a.lectures:  # fichiers publiés : l'annotation retenue y figure déjà
+        C = D.merge(pd.read_csv(a.jugements[0])[["no", "file", "id", "etat", "azimut"]], on=["file", "id"], validate="one_to_one")
+    else:
+        C = pd.read_csv(a.out / "cas.csv").merge(E.settle(E.looks(a)), on="no", validate="one_to_one")
     off = np.abs(diff(C.apres_lu.astype(float), C.azimut.astype(float)))
     C["faux"], C["flou"] = (C.etat == "aucune") | (C.etat == "ok") & (off > E.WRONG), C.etat == "illisible"
     q, t = C[C.repechee], C[~C.repechee]
@@ -116,6 +122,6 @@ if __name__ == "__main__":
     ap.add_argument("--vides", type=Path, help="sorties de « eolien run » sur lot_vides.csv")
     ap.add_argument("--jugements", nargs="+", type=Path, default=[])
     ap.add_argument("--out", type=Path)
-    ap.set_defaults(lectures=None)
+    ap.add_argument("--lectures", type=Path, help="lectures publiées, à la place des sorties : bilan seul")
     a = ap.parse_args()
     globals()[a.etape](a)

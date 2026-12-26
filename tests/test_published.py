@@ -37,6 +37,15 @@ def test_world_exam(tmp_path):
     assert all(new[v][k] == exam[v][k] for v in exam for k in ("acceptees", "suspects", "tirage", "taux", "lieux_en_erreur"))
 
 
+def test_close_up_exam(tmp_path):
+    a = Namespace(lectures=ROOT / "results/gros_plan_lectures.csv", jugements=[ROOT / "data/gros_plan_jugements.csv"], vides=None, out=tmp_path)
+    script("45_close_up_exam").bilan(a)
+    new, old = json.loads((tmp_path / "bilan.json").read_text()), published("gros_plan_bilan.json")
+    old.pop("vides")  # sorties non publiées
+    assert new["repechees"].pop("intervalle_95") == pytest.approx(old["repechees"].pop("intervalle_95"), abs=2e-3)
+    assert new == old
+
+
 @pytest.mark.parametrize("candidate", ["rc2", "rc3"])
 def test_wind_bench(tmp_path, candidate):
     a = Namespace(lectures=ROOT / "results/vent_lectures.csv", sorties=["v120", candidate], jugements=ROOT / "data/vent_jugements.csv", temoins=20, wind=5.5, out=tmp_path)
