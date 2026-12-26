@@ -1,0 +1,88 @@
+{
+ "photos": 2344,
+ "lieux": 1101,
+ "acceptees": {
+  "avant": 1929,
+  "apres": 1992
+ },
+ "gain_points": 2.69,
+ "erreurs": {
+  "avant": {
+   "acceptees": 1929,
+   "suspects": {
+    "juges": 51,
+    "faux": 2,
+    "dont_sans_machine": 0,
+    "illisibles": 24
+   },
+   "tirage": {
+    "juges": 119,
+    "faux": 2,
+    "dont_sans_machine": 0,
+    "illisibles": 30
+   },
+   "taux": 0.0229,
+   "intervalle_95": [
+    0.0058,
+    0.0699
+   ],
+   "taux_pessimiste": 0.2753,
+   "lieux_en_erreur": 4,
+   "ecart_median_a_l_annotation": 3.8
+  },
+  "apres": {
+   "acceptees": 1992,
+   "suspects": {
+    "juges": 41,
+    "faux": 0,
+    "dont_sans_machine": 0,
+    "illisibles": 18
+   },
+   "tirage": {
+    "juges": 120,
+    "faux": 2,
+    "dont_sans_machine": 0,
+    "illisibles": 31
+   },
+   "taux": 0.022,
+   "intervalle_95": [
+    0.0048,
+    0.0693
+   ],
+   "taux_pessimiste": 0.2784,
+   "lieux_en_erreur": 2,
+   "ecart_median_a_l_annotation": 3.7
+  }
+ },
+ "gagnee": {
+  "n": 77,
+  "justes": 26,
+  "fausses": 0,
+  "illisibles": 51
+ },
+ "perdue": {
+  "n": 14,
+  "justes": 3,
+  "fausses": 2,
+  "illisibles": 9
+ },
+ "finesse": {
+  "cas": 4,
+  "annotes": 1,
+  "candidate_plus_proche": 0
+ },
+ "opposes": {
+  "cas": 31,
+  "annotes": 5,
+  "avant_juste": 1,
+  "apres_juste": 3
+ },
+ "tirage_commun": {
+  "n": 89,
+  "avant_median": 3.927,
+  "avant_sous_10": 0.843,
+  "apres_median": 3.764,
+  "apres_sous_10": 0.831
+ },
+ "intervalle_90_contient": 0.82
+}

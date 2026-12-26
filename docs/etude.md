@@ -113,7 +113,7 @@ La comparaison ci-dessus gelait les encodeurs. Ici tout le réseau apprend, sur 
 
 - **Affiné, l'encodeur pré-entraîné fait mieux** avec quatre fois moins de passages. Un second apprentissage, au tirage différent, redonne la même finesse : l'avantage n'est pas un hasard d'apprentissage. Sur les inversions, il n'est pas établi : 8 contre 11 au second apprentissage, sur 132 images.
 - **Gelé, il fait moins bien**, version satellite comprise : ses descripteurs ne portent pas assez la direction fine du rotor.
-- **Le gain sur la chaîne livrée n'est pas mesuré** (essai en cours, règles dans [protocole_dinov3.md](protocole_dinov3.md)). Celle-ci lit en deux étages, avec l'ombre et de vraies images ; une partie de l'avantage peut y être déjà acquise. Il n'est pas dit non plus s'il vient du pré-entraînement ou de la taille.
+- **Dans la chaîne livrée, l'avantage disparaît presque.** Sur 2 344 photos jamais vues : 2,7 points de machines acceptées en plus (il en fallait 3), même taux d'erreurs franches (2,2 % contre 2,3 %, petit tirage), même finesse. Deux critères fixés d'avance échouent : il **n'est pas livré** ([règles et résultat](protocole_dinov3.md)).
 - **Licence** : DINOv3 a une licence propre à Meta, qui permet l'usage commercial sous conditions. À faire relire avant toute livraison.
 
 ### Historique des versions, 41 vignettes aériennes
@@ -239,7 +239,36 @@ Ces contrôles à l'œil ont été faits par une IA (Claude), qui voyait les deu
 
 **Puy-de-Dôme** (deuxième essai, 9 juillet 2022) : 10 lectures acceptées sur 10, aucune inversion (le laser juge le sens de 8 machines). Une à deux heures séparent la photo du laser, et les écarts vont jusqu'à 26° : ils ne comptent pas dans la précision. L'heure de la photo se lit mal sur les ombres en forêt.
 
+**Reste de l'Angleterre** (deuxième essai) : presque rien à en tirer. Sur 27 couples photo-laser du même jour, 5 seulement ont une mesure laser valable selon la règle : dans les autres, le laser n'a pas ou presque pas touché la machine. Dans 3 de ces 5 cas, la photo est vide à cet endroit, et l'outil n'a rien accepté. Les 2 lectures restantes, de la même machine à deux dates, sont acceptées à 5,2° et 1,3° du laser. C'est trop peu pour en faire un chiffre. Une partie des archives n'a pas pu être téléchargée, malgré une reprise : cet essai est donc incomplet.
+
 Détail : `results/laser_us.csv`, `results/laser_us_passages.csv`, `scripts/48_laser_us_data.py`, `scripts/49_laser_us_exam.py`.
+
+### La précision en degrés, enfin : l'Estonie
+
+Quatrième essai de `docs/protocole_laser.md`, règle publiée avant lecture. En Estonie, l'État photographie et mesure au laser dans le même avion. L'heure de la photo, déduite des ombres, tombe à 4 minutes de celle du laser en médiane : les deux sont bien simultanés.
+Les 233 éoliennes du pays donnent 873 couples photo-laser du même jour ; le laser a assez bien touché le rotor et la nacelle dans 314 d'entre eux.
+
+Ensemble principal (226 couples, 128 machines, 2017-2024, photo d'un seul jour à 10 minutes au plus du laser), photo ramenée à 50 cm par pixel :
+
+| Lecture 1.4.0 | Acceptées | Écart médian | 90 % des écarts | Plus de 30° | Inversions | Sous la marge à 90 % annoncée |
+|---|---|---|---|---|---|---|
+| machine seule (mesure principale) | 192 (85 %) | **2,1°** (1,7 à 2,4) | 7,8° | 3 (1,6 % ; 0 à 3,6 %) | 2 | 89 % |
+| avec l'ombre et l'heure | 185 (82 %) | 2,7° (2,3 à 3,2) | 7,2° | 1 | 0 | 94 % |
+| réseaux « monde » | 200 (88 %) | 2,0° (1,9 à 2,5) | 7,5° | 4 | 3 | 88 % |
+
+Entre parenthèses, l'intervalle à 95 %, calculé en retirant au hasard des carrés de 2 km. Zéro inversion sur 185 reste compatible avec un taux réel de 2 %, davantage si l'on tient compte des machines voisines.
+
+- **La marge annoncée est juste** : 89 % des écarts tombent sous la marge prévue pour 90 %.
+- **Deux vraies inversions**, regardées à l'œil : deux machines du même parc, le 11 mai 2021. Le laser montre la nacelle au nord et le rotor au sud, l'outil a lu l'inverse. Avec l'heure de la photo, il demande une vérification au lieu d'accepter.
+- **Le troisième désaccord vient du laser** : trop peu de points sur la machine. C'est aussi le seul désaccord de la lecture avec ombre. Les chiffres du tableau restent ceux d'avant ce contrôle.
+- **Hors de l'ensemble principal** (86 couples : photo datée de plusieurs jours, ou à plus de 10 minutes), 80 lectures acceptées, écart médian de 3,0°, 3 désaccords de plus de 30°, aucune inversion. À l'œil, deux photos semblent être d'un autre jour que le laser, et dans le troisième cas le laser n'a touché que le mât.
+
+**Limites** : photos d'avion ramenées à 50 cm, et non images satellite. Les cas où le laser voit mal la machine sont écartés, ce qui peut favoriser les cas faciles. Quatre couples seulement ont des pales de moins de 15 m : cet essai ne dit rien des petites machines.
+L'heure des photos vient des ombres, avec la hauteur et la place du mât données par le laser. Le contrôle à l'œil a été fait par une IA (Claude), qui voyait les deux réponses.
+
+Une correction en cours de route : la mesure du laser s'arrêtait sur une erreur quand tous les points du centre étaient à la même hauteur. Corrigée avant toute lecture ; les mesures américaines sont inchangées.
+
+Détail : `results/laser_estonie_bilan.json`, `results/laser_estonie.csv`, `results/laser_estonie_passages.csv`, `scripts/51_laser_estonia.py`. Données : Maa- ja Ruumiamet (Estonie), 2026.
 
 ### Autres mesures publiques examinées
 
@@ -252,9 +281,43 @@ Recherche de décembre 2026. Il faut à la fois la position de nacelle, un lieu 
 | Penmanshiel, Écosse, 14 machines [15] | oui, 2016 - 2024 | aucune trouvée |
 | Altahullion, Irlande du Nord [16] | oui, septembre 2025 - mars 2026 | aucune trouvée |
 | ACE, Bristol, 1 machine [17] | oui, depuis juillet 2026 | aucune trouvée |
+| Princess Amalia, en mer, Pays-Bas, 60 machines [23] | oui, 2008 - 2017 | aucune trouvée |
 | EOLOS, États-Unis, 1 machine | non, vent seulement | oui, mais le mât n'a pas de donnée ce jour-là ; lu 104°, ERA5 100° |
 
 Écartés : lieu non publié (EDP, CARE, SDWPF, Grèce), pas de position de nacelle (Beberibe, Pedra do Sal, Aventa, Björkö), données simulées (Granada). L'archive ouverte Satellogic (2022, 1 m) ne couvre aucun de ces parcs. **Le manque est donc du côté des images, plus des mesures.**
+
+**Des images à 50 cm existent pourtant aux bonnes dates**, sans être libres. Catalogue public de Copernicus, consulté le 26 décembre 2026 ; emprises vérifiées, images non vues :
+
+| Parc | Image | Mesures de nacelle à cet instant |
+|---|---|---|
+| Kelmarsh, 6 machines | Pléiades 1A, 5 juin 2016, 11 h 16 UTC, nuages non indiqués | oui, sur les 6 (vent d'environ 4 m/s) |
+| La Haute Borne, 4 machines | GeoEye-1, 3 août 2015, 10 h 34 UTC, 0 % de nuages | oui ; calage du nord déjà fait |
+| La Haute Borne, 4 machines | WorldView-2, 24 août 2016, 10 h 22 UTC, 0 % de nuages | oui ; calage du nord déjà fait |
+
+Copernicus les réserve aux services européens, autorités publiques et projets financés par l'Union. L'ESA ouvre l'archive Pléiades à la recherche non commerciale, sur dossier [24] ; cette voie n'est pas suivie, le projet étant personnel. La photo aérienne de La Haute Borne de 2018 est nette sur les quatre machines, mais les mesures publiques s'arrêtent en janvier 2018.
+
+**Pays examinés pour leurs données publiques**, décembre 2026 :
+
+| Pays | Ce qui est libre | Pour nous |
+|---|---|---|
+| **Estonie** | photos (10 à 40 cm) et laser de l'État, dans le même avion, presque chaque année | oui : quatrième essai, résultats plus haut |
+| **Espagne** (22 411 éoliennes dans OpenStreetMap) | laser national 2022-2025 et photo à 25 cm ; le cahier des charges impose une prise simultanée | oui, mais le laser se télécharge derrière une protection contre les robots, que nous ne contournons pas : à prendre à la main. Les photos sont en accès direct |
+| **Catalogne** (840 éoliennes) | laser 2021-2023 et photo simultanée à 15 cm, licence CC BY 4.0 | oui, mais le serveur de données ne répond pas depuis notre machine de calcul |
+| Royaume-Uni (ACE, Bristol) | position de nacelle d'une machine de 4,2 MW, de juillet à novembre 2026, mise à jour chaque mois | à garder : aucune image libre datée trouvée pour l'instant |
+| Nouvelle-Zélande (659 éoliennes) | photos à 10-30 cm ; laser côtier pris avec des photos, publication annoncée pour 2026 | à vérifier : aucune date commune établie |
+| Japon (2 717 éoliennes) | laser de plusieurs préfectures, CC BY 4.0 | à vérifier : photos du même vol non trouvées |
+| Afrique du Sud | photos nationales à 25 cm | non : aucun laser public trouvé |
+| Uruguay | photos nationales 2017-2018 | non : modèle d'altitude à 2,5 m, trop grossier pour voir un rotor |
+| Brésil, Inde, Chine, Turquie, Argentine | mesures de parcs, sans position de nacelle ou sans lieu utilisable | rien trouvé |
+| Pays-Bas | satellite à 50 cm | non : réservé aux utilisateurs néerlandais, et aucun parc à terre avec capteurs publics |
+| Danemark (Nørrekær Enge) | position de nacelle de 42 machines | non : petites machines anciennes, de 330 kW |
+| Belgique (Norther, en mer) | position de nacelle d'une machine | aucune image trouvée |
+| États-Unis (King Plains, projet AWAKEN) | position de nacelle ; photos NAIP | aucune date commune |
+
+**Images satellite fines** : WINSO (novembre 2026) réunit 10 962 images de 50 à 70 cm des États-Unis, du Japon et de Taïwan, éoliennes comprises, annoncées comme redistribuables. Aucun lien de téléchargement trouvé.
+Elles serviraient à juger l'outil à l'œil sur du vrai satellite, pas à mesurer sa précision : elles n'ont pas de mesure physique associée.
+
+Restent à croiser, photo et laser : Pologne (serveur muet depuis notre machine), Finlande, Danemark, Suisse, Allemagne, Lettonie, Flandre.
 
 ## Lire l'ombre : du second avis à la seconde lecture
 
@@ -362,7 +425,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 ## Limites
 
-- **Peu de vérité terrain par capteur** : deux parcs français et 15 lectures, presque toujours machines à l'arrêt ou vent faible. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
+- **Peu de vérité terrain sur satellite** : deux parcs français et 15 lectures de capteurs, presque toujours machines à l'arrêt ou vent faible. Les mesures laser (Estonie surtout) portent sur des photos d'avion. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
 - **Une erreur franche reste possible** : zéro sur 256 lectures jugées est compatible avec un taux réel de 1 %. Un mât dont le rotor n'est pas encore monté, pales au sol, peut être lu comme une éolienne complète.
 - **Petites machines à mât en treillis, images floues** : la moitié des machines ne sont pas acceptées en Inde, et le contrôle à l'œil y est moins sûr aussi.
 - **Sans heure de prise, pas d'ombre** : la machine est lue seule, avec moins de lectures acceptées et plus d'erreurs. Soleil trop bas, neige, forêt ou relief : même effet.
@@ -373,10 +436,9 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 ## Suite proposée
 
-1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). C'est le seul moyen de trancher la question de la précision à 2° près.
+1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). L'Estonie a tranché pour des photos d'avion à 50 cm (2,1° en médiane) ; il manque la même preuve sur satellite.
 2. **Regagner les 9 points de machines acceptées sans images à usage non commercial** : refaire l'apprentissage « monde » (section 6 de [reproduire.md](reproduire.md)) sur des images fines, ouvertes ou achetées. Il faut l'heure de prise, qui donne l'ombre et donc les étiquettes.
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
-4. **Affiner DINOv3 ConvNeXt-T dans la chaîne complète**, et le comparer aux réseaux livrés sur les mêmes scènes.
 
 ## Travaux voisins
 
@@ -415,3 +477,5 @@ Consultées par leurs résumés ou extraits de recherche, pas en texte intégral
 20. [Wind Turbine Feature Detection Using Deep Learning and Synthetic Data](https://arxiv.org/abs/2507.21611)
 21. [KMM-CP, prédiction conforme sous changement de domaine](https://arxiv.org/abs/2603.26415)
 22. [Vitesse mesurée par le décalage entre bandes](https://arxiv.org/abs/2406.13710)
+23. [Princess Amalia offshore wind farm](https://offshorewind-measurements.tno.nl/en/measurement-locations/princess-amalia-offshore-wind-farm/), Eneco et TNO, CC BY 4.0
+24. [ESA, Pléiades full archive and tasking](https://earth.esa.int/eogateway/catalog/pleiades-full-archive-and-tasking)
