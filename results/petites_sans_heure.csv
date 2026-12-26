@@ -1,0 +1,319 @@
+file,id,status,yaw_deg,confidence,presence,p_front,half_width_90_deg,reasons
+t_wind_farm_1326_0_rgb.jpg,2b4aac39-f93f-3847-8445-fa765465f995,ok,269.3032,0.8313,0.9977,0.9872,11.4,
+v_wind_farm_25_6_rgb.jpg,6caeac6c-a121-368b-83bf-a589cdc495e1,ok,331.8698,0.974,0.9999,0.9996,5.4,
+t_wind_farm_971_1_rgb.jpg,fdfc6725-c75e-35ed-906f-be6ef6f7c4b6,ok,340.9291,0.9476,1.0,0.9973,11.4,
+t_wind_farm_1255_1_rgb.jpg,cb93d5b3-cd2b-33e8-8883-67226d43721c,ok,276.995,0.9462,0.9984,0.9995,11.4,
+t_wind_farm_856_2_rgb.jpg,a9e794a2-9d77-327d-9f31-1343fe5867ea,no_turbine,,,0.1548,,,aucune éolienne visible
+t_wind_farm_2251_1_rgb.jpg,c494d518-4f0d-3f95-bd55-43619c0cd515,review,40.2287,0.8967,0.3533,0.9906,11.4,présence incertaine
+v_wind_farm_107_0_rgb.jpg,6d754e93-2aee-31ba-b20d-a91786427064,ok,306.0405,0.9397,0.9923,0.9986,11.4,
+t_wind_farm_601_0_rgb.jpg,308d1a67-3174-3c98-8c0a-622fa9a72a2c,no_turbine,,,0.0118,,,aucune éolienne visible
+v_wind_farm_53_1_rgb.jpg,fdcf29ff-afed-3c63-9d2b-462bf5c9c696,ok,309.564,0.9564,0.9953,0.9981,7.1,
+t_wind_farm_826_3_rgb.jpg,eb9c8416-fcba-3fb1-b7dd-9f4ebdc8efc1,ok,310.2595,0.9185,0.9477,0.9983,11.4,
+t_wind_farm_43_2_rgb.jpg,366329d1-8003-37ab-aafc-151e005fe0a3,ok,211.1612,0.9791,1.0,0.9997,5.4,
+t_wind_farm_18_0_rgb.jpg,b8250eb8-7f33-3587-87cf-489862ee2560,ok,72.1684,0.9022,1.0,0.9761,11.4,
+t_wind_farm_304_0_rgb.jpg,45ae8169-2236-3bb6-bce4-ec02cb8d7cfe,ok,306.0251,0.9754,1.0,0.9986,5.4,
+t_wind_farm_2254_0_rgb.jpg,19769da6-367b-39f3-b345-01dafb265bb4,review,44.8975,0.458,0.9972,0.5388,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_1050_0_rgb.jpg,700ef91c-f687-31f5-afd6-cceaad15c81c,review,234.3141,0.6527,0.9998,0.7074,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_9_4_rgb.jpg,8ac5aabb-4e9d-31f7-b368-74bd89fcef40,ok,136.01,0.9596,0.8379,0.9991,7.1,
+t_wind_farm_432_1_rgb.jpg,9d419133-65b1-3de7-b59c-17c19b725ac8,ok,259.393,0.97,0.9965,0.9991,7.1,
+t_wind_farm_857_2_rgb.jpg,72ca7e34-d4ce-3cb3-a506-53e7a0caf673,ok,304.363,0.9007,0.9998,0.9949,11.4,
+t_wind_farm_322_5_rgb.jpg,918a277e-5dd9-32ef-b3e9-72fb5bf0c003,ok,338.4308,0.9593,1.0,0.9996,7.1,
+t_wind_farm_107_4_rgb.jpg,58b07f6a-7660-38e5-b3e7-0d02dfa39a4e,ok,96.6586,0.9169,1.0,0.9947,11.4,
+t_wind_farm_326_0_rgb.jpg,240c643c-24a1-3990-b665-1a91c5404e1d,ok,84.1727,0.9748,1.0,0.9999,5.4,
+v_wind_farm_161_4_rgb.jpg,bb5fc028-086e-302f-a120-a05e1cd75b71,ok,95.019,0.9507,1.0,0.9958,11.4,
+t_wind_farm_670_1_rgb.jpg,7d69d409-1016-3aa7-b9d6-41fefc7d4db7,ok,23.9428,0.817,0.9967,0.9182,11.4,
+t_wind_farm_2112_1_rgb.jpg,6fcc605c-b206-3e72-9923-9654e61f077e,ok,72.6085,0.9604,0.9999,0.9916,7.1,
+t_wind_farm_461_4_rgb.jpg,fd97763e-4e08-3ed5-89fd-95472f45fdb4,ok,90.6446,0.9115,1.0,0.9485,11.4,
+t_wind_farm_133_4_rgb.jpg,dfa2c562-2e99-3e88-bbc5-dab91fb8d73b,ok,115.7141,0.9813,1.0,0.9998,5.4,
+t_wind_farm_1239_1_rgb.jpg,c1573378-e826-3a3f-95a5-dec790a3275c,ok,261.2965,0.9356,0.6664,0.9945,11.4,
+t_wind_farm_617_3_rgb.jpg,d3dc4f8e-bcac-3987-9393-11673ac1de4c,ok,63.7806,0.9086,0.9999,0.9891,11.4,
+t_wind_farm_18_7_rgb.jpg,b8250eb8-7f33-3587-87cf-489862ee2560,review,273.9653,0.7249,0.9993,0.8653,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_517_1_rgb.jpg,26a1db94-ab7b-397f-b2ba-c59066213b8f,no_turbine,,,0.0807,,,aucune éolienne visible
+t_wind_farm_578_0_rgb.jpg,7769d057-cff7-3739-94b8-7d40d3bb712b,review,26.4932,0.3241,0.9985,0.5316,11.4,angle peu lisible ; avant/arrière incertain
+v_wind_farm_199_0_rgb.jpg,e2873899-44a5-34bd-b9fe-bb6792b179cf,ok,265.1637,0.9377,0.9878,0.9993,11.4,
+v_wind_farm_165_1_rgb.jpg,8d57f445-e7d5-3b5f-86a4-78d5541910f6,ok,290.3092,0.965,0.9962,0.9992,7.1,
+t_wind_farm_446_1_rgb.jpg,7d042e9c-2753-3234-b997-2e99d64317b4,ok,185.5594,0.877,0.9553,0.9992,11.4,
+t_wind_farm_1475_1_rgb.jpg,3a52a826-0de1-3d36-a3e8-11f51cde7b9d,ok,110.5591,0.8828,0.9409,0.9986,11.4,
+v_wind_farm_32_1_rgb.jpg,c79187f4-424c-3eff-aa6c-db895085879f,ok,276.1653,0.9767,0.9926,0.9999,5.4,
+t_wind_farm_1563_2_rgb.jpg,84104ed4-5f0d-3b32-803e-d089a0a22612,ok,285.6624,0.9738,0.9286,0.9996,5.4,
+t_wind_farm_826_0_rgb.jpg,eb9c8416-fcba-3fb1-b7dd-9f4ebdc8efc1,ok,259.0807,0.9566,0.9988,0.9985,7.1,
+t_wind_farm_105_7_rgb.jpg,80899e42-5a0e-31c8-9c8d-3b5ee883f0a7,review,182.6973,0.6915,0.9828,0.774,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_1111_4_rgb.jpg,54fbeafd-fb33-3d23-9082-bd4ce7f76791,ok,310.3536,0.9397,0.9996,0.9987,11.4,
+t_wind_farm_1081_0_rgb.jpg,99655fe2-7ab2-3023-bd81-f9a5c7e16ac6,ok,223.1999,0.9316,0.9968,0.985,11.4,
+t_wind_farm_1142_3_rgb.jpg,ff7a6b6c-4db4-31e1-a296-70e2a31f5d13,no_turbine,,,0.058,,,aucune éolienne visible
+t_wind_farm_510_1_rgb.jpg,e1e5fca8-8109-3ccd-a42e-486c99bf2c21,ok,131.0266,0.8727,1.0,0.9451,11.4,
+t_wind_farm_1004_1_rgb.jpg,24f8cfa2-c023-34fc-b732-282ebdbdc63c,ok,256.4525,0.9289,0.9994,0.999,11.4,
+v_wind_farm_93_1_rgb.jpg,a0a69635-746c-3365-8cc3-7de4a88bf2e4,ok,255.7696,0.9589,0.9319,0.9989,7.1,
+t_wind_farm_2070_5_rgb.jpg,1642af2e-3d8c-361b-9a96-da3e3505d34a,no_turbine,,,0.0751,,,aucune éolienne visible
+t_wind_farm_885_1_rgb.jpg,1e10667c-9a55-3f40-b581-33392af0aa0d,review,238.6226,0.779,0.9598,0.8601,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_616_6_rgb.jpg,5d58f42b-4d85-346d-9c27-197ea05434bd,ok,116.0981,0.9692,1.0,0.9989,7.1,
+t_wind_farm_2128_0_rgb.jpg,43550829-5c1a-3778-aa0b-bf5026c602d0,review,143.449,0.331,0.3306,0.5679,11.4,angle peu lisible ; avant/arrière incertain ; présence incertaine
+t_wind_farm_2107_4_rgb.jpg,f24e5ad0-648b-399d-bb20-ef60ffcc7ad3,review,318.4974,0.7226,0.9932,0.9727,11.4,angle peu lisible
+t_wind_farm_998_0_rgb.jpg,10b59dbf-bec3-347c-9548-90c67ebc0334,ok,29.2698,0.9479,0.9961,0.999,11.4,
+t_wind_farm_771_0_rgb.jpg,6da9e691-4cee-3680-92d4-1a8ca49f0086,ok,4.3683,0.964,0.9965,0.9997,7.1,
+t_wind_farm_1475_0_rgb.jpg,3a52a826-0de1-3d36-a3e8-11f51cde7b9d,ok,77.1721,0.9109,0.8206,0.9986,11.4,
+t_wind_farm_963_0_rgb.jpg,3c7a7f85-d52c-3d07-894b-dd93c2d4b0ca,review,283.5419,0.8378,0.3559,0.9261,11.4,présence incertaine
+t_wind_farm_728_3_rgb.jpg,fd40c259-b06a-3228-842b-f10e45a9e3ad,no_turbine,,,0.0036,,,aucune éolienne visible
+t_wind_farm_1031_1_rgb.jpg,2099a874-fe45-35da-bfb5-ca8f2b8cf7f4,review,133.2784,0.8271,0.6002,0.8754,11.4,avant/arrière incertain
+t_wind_farm_1109_0_rgb.jpg,1c1bd0e9-0600-3f29-8548-87fe93122bad,ok,311.7698,0.9001,0.9999,0.9954,11.4,
+t_wind_farm_599_2_rgb.jpg,f11bd4b4-edf3-33be-9e43-36062b3b6f3d,ok,266.6887,0.9552,1.0,0.9992,11.4,
+t_wind_farm_1233_0_rgb.jpg,c862b693-c9d5-3b21-bace-2330e9ce98cd,ok,255.0415,0.9589,0.8578,0.9978,7.1,
+t_wind_farm_738_0_rgb.jpg,6703f0b3-2d87-3e4e-9f76-7c6c81215263,review,280.545,0.5443,0.9996,0.6054,11.4,angle peu lisible ; avant/arrière incertain
+v_wind_farm_222_2_rgb.jpg,6bc57574-a3ec-3877-94fb-3e4b6e0ceb8b,ok,75.4434,0.926,1.0,0.9981,11.4,
+t_wind_farm_903_0_rgb.jpg,1c9590a9-e8bd-3c0e-8d4e-3e73e86ba24b,no_turbine,,,0.1323,,,aucune éolienne visible
+t_wind_farm_1863_0_rgb.jpg,d989a3d5-af8d-3108-a71a-701e53e5f368,ok,260.3672,0.9727,1.0,0.9996,5.4,
+t_wind_farm_488_2_rgb.jpg,f12f317b-73bf-3541-b501-bf6b62fb026b,review,21.1069,0.6846,1.0,0.89,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_697_1_rgb.jpg,6141676e-c007-3f5d-98db-b90220a15e73,ok,240.9652,0.9283,0.9923,0.9981,11.4,
+t_wind_farm_554_1_rgb.jpg,29746f57-b950-3cf6-add9-6f60a4b1ca2c,ok,99.7449,0.9476,0.9832,0.9986,11.4,
+t_wind_farm_1237_3_rgb.jpg,44c24f19-3a48-3347-a39a-038b0a3fc303,ok,29.3318,0.9386,0.9969,0.9972,11.4,
+t_wind_farm_17_0_rgb.jpg,7e33a912-a565-3235-a5ee-141ad1bebb92,ok,66.1968,0.9477,1.0,0.9997,11.4,
+v_wind_farm_185_2_rgb.jpg,f268133d-d8c3-3616-8f73-f6c8f50a894b,ok,246.0733,0.9602,1.0,0.9992,7.1,
+t_wind_farm_846_7_rgb.jpg,ab096976-f250-34cd-9ecf-51781f47ffda,ok,281.082,0.9423,0.9435,0.9986,11.4,
+t_wind_farm_84_0_rgb.jpg,b2448c9d-3f72-3690-85b1-0f8c8fe185ee,no_turbine,,,0.0553,,,aucune éolienne visible
+t_wind_farm_1610_1_rgb.jpg,61029bc7-add1-3ba6-be71-35c8c2079bf2,ok,58.7679,0.9564,0.9966,0.9998,7.1,
+v_wind_farm_36_0_rgb.jpg,35177361-a1f2-3f56-b18a-75b785b15fa6,review,271.1987,0.7959,0.2038,0.9873,11.4,angle peu lisible ; présence incertaine
+t_wind_farm_743_0_rgb.jpg,db5c9208-beb5-3395-bf1d-de93cc874ba2,ok,3.0759,0.9622,0.9958,0.9998,7.1,
+t_wind_farm_54_1_rgb.jpg,27432591-ebbd-3ccc-a767-b05137de3c87,ok,286.5019,0.9595,1.0,0.996,7.1,
+t_wind_farm_414_3_rgb.jpg,d5fdc143-a1b3-3917-8b69-0fd98c23bf2f,review,285.9752,0.3821,0.2917,0.9713,11.4,angle peu lisible ; présence incertaine
+t_wind_farm_2270_0_rgb.jpg,d828c035-d532-3913-8874-e6181f169736,ok,262.4673,0.9748,1.0,0.9997,5.4,
+t_wind_farm_152_0_rgb.jpg,e91b89a5-59ba-317b-8d85-65b3356e7e81,ok,106.397,0.9156,0.9592,0.9939,11.4,
+t_wind_farm_725_1_rgb.jpg,c961b53f-e9ff-3b17-845a-6fa60d94e798,ok,266.7641,0.8958,0.8606,0.9947,11.4,
+t_wind_farm_18_4_rgb.jpg,b8250eb8-7f33-3587-87cf-489862ee2560,ok,79.2149,0.8956,1.0,0.9473,11.4,
+t_wind_farm_326_3_rgb.jpg,240c643c-24a1-3990-b665-1a91c5404e1d,ok,24.8436,0.9748,1.0,0.9998,5.4,
+t_wind_farm_375_1_rgb.jpg,c7dd01ab-721d-3eee-ae0c-7ce9d2197f04,ok,40.2495,0.9505,1.0,0.9972,11.4,
+t_wind_farm_1375_2_rgb.jpg,ab7af0ab-e172-3912-8084-f2c2714b277b,ok,140.2857,0.9616,1.0,0.999,7.1,
+t_wind_farm_532_6_rgb.jpg,c35e4067-7550-39d2-a1ca-47041d4e126d,ok,85.9546,0.9333,0.9873,0.9988,11.4,
+t_wind_farm_118_7_rgb.jpg,e287b765-0f9a-331f-b8ed-658227e02cb3,review,285.3225,0.7296,0.9968,0.9976,11.4,angle peu lisible
+t_wind_farm_888_1_rgb.jpg,1c85e07e-b443-3967-911c-9843a2555506,ok,273.7507,0.9474,0.5729,0.9994,11.4,
+t_wind_farm_846_5_rgb.jpg,ab096976-f250-34cd-9ecf-51781f47ffda,review,79.0978,0.5916,0.4763,0.6563,11.4,angle peu lisible ; avant/arrière incertain ; présence incertaine
+t_wind_farm_34_2_rgb.jpg,acc221a6-31e0-397a-a09e-7c220531d587,no_turbine,,,0.0417,,,aucune éolienne visible
+t_wind_farm_177_1_rgb.jpg,6706186b-fe8a-3138-9790-aa1b94b690cd,ok,240.4475,0.9808,0.9995,0.9998,5.4,
+t_wind_farm_683_0_rgb.jpg,608b78d2-698a-3679-aad6-a68eb913e04b,ok,237.344,0.9054,0.9918,0.9943,11.4,
+t_wind_farm_1922_11_rgb.jpg,cef45413-2de7-3ac3-9caf-28dca0e3a4a6,review,229.7935,0.6157,0.9994,0.8997,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_344_3_rgb.jpg,a0788f89-6483-385b-b73d-d5a68f09af79,review,199.8081,0.6258,0.4804,0.9245,11.4,angle peu lisible ; présence incertaine ; machine lue à 52 m de sa position
+t_wind_farm_1435_0_rgb.jpg,931895ec-8e22-3673-8eca-fde7061fba97,ok,195.6448,0.9417,0.9955,0.9937,11.4,
+v_wind_farm_217_0_rgb.jpg,93fdefc8-92f2-36d4-b464-5a4da4115479,ok,316.0088,0.953,0.9992,0.9974,11.4,écart au parc
+t_wind_farm_408_1_rgb.jpg,a7c3d871-36fc-3353-b5a1-ac45b0f18224,ok,247.9299,0.9679,1.0,0.9997,7.1,
+t_wind_farm_6_3_rgb.jpg,3cc09948-5a0d-3699-a748-61586ad31ac5,ok,34.8016,0.8728,0.7275,0.9868,11.4,
+t_wind_farm_1264_0_rgb.jpg,25afec11-e464-3720-87d8-4f3933613bdb,ok,237.2218,0.8447,0.9265,0.9312,11.4,
+v_wind_farm_262_0_rgb.jpg,b2d8a159-4d16-3988-ab14-7a4ab5680609,ok,72.7606,0.8996,0.9975,0.9986,11.4,
+t_wind_farm_1370_3_rgb.jpg,3f3cf84c-3615-32a2-9c02-3f50fe129773,ok,302.1308,0.9249,0.9787,0.9989,11.4,
+t_wind_farm_1993_1_rgb.jpg,1afc219f-c500-3269-b87c-93be3defeabd,ok,141.6717,0.8507,1.0,0.9656,11.4,
+t_wind_farm_782_0_rgb.jpg,3a0da721-794a-3f0a-bc51-d7bbe0bde714,ok,245.5974,0.933,0.9553,0.998,11.4,
+t_wind_farm_2210_1_rgb.jpg,40dde5a8-1d85-3fe4-92e5-709f3d067e6a,ok,216.6716,0.9477,0.3588,0.9955,11.4,
+t_wind_farm_127_4_rgb.jpg,fdab1e22-186c-34f7-bd55-b95068fd9cb2,ok,97.2059,0.9213,1.0,0.9797,11.4,
+t_wind_farm_763_0_rgb.jpg,1a28e395-d688-3b03-969f-b2d2aa8db69f,review,156.14,0.5927,0.9961,0.8446,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_2272_1_rgb.jpg,e66feeff-2cf1-3c02-97cc-2ba443a478e8,ok,302.7497,0.9715,1.0,0.9999,5.4,
+t_wind_farm_1182_0_rgb.jpg,6fef3863-2804-3820-a445-feb7d4047a4a,ok,86.0929,0.8027,1.0,0.9609,11.4,
+t_wind_farm_1262_1_rgb.jpg,64bae748-55bc-3ff9-8870-c2847b964fc7,ok,287.3672,0.9245,0.9999,0.9981,11.4,
+t_wind_farm_13_2_rgb.jpg,f90704fe-ccf6-3133-903c-9dfd2c745503,review,46.5415,0.6155,0.7132,0.9819,11.4,angle peu lisible
+t_wind_farm_14_0_rgb.jpg,fa25d2a5-21bd-3587-a81c-7a178df68a65,ok,180.0653,0.9531,1.0,0.9977,11.4,
+t_wind_farm_846_2_rgb.jpg,ab096976-f250-34cd-9ecf-51781f47ffda,ok,245.7869,0.9535,0.9113,0.9983,11.4,
+v_wind_farm_97_1_rgb.jpg,ec5d1775-5e0c-38d4-9264-7d45fae0eaaa,review,303.9496,0.7353,0.2108,0.86,11.4,angle peu lisible ; avant/arrière incertain ; présence incertaine
+t_wind_farm_924_1_rgb.jpg,f35b3619-360a-3cc7-9657-4f90591dc9df,ok,271.5019,0.9049,0.9963,0.9934,11.4,
+t_wind_farm_1896_0_rgb.jpg,15c06c52-43ee-35c9-be82-3c96ae3dc65c,review,279.8886,0.6875,0.5247,0.9321,11.4,angle peu lisible
+t_wind_farm_2150_0_rgb.jpg,426f2fab-04e3-3ca7-8733-eafd4b4aec52,ok,77.6085,0.8587,0.9998,0.9983,11.4,
+t_wind_farm_66_3_rgb.jpg,ffe766eb-8a70-39e4-949a-4773ddb7c0f1,review,296.0181,0.5537,0.2465,0.882,11.4,angle peu lisible ; avant/arrière incertain ; présence incertaine ; machine lue à 41 m de sa position
+t_wind_farm_1015_1_rgb.jpg,42ef12a9-8301-3344-834d-e0a0c5c145e3,ok,290.1171,0.9754,1.0,0.9994,5.4,
+v_wind_farm_67_9_rgb.jpg,0286ea09-b176-3328-9a93-5f26a55034dc,ok,76.9003,0.9775,0.9969,0.9993,5.4,
+t_wind_farm_968_4_rgb.jpg,72e9652e-f8d5-31f0-8762-7d3d323e4050,ok,90.8282,0.9541,1.0,0.9983,11.4,
+v_wind_farm_32_0_rgb.jpg,c79187f4-424c-3eff-aa6c-db895085879f,ok,240.0405,0.9308,0.9977,0.9981,11.4,
+t_wind_farm_82_0_rgb.jpg,9093cb97-5391-3fef-9790-606a54df4e18,review,92.1752,0.4947,0.9404,0.5262,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_427_0_rgb.jpg,e692017e-6f4a-3b1c-b444-adc6873cd95e,ok,267.0462,0.9622,0.9998,0.9999,7.1,
+t_wind_farm_971_0_rgb.jpg,fdfc6725-c75e-35ed-906f-be6ef6f7c4b6,ok,341.7047,0.8398,0.9943,0.905,11.4,
+v_wind_farm_17_1_rgb.jpg,5cf55975-d824-3b90-b537-d5851cd19c9e,ok,37.0796,0.953,0.9984,0.9992,11.4,
+t_wind_farm_1780_1_rgb.jpg,902e0447-a02c-3f5f-9888-94f51cb7125c,ok,359.8949,0.9346,0.5361,0.9965,11.4,
+t_wind_farm_556_3_rgb.jpg,9dbd354e-f3d4-38c5-b05a-6c76234abcd5,ok,302.3192,0.951,0.9334,0.9992,11.4,
+t_wind_farm_1885_0_rgb.jpg,a60628f2-7ae9-350e-a0af-20aa1da223f7,ok,240.4734,0.947,0.9989,0.9989,11.4,
+t_wind_farm_732_5_rgb.jpg,a2a13f14-a582-3604-b46d-967c7577a328,no_turbine,,,0.0068,,,aucune éolienne visible
+t_wind_farm_961_1_rgb.jpg,7642d4ba-5704-39fd-be2a-9d00e3d289e6,review,358.9941,0.3577,1.0,0.8986,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_229_1_rgb.jpg,2002b98a-44e7-3c02-8f7a-a344a1baf1e6,ok,236.7799,0.9036,0.5554,0.9898,11.4,
+t_wind_farm_224_4_rgb.jpg,da7cf7f0-cebc-3cff-938c-7b486a91d3ee,ok,331.7844,0.949,1.0,0.9993,11.4,
+t_wind_farm_200_0_rgb.jpg,18f5eb0b-0b88-3c7b-aa30-1094ee17a187,ok,270.9134,0.9067,0.3942,0.988,11.4,
+t_wind_farm_1167_0_rgb.jpg,509fb29f-37d1-35c9-aef9-2b09247692b7,ok,272.6146,0.9278,0.3492,0.9747,11.4,
+t_wind_farm_474_1_rgb.jpg,f6c304e1-cfc7-3644-8c5e-413f03a1cccf,no_turbine,,,0.0022,,,aucune éolienne visible
+v_wind_farm_74_3_rgb.jpg,23fd5cef-af8d-3b02-bfce-1264ed46647b,ok,304.6079,0.8487,0.9998,0.956,11.4,
+t_wind_farm_581_0_rgb.jpg,0629719a-e799-3e3e-ac47-99d18c8be704,ok,351.0122,0.828,0.9968,0.9914,11.4,
+t_wind_farm_1232_0_rgb.jpg,d7683ce6-c755-357a-97f4-341b650b1b8f,review,289.3009,0.7356,0.9438,0.9741,11.4,angle peu lisible
+t_wind_farm_648_1_rgb.jpg,0456b22f-e929-3c9d-b865-19be6bffa6b2,ok,114.4885,0.954,0.9917,0.999,11.4,
+t_wind_farm_596_1_rgb.jpg,8b191523-f54d-3963-9d12-c9faf4dce542,no_turbine,,,0.1529,,,aucune éolienne visible
+v_wind_farm_50_8_rgb.jpg,053bad66-e807-3cc5-8bdb-148f1555d425,ok,151.1041,0.9084,0.9994,0.966,11.4,
+t_wind_farm_320_2_rgb.jpg,c83ec39c-becf-3663-91ae-e723203fb1b6,review,174.7353,0.7634,0.8859,0.9752,11.4,angle peu lisible
+t_wind_farm_623_0_rgb.jpg,76cde457-1b84-31f7-ab01-652e97b7458c,review,101.1691,0.5567,0.9975,0.9783,11.4,angle peu lisible
+t_wind_farm_326_4_rgb.jpg,240c643c-24a1-3990-b665-1a91c5404e1d,ok,237.7236,0.9733,1.0,0.9999,5.4,
+t_wind_farm_811_2_rgb.jpg,95cb792f-6ef7-3eab-889d-5ae7b51dd371,review,5.8594,0.7189,0.9976,0.9242,11.4,angle peu lisible
+t_wind_farm_438_1_rgb.jpg,234ec17d-43d0-37ad-ae3c-1acb9822fa92,no_turbine,,,0.1361,,,aucune éolienne visible
+t_wind_farm_1457_0_rgb.jpg,3c97e925-cd7b-386c-8e4c-c98dd679befa,ok,221.1342,0.9422,0.9339,0.9975,11.4,
+t_wind_farm_1744_1_rgb.jpg,ac654109-2402-3934-ae54-5a54c3b0c015,ok,6.132,0.9039,0.9999,0.9969,11.4,
+t_wind_farm_336_1_rgb.jpg,c9e2b12a-53f7-3c18-b002-648fafbb59b0,ok,342.8541,0.9552,1.0,0.9998,11.4,
+v_wind_farm_79_0_rgb.jpg,87cc0367-e658-3452-b3c1-3bf333d5a8e8,ok,254.9122,0.9642,0.9999,0.9997,7.1,
+t_wind_farm_928_2_rgb.jpg,da25f23c-6f5b-3516-8d85-698c0ed52593,review,184.5655,0.6358,0.6547,0.8941,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_994_0_rgb.jpg,5a756d54-693a-3151-b747-7b16f547562f,no_turbine,,,0.0825,,,aucune éolienne visible
+t_wind_farm_2392_0_rgb.jpg,08a3a108-697d-39d9-a5cd-5df178cfa0dc,ok,321.6087,0.8463,0.9674,0.9323,11.4,
+t_wind_farm_896_1_rgb.jpg,c2ce4c4b-d78c-3810-aae7-91d8bb88ffb6,ok,79.235,0.8452,0.8895,0.9164,11.4,
+t_wind_farm_1559_0_rgb.jpg,514b36b6-267e-3acf-964e-faaada66d5cd,ok,318.7635,0.9326,0.9984,0.9936,11.4,
+t_wind_farm_1289_4_rgb.jpg,19f11ff5-b6ed-39d2-a5d9-fbfba6912e5e,ok,313.0557,0.877,0.9963,0.9983,11.4,
+t_wind_farm_1905_0_rgb.jpg,c8b7e874-198a-39f4-9a9e-2eca0a56b217,review,355.3415,0.6058,0.99,0.8505,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_344_0_rgb.jpg,a0788f89-6483-385b-b73d-d5a68f09af79,ok,293.9228,0.9346,0.7656,0.9974,11.4,
+t_wind_farm_27_1_rgb.jpg,187c41f6-e32f-3ada-ad85-7776aa60485b,review,271.492,0.8929,0.2307,0.9982,11.4,présence incertaine
+t_wind_farm_2289_5_rgb.jpg,2b25ab86-dd2c-3428-b6eb-fbcd25e2a3f0,ok,63.38,0.9398,0.9856,0.9992,11.4,
+t_wind_farm_1414_1_rgb.jpg,1b9b673e-9c08-3508-910d-2fa856e9db62,ok,226.8403,0.9689,1.0,0.9995,7.1,
+t_wind_farm_446_0_rgb.jpg,7d042e9c-2753-3234-b997-2e99d64317b4,ok,166.7993,0.8492,0.9993,0.9645,11.4,
+t_wind_farm_344_4_rgb.jpg,a0788f89-6483-385b-b73d-d5a68f09af79,review,295.5309,0.7576,0.753,0.8281,11.4,angle peu lisible ; avant/arrière incertain ; machine lue à 55 m de sa position
+t_wind_farm_465_0_rgb.jpg,ce24b00c-984d-3bfa-8549-ea57229b9568,no_turbine,,,0.0077,,,aucune éolienne visible
+t_wind_farm_1722_0_rgb.jpg,5d7b74c1-57b0-3e02-8510-87d87e4bbbf5,ok,233.6169,0.9587,0.9988,0.999,7.1,
+t_wind_farm_80_4_rgb.jpg,fb4a21c8-432f-31e6-930f-236f479777bc,ok,96.4235,0.9406,1.0,0.9898,11.4,
+t_wind_farm_238_0_rgb.jpg,1c8bc0bf-5e07-39de-ad26-8afe674e51bc,ok,122.123,0.9538,0.9985,0.9952,11.4,
+t_wind_farm_1254_0_rgb.jpg,276938b4-59a0-3fd6-bf87-567a84589316,ok,123.5214,0.9094,0.7329,0.9862,11.4,
+t_wind_farm_2095_0_rgb.jpg,2bafd395-c2e4-3fd6-8e36-f8fac4a50e8a,review,226.3942,0.3347,1.0,0.8647,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_789_1_rgb.jpg,39c8a877-9e2d-3f13-87bb-6c463b74933f,ok,119.9179,0.8989,0.9995,0.9722,11.4,
+v_wind_farm_150_1_rgb.jpg,3ced0dc3-0ace-3c64-a2bc-94e07f44a292,review,320.4351,0.7696,0.9863,0.9822,11.4,angle peu lisible
+t_wind_farm_978_1_rgb.jpg,8647bd8b-1095-32c0-b9b4-a5f0109b9922,ok,88.635,0.9409,0.9383,0.9985,11.4,
+v_wind_farm_139_0_rgb.jpg,7e494742-13d4-3000-8d42-5c0e8bc2d1bc,ok,308.3304,0.9348,0.9887,0.998,11.4,
+v_wind_farm_25_1_rgb.jpg,6caeac6c-a121-368b-83bf-a589cdc495e1,ok,74.8681,0.9771,1.0,0.9996,5.4,
+t_wind_farm_1975_2_rgb.jpg,d292b67e-5a69-30f6-bc99-cd9a48e8a9a4,ok,96.3086,0.974,1.0,0.9999,5.4,
+t_wind_farm_457_1_rgb.jpg,82bc2a37-0f35-321f-8208-56b33d4918b1,review,74.9343,0.6278,0.999,0.9933,11.4,angle peu lisible
+t_wind_farm_455_3_rgb.jpg,5b1b1722-df47-3728-a31f-51aff827ba53,ok,181.4204,0.9104,0.9859,0.9903,11.4,
+t_wind_farm_197_2_rgb.jpg,e70796be-c598-3d0d-9b03-b64f82e03f89,review,104.9399,0.8309,0.3363,0.9918,11.4,présence incertaine
+v_wind_farm_124_0_rgb.jpg,91437b61-c402-3529-a01a-40b02271d4f1,review,280.7352,0.6678,0.9996,0.79,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_1368_0_rgb.jpg,449cd320-9e33-3696-b1b6-aeb8631817e5,ok,81.1037,0.924,1.0,0.9983,11.4,
+t_wind_farm_2441_0_rgb.jpg,a8badf0d-3733-310d-9d68-2d9839a4493d,ok,218.6784,0.9673,1.0,0.997,7.1,
+t_wind_farm_1394_1_rgb.jpg,b330d8f7-13da-3e2d-ac45-2208fa8faec2,ok,348.6039,0.9628,0.9997,0.9987,7.1,
+t_wind_farm_932_1_rgb.jpg,a6d7ae3d-8565-316f-a0f7-e1a028e1b046,ok,34.8403,0.9428,0.7559,0.9956,11.4,
+t_wind_farm_51_4_rgb.jpg,2cf00d98-2c34-31f6-93db-783d2d3c2fd9,ok,281.1134,0.9563,1.0,0.9996,7.1,
+t_wind_farm_218_2_rgb.jpg,80292d44-d0b2-39cd-8baa-b379d1022827,ok,68.6311,0.9381,0.8785,0.9984,11.4,écart au parc
+t_wind_farm_1678_0_rgb.jpg,c820d827-6b46-3ba6-98ef-aea97c4cd92d,ok,69.5269,0.9483,0.7286,0.9997,11.4,
+t_wind_farm_688_1_rgb.jpg,5bc11505-853e-32e0-8555-e14f936f019d,review,117.5519,0.8152,0.9996,0.8963,11.4,avant/arrière incertain
+t_wind_farm_554_0_rgb.jpg,29746f57-b950-3cf6-add9-6f60a4b1ca2c,ok,65.3012,0.946,0.9944,0.9991,11.4,
+t_wind_farm_658_1_rgb.jpg,a4c05b6b-1383-33e3-ab61-95ffa11d6d07,ok,96.4707,0.8159,0.9991,0.9941,11.4,
+t_wind_farm_45_5_rgb.jpg,ab8ca9e1-280f-3de8-b465-4be94f4d0082,ok,221.2233,0.9756,0.9991,0.9989,5.4,
+t_wind_farm_258_6_rgb.jpg,6946dd92-696a-3234-8fe9-f8ce9512b01c,ok,307.0264,0.9359,0.9998,0.9977,11.4,
+t_wind_farm_1563_0_rgb.jpg,84104ed4-5f0d-3b32-803e-d089a0a22612,ok,274.1834,0.9525,0.9921,0.9992,11.4,
+t_wind_farm_8_3_rgb.jpg,d528ec55-f86a-309c-80f5-b794a48b0f87,review,228.1531,0.6031,0.8383,0.9921,11.4,angle peu lisible ; machine lue à 46 m de sa position
+t_wind_farm_2144_9_rgb.jpg,a7c575e9-f206-3201-bd7b-7bd03dfd6347,ok,201.2646,0.9747,1.0,0.9991,5.4,
+t_wind_farm_368_0_rgb.jpg,14f825e5-8f5f-3339-9713-6880beb91376,ok,125.6691,0.8193,0.9999,0.9825,11.4,
+t_wind_farm_1215_4_rgb.jpg,8089d892-6ef3-305f-87bc-015296157012,ok,287.2713,0.8616,0.9999,0.9522,11.4,
+t_wind_farm_610_1_rgb.jpg,91f36e87-d28c-3c07-9f63-bf5211027fc5,ok,224.2431,0.8673,0.9997,0.9725,11.4,
+t_wind_farm_792_4_rgb.jpg,ef60fa36-b4b2-303c-b61d-b9bff7b6178b,ok,339.992,0.9666,1.0,0.9998,7.1,
+t_wind_farm_446_3_rgb.jpg,7d042e9c-2753-3234-b997-2e99d64317b4,ok,246.198,0.8921,0.9524,0.9792,11.4,
+t_wind_farm_861_0_rgb.jpg,0da10d1a-a032-300c-afcc-0fbe48787e07,ok,281.5298,0.9566,0.7339,0.999,7.1,
+t_wind_farm_85_0_rgb.jpg,3243a82b-4407-31ec-9a72-75ab87d10ed5,ok,196.5619,0.8226,0.9997,0.9548,11.4,
+t_wind_farm_401_1_rgb.jpg,758f1e11-15f2-34e3-a5e8-58d5044ba9e6,ok,246.5397,0.9375,0.9995,0.9984,11.4,
+t_wind_farm_2199_7_rgb.jpg,08c654d4-a7f4-3a92-9d99-de9031b213d5,ok,308.7817,0.969,1.0,0.9997,7.1,
+t_wind_farm_1814_0_rgb.jpg,555bd285-9c9b-3098-a762-86be53b9523c,review,225.5306,0.6219,0.8027,0.7661,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_846_1_rgb.jpg,ab096976-f250-34cd-9ecf-51781f47ffda,ok,283.6609,0.9445,0.4383,0.9974,11.4,
+t_wind_farm_1996_5_rgb.jpg,320f5124-dce3-33ac-91ca-a9e0f9e4670b,no_turbine,,,0.0003,,,aucune éolienne visible
+t_wind_farm_1187_0_rgb.jpg,7e079a5e-c24b-3d4a-9e61-59036c76b1c3,ok,260.6435,0.9376,0.7647,0.9988,11.4,
+t_wind_farm_2410_0_rgb.jpg,46ed56aa-cc1c-30f3-859f-d4d990c2b4cd,review,66.5653,0.7998,1.0,0.8347,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_119_0_rgb.jpg,17e2064e-75a9-33a3-9ea5-62cacd4386b0,ok,246.6996,0.954,0.9988,0.9991,11.4,
+t_wind_farm_847_0_rgb.jpg,3ebcf255-c6a2-32b1-9474-ed32c0823f51,ok,264.1213,0.9035,0.7993,0.9882,11.4,
+t_wind_farm_2199_3_rgb.jpg,08c654d4-a7f4-3a92-9d99-de9031b213d5,review,66.4034,0.4419,0.9085,0.5081,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_814_0_rgb.jpg,7342809a-8dec-32e6-b9af-7f5080bcb71d,ok,237.4751,0.9461,1.0,0.998,11.4,
+t_wind_farm_1071_4_rgb.jpg,678c1490-4155-34d7-bb53-4774c4a0643b,review,26.8018,0.7687,0.9954,0.9892,11.4,angle peu lisible
+t_wind_farm_2185_1_rgb.jpg,03c9d905-e33c-3d36-a512-6106882ce2b0,ok,83.216,0.9475,0.9999,0.9976,11.4,
+t_wind_farm_532_2_rgb.jpg,c35e4067-7550-39d2-a1ca-47041d4e126d,review,300.5276,0.7276,0.2759,0.8593,11.4,angle peu lisible ; avant/arrière incertain ; présence incertaine
+t_wind_farm_1841_0_rgb.jpg,c679d869-52e3-3a06-9952-4c3d5920dad2,no_turbine,,,0.1372,,,aucune éolienne visible
+t_wind_farm_209_0_rgb.jpg,470d5388-e7d8-3e65-a91a-8bff4247e4b7,ok,341.5317,0.8996,1.0,0.9968,11.4,
+t_wind_farm_2001_0_rgb.jpg,b766edfb-7252-3a65-b68f-2694f17760ff,review,198.438,0.8213,0.4704,0.964,11.4,présence incertaine
+t_wind_farm_1922_9_rgb.jpg,cef45413-2de7-3ac3-9caf-28dca0e3a4a6,review,2.897,0.6748,0.4297,0.9188,11.4,angle peu lisible ; présence incertaine
+t_wind_farm_52_1_rgb.jpg,bce49842-b16f-3de5-a909-671635100959,ok,273.8334,0.8303,0.9998,0.9935,11.4,
+t_wind_farm_1754_0_rgb.jpg,5da3d8ad-84e1-30ed-8706-32868122e939,ok,262.5455,0.9749,1.0,0.9999,5.4,
+t_wind_farm_899_1_rgb.jpg,7dc299f7-7dac-3701-aabd-119d8961f7b4,ok,272.528,0.9639,1.0,0.9997,7.1,
+t_wind_farm_1534_0_rgb.jpg,619d31a5-c0c6-36e9-928e-a492ca9aecbe,ok,90.6413,0.955,1.0,0.9992,11.4,
+v_wind_farm_137_0_rgb.jpg,a5257560-a9b7-3c9c-8bd6-3052b7812e9f,ok,269.1126,0.9128,0.853,0.9911,11.4,
+t_wind_farm_1720_0_rgb.jpg,e93cb424-42aa-30d0-befe-0b3b4450c058,ok,10.4213,0.8109,0.7785,0.9663,11.4,
+t_wind_farm_1959_9_rgb.jpg,d292b67e-5a69-30f6-bc99-cd9a48e8a9a4,ok,108.6524,0.9608,1.0,0.9998,7.1,
+t_wind_farm_944_0_rgb.jpg,4d00604d-eee3-34c1-b427-fb60d155299d,review,239.7465,0.6892,0.9966,0.9826,11.4,angle peu lisible
+t_wind_farm_968_0_rgb.jpg,72e9652e-f8d5-31f0-8762-7d3d323e4050,ok,84.3989,0.9681,1.0,0.9999,7.1,
+t_wind_farm_1884_0_rgb.jpg,cfcbacfd-1266-33a6-b985-0d345a45cc01,ok,9.6534,0.9725,0.9782,0.9988,5.4,
+t_wind_farm_1319_1_rgb.jpg,40064aa7-5be5-3292-bef7-4fee96b74496,ok,116.2189,0.8865,1.0,0.9739,11.4,
+t_wind_farm_1940_1_rgb.jpg,684d3f75-8b96-35f2-8e1a-740fa1d0cd34,ok,84.2935,0.8847,0.9756,0.9923,11.4,
+t_wind_farm_1888_0_rgb.jpg,e2f61d72-962c-3fcb-bed2-d782ac0fac73,review,19.9893,0.6003,0.9999,0.6883,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_929_0_rgb.jpg,2f3cb9f1-cdad-327f-9f05-f05cd707c3d0,ok,128.6125,0.9284,1.0,0.9962,11.4,
+t_wind_farm_692_0_rgb.jpg,b91d6650-f683-3e80-baa8-47dce19a5dfc,ok,350.6495,0.9671,0.9995,0.999,7.1,
+t_wind_farm_684_3_rgb.jpg,93cec99a-c2dd-3763-9c04-d08b3c81578d,no_turbine,,,0.0185,,,aucune éolienne visible
+t_wind_farm_630_0_rgb.jpg,b07e2b3a-0575-3fa2-8048-12ef91b7e968,ok,268.4795,0.9516,0.9991,0.9999,11.4,
+t_wind_farm_1227_6_rgb.jpg,b1af365c-781a-3473-b2a2-a0fb62da8d4f,ok,70.3757,0.9715,0.9999,0.9978,5.4,
+t_wind_farm_1883_0_rgb.jpg,6c415fd1-491f-37ad-afaf-7e4ebf1e62a3,ok,265.6053,0.978,0.9903,0.9999,5.4,
+t_wind_farm_614_0_rgb.jpg,2059bd3d-8593-38ab-9966-ac9581aec1f7,ok,269.7104,0.9443,0.5814,0.9966,11.4,
+t_wind_farm_745_2_rgb.jpg,eb5d10d6-44b1-37e8-8630-0ff37ecd776a,ok,81.0807,0.8749,0.5534,0.9526,11.4,
+t_wind_farm_642_2_rgb.jpg,20542da3-12b5-3ad3-8907-d50b57cf0b29,ok,258.5946,0.9374,0.9954,0.9996,11.4,
+v_wind_farm_244_0_rgb.jpg,980ed635-5653-3438-82e1-7c6a0e78c2f4,review,267.5318,0.5124,0.9963,0.8612,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_482_0_rgb.jpg,6f687f26-d6c9-37f9-93a7-6803f692b482,ok,136.5878,0.9268,1.0,0.9726,11.4,
+t_wind_farm_735_0_rgb.jpg,46df57c5-e21b-3137-b5e5-4473298555cf,review,61.4911,0.8524,0.2261,0.9398,11.4,présence incertaine ; machine lue à 41 m de sa position
+t_wind_farm_66_2_rgb.jpg,ffe766eb-8a70-39e4-949a-4773ddb7c0f1,ok,276.789,0.9649,0.9941,0.9995,7.1,
+t_wind_farm_280_0_rgb.jpg,feff45f4-1478-39e0-b725-993415d72ee9,ok,76.2409,0.9337,0.3841,0.9957,11.4,
+t_wind_farm_2112_0_rgb.jpg,6fcc605c-b206-3e72-9923-9654e61f077e,ok,77.3383,0.9536,1.0,0.9891,11.4,
+t_wind_farm_606_0_rgb.jpg,e4e1e04c-4190-3377-b15a-836f0b0d0f44,review,51.7669,0.7232,0.8206,0.8493,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_856_1_rgb.jpg,a9e794a2-9d77-327d-9f31-1343fe5867ea,review,5.0315,0.5617,0.9937,0.8998,11.4,angle peu lisible ; avant/arrière incertain
+v_wind_farm_74_4_rgb.jpg,23fd5cef-af8d-3b02-bfce-1264ed46647b,ok,90.655,0.9468,1.0,0.9925,11.4,
+t_wind_farm_1440_0_rgb.jpg,6b87ce70-55c6-3d5d-a082-5c4fc2d5924e,ok,130.1906,0.849,0.9995,0.9654,11.4,
+t_wind_farm_336_4_rgb.jpg,c9e2b12a-53f7-3c18-b002-648fafbb59b0,ok,222.5521,0.9748,1.0,0.9999,5.4,
+t_wind_farm_1280_1_rgb.jpg,d775bede-8c21-3dfa-95ae-c0835e98586c,ok,131.1148,0.9657,0.9986,0.9994,7.1,
+t_wind_farm_27_4_rgb.jpg,187c41f6-e32f-3ada-ad85-7776aa60485b,ok,294.1649,0.8543,0.9285,0.9924,11.4,
+t_wind_farm_2240_1_rgb.jpg,2ab4dd07-e870-3c1e-99e5-f54c4c75afb8,review,354.6559,0.4616,0.9999,0.5706,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_140_2_rgb.jpg,871d5836-7dd7-39bc-baaa-e5d30367f52a,ok,342.7329,0.9702,0.9994,0.9999,7.1,
+v_wind_farm_132_1_rgb.jpg,8138edd3-ac4b-31a8-9c0e-a85cd191bf16,ok,235.9699,0.9273,0.2087,0.995,11.4,
+t_wind_farm_581_3_rgb.jpg,0629719a-e799-3e3e-ac47-99d18c8be704,review,25.193,0.28,0.9785,0.7483,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_397_3_rgb.jpg,9e2bc9c2-4d87-3c20-a036-9109c4ee15ff,ok,330.0602,0.9545,1.0,0.9994,11.4,
+t_wind_farm_322_2_rgb.jpg,918a277e-5dd9-32ef-b3e9-72fb5bf0c003,ok,100.6963,0.9577,1.0,0.999,7.1,
+t_wind_farm_1043_0_rgb.jpg,82b1d49d-b034-3ae8-955c-a23d378453b8,review,100.7936,0.4934,0.9921,0.577,11.4,angle peu lisible ; avant/arrière incertain
+v_wind_farm_47_4_rgb.jpg,7971f343-bbcd-3701-80ed-553a14e26f67,ok,110.5322,0.9502,1.0,0.996,11.4,
+t_wind_farm_1587_1_rgb.jpg,59126916-a020-358f-bfd4-68843eb10154,review,301.4572,0.6935,0.9999,0.8238,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_482_3_rgb.jpg,6f687f26-d6c9-37f9-93a7-6803f692b482,ok,277.1224,0.8946,0.9967,0.9672,11.4,
+t_wind_farm_846_9_rgb.jpg,ab096976-f250-34cd-9ecf-51781f47ffda,ok,280.3698,0.9644,0.9977,0.9997,7.1,
+t_wind_farm_1555_1_rgb.jpg,7cefbcfb-aa7b-349a-bf35-3cc57dfac223,ok,200.3761,0.9129,0.9693,0.9933,11.4,machine lue à 40 m de sa position
+t_wind_farm_1105_0_rgb.jpg,46a41f39-89bb-3a27-b4ab-dd8e0484277f,ok,284.4326,0.8767,0.9993,0.9607,11.4,
+t_wind_farm_755_0_rgb.jpg,d4a71326-e2a0-3cdd-8a36-dcf1b130888d,ok,333.3923,0.9724,0.9997,0.9995,5.4,
+t_wind_farm_318_0_rgb.jpg,988a2572-2372-371c-a1dd-2ccc2f779e1b,ok,269.369,0.9652,0.999,0.9997,7.1,
+t_wind_farm_2008_0_rgb.jpg,f4f5c735-844b-32ee-b7e2-df3701cf0844,ok,173.6614,0.9731,1.0,0.9997,5.4,
+t_wind_farm_532_5_rgb.jpg,c35e4067-7550-39d2-a1ca-47041d4e126d,ok,354.902,0.9596,0.9994,0.9997,7.1,
+t_wind_farm_893_2_rgb.jpg,b9b2fa84-b0e6-3e42-a904-c652256e3090,review,215.5489,0.356,0.9843,0.8065,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_686_2_rgb.jpg,2b05daf0-bbe7-3833-acf9-6bc0afdc8f05,ok,339.2915,0.8539,0.9999,0.9898,11.4,
+t_wind_farm_2070_0_rgb.jpg,1642af2e-3d8c-361b-9a96-da3e3505d34a,no_turbine,,,0.0107,,,aucune éolienne visible
+t_wind_farm_1408_4_rgb.jpg,24ebb2fb-dcb7-34f6-9eb5-4cecb1dc623d,ok,186.1386,0.9545,0.9595,0.999,11.4,
+t_wind_farm_564_6_rgb.jpg,6827d01c-4b6f-3943-b0c6-c8aee55c505e,ok,202.681,0.9532,1.0,0.9996,11.4,
+t_wind_farm_801_1_rgb.jpg,e342afd0-ef01-395d-87fe-6e1177dbaae1,review,60.9875,0.7663,0.9204,0.8558,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_1993_2_rgb.jpg,1afc219f-c500-3269-b87c-93be3defeabd,ok,191.1297,0.8794,0.9994,0.9619,11.4,
+v_wind_farm_54_2_rgb.jpg,b5e2f57b-42cc-316f-978d-5b1ea908f9d5,ok,355.5176,0.9408,0.9762,0.9958,11.4,
+t_wind_farm_271_2_rgb.jpg,027b700b-e602-3bce-9edc-d4a73b2ee018,review,15.7159,0.4631,0.4494,0.5512,11.4,angle peu lisible ; avant/arrière incertain ; présence incertaine
+t_wind_farm_512_0_rgb.jpg,7d05f91c-e3c1-396a-b2db-e115e1408380,ok,10.3359,0.9853,1.0,0.9999,5.4,
+t_wind_farm_214_0_rgb.jpg,2198bbe7-79b4-304d-af7a-144e8f1c89c1,ok,200.0027,0.9475,0.9991,0.9967,11.4,
+t_wind_farm_496_1_rgb.jpg,7488c1db-5338-3685-b95a-8aaa17c2439d,ok,267.0538,0.8802,1.0,0.9874,11.4,
+t_wind_farm_250_0_rgb.jpg,ac631cc6-7215-34d3-a891-909899852b33,ok,287.3283,0.9628,1.0,0.9997,7.1,
+t_wind_farm_617_1_rgb.jpg,d3dc4f8e-bcac-3987-9393-11673ac1de4c,review,298.4532,0.2994,0.9108,0.736,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_2241_1_rgb.jpg,46eb17e0-5239-3ae3-9e3e-f882a2a91b30,review,343.9263,0.6184,0.8143,0.841,11.4,angle peu lisible ; avant/arrière incertain
+v_wind_farm_0_0_rgb.jpg,a1f8501f-97e0-3330-bc35-e25deb716ea3,no_turbine,,,0.1337,,,aucune éolienne visible
+t_wind_farm_1387_0_rgb.jpg,4abadacc-f3f3-3b4a-9ae3-e014108e2573,review,264.9485,0.5378,0.7514,0.6997,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_704_0_rgb.jpg,dabbf327-6f4a-3b9e-9552-06443949598b,ok,269.3393,0.9333,1.0,0.9867,11.4,
+v_wind_farm_50_5_rgb.jpg,053bad66-e807-3cc5-8bdb-148f1555d425,ok,230.612,0.9591,0.9995,0.9978,7.1,
+t_wind_farm_1961_4_rgb.jpg,6ea927d9-a9ac-36e3-8c93-c4a5dd33ceea,no_turbine,,,0.0834,,,aucune éolienne visible
+t_wind_farm_1394_3_rgb.jpg,b330d8f7-13da-3e2d-ac45-2208fa8faec2,ok,59.3502,0.858,0.9998,0.9949,11.4,
+t_wind_farm_985_1_rgb.jpg,924238d1-7ec0-354f-9f51-a102c33fc223,ok,291.3415,0.9212,0.8322,0.9909,11.4,
+t_wind_farm_1546_0_rgb.jpg,9a8dc4ef-79a0-3aca-8712-01d63f34fa20,ok,339.8688,0.9211,1.0,0.9987,11.4,
+t_wind_farm_1434_1_rgb.jpg,ac5fbae4-bdcb-3f60-8909-8de9ce9e1b03,ok,353.2618,0.9704,1.0,0.9998,5.4,
+t_wind_farm_303_1_rgb.jpg,fb48818c-1c5d-3bd7-987c-c84a28cc1e71,ok,45.7537,0.9229,0.685,0.997,11.4,
+t_wind_farm_0_3_rgb.jpg,9f0ff0a3-f115-3bf1-a173-ea219853c48a,ok,4.5436,0.8056,0.9965,0.9815,11.4,
+t_wind_farm_2030_2_rgb.jpg,ebe978c1-ff14-3c81-95cb-dceef6ddadf8,ok,37.8438,0.8782,1.0,0.9738,11.4,
+t_wind_farm_2120_0_rgb.jpg,db708dc2-ce83-371e-8799-5b93bf6c2620,ok,227.2582,0.954,0.997,0.9974,11.4,
+t_wind_farm_670_0_rgb.jpg,7d69d409-1016-3aa7-b9d6-41fefc7d4db7,review,173.4537,0.4405,0.5126,0.5348,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_1922_7_rgb.jpg,cef45413-2de7-3ac3-9caf-28dca0e3a4a6,no_turbine,,,0.0509,,,aucune éolienne visible
+t_wind_farm_2306_0_rgb.jpg,82e0f13d-0b6f-3676-aa09-f3efece265af,ok,207.7683,0.9428,0.9986,0.9956,11.4,
+t_wind_farm_1617_1_rgb.jpg,ff5842ae-0655-3420-94fe-907fb6af6566,ok,219.3426,0.9504,0.9872,0.9994,11.4,
+t_wind_farm_688_0_rgb.jpg,5bc11505-853e-32e0-8555-e14f936f019d,ok,301.0915,0.9159,0.9998,0.9682,11.4,
+v_wind_farm_100_0_rgb.jpg,c7d576cb-2be3-3e6e-a60a-8c607ffa5901,review,64.533,0.8766,0.3339,0.9463,11.4,présence incertaine
+t_wind_farm_57_3_rgb.jpg,c3b0364a-e9f5-338a-a57f-8d324274c637,ok,335.7644,0.9512,1.0,0.9997,11.4,
+t_wind_farm_1019_1_rgb.jpg,10eb2b8f-bd8a-3c5d-bcde-624d3163689d,ok,319.0921,0.9625,1.0,0.9997,7.1,
+v_wind_farm_90_8_rgb.jpg,c9159b02-1f0f-3031-8e6a-bfc8cef9722a,ok,235.5377,0.8523,0.9779,0.9291,11.4,
+v_wind_farm_139_1_rgb.jpg,7e494742-13d4-3000-8d42-5c0e8bc2d1bc,review,268.7284,0.2624,0.6709,0.5447,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_1982_1_rgb.jpg,f13316fb-c388-3af2-b6bb-e8a6ee42aeb4,ok,196.0516,0.938,0.9998,0.9946,11.4,
+t_wind_farm_454_0_rgb.jpg,604f9187-fd4a-3220-8c2c-189ab6793960,review,70.4092,0.3438,0.9772,0.6578,11.4,angle peu lisible ; avant/arrière incertain
+t_wind_farm_643_0_rgb.jpg,f15b8a04-fad9-3acf-8a7c-df665cbd06de,ok,353.7534,0.9038,0.9993,0.9972,11.4,
+v_wind_farm_68_0_rgb.jpg,e009b724-fb1e-32c6-a9cf-a9a8a6ad533c,ok,356.0285,0.9524,0.9569,0.9989,11.4,
+t_wind_farm_792_8_rgb.jpg,ef60fa36-b4b2-303c-b61d-b9bff7b6178b,ok,18.2656,0.932,0.9657,0.9988,11.4,
+t_wind_farm_473_1_rgb.jpg,1872511b-1f29-373d-87f8-388442903f9b,ok,250.5917,0.9443,0.7892,0.9981,11.4,
+t_wind_farm_35_4_rgb.jpg,14333a89-3f04-3dcd-b145-169c80546c40,ok,283.3342,0.957,0.9996,0.9987,7.1,écart au parc
+t_wind_farm_456_0_rgb.jpg,0a299de1-4f52-3291-a96c-23fdd4ca055a,ok,277.1902,0.9573,0.9977,0.9983,7.1,écart au parc
+t_wind_farm_2276_0_rgb.jpg,d85e83db-c8a9-31c7-a43d-fe299096825a,review,134.2962,0.6201,0.9999,0.9409,11.4,angle peu lisible
+v_wind_farm_7_0_rgb.jpg,3d255cc6-df27-3bb2-871d-13fef8080de9,ok,286.0809,0.8812,0.9925,0.9829,11.4,
+t_wind_farm_1818_0_rgb.jpg,5ce408ee-97de-36d4-ac6f-7b8f67a415bf,no_turbine,,,0.0592,,,aucune éolienne visible

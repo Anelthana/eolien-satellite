@@ -231,6 +231,7 @@ Troisième essai de `docs/protocole_laser.md`, règle publiée avant lecture. En
 « Inversion » : plus de 90° entre la lecture et le laser, machines qui ont tourné entre-temps comprises. Écart médian : 11 à 12° sans ombre, 10° avec.
 
 - **Sans l'ombre, les petites machines sont un vrai point faible.** À l'œil, au moins 11 des 15 inversions regardées sont des erreurs de l'outil, toutes sur des pales de 14 à 16 m : la nacelle n'y fait que quelques pixels.
+- **Une parade a été essayée, et n'est pas livrée.** Envoyer en vérification, faute d'heure, les machines dont le score de présence est inférieur à 0,90 : sur 226 lectures satellite acceptées, les refusées sont fausses à 6,5 % contre 1,0 % pour les gardées, mais 13 % des bonnes lectures sont perdues, pour 10 % au plus fixés d'avance (`docs/protocole_petites.md`).
 - **L'ombre les rattrape presque toutes.** Sur 9 des 10 écarts de plus de 60° de la lecture complète, regardés un par un, 4 sont des machines qui ont tourné (l'outil a raison), 1 est une erreur de la mesure laser, 2 sont des erreurs de l'outil et 2 ne peuvent pas être tranchés. Une des deux erreurs est une machine dont le rotor est sous le vent.
 - **Les réseaux `models/monde` font moins bien ici** : 31 inversions pour 355 lectures, alors que des images de ce secteur figurent dans leur réserve d'apprentissage.
 - **Virginie-Occidentale** (20 machines, 11 novembre 2018) : 10 lectures acceptées, à 142° du laser en médiane, mais la photo a quatre heures d'avance. À l'œil, l'outil a raison 10 fois sur 10 : le vent s'est retourné.
