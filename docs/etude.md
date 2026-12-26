@@ -106,14 +106,14 @@ La comparaison ci-dessus gelait les encodeurs. Ici tout le réseau apprend, sur 
 
 | Réseau | Paramètres | Passages | Médiane | ≤ 10° | Inversions | Temps CPU, image seule |
 |---|---|---|---|---|---|---|
-| Petit réseau, de zéro | 2,2 M | 20 | 3,0° | 81 % | 10 % | 2,8 ms |
-| **DINOv3 ConvNeXt-T, affiné** | 28 M | 5 | **1,9°** | **89 %** | **5 %** | 27 ms |
+| Petit réseau, de zéro (deux apprentissages) | 2,2 M | 20 | 3,0° ; 3,2° | 81 % ; 81 % | 10 % ; 8 % | 2,8 ms |
+| **DINOv3 ConvNeXt-T, affiné** (deux apprentissages) | 28 M | 5 | **1,9° ; 1,9°** | **89 % ; 89 %** | 5 % ; 6 % | 27 ms |
 | DINOv3 ConvNeXt-T, gelé (2 500 images) | 28 M | | 11,5° | 45 % | 23 % | |
 | DINOv3 satellite ViT-L, gelé (2 500 images) | 303 M | | 29° | 30 % | 38 % | |
 
-- **Affiné, l'encodeur pré-entraîné fait mieux** avec quatre fois moins de passages. L'avantage est probable, pas prouvé : un seul apprentissage de chaque, 132 images, 7 inversions d'écart.
+- **Affiné, l'encodeur pré-entraîné fait mieux** avec quatre fois moins de passages. Un second apprentissage, au tirage différent, redonne la même finesse : l'avantage n'est pas un hasard d'apprentissage. Sur les inversions, il n'est pas établi : 8 contre 11 au second apprentissage, sur 132 images.
 - **Gelé, il fait moins bien**, version satellite comprise : ses descripteurs ne portent pas assez la direction fine du rotor.
-- **Le gain sur la chaîne livrée n'est pas mesuré.** Celle-ci lit en deux étages, avec l'ombre et de vraies images ; une partie de l'avantage peut y être déjà acquise. Il n'est pas dit non plus s'il vient du pré-entraînement ou de la taille.
+- **Le gain sur la chaîne livrée n'est pas mesuré** (essai en cours, règles dans [protocole_dinov3.md](protocole_dinov3.md)). Celle-ci lit en deux étages, avec l'ombre et de vraies images ; une partie de l'avantage peut y être déjà acquise. Il n'est pas dit non plus s'il vient du pré-entraînement ou de la taille.
 - **Licence** : DINOv3 a une licence propre à Meta, qui permet l'usage commercial sous conditions. À faire relire avant toute livraison.
 
 ### Historique des versions, 41 vignettes aériennes
