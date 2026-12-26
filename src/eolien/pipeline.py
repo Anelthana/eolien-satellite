@@ -31,12 +31,14 @@ UNSURE = "résultats à vérifier"
 HIDDEN = "sol invisible : nuage, brume, neige ou eau"
 MIN_SUPPORT, MIN_LEAD = 0.35, 0.1  # inclinaison commune : part des machines qui la suivent, avance sur la rivale
 GROUND = 1.1  # sinus de l'angle de visée au sol / au satellite, entre 450 et 770 km d'altitude : la Terre est ronde
+SMALL = 80.0  # moyeu, en mètres : une machine annoncée plus haute n'est pas relue en gros plan
+LOWEST, FAINT = 20.0, 0.6  # en gros plan : moyeu minimal, en mètres ; confiance au-dessus de laquelle la machine peut démentir son ombre
 MAX_OFFSET = 25.0  # écart de calage ordinaire entre une image et des positions relevées ailleurs, en mètres
 FIELDS = ["id", "lon", "lat", "status", "yaw_deg", "half_width_90_deg", "p_front", "confidence", "presence", "yaw_image_deg",
           "sense_from_context", "site_direction_deg", "site_support", "deviation_deg", "wind_from_deg", "wind_speed_ms",
           "hub_east_m", "hub_north_m",
           "machine_yaw_deg", "machine_confidence", "shadow_yaw_deg", "shadow_confidence", "shadow_deviation_deg", "shadow_presence", "hub_height_m",
-          "read_from", "reasons"]
+          "read_from", "close_up", "reasons"]
 
 
 @dataclass
@@ -66,6 +68,7 @@ class Settings:
     use_shadow: bool = True
     shadow_presence: float = 0.5
     shadow_gap: float = 30.0  # machine et ombre en désaccord au-delà : ``clear_conf`` exigé au lieu de ``min_conf``
+    close_up: float = 1.0  # seconde lecture des machines refusées, cadrée d'autant plus serré, pour les petites ; 1 : jamais
     use_metadata: bool = True  # complète les réglages absents avec les fichiers livrés à côté de l'image
 
     def check(self):
@@ -351,26 +354,19 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         if s.use_shadow and not shadows:
             rep.warnings.append("position du soleil inconnue (date et heure absentes) : l'ombre n'est pas lue, moins de lectures acceptées")
         heights = {i: p["hub_height"] for i, p in enumerate(positions) if p.get("hub_height")}
-        probs: list[np.ndarray] = []
-        keep: list[int] = []
+        probs: dict[int, np.ndarray] = {}
         for a in range(0, len(todo), chunk):
-            part = todo[a:a + chunk]
-            read, veiled = _read(rows, sc, engine, s, shift, part)
-            shade = _read_shadow(rows, sc, engine, s, [q for q in part if q[0] in read], heights) if shadows else {}
-            for i, p in read.items():
-                if rows[i]["presence"] >= s.low_presence or i in shade:
-                    probs.append(_merge(rows[i], p, shade.get(i)))
-                    keep.append(i)
-                elif i in veiled:
-                    rows[i]["status"], rows[i]["reasons"] = "review", HIDDEN
-                else:
-                    rows[i]["status"], rows[i]["reasons"] = "no_turbine", "aucune éolienne visible"
-        if keep:
+            probs |= _look(rows, sc, engine, s, shift, todo[a:a + chunk], heights if shadows else None)
+        if probs:
             doubt = ["résolution insuffisante"] if sc.g > s.max_gsd else []
-            blind = _no_shadows([rows[i] for i in keep], s)
+            blind = _no_shadows([rows[i] for i in probs], s)
             if blind:
                 rep.warnings.append("machines nettes mais ombres introuvables : heure de prise à vérifier (UTC ?), ou sol qui les cache (neige, forêt) ; lecture sur les machines seules")
-            _finish(rows, keep, np.array(probs), interval, s, sc.to_grid, doubt, blind, UNSURE in (warn or ""))
+        first = {i: dict(rows[i]) for i in probs}
+        if probs:
+            _finish(rows, list(probs), np.array(list(probs.values())), interval, s, sc.to_grid, doubt, blind, UNSURE in (warn or ""))
+        if shadows and s.close_up > 1 and sc.g * s.close_up <= s.max_gsd:
+            _second_look(rows, first, probs, sc, engine, s, todo, shift, warn, heights, interval, chunk)
         sc.v.close()
     veiled = sum(r["reasons"] == HIDDEN for r in rows)
     if veiled:
@@ -397,6 +393,53 @@ def hidden(im, gsd, half_m=45.0):
     return bool(np.median(y) > 90 and np.median(b.max(2) - b.min(2)) < 25 and np.percentile(detail, 90) < 6)
 
 
+def _look(rows, sc, engine, s, shift, part, heights, zoom=1.0):
+    """Lit un paquet de machines, et leur ombre si ``heights`` est donné. Renvoie {ligne: probabilités d'azimut} pour celles que l'on voit."""
+    read, veiled = _read(rows, sc, engine, s, shift, part, zoom)
+    shade = _read_shadow(rows, sc, engine, s, [q for q in part if q[0] in read], heights, zoom) if heights is not None else {}
+    out = {}
+    for i, p in read.items():
+        if rows[i]["presence"] >= s.low_presence or i in shade:
+            out[i] = _merge(rows[i], p, shade.get(i))
+        elif i in veiled:
+            rows[i]["status"], rows[i]["reasons"] = "review", HIDDEN
+        else:
+            rows[i]["status"], rows[i]["reasons"] = "no_turbine", "aucune éolienne visible"
+    return out
+
+
+def _second_look(rows, first, probs, sc, engine, s, todo, shift, warn, heights, interval, chunk):
+    """Relit en gros plan les machines refusées : trop petites, les réseaux les voyaient mal. Aucune lecture acceptée n'est modifiée.
+
+    Une machine n'est repêchée que si elle passe toutes les règles d'acceptation, plus celles de ``_rescued``.
+    ``first``, ``probs`` : premières lectures, avant contexte ; celles qui sont acceptées servent encore de voisines."""
+    small = s.hub_height / s.close_up
+    again = [q for q in todo if rows[q[0]]["status"] in ("review", "no_turbine") and rows[q[0]]["reasons"] != HIDDEN and heights.get(q[0], 0) <= SMALL]
+    if not again:
+        return
+    near = replace(s, hub_height=small)
+    if s.off_nadir is not None and s.view_azimuth is not None:  # moyeu plus bas : il penche moins loin du pied
+        shift, warn = view_shift(sc, engine, [q[1:] for q in todo], expected_shift(near))
+    new = {i: dict(first.get(i, rows[i])) for i in range(len(rows))}
+    for q in again:
+        new[q[0]] = dict.fromkeys(FIELDS) | {k: rows[q[0]][k] for k in ("id", "lon", "lat")} | dict(reasons="")
+    seen = {i: p for i, p in probs.items() if rows[i]["status"] == "ok"}
+    for a in range(0, len(again), chunk):
+        seen |= _look(new, sc, engine, near, shift, again[a:a + chunk], heights, s.close_up)
+    if seen:
+        _finish(new, list(seen), np.array(list(seen.values())), interval, near, sc.to_grid, [], False, UNSURE in (warn or ""))
+    for i, _, _ in again:
+        if _rescued(new[i], s):
+            rows[i].update(new[i], close_up=True)
+
+
+def _rescued(r, s):
+    """Une seconde chance se mérite : ombre trouvée, à une hauteur d'éolienne, et résultat très net. Machine et ombre peuvent différer,
+    mais seulement si la machine est peu lisible, comme le sont les petits mâts en treillis dont l'ombre, elle, est nette."""
+    return (r["status"] == "ok" and r["shadow_yaw_deg"] is not None and r["hub_height_m"] >= LOWEST and r["confidence"] >= s.clear_conf
+            and not (_apart(r, s) and r["machine_confidence"] >= FAINT))
+
+
 def _place(rows: list[dict], sc, rep):
     """Situe les machines dans la scène : liste de (ligne, x, y) à lire."""
     todo = []
@@ -414,7 +457,7 @@ def _place(rows: list[dict], sc, rep):
     return todo
 
 
-def _read(rows, sc, engine, s, shift, todo):
+def _read(rows, sc, engine, s, shift, todo, zoom=1.0):
     """Lit un paquet de machines : présence et moyeu dans ``rows``. Renvoie ({ligne: probabilités d'azimut}, lignes au sol invisible)."""
     idx, ims = [], []
     for i, x, y in todo:
@@ -426,7 +469,7 @@ def _read(rows, sc, engine, s, shift, todo):
             ims.append(im)
     if not ims:
         return {}, set()
-    q, out = engine.predict(ims, sc.g), {}
+    q, out = engine.predict(ims, sc.g * zoom), {}
     for i, h, pres, p in zip(idx, q["hub"], q["presence"], q["probs"], strict=True):
         r, (de, dn) = rows[i], sc.metres(h, ims[0].shape[0])
         r["presence"], r["hub_east_m"], r["hub_north_m"] = float(pres), shift[0] + de, shift[1] + dn
@@ -434,7 +477,7 @@ def _read(rows, sc, engine, s, shift, todo):
     return out, {i for i, im in zip(idx, ims, strict=True) if rows[i]["presence"] < s.low_presence and hidden(im, sc.g)}
 
 
-def _read_shadow(rows, sc, engine, s, todo, heights):
+def _read_shadow(rows, sc, engine, s, todo, heights, zoom=1.0):
     """Lit l'ombre des machines de ``todo``. Renvoie {ligne: probabilités d'azimut} pour celles dont l'ombre est trouvée."""
     at = {}
     for i, x, y in todo:
@@ -444,11 +487,11 @@ def _read_shadow(rows, sc, engine, s, todo, heights):
 
     def make(i, h):
         x, y, az, el, _ = at[i]
-        (e, n), half = shadow_shift(az, el, h), shadow.reach(el, h)
+        (e, n), half = shadow_shift(az, el, h), shadow.reach(el, h, zoom)
         im = sc.chip(x + e, y + n, half)
         if im is None:
             return None
-        v = shadow.view(sc.g, sc.within(x, y, (x + e, y + n), half), az, el, h)
+        v = shadow.view(sc.g, sc.within(x, y, (x + e, y + n), half), az, el, h, zoom)
         return v, v.warp(im)
 
     # les autres hauteurs ne sont essayées que là où l'on voit une machine : inutile de fouiller les lieux vides
@@ -464,7 +507,7 @@ def _read_shadow(rows, sc, engine, s, todo, heights):
 def _merge(r, p, q):
     """Réunit les deux lectures d'une machine, chacune à hauteur de sa netteté et de sa présence. ``q`` vaut None sans ombre."""
     yaw, conf = decode_yaw(p[None])
-    r.update(machine_yaw_deg=float(yaw[0]), machine_confidence=float(conf[0]), read_from="machine")
+    r.update(machine_yaw_deg=float(yaw[0]), machine_confidence=float(conf[0]), read_from="machine", close_up=False)
     if q is None:
         return p
     seen = r["presence"] >= 0.5

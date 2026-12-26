@@ -50,6 +50,8 @@ def _job(a):
 def _settings(a):
     """Réglages de prise de vue donnés en ligne de commande, communs à ``run`` et ``find``."""
     base = dict(use_shadow=not a.no_shadow, use_metadata=not a.no_metadata) | {k: getattr(a, k) for k in NUMBERS if getattr(a, k, None) is not None}
+    if a.close_up:
+        base["close_up"] = a.close_up
     if a.bands:
         base["bands"] = tuple(int(b) for b in a.bands.split(","))
     if a.acquired:
@@ -172,6 +174,7 @@ def main(argv=None):
         p.add_argument("--sun-azimuth", type=float, help="à la place de --acquired")
         p.add_argument("--sun-elevation", type=float)
         p.add_argument("--no-shadow", action="store_true", help="ne lit pas l'ombre")
+        p.add_argument("--close-up", type=float, help="relit les machines refusées, cadrées ce nombre de fois plus serré (à l'essai : 1.7) ; 1 : jamais")
         p.add_argument("--no-metadata", action="store_true", help="ignore les fichiers du fournisseur livrés à côté de l'image")
     p = sub.add_parser("sheet", help="planches de contrôle : image, ombre redressée et azimut lu, pour vérifier à l'œil")
     p.add_argument("reports", nargs="+", help="fichiers .report.json écrits par « eolien run »")
