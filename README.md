@@ -57,7 +57,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 
 ## Limites
 
-- **Peu de mesures de capteurs** : 15 lectures dans deux parcs. Les autres références ont été annotées par une IA (Claude), sans voir les résultats, et non par un expert. À compléter avant tout usage contractuel.
+- **Peu de mesures physiques** : 15 lectures de capteurs dans deux parcs, et 39 comparées à un relevé laser dans un troisième (écart médian de 2,6°, une inversion, sans l'aide de l'ombre). Les autres références ont été annotées par une IA (Claude), sans voir les résultats, et non par un expert. À compléter avant tout usage contractuel.
 - **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues : 48 % sont acceptées en Inde, 81 % ailleurs. L'option `--close-up 1.7` en repêche une partie ([mode d'emploi](docs/exploitation.md)).
 - **Les nuages** : une machine sous un nuage épais est signalée « à vérifier », pas absente. Un voile partiel peut encore tromper le programme.
 - **L'ombre compte** : sans heure de prise, ou avec un soleil bas, de la neige ou de la forêt, moins de machines sont acceptées.
@@ -91,6 +91,7 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | [Functional Map of the World](https://github.com/fMoW/dataset), images Maxar | essai mondial, réseaux de `models/monde/` | images : usage non commercial |
 | [Maxar Open Data](https://www.maxar.com/open-data) | essais, réglage des marges d'erreur | CC-BY-NC-4.0 |
 | Overture Maps, © contributeurs OpenStreetMap | positions des éoliennes | ODbL |
+| [Environment Agency](https://environment.data.gov.uk/survey), photos et laser aériens | contrôle | Open Government Licence v3 |
 | [SMARTEOLE](https://zenodo.org/records/7342466), La Haute Borne (Engie) | mesures de nacelles | Licence Ouverte pour SMARTEOLE ; voir la source pour l'autre |
 | ERA5 (Copernicus/ECMWF) | vent | licence Copernicus |
 
