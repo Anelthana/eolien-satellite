@@ -4,7 +4,7 @@
 
 **De petits réseaux spécialisés qui lisent chaque machine deux fois, sur elle-même (3,1 M de paramètres) et dans son ombre (autant), sur de l'imagerie à 0,8 m ou mieux, avec l'heure de prise.** Ils apprennent sur des images simulées, puis sur des machines réelles vues par satellite et étiquetées sans annotation.
 
-C'est l'option la plus précise de toutes celles mesurées, et la moins chère : moins d'une journée de préparation et d'entraînement, et environ 65 000 éoliennes lues par heure, sur 4 cœurs, sans GPU. JEPA et les autres modèles de fondation, testés ici sans réentraînement, n'apportent pas de gain qui justifie leur coût.
+C'est l'option la plus précise de toutes celles mesurées, et la moins chère : moins d'une journée de préparation et d'entraînement, et environ 65 000 éoliennes lues par heure, sur 4 cœurs, sans GPU. JEPA et les autres modèles de fondation **gelés** n'apportent pas de gain qui justifie leur coût. **Affiné**, DINOv3 fait mieux que le petit réseau à données égales : c'est la piste à suivre pour la prochaine version (voir « Encodeur affiné »).
 
 Le poste dominant est l'achat d'images, pas le calcul.
 
@@ -100,7 +100,21 @@ Ce que cela montre :
 - **À données strictement égales, I-JEPA et le petit réseau se valent**, pour 290 fois plus de paramètres et 190 fois plus de calcul.
 - **Le petit réseau profite de la simulation illimitée**, alors qu'un encodeur gelé et lourd rend cet apprentissage coûteux.
 
-Ce que cela ne montre pas : ces encodeurs n'ont été ni affinés, ni entraînés avec augmentation. Un I-JEPA affiné sur GPU ferait sans doute mieux que 8,3°. DINOv3 satellite, le candidat le plus proche du domaine, n'a pas été testé, faute d'accès à ses poids. Ces pistes ne se justifient que si le petit réseau plafonne sur des données clients.
+### Encodeur affiné : DINOv3 contre petit réseau
+
+La comparaison ci-dessus gelait les encodeurs. Ici tout le réseau apprend, sur 8 000 images simulées, avec les mêmes augmentations et la même tête ; test sur les 132 mêmes vignettes réelles, moyenne des 8 symétries (`scripts/44_finetune_backbones.py`). Simulation régénérée : à ne pas comparer au tableau précédent.
+
+| Réseau | Paramètres | Passages | Médiane | ≤ 10° | Inversions | Temps CPU, image seule |
+|---|---|---|---|---|---|---|
+| Petit réseau, de zéro | 2,2 M | 20 | 3,0° | 81 % | 10 % | 2,8 ms |
+| **DINOv3 ConvNeXt-T, affiné** | 28 M | 5 | **1,9°** | **89 %** | **5 %** | 27 ms |
+| DINOv3 ConvNeXt-T, gelé (2 500 images) | 28 M | | 11,5° | 45 % | 23 % | |
+| DINOv3 satellite ViT-L, gelé (2 500 images) | 303 M | | 29° | 30 % | 38 % | |
+
+- **Affiné, l'encodeur pré-entraîné fait mieux** avec quatre fois moins de passages. L'avantage est probable, pas prouvé : un seul apprentissage de chaque, 132 images, 7 inversions d'écart.
+- **Gelé, il fait moins bien**, version satellite comprise : ses descripteurs ne portent pas assez la direction fine du rotor.
+- **Le gain sur la chaîne livrée n'est pas mesuré.** Celle-ci lit en deux étages, avec l'ombre et de vraies images ; une partie de l'avantage peut y être déjà acquise. Il n'est pas dit non plus s'il vient du pré-entraînement ou de la taille.
+- **Licence** : DINOv3 a une licence propre à Meta, qui permet l'usage commercial sous conditions. À faire relire avant toute livraison.
 
 ### Historique des versions, 41 vignettes aériennes
 
@@ -311,11 +325,19 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). C'est le seul moyen de trancher la question de la précision à 2° près.
 2. **Regagner les 9 points de machines acceptées sans images à usage non commercial** : refaire l'apprentissage « monde » (section 6 de [reproduire.md](reproduire.md)) sur des images fines, ouvertes ou achetées. Il faut l'heure de prise, qui donne l'ombre et donc les étiquettes.
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
-4. Si la précision plafonne ensuite, affiner DINOv3 satellite ou I-JEPA sur GPU.
+4. **Relire les petites machines en gros plan**, en seconde chance, après un essai à règles fixées d'avance.
+5. **Affiner DINOv3 ConvNeXt-T dans la chaîne complète**, et le comparer aux réseaux livrés sur les mêmes scènes.
 
 ## Travaux voisins
 
 Deux posters WindEurope 2025 utilisent de l'imagerie à 1 m ou mieux pour recaler l'azimut des nacelles, l'un validé sur 10 éoliennes et 3 sites [9][10]. Je n'ai trouvé ni chiffre de précision ni jeu de données public pour cette tâche.
+
+Relevé d'articles récents, décembre 2026 : aucun ne lit l'orientation d'une éolienne sur une image satellite optique, et aucun modèle public ne le fait. Les plus utiles :
+
+- Orient Anything V2 [19] apprend l'orientation d'objets sur des images de synthèse, avec une cible qui admet plusieurs réponses quand l'objet est symétrique. C'est notre recette ; sa cible permettrait de répondre « axe sûr, sens inconnu ».
+- Un article de 2025 lit le lacet d'éoliennes sur photos de drone, avec un détecteur appris sur images de synthèse [20].
+- La marge d'erreur, trop étroite sur Maxar, relève de la prédiction conforme sous changement de domaine [21].
+- Le décalage de prise entre bandes de couleur révèle le mouvement [22] : le sens de rotation des pales trancherait entre l'avant et l'arrière. Non testé à cette résolution.
 
 ## Références
 
@@ -339,3 +361,7 @@ Consultées par leurs résumés ou extraits de recherche, pas en texte intégral
 16. [Altahullion wind farm open dataset](https://zenodo.org/records/19948235), CC BY 4.0
 17. [ACE Wind Turbine Data](https://zenodo.org/records/24773622), CC BY 4.0
 18. [Functional Map of the World (fMoW)](https://github.com/fMoW/dataset), images Maxar RVB de 2002 à 2017. [Licence](https://github.com/fMoW/dataset/blob/master/LICENSE), articles 1a et 2a. Images non redistribuées ici
+19. [Orient Anything V2](https://arxiv.org/abs/2601.05573), janvier 2026
+20. [Wind Turbine Feature Detection Using Deep Learning and Synthetic Data](https://arxiv.org/abs/2507.21611)
+21. [KMM-CP, prédiction conforme sous changement de domaine](https://arxiv.org/abs/2603.26415)
+22. [Vitesse mesurée par le décalage entre bandes](https://arxiv.org/abs/2406.13710)
