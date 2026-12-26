@@ -192,6 +192,29 @@ Détail : `results/scada_haute_borne_ecarts.csv`, `scripts/33_north_by_wakes.py`
 
 À retenir pour un client : **avant de comparer, vérifier le nord des nacelles et l'horloge des SCADA.** Un écart image/capteur constant sur une machine désigne d'abord un capteur mal calé.
 
+### Une référence physique : le relevé laser d'Out Newton
+
+L'Environment Agency (Angleterre) publie, sous licence ouverte, des photos d'avion et des relevés laser d'une partie de la côte. Le parc d'Out Newton (5 éoliennes d'environ 47 m de rotor) a été mesuré ainsi à 13 dates, photos et laser du même jour, entre 2008 et 2023. Le laser touche les pales et la nacelle : l'azimut s'en déduit sans lire d'image. Règle publiée avant de comparer : `docs/protocole_laser.md`.
+
+Lecture par la 1.4.0, machine seule (ni ombre, ni parc, ni vent), 55 couples photo-laser :
+
+| Photo ramenée à | Acceptées | Écart médian | 90 % sous | Maximum | Inversions | Dans la marge annoncée à 90 % |
+|---|---|---|---|---|---|---|
+| **50 cm (mesure principale)** | **39** | **2,6°** | **7,7°** | **16,9°** | **1 sur 26** | **36 sur 39** |
+| 20 cm | 36 | 2,5° | 7,8° | 16,7° | 1 sur 24 | 34 sur 36 |
+| 80 cm | 37 | 2,3° | 10,2° | 18,7° | 1 sur 25 | 32 sur 37 |
+| 50 cm, réseaux « monde » | 37 | 2,3° | 8,7° | 16,9° | 1 sur 26 | 32 sur 37 |
+| 50 cm, `--close-up 1.7` | 39 | 2,6° | 7,7° | 16,9° | 1 sur 26 | 36 sur 39 |
+
+- **Une vraie inversion acceptée** (29 septembre 2015, machine 4) : 267° lu, 89° au laser. La photo est très oblique et le mât, couché vers l'est, a été pris pour la nacelle. Regardé après coup : avec l'heure de prise, déduite ici de la direction de l'ombre, la 1.4.0 lit l'ombre et rend 88,3°. **Donner l'heure de prise n'est donc pas un détail.**
+- **Les deux plus grands écarts** (16,9° et 14,7°) sont du 31 août 2023, où les passages laser s'étalent sur 55 minutes. La machine a pu tourner entre la photo et le laser ; faute d'heure pour les photos, ce n'est pas prouvé. Un autre jour, deux passages à 15 minutes d'intervalle diffèrent de 4 à 8°. L'écart mesuré additionne donc l'erreur de l'outil, celle du laser et la rotation.
+- **Le laser se trompe aussi** : le 29 septembre 2015 (machine 2) et le 12 mars 2020 (machine 2), ses deux passages se contredisent. Ces lignes sont restées dans le fichier ; l'outil n'a accepté aucune des deux.
+- **Limites** : un seul parc, un petit modèle, des photos d'avion, des machines non indépendantes à une même date. Une inversion sur 26 reste compatible avec un taux réel allant jusqu'à 17 % (borne à 95 %), dans ce réglage sans ombre ni parc.
+- **Manque** : 28 avril 2010, dont les photos n'ont pas pu être téléchargées en entier.
+- **Correction en cours de route** : le premier calcul tenait pour d'accord deux passages opposés (3 mars 2022, 307° et 123°), contre la règle écrite. Le code a été corrigé, pas la règle.
+
+Détail : `results/laser_passages.csv`, `results/laser_lectures.csv`, `scripts/46_laser_truth.py`, `scripts/47_laser_exam.py`.
+
 ### Autres mesures publiques examinées
 
 Recherche de décembre 2026. Il faut à la fois la position de nacelle, un lieu connu et une image datée assez fine.
