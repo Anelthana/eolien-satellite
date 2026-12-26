@@ -29,6 +29,7 @@ ap.add_argument("--n", type=int, default=0)
 ap.add_argument("--epochs", type=int, default=8)
 ap.add_argument("--real-steps", type=int, default=0)
 ap.add_argument("--init")
+ap.add_argument("--resume-step", type=int, default=0, help="reprend un apprentissage interrompu : --init donne ses poids, ce nombre les pas déjà faits")
 ap.add_argument("--invert-init", action="store_true", help="départ équivalent au réseau --init appliqué à l'image en négatif (ombre)")
 ap.add_argument("--bs", type=int, default=64)
 ap.add_argument("--lr", type=float, default=2e-3)
@@ -40,9 +41,9 @@ ap.add_argument("--out", required=True)
 a = ap.parse_args()
 AMP = autocast()
 torch.set_num_threads(a.threads)
-torch.manual_seed(a.seed)
+torch.manual_seed(a.seed + a.resume_step)
 cv2.setNumThreads(1)
-rng = np.random.default_rng(a.seed)
+rng = np.random.default_rng(a.seed + a.resume_step)
 HUB = a.task == "hub"
 S, GSD = (160, 0.8) if HUB else (128, 0.4)
 X, Y = np.load(a.train + ("_c.npy" if HUB else "_f.npy"), mmap_mode="r"), np.load(a.train + "_y.npy")
@@ -168,9 +169,11 @@ opt = torch.optim.AdamW(groups, weight_decay=0.03)
 per = len(pool) // a.bs
 steps = a.real_steps or per * a.epochs
 sch = torch.optim.lr_scheduler.OneCycleLR(opt, rates, total_steps=steps, pct_start=0.12)
+for _ in range(a.resume_step):  # la cadence d'apprentissage reprend où elle en était ; les moyennes d'AdamW repartent de zéro
+    sch.step()
 m.train()
 t0, tot = time.time(), 0.0
-for it in range(steps):
+for it in range(a.resume_step, steps):
     nr = round(a.bs * a.real_frac) if R or K else 0
     na = round(a.bs * a.aerial_frac) if R and K else 0
     parts = [synth(a.bs - nr - na)] + ([(packed if K else real)(nr)] if nr else []) + ([real(na)] if na else [])
