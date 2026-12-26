@@ -215,6 +215,32 @@ Lecture par la 1.4.0, machine seule (ni ombre, ni parc, ni vent), 55 couples pho
 
 Détail : `results/laser_passages.csv`, `results/laser_lectures.csv`, `scripts/46_laser_truth.py`, `scripts/47_laser_exam.py`.
 
+### Un parc jamais vu, de toutes tailles : Tehachapi
+
+Troisième essai de `docs/protocole_laser.md`, règle publiée avant lecture. En croisant 82 705 éoliennes américaines avec les vols laser USGS et les photos NAIP (60 cm par pixel), un grand parc ressort : Tehachapi, Californie, 2 juillet 2022. 586 machines y ont une mesure laser valable et stable. Les réseaux du paquet n'ont jamais appris sur ce parc.
+
+**La mesure principale prévue est vide** : aucune photo n'a été prise à moins de 10 minutes du laser. L'écart est de 1 h 30 en moyenne (de 11 minutes à plus de 4 heures), et les machines suivent le vent : à 10 ou 20 minutes d'écart, deux passages laser diffèrent déjà de 4° en médiane et de 19° une fois sur dix. Cet essai juge donc le sens et les erreurs franches, **pas la précision en degrés**.
+
+| Longueur de pale | Machines | Acceptées, sans ombre | Inversions | Acceptées, avec ombre et heure | Inversions |
+|---|---|---|---|---|---|
+| moins de 15 m | 192 | 63 (33 %) | 10 | 36 (19 %) | 3 |
+| 15 à 30 m | 240 | 115 (48 %) | 6 | 125 (52 %) | 1 |
+| plus de 30 m | 154 | 141 (92 %) | 3 | 142 (92 %) | 3 |
+| ensemble | 586 | 319 (54 %) | 19 | 303 (52 %) | 7 |
+
+« Inversion » : plus de 90° entre la lecture et le laser, machines qui ont tourné entre-temps comprises. Écart médian : 11 à 12° sans ombre, 10° avec.
+
+- **Sans l'ombre, les petites machines sont un vrai point faible.** À l'œil, au moins 11 des 15 inversions regardées sont des erreurs de l'outil, toutes sur des pales de 14 à 16 m : la nacelle n'y fait que quelques pixels.
+- **L'ombre les rattrape presque toutes.** Sur 9 des 10 écarts de plus de 60° de la lecture complète, regardés un par un, 4 sont des machines qui ont tourné (l'outil a raison), 1 est une erreur de la mesure laser, 2 sont des erreurs de l'outil et 2 ne peuvent pas être tranchés. Une des deux erreurs est une machine dont le rotor est sous le vent.
+- **Les réseaux `models/monde` font moins bien ici** : 31 inversions pour 355 lectures, alors que des images de ce secteur figurent dans leur réserve d'apprentissage.
+- **Virginie-Occidentale** (20 machines, 11 novembre 2018) : 10 lectures acceptées, à 142° du laser en médiane, mais la photo a quatre heures d'avance. À l'œil, l'outil a raison 10 fois sur 10 : le vent s'est retourné.
+
+Ces contrôles à l'œil ont été faits par une IA (Claude), qui voyait les deux réponses. L'heure des photos est déduite des ombres, avec la hauteur donnée par le laser ; celle de Virginie a été relevée à l'œil.
+
+**Puy-de-Dôme** (deuxième essai, 9 juillet 2022) : 10 lectures acceptées sur 10, aucune inversion (le laser juge le sens de 8 machines). Une à deux heures séparent la photo du laser, et les écarts vont jusqu'à 26° : ils ne comptent pas dans la précision. L'heure de la photo se lit mal sur les ombres en forêt.
+
+Détail : `results/laser_us.csv`, `results/laser_us_passages.csv`, `scripts/48_laser_us_data.py`, `scripts/49_laser_us_exam.py`.
+
 ### Autres mesures publiques examinées
 
 Recherche de décembre 2026. Il faut à la fois la position de nacelle, un lieu connu et une image datée assez fine.

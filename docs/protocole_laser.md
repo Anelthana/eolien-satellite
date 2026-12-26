@@ -33,3 +33,78 @@ Machines lisibles, machines acceptées, écart médian et à 90 % entre l'outil 
 ## Limites connues d'avance
 
 Un seul parc, un seul modèle d'éolienne, petite. Photos d'avion et non de satellite. L'heure des photos n'est pas donnée : photo et laser peuvent être séparés de quelques minutes ou plus, pendant lesquelles la machine tourne. Cet écart s'ajoute à l'erreur de l'outil. Les machines d'une même date ne sont pas indépendantes.
+
+# Second essai : d'autres parcs, règle fixée avant de comparer
+
+Écrit le 26 décembre 2026, avant d'avoir fait lire à l'outil une seule photo de ces parcs.
+
+## Quels parcs
+
+- **France** : les 9 570 éoliennes couvertes par le LiDAR HD de l'IGN ont été croisées avec les dates de vol de la BD ORTHO. Dix machines du Puy-de-Dôme ont des points laser et une photo du même jour, le 9 juillet 2022.
+- **Angleterre** : les 9 216 éoliennes connues d'OpenStreetMap ont été croisées avec le catalogue de l'Environment Agency. On garde **toutes** les machines, hors Out Newton, qui ont des points laser et une photo du même jour, sans trier sur l'aspect des photos. Machine à moins de 35 m du sol, ou moins de 25 points au-dessus de cette hauteur : écartée.
+
+## Mesure laser
+
+Même principe que le premier essai, avec deux changements, réglés sur les seuls points laser des dix machines françaises, sans lecture de l'outil :
+
+- trois tailles de gabarit, de la petite machine à la grande ;
+- l'inclinaison du rotor vers l'arrière (1 à 9°) est ajustée avec les hauteurs. Sans elle, une pale de grande machine paraît tournée quand on la voit de dessus.
+
+Contrôle : deux passages à moins d'une minute l'un de l'autre s'accordent à 1,0° en médiane (12 couples), contre 2,9° sans l'inclinaison. Passage gardé et sens jugé : mêmes seuils que le premier essai (65 % des points expliqués ; 20 points d'écart avec le gabarit retourné ; passages du jour d'accord).
+
+## Lecture
+
+Version 1.4.0, réseaux du paquet. **Mesure principale** : 50 cm par pixel, machine seule, comme au premier essai. En France, l'heure des photos se déduit des ombres (vers 15 h 00 UTC pour le parc ouest, 15 h 40 pour le parc est) : la lecture avec l'ombre est donnée en plus.
+
+## Référence quand la photo et le laser ne sont pas simultanés
+
+- **Angleterre** : moyenne des passages du jour, comme au premier essai.
+- **France, parc ouest** : interpolation entre les passages de 13 h 47 et 17 h 43 UTC, entre lesquels les machines ont tourné de 10 à 40°. **Parc est** : seul passage, 17 h 44, deux heures après la photo. Ces dix machines servent donc à juger **le sens** ; leur écart d'angle est publié, mais n'entre pas dans la précision.
+
+## Ce qui sera publié
+
+Comme au premier essai, parc par parc puis tous parcs réunis (Out Newton compris et à part). Les machines d'un même parc et d'une même date ne sont pas indépendantes : l'écart médian est aussi donné avec un poids égal par parc et par date.
+
+# Troisième essai : États-Unis, règle fixée avant de comparer
+
+Écrit le 26 décembre 2026. À cet instant, l'outil n'a lu aucune photo de ces parcs. Il a lu les dix photos françaises du deuxième essai.
+
+## Quels parcs
+
+Les 82 705 éoliennes américaines d'OpenStreetMap ont été croisées avec les jours de vol des relevés laser publics (USGS 3DEP, d'après l'heure GPS des points) et avec le jour de chaque photo aérienne NAIP. Deux parcs ont les deux le même jour :
+
+- **Tehachapi, Californie**, 2 juillet 2022 : 1 745 machines au plus, de toutes tailles ;
+- **Virginie-Occidentale**, 11 novembre 2018 : 22 machines d'environ 80 m de moyeu.
+
+Un troisième secteur, en Arizona, est écarté : aucun point laser haut sur ses 12 machines ce jour-là.
+
+**Toutes** les machines sont gardées, sans trier sur l'aspect des photos, sauf : axe vertical ; pas de point laser du jour ; aucun passage laser valable.
+Les photos ont 60 cm par pixel : c'est leur finesse d'origine, proche du satellite fin.
+
+## Mesure laser
+
+Les tailles vont de 10 à 70 m de rayon : le gabarit de taille fixe ne convient plus. Nouvelle mesure, réglée sur les seuls points laser :
+
+1. on garde les points reliés au moyeu, au-dessus de la mi-hauteur (les arbres et les voisines tombent) ;
+2. on ajuste le plan des pales, inclinaison comprise ;
+3. l'arrière est le côté où la nacelle dépasse le plus de ce plan.
+
+Un passage est gardé si 60 % au moins du poids des pales est expliqué. Il juge le sens si la nacelle dépasse plus d'un côté que de l'autre d'au moins 10 % du rayon.
+Contrôle, sur les 110 premières machines : 140 couples de passages à moins d'une minute s'accordent à 0,6° en médiane ; 2 s'écartent de plus de 10°.
+
+## Heure de la photo
+
+Des machines ont pivoté dans la matinée : le même jour ne suffit pas. L'heure de chaque photo est déduite de la direction et de la longueur des ombres des mâts, dont le laser donne la hauteur, en réunissant les machines voisines.
+
+- **Mesure principale** : passages à moins de 10 minutes de la photo. S'ils diffèrent entre eux de plus de 10°, la machine tournait : écartée de la précision.
+- Les autres sont publiés à part, par écart de temps.
+
+## Lecture
+
+Version 1.4.0, réseaux du paquet, position d'OpenStreetMap, photo à sa finesse d'origine. **Mesure principale** : machine seule (ni ombre, ni parc, ni vent). À titre d'information : lecture complète avec l'heure ; réseaux `models/monde`.
+
+## Ce qui sera publié
+
+Lectures acceptées, écart médian, 90 % des écarts, erreurs de plus de 30°, inversions, part des écarts sous la marge annoncée ; par parc et par taille de rotor (rayon de moins de 15 m, 15 à 30 m, plus de 30 m).
+Les machines d'un même parc le même jour ne sont pas indépendantes : l'incertitude est calculée en retirant au hasard des groupes de machines voisines (carrés de 2 km), pas des machines.
+Les désaccords de plus de 30° seront regardés à l'œil, laser et photo côte à côte ; le compte publié restera celui d'avant ce contrôle, et les erreurs éventuelles de la référence seront dites à côté.
