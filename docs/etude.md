@@ -239,6 +239,8 @@ Ces contrôles à l'œil ont été faits par une IA (Claude), qui voyait les deu
 
 **Puy-de-Dôme** (deuxième essai, 9 juillet 2022) : 10 lectures acceptées sur 10, aucune inversion (le laser juge le sens de 8 machines). Une à deux heures séparent la photo du laser, et les écarts vont jusqu'à 26° : ils ne comptent pas dans la précision. L'heure de la photo se lit mal sur les ombres en forêt.
 
+**Reste de l'Angleterre** (deuxième essai) : presque rien à en tirer. Sur 27 couples photo-laser du même jour, 5 seulement ont une mesure laser valable selon la règle : dans les autres, le laser n'a pas ou presque pas touché la machine. Dans 3 de ces 5 cas, la photo est vide à cet endroit, et l'outil n'a rien accepté. Les 2 lectures restantes, de la même machine à deux dates, sont acceptées à 5,2° et 1,3° du laser. C'est trop peu pour en faire un chiffre. Une partie des archives n'a pas pu être téléchargée, malgré une reprise : cet essai est donc incomplet.
+
 Détail : `results/laser_us.csv`, `results/laser_us_passages.csv`, `scripts/48_laser_us_data.py`, `scripts/49_laser_us_exam.py`.
 
 ### La précision en degrés, enfin : l'Estonie
