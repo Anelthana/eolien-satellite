@@ -223,6 +223,22 @@ L'ombre est redressée comme si l'on regardait la machine depuis le soleil. Elle
 - **Des étiquettes gratuites** : machine et ombre se vérifient l'une l'autre. C'est ce qui a permis d'apprendre sans annotation, en France puis dans le monde entier.
 - **La limite** : quand l'une des deux est un peu fausse sans être floue, elle tire la moyenne. C'est le cas à SMARTEOLE et sur une partie des images Maxar.
 
+## Regarder les petites machines de plus près (piste, non livrée)
+
+Les réseaux voient toutes les machines à la même échelle : une machine de 45 m de haut occupe deux fois moins de pixels qu'une de 90 m. Les 603 photos de réglage de l'essai mondial ont été relues avec un cadrage 1,7 fois plus serré, **sans réentraîner** (`scripts/43_close_up.py`).
+
+| Acceptées | Photos | Cadrage normal | Gros plan | L'un ou l'autre |
+|---|---|---|---|---|
+| Inde | 40 | 21 | 35 | **36** |
+| Chine | 251 | 200 | 197 | 213 |
+| Ailleurs | 312 | 272 | 248 | 282 |
+
+- **Le gain vient des petites machines** : il est net au-dessous de 60 m de haut, et le gros plan fait perdre des lectures au-dessus. Il ne peut servir que de seconde chance, quand le cadrage normal échoue.
+- **Les deux cadrages s'accordent** : 1,5° d'écart médian sur 442 machines acceptées deux fois, une seule à plus de 30°.
+- **La justesse des lectures ajoutées n'est pas établie** : par vent établi, 5 sur 29 s'écartent de plus de 45° du vent (1 sur 14 en Inde). C'est comparable au cadrage normal (33 sur 239), mais une partie peut être fausse.
+
+Mesuré sur 40 photos indiennes de réglage : à confirmer par un essai à règles fixées d'avance avant toute livraison.
+
 ## Chercher les machines sans liste de positions (à l'essai)
 
 `eolien find` balaye toute l'image et ne confirme une machine que si son ombre tombe où le soleil l'impose. Mesuré une seule fois par jeu de réseaux, sur 150 images de test et 29,8 km² :
