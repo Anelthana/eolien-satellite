@@ -113,7 +113,7 @@ La comparaison ci-dessus gelait les encodeurs. Ici tout le réseau apprend, sur 
 
 - **Affiné, l'encodeur pré-entraîné fait mieux** avec quatre fois moins de passages. Un second apprentissage, au tirage différent, redonne la même finesse : l'avantage n'est pas un hasard d'apprentissage. Sur les inversions, il n'est pas établi : 8 contre 11 au second apprentissage, sur 132 images.
 - **Gelé, il fait moins bien**, version satellite comprise : ses descripteurs ne portent pas assez la direction fine du rotor.
-- **Le gain sur la chaîne livrée n'est pas mesuré** (essai en cours, règles dans [protocole_dinov3.md](protocole_dinov3.md)). Celle-ci lit en deux étages, avec l'ombre et de vraies images ; une partie de l'avantage peut y être déjà acquise. Il n'est pas dit non plus s'il vient du pré-entraînement ou de la taille.
+- **Dans la chaîne livrée, l'avantage disparaît presque.** Sur 2 344 photos jamais vues : 2,7 points de machines acceptées en plus (il en fallait 3), même taux d'erreurs franches (2,2 % contre 2,3 %, petit tirage), même finesse. Deux critères fixés d'avance échouent : il **n'est pas livré** ([règles et résultat](protocole_dinov3.md)).
 - **Licence** : DINOv3 a une licence propre à Meta, qui permet l'usage commercial sous conditions. À faire relire avant toute livraison.
 
 ### Historique des versions, 41 vignettes aériennes
@@ -265,7 +265,7 @@ Recherche de décembre 2026. Il faut à la fois la position de nacelle, un lieu 
 | La Haute Borne, 4 machines | GeoEye-1, 3 août 2015, 10 h 34 UTC, 0 % de nuages | oui ; calage du nord déjà fait |
 | La Haute Borne, 4 machines | WorldView-2, 24 août 2016, 10 h 22 UTC, 0 % de nuages | oui ; calage du nord déjà fait |
 
-Copernicus les réserve aux services européens, autorités publiques et projets financés par l'Union. L'ESA ouvre gratuitement l'archive Pléiades à la recherche non commerciale, sur dossier (environ neuf semaines) [24]. La photo aérienne de La Haute Borne de 2018 est nette sur les quatre machines, mais les mesures publiques s'arrêtent en janvier 2018.
+Copernicus les réserve aux services européens, autorités publiques et projets financés par l'Union. L'ESA ouvre l'archive Pléiades à la recherche non commerciale, sur dossier [24] ; cette voie n'est pas suivie, le projet étant personnel. La photo aérienne de La Haute Borne de 2018 est nette sur les quatre machines, mais les mesures publiques s'arrêtent en janvier 2018.
 
 ## Lire l'ombre : du second avis à la seconde lecture
 
@@ -387,7 +387,6 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). C'est le seul moyen de trancher la question de la précision à 2° près.
 2. **Regagner les 9 points de machines acceptées sans images à usage non commercial** : refaire l'apprentissage « monde » (section 6 de [reproduire.md](reproduire.md)) sur des images fines, ouvertes ou achetées. Il faut l'heure de prise, qui donne l'ombre et donc les étiquettes.
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
-4. **Affiner DINOv3 ConvNeXt-T dans la chaîne complète**, et le comparer aux réseaux livrés sur les mêmes scènes.
 
 ## Travaux voisins
 

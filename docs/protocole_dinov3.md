@@ -54,3 +54,33 @@ qu'un juriste ait relu la licence de DINOv3 (propre à Meta).
   2 % de lectures acceptées en plus dans le monde, 0,6 % en France. Presque aucun écart de 8 à 30° entre les deux versions : le point 3 pourrait compter moins de 60 cas.
   Il se fera alors sur tous ceux qui existent.
 - **En plus, hors critères** : les photos de Tehachapi et d'Out Newton, sans ombre. Elles ne comptent pas dans le verdict.
+
+## Résultat : non livrée
+
+Examen du 26 décembre 2026. **Deux critères sur cinq échouent**, donc la candidate n'est pas livrée, même en option. La 1.4.0 ne change pas.
+
+| Critère | Demandé | Mesuré | |
+|---|---|---|---|
+| 1. Erreurs franches parmi les lectures acceptées | 1 % au plus, et pas plus que la 1.4.0 | 2,2 % (intervalle à 95 % : 0,5 à 6,9 %) ; 1.4.0 : 2,3 % | échec |
+| 2. Gain : machines acceptées en plus | 3 points | 2,7 points (1 992 contre 1 929 sur 2 344) | échec |
+| 2 bis. Gain : la plus proche de l'annotation | 65 % des cas de finesse | 0 sur 1 | échec, sans valeur statistique |
+| 3. France : lectures acceptées | 880 | 895 (1.4.0 : 890 dans la même comparaison) | tenu ; erreurs franches non recomptées |
+| 4. Capteurs, 5. Vitesse | | non mesurés | le verdict était déjà acquis |
+
+- **Les deux versions se trompent presque au même endroit.** Les 2 erreurs du tirage au sort sont communes aux deux, et leurs lectures y diffèrent de moins de 3°.
+  Ces 2 cas suffisent à dépasser 1 % : le tirage est petit, et l'intervalle va de moins de 1 % à près de 7 %.
+- **Ce qui est réellement mieux** : aucune des 23 lectures suspectes annotables n'est fausse, ni aucune des 26 lectures gagnées annotables. C'est un petit gain, pas celui demandé.
+- **Beaucoup de photos ne se jugent pas** : 31 cas tirés sur 120, et 51 lectures gagnées sur 77, sont illisibles à l'œil. Si toutes étaient fausses, le taux monterait à 28 % pour les deux versions.
+- **Finesse** : 4 cas seulement existaient, au lieu de 60. L'écart médian à l'annotation est le même (3,8° et 3,7°).
+
+**Annotation** : trois regards à l'aveugle par une IA (Claude), chaque fois mélangés et renumérotés ; la réponse retenue est celle donnée deux fois. Quand les deux premiers
+regards donnent un angle, ils diffèrent de 3° en médiane et jamais de plus de 30°. Un fichier du premier regard contenait 27 valeurs différentes de celles notées devant
+les images ; il a été remplacé par les valeurs notées, avant le second regard et avant toute comparaison avec les lectures.
+
+**Explication probable, non démontrée** : l'ombre et les deux étages de lecture donnaient déjà à la chaîne presque tout ce que le gros encodeur apportait sur la machine seule.
+
+```bash
+python scripts/50_dinov3_exam.py bilan --work examen --avant sorties/v140 --apres sorties/dinov3 --jugements r1.csv r2.csv r3.csv --out examen_dinov3
+```
+
+Cas et annotations : `data/dinov3_jugements.csv`. Chiffres : `results/dinov3_bilan.json`. Les images fMoW ne sont pas redistribuées.
