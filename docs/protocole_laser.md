@@ -153,3 +153,8 @@ Une seule machine (dalle 580677), pour vérifier l'accès aux photos et le nombr
 ## Limites connues d'avance
 
 Photos d'avion et non de satellite. Peu de parcs, donc peu de sites indépendants. Un paysage plat et du nord.
+
+## Résultat
+
+Publié dans [etude.md](etude.md#la-précision-en-degrés-enfin--lestonie) : 226 couples dans l'ensemble principal, 192 lectures acceptées, écart médian de 2,1°, 3 écarts de plus de 30°, dont 2 vraies inversions et 1 erreur du laser.
+Écart au protocole : la mesure laser a été corrigée avant toute lecture pour accepter des points tous à la même hauteur (elle s'arrêtait sur une erreur). Aucun seuil n'a changé, et les mesures américaines sont identiques.

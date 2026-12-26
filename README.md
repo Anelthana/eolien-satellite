@@ -57,7 +57,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 
 ## Limites
 
-- **Peu de mesures physiques** : 15 lectures de capteurs dans deux parcs, et 39 comparées à un relevé laser dans un troisième (écart médian de 2,6°, une inversion, sans l'aide de l'ombre). Les autres références ont été annotées par une IA (Claude), sans voir les résultats, et non par un expert. À compléter avant tout usage contractuel.
+- **Précision mesurée sur photos aériennes, peu sur satellite.** En Estonie, contre un laser pris à quelques minutes de la photo : 192 lectures acceptées, écart médian de 2,1°, 3 désaccords de plus de 30° dont 2 vraies inversions ; aucune inversion sur 185 avec l'heure et l'ombre ([détail](docs/etude.md#la-précision-en-degrés-enfin--lestonie)). Sur de vraies images satellite, il n'y a que 15 lectures comparées à des capteurs, dans deux parcs. Les autres références ont été annotées par une IA (Claude), sans voir les résultats, et non par un expert. À compléter avant tout usage contractuel.
 - **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues : 48 % sont acceptées en Inde, 81 % ailleurs. L'option `--close-up 1.7` en repêche une partie ([mode d'emploi](docs/exploitation.md)).
 - **Les petites éoliennes (pales de moins de 16 m) demandent l'heure de la photo.** Sans elle, l'outil peut accepter une lecture à l'envers : 19 désaccords de sens pour 319 lectures dans un grand parc californien, contre 7 pour 303 avec l'heure, qui lui permet de contrôler l'ombre. Donnez toujours `--acquired` ([détail](docs/etude.md#un-parc-jamais-vu-de-toutes-tailles--tehachapi)).
 - **Les nuages** : une machine sous un nuage épais est signalée « à vérifier », pas absente. Un voile partiel peut encore tromper le programme.
@@ -93,6 +93,7 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | [Maxar Open Data](https://www.maxar.com/open-data) | essais, réglage des marges d'erreur | CC-BY-NC-4.0 |
 | Overture Maps, © contributeurs OpenStreetMap | positions des éoliennes | ODbL |
 | [Environment Agency](https://environment.data.gov.uk/survey), photos et laser aériens | contrôle | Open Government Licence v3 |
+| [Maa- ja Ruumiamet](https://geoportaal.maaruum.ee/), photos aériennes et laser (Estonie, 2026) | contrôle | données ouvertes, source à citer |
 | [USGS 3DEP](https://www.usgs.gov/3d-elevation-program), relevés laser, et [NAIP](https://naip-usdaonline.hub.arcgis.com/), photos aériennes (États-Unis) | contrôle | domaine public |
 | [SMARTEOLE](https://zenodo.org/records/7342466), La Haute Borne (Engie) | mesures de nacelles | Licence Ouverte pour SMARTEOLE ; voir la source pour l'autre |
 | ERA5 (Copernicus/ECMWF) | vent | licence Copernicus |

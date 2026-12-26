@@ -241,6 +241,33 @@ Ces contrôles à l'œil ont été faits par une IA (Claude), qui voyait les deu
 
 Détail : `results/laser_us.csv`, `results/laser_us_passages.csv`, `scripts/48_laser_us_data.py`, `scripts/49_laser_us_exam.py`.
 
+### La précision en degrés, enfin : l'Estonie
+
+Quatrième essai de `docs/protocole_laser.md`, règle publiée avant lecture. En Estonie, l'État photographie et mesure au laser dans le même avion. L'heure de la photo, déduite des ombres, tombe à 4 minutes de celle du laser en médiane : les deux sont bien simultanés.
+Les 233 éoliennes du pays donnent 873 couples photo-laser du même jour ; le laser a assez bien touché le rotor et la nacelle dans 314 d'entre eux.
+
+Ensemble principal (226 couples, 128 machines, 2017-2024, photo d'un seul jour à 10 minutes au plus du laser), photo ramenée à 50 cm par pixel :
+
+| Lecture 1.4.0 | Acceptées | Écart médian | 90 % des écarts | Plus de 30° | Inversions | Sous la marge à 90 % annoncée |
+|---|---|---|---|---|---|---|
+| machine seule (mesure principale) | 192 (85 %) | **2,1°** (1,7 à 2,4) | 7,8° | 3 (1,6 % ; 0 à 3,6 %) | 2 | 89 % |
+| avec l'ombre et l'heure | 185 (82 %) | 2,7° (2,3 à 3,2) | 7,2° | 1 | 0 | 94 % |
+| réseaux « monde » | 200 (88 %) | 2,0° (1,9 à 2,5) | 7,5° | 4 | 3 | 88 % |
+
+Entre parenthèses, l'intervalle à 95 %, calculé en retirant au hasard des carrés de 2 km. Zéro inversion sur 185 reste compatible avec un taux réel de 2 %, davantage si l'on tient compte des machines voisines.
+
+- **La marge annoncée est juste** : 89 % des écarts tombent sous la marge prévue pour 90 %.
+- **Deux vraies inversions**, regardées à l'œil : deux machines du même parc, le 11 mai 2021. Le laser montre la nacelle au nord et le rotor au sud, l'outil a lu l'inverse. Avec l'heure de la photo, il demande une vérification au lieu d'accepter.
+- **Le troisième désaccord vient du laser** : trop peu de points sur la machine. C'est aussi le seul désaccord de la lecture avec ombre. Les chiffres du tableau restent ceux d'avant ce contrôle.
+- **Hors de l'ensemble principal** (86 couples : photo datée de plusieurs jours, ou à plus de 10 minutes), 80 lectures acceptées, écart médian de 3,0°, 3 désaccords de plus de 30°, aucune inversion. À l'œil, deux photos semblent être d'un autre jour que le laser, et dans le troisième cas le laser n'a touché que le mât.
+
+**Limites** : photos d'avion ramenées à 50 cm, et non images satellite. Les cas où le laser voit mal la machine sont écartés, ce qui peut favoriser les cas faciles. Quatre couples seulement ont des pales de moins de 15 m : cet essai ne dit rien des petites machines.
+L'heure des photos vient des ombres, avec la hauteur et la place du mât données par le laser. Le contrôle à l'œil a été fait par une IA (Claude), qui voyait les deux réponses.
+
+Une correction en cours de route : la mesure du laser s'arrêtait sur une erreur quand tous les points du centre étaient à la même hauteur. Corrigée avant toute lecture ; les mesures américaines sont inchangées.
+
+Détail : `results/laser_estonie_bilan.json`, `results/laser_estonie.csv`, `results/laser_estonie_passages.csv`, `scripts/51_laser_estonia.py`. Données : Maa- ja Ruumiamet (Estonie), 2026.
+
 ### Autres mesures publiques examinées
 
 Recherche de décembre 2026. Il faut à la fois la position de nacelle, un lieu connu et une image datée assez fine.
@@ -271,7 +298,7 @@ Copernicus les réserve aux services européens, autorités publiques et projets
 
 | Pays | Ce qui est libre | Pour nous |
 |---|---|---|
-| **Estonie** | photos (10 à 40 cm) et laser de l'État, dans le même avion, presque chaque année | oui : quatrième essai de [protocole_laser.md](protocole_laser.md), en cours |
+| **Estonie** | photos (10 à 40 cm) et laser de l'État, dans le même avion, presque chaque année | oui : quatrième essai, résultats plus haut |
 | **Espagne** (22 411 éoliennes dans OpenStreetMap) | laser national 2022-2025 et photo à 25 cm ; le cahier des charges impose une prise simultanée | oui, mais le laser se télécharge derrière une protection contre les robots, que nous ne contournons pas : à prendre à la main. Les photos sont en accès direct |
 | **Catalogne** (840 éoliennes) | laser 2021-2023 et photo simultanée à 15 cm, licence CC BY 4.0 | oui, mais le serveur de données ne répond pas depuis notre machine de calcul |
 | Royaume-Uni (ACE, Bristol) | position de nacelle d'une machine de 4,2 MW, de juillet à novembre 2026, mise à jour chaque mois | à garder : aucune image libre datée trouvée pour l'instant |
@@ -396,7 +423,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 ## Limites
 
-- **Peu de vérité terrain par capteur** : deux parcs français et 15 lectures, presque toujours machines à l'arrêt ou vent faible. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
+- **Peu de vérité terrain sur satellite** : deux parcs français et 15 lectures de capteurs, presque toujours machines à l'arrêt ou vent faible. Les mesures laser (Estonie surtout) portent sur des photos d'avion. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
 - **Une erreur franche reste possible** : zéro sur 256 lectures jugées est compatible avec un taux réel de 1 %. Un mât dont le rotor n'est pas encore monté, pales au sol, peut être lu comme une éolienne complète.
 - **Petites machines à mât en treillis, images floues** : la moitié des machines ne sont pas acceptées en Inde, et le contrôle à l'œil y est moins sûr aussi.
 - **Sans heure de prise, pas d'ombre** : la machine est lue seule, avec moins de lectures acceptées et plus d'erreurs. Soleil trop bas, neige, forêt ou relief : même effet.
@@ -407,7 +434,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 ## Suite proposée
 
-1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). C'est le seul moyen de trancher la question de la précision à 2° près.
+1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). L'Estonie a tranché pour des photos d'avion à 50 cm (2,1° en médiane) ; il manque la même preuve sur satellite.
 2. **Regagner les 9 points de machines acceptées sans images à usage non commercial** : refaire l'apprentissage « monde » (section 6 de [reproduire.md](reproduire.md)) sur des images fines, ouvertes ou achetées. Il faut l'heure de prise, qui donne l'ombre et donc les étiquettes.
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
 
