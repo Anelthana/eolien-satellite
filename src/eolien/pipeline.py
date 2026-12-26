@@ -23,7 +23,7 @@ from .engine import Engine, decode_yaw, stretch
 from .fusion import Interval, blend, diff, resolve, wind_prior
 from .lean import measure
 from .metadata import read_metadata
-from .sun import parse_time, shadow_shift, sun
+from .sun import parse_time, shadow_shift, sun, utc
 from .tables import number, read_table
 
 log = logging.getLogger("eolien")
@@ -34,12 +34,13 @@ GROUND = 1.1  # sinus de l'angle de visée au sol / au satellite, entre 450 et 7
 SMALL = 80.0  # moyeu, en mètres : une machine annoncée plus haute n'est pas relue en gros plan
 LOWEST, FAINT = 20.0, 0.6  # en gros plan : moyeu minimal, en mètres ; confiance au-dessus de laquelle la machine peut démentir son ombre
 SAME = 10.0  # deux moyeux lus à moins de tant de mètres sont une seule machine ; deux vraies machines sont toujours plus loin
+FAR = 40.0  # moyeu lu plus loin de sa position : signalé ; 0,8 % des lectures acceptées de l'examen mondial
 MAX_OFFSET = 25.0  # écart de calage ordinaire entre une image et des positions relevées ailleurs, en mètres
 FIELDS = ["id", "lon", "lat", "status", "yaw_deg", "half_width_90_deg", "p_front", "confidence", "presence", "yaw_image_deg",
           "sense_from_context", "site_direction_deg", "site_support", "deviation_deg", "wind_from_deg", "wind_speed_ms",
-          "hub_east_m", "hub_north_m",
+          "hub_east_m", "hub_north_m", "hub_offset_m",
           "machine_yaw_deg", "machine_confidence", "shadow_yaw_deg", "shadow_confidence", "shadow_deviation_deg", "shadow_presence", "hub_height_m",
-          "read_from", "close_up", "reasons"]
+          "read_from", "close_up", "acquired", "reasons"]
 
 
 @dataclass
@@ -327,7 +328,7 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
 
     t0, s, engine = time.time(), s or Settings(), engine or Engine()
     s.check()
-    interval = {k: Interval(m["conf_edges"], m["half_width_90"]) for k, m in ((True, engine.meta), (False, engine.meta.get("with_shadow", engine.meta)))}
+    interval, small = _intervals(engine.meta)
     rep = Report(str(scene), models=engine.version(), settings=asdict(s))
     rows = [dict.fromkeys(FIELDS) | dict(id=p["id"], lon=p["lon"], lat=p["lat"], reasons="") for p in positions]
     for r, bad in zip(rows, check_positions(positions), strict=True):
@@ -367,13 +368,14 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         if probs:
             _finish(rows, list(probs), np.array(list(probs.values())), interval, s, sc.to_grid, doubt, blind, UNSURE in (warn or ""))
         if shadows and s.close_up > 1 and sc.g * s.close_up <= s.max_gsd:
-            _second_look(rows, first, probs, sc, engine, s, todo, shift, warn, heights, interval, chunk)
-        rep.warnings += _twins(rows, todo, shift)
+            _second_look(rows, first, probs, sc, engine, s, todo, shift, warn, heights, small, chunk)
+        rep.warnings += _far(rows, shift) + _twins(rows, todo)
         sc.v.close()
     veiled = sum(r["reasons"] == HIDDEN for r in rows)
     if veiled:
         rep.warnings.append(f"{HIDDEN} sur {veiled} position{'s' * (veiled > 1)} : une machine peut s'y trouver")
     for r in rows:
+        r["acquired"] = utc(s.acquired)
         rep.counts[r["status"]] = rep.counts.get(r["status"], 0) + 1
     rep.seconds = round(time.time() - t0, 3)
     rep.turbines_per_second = round(len(rows) / max(rep.seconds, 1e-9), 1)
@@ -394,10 +396,28 @@ def unusable_sun(pos):
     return None
 
 
-def _twins(rows, todo, shift):
+def _intervals(meta):
+    """Largeurs d'intervalle, d'abord pour la lecture ordinaire, puis pour le gros plan. Clé : une seule lecture porte-t-elle le résultat ?"""
+    alone, both, small = (Interval(m["conf_edges"], m["half_width_90"]) for m in (meta, meta.get("with_shadow", meta), meta.get("close_up", meta)))
+    return {True: alone, False: both}, {True: small, False: small}
+
+
+def _far(rows, shift):
+    """Écart entre le moyeu lu et celui que la position annonce. Très grand, la machine lue est peut-être une autre : signalé, sans changer le statut."""
+    n = 0
+    for r in rows:
+        if r["hub_east_m"] is None or r["yaw_deg"] is None:
+            continue
+        r["hub_offset_m"] = d = math.hypot(r["hub_east_m"] - shift[0], r["hub_north_m"] - shift[1])
+        if d > FAR:
+            r["reasons"], n = " ; ".join(filter(None, [r["reasons"], f"machine lue à {d:.0f} m de sa position"])), n + 1
+    return [f"machines lues à plus de {FAR:.0f} m de leur position : {n} ; position périmée ou mal relevée ? La machine lue est peut-être une autre"] if n else []
+
+
+def _twins(rows, todo):
     """Une machine ne compte qu'une fois : si deux positions mènent au même moyeu, la plus proche la garde et l'autre part en vérification.
     Renvoie les avertissements."""
-    seen = [(math.hypot(rows[i]["hub_east_m"] - shift[0], rows[i]["hub_north_m"] - shift[1]), i, x + rows[i]["hub_east_m"], y + rows[i]["hub_north_m"])
+    seen = [(rows[i]["hub_offset_m"], i, x + rows[i]["hub_east_m"], y + rows[i]["hub_north_m"])
             for i, x, y in todo if rows[i]["status"] in ("ok", "review") and rows[i]["yaw_deg"] is not None]
     kept, n = [], 0
     for _, i, x, y in sorted(seen):

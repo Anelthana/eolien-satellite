@@ -7,8 +7,14 @@ Sans option, les lectures sont celles de la 1.3.1, sauf quand deux positions de 
 ### Corrigé
 - **Une machine comptée deux fois** : une position périmée ou en double, près d'une vraie machine, recevait sa direction, et les deux étaient acceptées. La position la plus proche la garde ; l'autre part en vérification, motif « même machine que… », avec un avertissement. Dans l'examen du gros plan, cinq paires sur 2 508 scènes.
 - **Heure de prise impossible** (soleil couché) ou soleil trop bas ou trop haut : l'ombre n'était pas lue, sans que rien ne le dise. Un avertissement l'annonce.
+- **Marge d'erreur trop étroite** (`half_width_90_deg`). Elle venait du seul écart entre la machine et son ombre, qui ne voit pas une erreur commune aux deux : 4° sont ajoutés en quadrature. Les machines repêchées en gros plan ont leur propre marge, 14,4°. Part des cas où elle contient l'azimut, sur des images laissées de côté pendant le réglage : Maxar 82 → 89 %, gros plan 82 → 90 %. Aucun azimut ni statut ne change.
+
+### Changé
+- **`eolien run` n'écrase plus rien sans qu'on le demande.** Si `--out` contient déjà un résultat d'une des scènes, la commande s'arrête avant tout calcul. `--resume` ne lit que les scènes manquantes, `--overwrite` remplace. **Une tâche programmée qui réécrit toujours au même endroit doit ajouter `--overwrite`.**
 
 ### Ajouté
+- **Alerte de distance** : une machine lue à plus de 40 m de sa position est signalée dans `reasons` et par un avertissement, sans changer son statut. Champ `hub_offset_m` pour toutes. Cela concerne 0,8 % des lectures acceptées de l'examen du gros plan.
+- Champ `acquired` : date et heure de prise, en UTC, dans le CSV et le GeoJSON.
 - **`--close-up 1.7` : seconde lecture, en gros plan, des machines refusées.** Examen à règles publiées d'avance (`docs/protocole_gros_plan.md`), sur 2 344 photos : 113 machines de plus (82 → 87 %), aucune erreur franche parmi elles, aucune lecture perdue ni modifiée. **Éteinte par défaut** : en Inde, le gain est de 8 points, pas les 15 exigés.
 - Champ `close_up` : vrai si la machine a été repêchée ainsi.
 

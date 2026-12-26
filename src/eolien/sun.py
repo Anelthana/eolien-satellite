@@ -14,6 +14,11 @@ def parse_time(t):
     return d.replace(tzinfo=UTC) if d.tzinfo is None else d.astimezone(UTC)
 
 
+def utc(t):
+    """La même date, toujours en UTC et toujours écrite pareil ; None si elle est inconnue."""
+    return parse_time(t).isoformat(timespec="seconds").replace("+00:00", "Z") if t else None
+
+
 def sun(t, lon, lat):
     """Azimut et hauteur du soleil (degrés), formules de l'Astronomical Almanac, ~0,01°."""
     n = (t - datetime(2000, 1, 1, 12, tzinfo=UTC)).total_seconds() / 86400

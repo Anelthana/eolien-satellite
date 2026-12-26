@@ -61,7 +61,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 - **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues : 48 % sont acceptées en Inde, 81 % ailleurs. L'option `--close-up 1.7` en repêche une partie ([mode d'emploi](docs/exploitation.md)).
 - **Les nuages** : une machine sous un nuage épais est signalée « à vérifier », pas absente. Un voile partiel peut encore tromper le programme.
 - **L'ombre compte** : sans heure de prise, ou avec un soleil bas, de la neige ou de la forêt, moins de machines sont acceptées.
-- **La marge d'erreur annoncée à 90 %** est juste dans l'essai mondial (93 %), mais trop étroite sur les images Maxar (80 %).
+- **La marge d'erreur annoncée à 90 %** a été élargie en 1.4.0. Elle contient l'azimut dans 94 % des cas de l'essai mondial, et 89 % sur des prises Maxar laissées de côté pendant le réglage (82 % avant). Sur un autre capteur, contrôlez-la.
 - **`eolien find`** ne retrouve que 77 % des machines.
 - **Une seule image ne révèle pas un défaut d'alignement** : il en faut une vingtaine pour voir 5° d'écart sur une machine.
 

@@ -41,13 +41,22 @@
    0.9979
   ],
   "half_width_90": [
-   12.3,
-   6.5,
-   6.0,
-   5.3,
-   4.1
+   12.9,
+   7.6,
+   7.2,
+   6.6,
+   5.7
   ],
   "n": 1365,
-  "source": "écart entre machine et ombre sur 1365 lectures concordantes de 200 scènes de réglage, divisé par racine de 2"
+  "source": "écart entre machine et ombre sur 1365 lectures concordantes de 200 scènes de réglage, divisé par racine de 2 ; plus 4° d'erreur commune aux deux lectures, ajoutés en quadrature : réglés sur 98 lectures Maxar annotées",
+  "common_error": 4.0
+ },
+ "close_up": {
+  "conf_edges": [],
+  "half_width_90": [
+   14.4
+  ],
+  "n": 113,
+  "source": "erreur d'axe de 113 machines repêchées et annotées, 101 sites, réseaux livrés par défaut"
  }
 }

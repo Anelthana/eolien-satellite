@@ -6,6 +6,7 @@ import json
 from argparse import Namespace
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from eolien.engine import Engine
@@ -64,3 +65,20 @@ def test_networks_are_the_examined_ones(folder, protocol):
         assert f"| `{name}.onnx` | `{hashlib.sha256((ROOT / folder / f'{name}.onnx').read_bytes()).hexdigest()}` |" in text, name
     ok, report = selftest(Engine(ROOT / folder))
     assert ok, report
+
+
+def test_margins_on_maxar():
+    """Marges de la 1.4.0 sur les lectures Maxar acceptées : l'erreur commune aux deux lectures est la plus petite, par demi-degré, qui en couvre 90 %."""
+    T = pytest.importorskip("pandas").read_csv(ROOT / "results/marges_maxar.csv")
+    err = np.abs((T.lu - T.azimut + 90) % 180 - 90)
+
+    def covered(d, common):
+        return err[d.index] <= np.where(d.concordent, np.hypot(d.marge_avant, common), d.marge_avant)
+
+    def fit(d):
+        d = d[d.concordent]
+        return next(c for c in np.arange(0, 12, 0.5) if covered(d, c).mean() >= 0.9)
+
+    assert len(T) == 98 and fit(T) == 4.0 and round(covered(T, 0).mean(), 2) == 0.82
+    held_out = np.concatenate([covered(q, fit(T[T.prise != p])) for p, q in T.groupby("prise")])
+    assert round(held_out.mean(), 2) == 0.89

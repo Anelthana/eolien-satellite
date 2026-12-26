@@ -73,3 +73,5 @@ python scripts/45_close_up_exam.py bilan --lectures results/gros_plan_lectures.c
 ```
 
 Cette commande refait les chiffres ci-dessus sans image ni réseau, sauf ceux des lieux vides, qui sont dans `results/gros_plan_bilan.json`.
+
+**Après l'examen** : la marge à 90 %, trop étroite pour les machines repêchées (82 %), est passée à 14,4° pour toutes, réglée sur ces 113 cas. En laissant chaque lieu de côté tour à tour, elle contient l'azimut dans 90 % des cas. Les azimuts et les statuts ne changent pas.

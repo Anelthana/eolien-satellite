@@ -80,6 +80,14 @@ def run(a):
         sys.exit("aucune scène à traiter")
     if len({j[2] for j in jobs}) < len(jobs):
         sys.exit("deux scènes portent le même nom de fichier : leurs résultats s'écraseraient")
+    done = [j for j in jobs if Path(f"{j[2]}.report.json").exists()]
+    if done and not (a.resume or a.overwrite):
+        sys.exit(f"{len(done)} scène(s) sur {len(jobs)} ont déjà un résultat dans {out} (dont {Path(done[0][2]).name}) : --resume ne lit que les autres, --overwrite les remplace, ou changez --out")
+    if done and a.resume:
+        print(f"{len(done)} scène(s) déjà faites, gardées telles quelles ; {len(jobs) - len(done)} à lire", file=sys.stderr)
+        jobs = [j for j in jobs if j not in done]
+        if not jobs:
+            return 0
     if a.workers > 1:
         with ProcessPoolExecutor(min(a.workers, len(jobs)), get_context("spawn")) as ex:  # « fork » peut bloquer un programme qui a déjà des fils
             res = list(ex.map(_job, jobs))
@@ -160,6 +168,9 @@ def main(argv=None):
     r.add_argument("--wind-speed", type=float)
     r.add_argument("--image-only", action="store_true", help="n'utilise ni le parc ni le vent")
     r.add_argument("--workers", type=int, default=1, help="scènes traitées en parallèle")
+    again = r.add_mutually_exclusive_group()
+    again.add_argument("--resume", action="store_true", help="reprend un lot interrompu : ne lit que les scènes sans résultat dans --out")
+    again.add_argument("--overwrite", action="store_true", help="relit tout et remplace les résultats déjà présents dans --out")
     r.set_defaults(fn=run)
     f = sub.add_parser("find", help="(à l'essai) cherche les éoliennes d'une scène, sans liste -> fichier de positions pour « eolien run »")
     f.add_argument("scene")
