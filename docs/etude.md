@@ -315,7 +315,20 @@ Copernicus les réserve aux services européens, autorités publiques et projets
 | Belgique (Norther, en mer) | position de nacelle d'une machine | aucune image trouvée |
 | États-Unis (King Plains, projet AWAKEN) | position de nacelle ; photos NAIP | aucune date commune |
 
-**Images satellite fines** : WINSO (novembre 2026) réunit 10 962 images de 50 à 70 cm des États-Unis, du Japon et de Taïwan, éoliennes comprises, annoncées comme redistribuables. Aucun lien de téléchargement trouvé.
+**Images satellite libres de droits, éoliennes comprises.** Deux archives sous licence CC BY 4.0, croisées avec les 476 093 éoliennes connues d'OpenStreetMap, le 26 décembre 2026 :
+
+| Archive | Finesse | Éoliennes | Ce qui accompagne l'image |
+|---|---|---|---|
+| [Satellogic EarthView](https://registry.opendata.aws/satellogic-earthview/), juillet à décembre 2022 | 1 m | 815 machines, 3 747 vues, dont 1 943 vues de 490 machines à plus de 60 m du bord | heure à la seconde, soleil, angle de visée |
+| [SpaceEye-T](https://registry.opendata.aws/st-open-data), 2025 et 2026 | 25 cm | un parc de 75 machines en République dominicaine à 5 dates de mai 2026 ; jusqu'à 29 à Baotou (Chine) à 10 dates ; quelques machines ailleurs | idem ; environ 20 Go par scène |
+
+- **Satellogic, premier regard** : sur 600 vues tirées au sort (une par machine d'abord), 451 montrent une éolienne à l'outil et 374 sont acceptées. Sur les douze autres regardées à l'œil, aucune éolienne n'est visible : mer vide, ville, montagne, sans doute des machines construites depuis ou très petites. L'ombre et la machine s'écartent de 3,7° en médiane, et de plus de 30° dans 24 cas sur 351. Ce n'est pas une mesure de précision : aucune vérité physique n'accompagne ces images.
+- **SpaceEye-T** : emprises et aperçu d'une scène vérifiés, les 75 machines y sont, une partie sous un voile de nuages. Images entières pas encore lues.
+- **Intérêt** : apprendre sur du vrai satellite sans restriction d'usage, l'ombre servant d'étiquette, et juger l'outil sur deux satellites jamais vus.
+
+Écartés : [Airbus Wind Turbines](https://huggingface.co/datasets/isp-uv-es/satin-airbus-wind-turbines-taco) (usage non commercial), TinyWT (10 m, trop grossier), Umbra (radar). Inventaire : `scripts/53_open_satellite.py`, `results/satellogic_vues.csv`.
+
+**Autre jeu annoncé** : WINSO (novembre 2026) réunit 10 962 images de 50 à 70 cm des États-Unis, du Japon et de Taïwan, éoliennes comprises, annoncées comme redistribuables. Aucun lien de téléchargement trouvé.
 Elles serviraient à juger l'outil à l'œil sur du vrai satellite, pas à mesurer sa précision : elles n'ont pas de mesure physique associée.
 
 Restent à croiser, photo et laser : Pologne (serveur muet depuis notre machine), Finlande, Danemark, Suisse, Allemagne, Lettonie, Flandre.
