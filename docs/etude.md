@@ -272,12 +272,23 @@ Copernicus les réserve aux services européens, autorités publiques et projets
 | Pays | Ce qui est libre | Pour nous |
 |---|---|---|
 | **Estonie** | photos (10 à 40 cm) et laser de l'État, dans le même avion, presque chaque année | oui : quatrième essai de [protocole_laser.md](protocole_laser.md), en cours |
+| **Espagne** (22 411 éoliennes dans OpenStreetMap) | laser national 2022-2025 et photo à 25 cm ; le cahier des charges impose une prise simultanée | oui, mais le laser se télécharge derrière une protection contre les robots, que nous ne contournons pas : à prendre à la main. Les photos sont en accès direct |
+| **Catalogne** (840 éoliennes) | laser 2021-2023 et photo simultanée à 15 cm, licence CC BY 4.0 | oui, mais le serveur de données ne répond pas depuis notre machine de calcul |
+| Royaume-Uni (ACE, Bristol) | position de nacelle d'une machine de 4,2 MW, de juillet à novembre 2026, mise à jour chaque mois | à garder : aucune image libre datée trouvée pour l'instant |
+| Nouvelle-Zélande (659 éoliennes) | photos à 10-30 cm ; laser côtier pris avec des photos, publication annoncée pour 2026 | à vérifier : aucune date commune établie |
+| Japon (2 717 éoliennes) | laser de plusieurs préfectures, CC BY 4.0 | à vérifier : photos du même vol non trouvées |
+| Afrique du Sud | photos nationales à 25 cm | non : aucun laser public trouvé |
+| Uruguay | photos nationales 2017-2018 | non : modèle d'altitude à 2,5 m, trop grossier pour voir un rotor |
+| Brésil, Inde, Chine, Turquie, Argentine | mesures de parcs, sans position de nacelle ou sans lieu utilisable | rien trouvé |
 | Pays-Bas | satellite à 50 cm | non : réservé aux utilisateurs néerlandais, et aucun parc à terre avec capteurs publics |
 | Danemark (Nørrekær Enge) | position de nacelle de 42 machines | non : petites machines anciennes, de 330 kW |
 | Belgique (Norther, en mer) | position de nacelle d'une machine | aucune image trouvée |
 | États-Unis (King Plains, projet AWAKEN) | position de nacelle ; photos NAIP | aucune date commune |
 
-Restent à croiser, photo et laser : Pologne, Finlande, Danemark, Suisse, Allemagne, Lettonie, Flandre.
+**Images satellite fines** : WINSO (novembre 2026) réunit 10 962 images de 50 à 70 cm des États-Unis, du Japon et de Taïwan, éoliennes comprises, annoncées comme redistribuables. Aucun lien de téléchargement trouvé.
+Elles serviraient à juger l'outil à l'œil sur du vrai satellite, pas à mesurer sa précision : elles n'ont pas de mesure physique associée.
+
+Restent à croiser, photo et laser : Pologne (serveur muet depuis notre machine), Finlande, Danemark, Suisse, Allemagne, Lettonie, Flandre.
 
 ## Lire l'ombre : du second avis à la seconde lecture
 
