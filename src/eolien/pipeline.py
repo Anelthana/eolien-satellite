@@ -33,6 +33,7 @@ MIN_SUPPORT, MIN_LEAD = 0.35, 0.1  # inclinaison commune : part des machines qui
 GROUND = 1.1  # sinus de l'angle de visée au sol / au satellite, entre 450 et 770 km d'altitude : la Terre est ronde
 SMALL = 80.0  # moyeu, en mètres : une machine annoncée plus haute n'est pas relue en gros plan
 LOWEST, FAINT = 20.0, 0.6  # en gros plan : moyeu minimal, en mètres ; confiance au-dessus de laquelle la machine peut démentir son ombre
+SAME = 10.0  # deux moyeux lus à moins de tant de mètres sont une seule machine ; deux vraies machines sont toujours plus loin
 MAX_OFFSET = 25.0  # écart de calage ordinaire entre une image et des positions relevées ailleurs, en mètres
 FIELDS = ["id", "lon", "lat", "status", "yaw_deg", "half_width_90_deg", "p_front", "confidence", "presence", "yaw_image_deg",
           "sense_from_context", "site_direction_deg", "site_support", "deviation_deg", "wind_from_deg", "wind_speed_ms",
@@ -351,8 +352,8 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         if warn:
             rep.warnings.append(warn)
         shadows = s.use_shadow and "shadow_yaw" in engine.s and s.sun_at(0, 0) is not None
-        if s.use_shadow and not shadows:
-            rep.warnings.append("position du soleil inconnue (date et heure absentes) : l'ombre n'est pas lue, moins de lectures acceptées")
+        if s.use_shadow:
+            rep.warnings += filter(None, [unusable_sun(s.sun_at(*src.lnglat()) if shadows else None)])
         heights = {i: p["hub_height"] for i, p in enumerate(positions) if p.get("hub_height")}
         probs: dict[int, np.ndarray] = {}
         for a in range(0, len(todo), chunk):
@@ -367,6 +368,7 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
             _finish(rows, list(probs), np.array(list(probs.values())), interval, s, sc.to_grid, doubt, blind, UNSURE in (warn or ""))
         if shadows and s.close_up > 1 and sc.g * s.close_up <= s.max_gsd:
             _second_look(rows, first, probs, sc, engine, s, todo, shift, warn, heights, interval, chunk)
+        rep.warnings += _twins(rows, todo, shift)
         sc.v.close()
     veiled = sum(r["reasons"] == HIDDEN for r in rows)
     if veiled:
@@ -379,6 +381,33 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         log.warning("%s : %s", scene, w)
     log.info("%s : %s en %.1f s", scene, rep.counts, rep.seconds)
     return rows, rep
+
+
+def unusable_sun(pos):
+    """Avertissement si l'ombre ne peut pas être lue avec ce soleil (azimut, hauteur, ou None s'il est inconnu) ; sinon None."""
+    if pos is None:
+        return "position du soleil inconnue (date et heure absentes) : l'ombre n'est pas lue, moins de lectures acceptées"
+    if pos[1] <= 0:
+        return "heure de prise impossible : le soleil est couché à cet endroit ; vérifiez la date et l'heure (UTC). L'ombre n'est pas lue, les machines ne sont pas contrôlées par elle"
+    if not shadow.SUN_RANGE[0] <= pos[1] <= shadow.SUN_RANGE[1]:
+        return f"soleil à {pos[1]:.0f}° de hauteur, hors de {shadow.SUN_RANGE[0]}-{shadow.SUN_RANGE[1]}° : l'ombre n'est pas lue, moins de lectures acceptées"
+    return None
+
+
+def _twins(rows, todo, shift):
+    """Une machine ne compte qu'une fois : si deux positions mènent au même moyeu, la plus proche la garde et l'autre part en vérification.
+    Renvoie les avertissements."""
+    seen = [(math.hypot(rows[i]["hub_east_m"] - shift[0], rows[i]["hub_north_m"] - shift[1]), i, x + rows[i]["hub_east_m"], y + rows[i]["hub_north_m"])
+            for i, x, y in todo if rows[i]["status"] in ("ok", "review") and rows[i]["yaw_deg"] is not None]
+    kept, n = [], 0
+    for _, i, x, y in sorted(seen):
+        owner = next((k for k, u, v in kept if math.hypot(x - u, y - v) < SAME), None)
+        if owner is None:
+            kept.append((i, x, y))
+            continue
+        r, n = rows[i], n + 1
+        r["status"], r["reasons"] = "review", " ; ".join(filter(None, [f"même machine que {rows[owner]['id']}", r["reasons"]]))
+    return [f"positions qui mènent à une machine déjà attribuée à une autre : {n} ; doublon dans la liste, ou machine démontée ?"] if n else []
 
 
 def hidden(im, gsd, half_m=45.0):

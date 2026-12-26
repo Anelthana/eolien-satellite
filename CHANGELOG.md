@@ -2,7 +2,11 @@
 
 ## 1.4.0
 
-Sans option, les lectures sont celles de la 1.3.1.
+Sans option, les lectures sont celles de la 1.3.1, sauf quand deux positions de la liste mènent à la même machine.
+
+### Corrigé
+- **Une machine comptée deux fois** : une position périmée ou en double, près d'une vraie machine, recevait sa direction, et les deux étaient acceptées. La position la plus proche la garde ; l'autre part en vérification, motif « même machine que… », avec un avertissement. Dans l'examen du gros plan, cinq paires sur 2 508 scènes.
+- **Heure de prise impossible** (soleil couché) ou soleil trop bas ou trop haut : l'ombre n'était pas lue, sans que rien ne le dise. Un avertissement l'annonce.
 
 ### Ajouté
 - **`--close-up 1.7` : seconde lecture, en gros plan, des machines refusées.** Examen à règles publiées d'avance (`docs/protocole_gros_plan.md`), sur 2 344 photos : 113 machines de plus (82 → 87 %), aucune erreur franche parmi elles, aucune lecture perdue ni modifiée. **Éteinte par défaut** : en Inde, le gain est de 8 points, pas les 15 exigés.

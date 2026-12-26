@@ -6,7 +6,7 @@ import pytest
 
 from eolien.engine import MODELS
 from eolien.fusion import Interval, diff
-from eolien.pipeline import FIELDS, Settings, _finish, process_scene
+from eolien.pipeline import FIELDS, Settings, _finish, process_scene, unusable_sun
 from eolien.satsim import ground_projection, shadow_mask
 from eolien.selftest import make_scene
 from eolien.shadow import plausible, read
@@ -155,6 +155,39 @@ def test_heure_fausse(tmp_path):
     assert any("heure de prise" in w for w in rep.warnings)
     good = [r for r, t in zip(rows, truth) if r["status"] == "ok" and abs(diff(r["yaw_deg"], t[3])) < 10]
     assert len(good) >= 7 and rep.counts.get("ok", 0) == len(good)
+
+
+@pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
+@pytest.mark.parametrize("elevation,word", [(-20.0, "couché"), (8.0, "hauteur"), (45.0, None)])
+def test_ombre_non_lue_mais_annoncee(elevation, word):
+    """Sans soleil utilisable, le contrôle par l'ombre disparaît : il faut le dire."""
+    said = unusable_sun((150.0, elevation))
+    assert said is None if word is None else word in said
+
+
+@pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
+def test_heure_impossible(tmp_path):
+    truth = make_scene(tmp_path / "s.tif", n=3)
+    pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    zone = pos[0]["lon"] / 15  # minuit solaire
+    night = f"2024-03-20T{round(24 - zone) % 24:02d}:00:00Z"
+    _, rep = process_scene(tmp_path / "s.tif", pos, s=Settings(acquired=night))
+    assert any("soleil est couché" in w for w in rep.warnings)
+
+
+@pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
+def test_une_machine_ne_compte_qu_une_fois(tmp_path):
+    """Trois positions périmées à 25 m de vraies machines : la vraie garde sa lecture, l'autre part en vérification."""
+    truth = make_scene(tmp_path / "s.tif")
+    pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    old = [dict(id=f"vieux_{p['id']}", lon=p["lon"], lat=p["lat"] + d / 110950) for p, d in zip(pos[::3], (25, -25, 25), strict=True)]
+    s = Settings(off_nadir=18, view_azimuth=202, use_context=False, **SUN)
+    plain, clean = process_scene(tmp_path / "s.tif", pos, s=s)
+    rows, rep = process_scene(tmp_path / "s.tif", old + pos, s=s)
+    assert [r["status"] for r in rows[len(old):]] == [r["status"] for r in plain]
+    assert not any(r["status"] == "ok" for r in rows[:len(old)])
+    assert sum(r["reasons"].startswith("même machine que") for r in rows[:len(old)]) >= 2
+    assert any("doublon" in w for w in rep.warnings) and not any("doublon" in w for w in clean.warnings)
 
 
 @pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
