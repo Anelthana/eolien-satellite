@@ -252,9 +252,20 @@ Recherche de décembre 2026. Il faut à la fois la position de nacelle, un lieu 
 | Penmanshiel, Écosse, 14 machines [15] | oui, 2016 - 2024 | aucune trouvée |
 | Altahullion, Irlande du Nord [16] | oui, septembre 2025 - mars 2026 | aucune trouvée |
 | ACE, Bristol, 1 machine [17] | oui, depuis juillet 2026 | aucune trouvée |
+| Princess Amalia, en mer, Pays-Bas, 60 machines [23] | oui, 2008 - 2017 | aucune trouvée |
 | EOLOS, États-Unis, 1 machine | non, vent seulement | oui, mais le mât n'a pas de donnée ce jour-là ; lu 104°, ERA5 100° |
 
 Écartés : lieu non publié (EDP, CARE, SDWPF, Grèce), pas de position de nacelle (Beberibe, Pedra do Sal, Aventa, Björkö), données simulées (Granada). L'archive ouverte Satellogic (2022, 1 m) ne couvre aucun de ces parcs. **Le manque est donc du côté des images, plus des mesures.**
+
+**Des images à 50 cm existent pourtant aux bonnes dates**, sans être libres. Catalogue public de Copernicus, consulté le 26 décembre 2026 ; emprises vérifiées, images non vues :
+
+| Parc | Image | Mesures de nacelle à cet instant |
+|---|---|---|
+| Kelmarsh, 6 machines | Pléiades 1A, 5 juin 2016, 11 h 16 UTC, nuages non indiqués | oui, sur les 6 (vent d'environ 4 m/s) |
+| La Haute Borne, 4 machines | GeoEye-1, 3 août 2015, 10 h 34 UTC, 0 % de nuages | oui ; calage du nord déjà fait |
+| La Haute Borne, 4 machines | WorldView-2, 24 août 2016, 10 h 22 UTC, 0 % de nuages | oui ; calage du nord déjà fait |
+
+Copernicus les réserve aux services européens, autorités publiques et projets financés par l'Union. L'ESA ouvre gratuitement l'archive Pléiades à la recherche non commerciale, sur dossier (environ neuf semaines) [24]. La photo aérienne de La Haute Borne de 2018 est nette sur les quatre machines, mais les mesures publiques s'arrêtent en janvier 2018.
 
 ## Lire l'ombre : du second avis à la seconde lecture
 
@@ -415,3 +426,5 @@ Consultées par leurs résumés ou extraits de recherche, pas en texte intégral
 20. [Wind Turbine Feature Detection Using Deep Learning and Synthetic Data](https://arxiv.org/abs/2507.21611)
 21. [KMM-CP, prédiction conforme sous changement de domaine](https://arxiv.org/abs/2603.26415)
 22. [Vitesse mesurée par le décalage entre bandes](https://arxiv.org/abs/2406.13710)
+23. [Princess Amalia offshore wind farm](https://offshorewind-measurements.tno.nl/en/measurement-locations/princess-amalia-offshore-wind-farm/), Eneco et TNO, CC BY 4.0
+24. [ESA, Pléiades full archive and tasking](https://earth.esa.int/eogateway/catalog/pleiades-full-archive-and-tasking)
