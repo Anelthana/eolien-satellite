@@ -9,7 +9,9 @@ python scripts/51_laser_estonia.py couples --work ee      # machines dont une ph
 python scripts/51_laser_estonia.py points --work ee       # points du jour autour de chaque machine -> pts/
 python scripts/51_laser_estonia.py vignettes --work ee    # photo du jour, 260 m de côté, ramenée à 50 cm -> ph/
 
-Puis 49_laser_us_exam.py mesurer | heure | lire | comparer, avec --nom laser_estonie --debut 5.
+Puis 49_laser_us_exam.py mesurer | heure | lire | comparer, avec --nom laser_estonie --debut 5, et enfin :
+
+python scripts/51_laser_estonia.py bilan --work ee        # chiffres publiés -> results/laser_estonie_bilan.json
 """
 
 import argparse
@@ -203,9 +205,40 @@ def vignettes(a):
         list(p.map(one, pd.read_csv(a.work / "couples.csv").itertuples()))
 
 
+def bilan(a):
+    """Ensemble principal du protocole : photo d'un seul jour, à 10 minutes au plus du laser, passages d'accord à 10° près."""
+    E = importlib.import_module("49_laser_us_exam")
+    d = pd.read_csv(E.RESULTS / "laser_estonie.csv").merge(pd.read_csv(a.work / "couples.csv")[["id", "machine", "jour_unique", "x", "y"]], on="id")
+    d["carre"], stable = (d.x // 2000).astype(int).astype(str) + "_" + (d.y // 2000).astype(int).astype(str), d.etalement <= 10
+    main = stable & d.jour_unique & (d.minutes <= 10)
+    B, rng = dict(couples=len(d), passages_en_desaccord=int((~stable).sum())), np.random.default_rng(0)
+
+    def mesures(g, e):
+        x = g.loc[g[f"statut_{e}"] == "ok", f"ecart_{e}"].abs()
+        return dict(acceptees=len(x) / len(g), mediane=x.median(), p90=x.quantile(0.9), plus_de_30=(x > 30).mean(), inversions=(x > 90).mean(),
+                    sous_marge=(x <= g.loc[x.index, f"marge90_{e}"]).mean())
+
+    def resume(g, e):
+        x = g.loc[g[f"statut_{e}"] == "ok", f"ecart_{e}"].abs()
+        r = dict(couples=len(g), machines=int(g.machine.nunique()), carres=int(g.carre.nunique()), acceptees=len(x), plus_de_30=int((x > 30).sum()), inversions=int((x > 90).sum()))
+        r["mesures"] = {k: round(float(v), 4) for k, v in mesures(g, e).items()}
+        P = [q for _, q in g.groupby("carre")]
+        T = pd.DataFrame([mesures(pd.concat([P[k] for k in rng.integers(len(P), size=len(P))], ignore_index=True), e) for _ in range(500)])
+        r["intervalle_95"] = {k: [round(float(v), 4) for v in T[k].quantile([0.025, 0.975])] for k in T}
+        return r
+
+    for e in E.ESSAIS:
+        B[e] = dict(principal=resume(d[main], e), hors_principal=resume(d[stable & ~main], e) if (stable & ~main).any() else None)
+        B[e]["par_rayon"] = {str(k): resume(g, e) for k, g in d[main].groupby(pd.cut(d.rayon, E.RAYONS, right=False), observed=True)}
+        B[e]["par_annee"] = {k: resume(g, e) for k, g in d[main].groupby(d.jour.str[:4])}
+    (E.RESULTS / "laser_estonie_bilan.json").write_text(json.dumps(B, indent=1, ensure_ascii=False) + "\n")
+    print(json.dumps({k: v["principal"] if isinstance(v, dict) else v for k, v in B.items()}, indent=1, ensure_ascii=False))
+    print(d.minutes.describe(percentiles=[0.5, 0.9]).round(1).to_dict())
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["inventaire", "jours", "couples", "points", "vignettes"])
+    ap.add_argument("etape", choices=["inventaire", "jours", "couples", "points", "vignettes", "bilan"])
     ap.add_argument("--work", type=Path, required=True)
     a = ap.parse_args()
     globals()[a.etape](a)

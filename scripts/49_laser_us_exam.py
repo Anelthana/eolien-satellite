@@ -34,7 +34,8 @@ def clean(P, sol):
     c = P[np.hypot(P[:, 0], P[:, 1]) < 12]
     if len(c) < 10:
         return P[:0], 0
-    n, e = np.histogram(c[:, 2], np.arange(c[:, 2].min() - 1, c[:, 2].max() + 2, 1.0))
+    top = max(c[:, 2].max() + 2, c[:, 2].min() + 3.5)  # quatre tranches au moins, même si tous les points sont à la même hauteur
+    n, e = np.histogram(c[:, 2], np.arange(c[:, 2].min() - 1, top, 1.0))
     zh = e[(np.convolve(n, np.ones(4), "same") * (e[:-1] - sol) ** 2).argmax()]
     Q = P[P[:, 2] - sol > 0.5 * (zh - sol)]
     if len(Q) > 3000:
