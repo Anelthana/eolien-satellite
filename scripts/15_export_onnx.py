@@ -22,10 +22,11 @@ def load(name):
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--src", nargs="+", default=["models"], help="dossiers des poids PyTorch : hub.pt, yaw.pt, shadow_hub.pt, shadow_yaw.pt")
 ap.add_argument("--only", nargs="+", default=["hub", "yaw", "shadow_hub", "shadow_yaw"])
+ap.add_argument("--backbone", default="tiny", help="encodeur timm du réseau « yaw » de la machine")
 ap.add_argument("--out", default="src/eolien/weights")
 a = ap.parse_args()
 for name in a.only:
-    net, n = (HubNet(), 160) if name.endswith("hub") else (YawNet(), 128)
+    net, n = (HubNet(), 160) if name.endswith("hub") else (YawNet(a.backbone if name == "yaw" else "tiny"), 128)
     net.load_state_dict(load(name))
     net.eval()
     x, f = torch.rand(3, 3, n, n) * 255, Path(a.out) / f"{name}.onnx"

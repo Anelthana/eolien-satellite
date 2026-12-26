@@ -12,14 +12,20 @@ SUN_RANGE = (15, 75)  # soleil trop bas : ombre démesurée ; trop haut : caché
 LOOKS = (1.0, 0.53, 1.5)  # hauteurs visées, rapportées à celle attendue : petites machines, positions décalées, très grands mâts
 
 
-def view(gsd, foot, az, el, height):
-    """Vue centrée à ``height`` m au-dessus du pied. Au-delà de 95 m elle recule, pour qu'un grand rotor y tienne en entier."""
-    return SunView(gsd, foot, az, el, height, SIZE, GSD * max(1.0, height / HEIGHT))
+def scale(height, zoom=1.0):
+    """Mètres par pixel de la vue. Au-delà de 95 m elle recule, pour qu'un grand rotor y tienne en entier ; en gros plan (``zoom`` > 1), elle
+    s'approche d'autant que la machine est petite."""
+    return GSD * max(1.0 / zoom, height / HEIGHT) if zoom > 1 else GSD * max(1.0, height / HEIGHT)
 
 
-def reach(el, height):
+def view(gsd, foot, az, el, height, zoom=1.0):
+    """Vue centrée à ``height`` m au-dessus du pied."""
+    return SunView(gsd, foot, az, el, height, SIZE, scale(height, zoom))
+
+
+def reach(el, height, zoom=1.0):
     """Demi-côté, en mètres, de la vignette au sol qui couvre la vue, centrée sur l'ombre d'un point à ``height`` m."""
-    return math.hypot(1 / math.tan(math.radians(el)), 1) * SIZE * GSD * max(1.0, height / HEIGHT) / 2 + 3
+    return math.hypot(1 / math.tan(math.radians(el)), 1) * SIZE * scale(height, zoom) / 2 + 3
 
 
 def plausible(across, height, expected, slack=25.0):

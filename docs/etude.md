@@ -4,7 +4,7 @@
 
 **De petits réseaux spécialisés qui lisent chaque machine deux fois, sur elle-même (3,1 M de paramètres) et dans son ombre (autant), sur de l'imagerie à 0,8 m ou mieux, avec l'heure de prise.** Ils apprennent sur des images simulées, puis sur des machines réelles vues par satellite et étiquetées sans annotation.
 
-C'est l'option la plus précise de toutes celles mesurées, et la moins chère : moins d'une journée de préparation et d'entraînement, et environ 65 000 éoliennes lues par heure, sur 4 cœurs, sans GPU. JEPA et les autres modèles de fondation, testés ici sans réentraînement, n'apportent pas de gain qui justifie leur coût.
+C'est l'option la plus précise de toutes celles mesurées, et la moins chère : moins d'une journée de préparation et d'entraînement, et environ 65 000 éoliennes lues par heure, sur 4 cœurs, sans GPU. JEPA et les autres modèles de fondation **gelés** n'apportent pas de gain qui justifie leur coût. **Affiné**, DINOv3 fait mieux que le petit réseau à données égales : c'est la piste à suivre pour la prochaine version (voir « Encodeur affiné »).
 
 Le poste dominant est l'achat d'images, pas le calcul.
 
@@ -14,11 +14,11 @@ La **1.3.0** est la version livrée ; elle a été mesurée sous le nom de 1.3.0
 
 | Test | | 1.2.0 | 1.3.0 | réseaux « monde » |
 |---|---|---|---|---|
-| **Monde entier**, 0,3-0,6 m, 40 pays, 2 664 machines [18] | erreurs franches parmi les acceptées | 4,0 % (2,0 à 7,4) | **0 %** (moins de 1,3) | **0 %** (moins de 1,1) |
+| **Monde entier**, 0,3-0,6 m, 40 pays, 2 664 photos de 1 235 machines [18] | erreurs franches parmi les acceptées | 4,0 % (2,0 à 7,4) | **0 %** (moins de 1,3) | **0 %** (moins de 1,1) |
 | | machines acceptées | 61 % | 68 % | **77 %** |
 | | lectures jugées à moins de 10° de l'annotation | 87 % sur 245 | **96 %** sur 256 | **95 %** sur 287 |
 | | intervalle à 90 % : contient l'annotation | 90 % | 93 % | 87 % |
-| **France**, 1,5 m, vent établi, 1 869 positions | erreurs franches parmi les acceptées | 1,6 % (0,9 à 2,6) | **0 %** (moins de 0,5) | 0,1 % (0,02 à 0,6) |
+| **France**, 1,5 m, vent établi, 1 869 positions | erreurs franches parmi les acceptées | 1,6 % (0,9 à 2,6) | **0 %** (moins de 0,5 ; 0,7 en tenant compte des parcs) | 0,1 % (0,02 à 0,6) |
 | | lectures acceptées | 887 | 892 | 894 |
 | **Duels** : photos neuves où 1.2.0 et « monde » diffèrent de 8 à 30° | plus proche de l'annotation que la 1.2.0 | | **47 sur 51** | **50 sur 57** |
 | | écart médian à l'annotation | 13,3° | **5,0°** | **4,7°** |
@@ -32,10 +32,15 @@ La **1.3.0** est la version livrée ; elle a été mesurée sous le nom de 1.3.0
 
 Erreur franche : plus de 30° d'écart, ou pas de machine. Entre parenthèses, l'intervalle à 95 %.
 
+Deux précisions sur ces taux :
+
+- **Les lectures d'une même image ne sont pas indépendantes.** Les 892 lectures françaises viennent de 508 machines et de 35 images seulement. Les 14 erreurs de la 1.2.0 sont groupées dans 7 images, ce qui divise à peu près par deux le nombre de lectures vraiment indépendantes : la borne honnête est **0,7 %**, pas 0,5 %. Dans l'essai mondial, les 256 lectures jugées viennent de 224 lieux : l'effet y est négligeable.
+- **En France, 45 lectures sur 892 ont été regardées à l'œil** (43 lisibles, toutes justes), dont les 21 qui s'écartaient de plus de 45° du vent. Les autres sont tenues pour justes parce qu'elles s'accordent avec le vent : une fausse lecture tombée par hasard dans sa direction ne serait pas vue.
+
 - **Adoptée par décision du responsable du projet, malgré trois critères manqués** sur huit écrits d'avance : les 99 images Maxar (91 lectures à moins de 10°, contre 95), SMARTEOLE, et 6 points de machines acceptées en plus au lieu de 10. Les réseaux « monde » manquent les deux premiers.
 - **La perte ne se retrouve pas sur des images neuves.** Sur les photos de l'examen mondial prises à plus de 25° et acceptées aussi par la 1.2.0, 97 % de ses lectures jugées sont à moins de 10°, et 99 % avec les réseaux « monde », contre 84 % pour la 1.2.0. La perte Maxar vient surtout de 45 vues très obliques des Caraïbes.
 - **Se passer des images fMoW coûte des machines lues, pas de la justesse** : 9 points d'acceptation, surtout en Inde (48 % au lieu de 64 %). Les deux jeux de réseaux acceptent 1 791 machines en commun, et leurs lectures y diffèrent de 0,7° en médiane.
-- **L'intervalle à 90 % ne tient pas partout** : sur les images Maxar, il ne contient l'annotation que dans 80 % des cas, erreur d'annotation comprise (94 % pour la 1.2.0, ajustée en partie sur ces images).
+- **L'intervalle à 90 % ne tient pas partout** : sur les images Maxar, il ne contient l'annotation que dans 80 % des cas, erreur d'annotation comprise (94 % pour la 1.2.0, ajustée en partie sur ces images). **Corrigé en 1.4.0** : la marge venait du seul écart entre machine et ombre, aveugle à une erreur commune aux deux ; dans une prise, toutes les lectures étaient décalées de 4 à 5° pour une marge de 4,1°. Avec 4° ajoutés en quadrature, réglés sur 98 lectures acceptées de 11 prises : 89 % en laissant chaque prise de côté tour à tour (82 % avant), et 94 % dans l'examen mondial, qui n'a pas servi au réglage. Lectures : `results/marges_maxar.csv`. Machines repêchées en gros plan : 14,4°, 90 % en laissant chaque lieu de côté (82 % avant).
 
 Règles, annotations et chiffres : [protocole_monde.md](protocole_monde.md), [protocole_vent.md](protocole_vent.md), `results/monde_bilan.json`, `results/vent_1.3.0rc3.json`, `results/vent_1.3.0rc2.json`, `results/monde_duels.json`, `results/trois_versions.json`.
 
@@ -95,7 +100,21 @@ Ce que cela montre :
 - **À données strictement égales, I-JEPA et le petit réseau se valent**, pour 290 fois plus de paramètres et 190 fois plus de calcul.
 - **Le petit réseau profite de la simulation illimitée**, alors qu'un encodeur gelé et lourd rend cet apprentissage coûteux.
 
-Ce que cela ne montre pas : ces encodeurs n'ont été ni affinés, ni entraînés avec augmentation. Un I-JEPA affiné sur GPU ferait sans doute mieux que 8,3°. DINOv3 satellite, le candidat le plus proche du domaine, n'a pas été testé, faute d'accès à ses poids. Ces pistes ne se justifient que si le petit réseau plafonne sur des données clients.
+### Encodeur affiné : DINOv3 contre petit réseau
+
+La comparaison ci-dessus gelait les encodeurs. Ici tout le réseau apprend, sur 8 000 images simulées, avec les mêmes augmentations et la même tête ; test sur les 132 mêmes vignettes réelles, moyenne des 8 symétries (`scripts/44_finetune_backbones.py`). Simulation régénérée : à ne pas comparer au tableau précédent.
+
+| Réseau | Paramètres | Passages | Médiane | ≤ 10° | Inversions | Temps CPU, image seule |
+|---|---|---|---|---|---|---|
+| Petit réseau, de zéro (deux apprentissages) | 2,2 M | 20 | 3,0° ; 3,2° | 81 % ; 81 % | 10 % ; 8 % | 2,8 ms |
+| **DINOv3 ConvNeXt-T, affiné** (deux apprentissages) | 28 M | 5 | **1,9° ; 1,9°** | **89 % ; 89 %** | 5 % ; 6 % | 27 ms |
+| DINOv3 ConvNeXt-T, gelé (2 500 images) | 28 M | | 11,5° | 45 % | 23 % | |
+| DINOv3 satellite ViT-L, gelé (2 500 images) | 303 M | | 29° | 30 % | 38 % | |
+
+- **Affiné, l'encodeur pré-entraîné fait mieux** avec quatre fois moins de passages. Un second apprentissage, au tirage différent, redonne la même finesse : l'avantage n'est pas un hasard d'apprentissage. Sur les inversions, il n'est pas établi : 8 contre 11 au second apprentissage, sur 132 images.
+- **Gelé, il fait moins bien**, version satellite comprise : ses descripteurs ne portent pas assez la direction fine du rotor.
+- **Le gain sur la chaîne livrée n'est pas mesuré** (essai en cours, règles dans [protocole_dinov3.md](protocole_dinov3.md)). Celle-ci lit en deux étages, avec l'ombre et de vraies images ; une partie de l'avantage peut y être déjà acquise. Il n'est pas dit non plus s'il vient du pré-entraînement ou de la taille.
+- **Licence** : DINOv3 a une licence propre à Meta, qui permet l'usage commercial sous conditions. À faire relire avant toute livraison.
 
 ### Historique des versions, 41 vignettes aériennes
 
@@ -218,6 +237,24 @@ L'ombre est redressée comme si l'on regardait la machine depuis le soleil. Elle
 - **Des étiquettes gratuites** : machine et ombre se vérifient l'une l'autre. C'est ce qui a permis d'apprendre sans annotation, en France puis dans le monde entier.
 - **La limite** : quand l'une des deux est un peu fausse sans être floue, elle tire la moyenne. C'est le cas à SMARTEOLE et sur une partie des images Maxar.
 
+## Regarder les petites machines de plus près (en option)
+
+Les réseaux voient toutes les machines à la même échelle : une machine de 45 m de haut occupe deux fois moins de pixels qu'une de 90 m. Les 603 photos de réglage de l'essai mondial ont été relues avec un cadrage 1,7 fois plus serré, **sans réentraîner** (`scripts/43_close_up.py`).
+
+| Acceptées | Photos | Cadrage normal | Gros plan | L'un ou l'autre |
+|---|---|---|---|---|
+| Inde | 40 | 21 | 35 | **36** |
+| Chine | 251 | 200 | 197 | 213 |
+| Ailleurs | 312 | 272 | 248 | 282 |
+
+- **Le gain vient des petites machines** : il est net au-dessous de 60 m de haut, et le gros plan fait perdre des lectures au-dessus. Il ne peut servir que de seconde chance, quand le cadrage normal échoue.
+- **Les deux cadrages s'accordent** : 1,5° d'écart médian sur 442 machines acceptées deux fois, une seule à plus de 30°.
+- **La justesse des lectures ajoutées n'est pas établie** : par vent établi, 5 sur 29 s'écartent de plus de 45° du vent (1 sur 14 en Inde). C'est comparable au cadrage normal (33 sur 239), mais une partie peut être fausse.
+
+**L'examen a démenti la moitié du gain** ([protocole](protocole_gros_plan.md)). En seconde chance, sur 2 344 photos neuves : 82 → 87 % de machines acceptées, aucune erreur franche sur 113 machines repêchées, mais 8 points de gain en Inde, et non les 32 mesurés sur ces 40 photos de réglage. Critère manqué (15 points) : l'option existe, éteinte par défaut.
+
+En Inde, 29 des 66 machines refusées le sont parce que les réseaux n'en voient aucune. Un cadrage plus serré n'y suffit pas : il faut réentraîner.
+
 ## Chercher les machines sans liste de positions (à l'essai)
 
 `eolien find` balaye toute l'image et ne confirme une machine que si son ombre tombe où le soleil l'impose. Mesuré une seule fois par jeu de réseaux, sur 150 images de test et 29,8 km² :
@@ -290,11 +327,18 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). C'est le seul moyen de trancher la question de la précision à 2° près.
 2. **Regagner les 9 points de machines acceptées sans images à usage non commercial** : refaire l'apprentissage « monde » (section 6 de [reproduire.md](reproduire.md)) sur des images fines, ouvertes ou achetées. Il faut l'heure de prise, qui donne l'ombre et donc les étiquettes.
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
-4. Si la précision plafonne ensuite, affiner DINOv3 satellite ou I-JEPA sur GPU.
+4. **Affiner DINOv3 ConvNeXt-T dans la chaîne complète**, et le comparer aux réseaux livrés sur les mêmes scènes.
 
 ## Travaux voisins
 
 Deux posters WindEurope 2025 utilisent de l'imagerie à 1 m ou mieux pour recaler l'azimut des nacelles, l'un validé sur 10 éoliennes et 3 sites [9][10]. Je n'ai trouvé ni chiffre de précision ni jeu de données public pour cette tâche.
+
+Relevé d'articles récents, décembre 2026 : aucun ne lit l'orientation d'une éolienne sur une image satellite optique, et aucun modèle public ne le fait. Les plus utiles :
+
+- Orient Anything V2 [19] apprend l'orientation d'objets sur des images de synthèse, avec une cible qui admet plusieurs réponses quand l'objet est symétrique. C'est notre recette ; sa cible permettrait de répondre « axe sûr, sens inconnu ».
+- Un article de 2025 lit le lacet d'éoliennes sur photos de drone, avec un détecteur appris sur images de synthèse [20].
+- La marge d'erreur, trop étroite sur Maxar, relève de la prédiction conforme sous changement de domaine [21].
+- Le décalage de prise entre bandes de couleur révèle le mouvement [22] : le sens de rotation des pales trancherait entre l'avant et l'arrière. Non testé à cette résolution.
 
 ## Références
 
@@ -318,3 +362,7 @@ Consultées par leurs résumés ou extraits de recherche, pas en texte intégral
 16. [Altahullion wind farm open dataset](https://zenodo.org/records/19948235), CC BY 4.0
 17. [ACE Wind Turbine Data](https://zenodo.org/records/24773622), CC BY 4.0
 18. [Functional Map of the World (fMoW)](https://github.com/fMoW/dataset), images Maxar RVB de 2002 à 2017. [Licence](https://github.com/fMoW/dataset/blob/master/LICENSE), articles 1a et 2a. Images non redistribuées ici
+19. [Orient Anything V2](https://arxiv.org/abs/2601.05573), janvier 2026
+20. [Wind Turbine Feature Detection Using Deep Learning and Synthetic Data](https://arxiv.org/abs/2507.21611)
+21. [KMM-CP, prédiction conforme sous changement de domaine](https://arxiv.org/abs/2603.26415)
+22. [Vitesse mesurée par le décalage entre bandes](https://arxiv.org/abs/2406.13710)

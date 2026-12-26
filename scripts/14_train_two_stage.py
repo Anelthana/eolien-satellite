@@ -32,6 +32,7 @@ ap.add_argument("--init")
 ap.add_argument("--invert-init", action="store_true", help="départ équivalent au réseau --init appliqué à l'image en négatif (ombre)")
 ap.add_argument("--bs", type=int, default=64)
 ap.add_argument("--lr", type=float, default=2e-3)
+ap.add_argument("--backbone", default="tiny", help="étage « yaw » : encodeur timm pré-entraîné, affiné à --lr ; sa tête apprend à 2e-3")
 ap.add_argument("--gsd-aug", type=float, default=4.0)
 ap.add_argument("--threads", type=int, default=4)
 ap.add_argument("--seed", type=int, default=0)
@@ -153,17 +154,20 @@ def evaluate():
                 recall=round(float((p.numpy()[ok] > 0.5).mean()), 3), false_pos=round(float((p.numpy()[~ok] > 0.5).mean()), 3))
 
 
-m = (HubNet() if HUB else YawNet()).to(memory_format=torch.channels_last)
+BIG = a.backbone != "tiny"
+m = (HubNet() if HUB else YawNet(a.backbone, pretrained=BIG and not a.init)).to(memory_format=torch.channels_last)
 if a.init:
     s0 = torch.load(a.init, weights_only=True)
     if a.invert_init:
         k = "enc.0.0.0.weight" if HUB else "body.net.0.weight"
         s0[k], s0["mean"] = -s0[k], 255 - s0["mean"]
     m.load_state_dict(s0)
-opt = torch.optim.AdamW(m.parameters(), a.lr, weight_decay=0.03)
+rates = [a.lr, 2e-3] if BIG else [a.lr]
+groups = [dict(params=q.parameters(), lr=r) for q, r in zip([m.body, m.head] if BIG else [m], rates, strict=True)]
+opt = torch.optim.AdamW(groups, weight_decay=0.03)
 per = len(pool) // a.bs
 steps = a.real_steps or per * a.epochs
-sch = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=steps, pct_start=0.12)
+sch = torch.optim.lr_scheduler.OneCycleLR(opt, rates, total_steps=steps, pct_start=0.12)
 m.train()
 t0, tot = time.time(), 0.0
 for it in range(steps):
@@ -183,6 +187,7 @@ for it in range(steps):
     if (it + 1) % (steps // min(steps, a.epochs)) == 0 or it + 1 == steps:
         print(f"pas {it + 1}/{steps} perte {tot / (steps // a.epochs):.3f} {evaluate()} [{time.time() - t0:.0f}s]", flush=True)
         tot = 0.0
+        torch.save(m.state_dict(), a.out + ".pt")  # un apprentissage long peut être interrompu
 torch.save(m.state_dict(), a.out + ".pt")
 json.dump(dict(args=vars(a), params_M=sum(p.numel() for p in m.parameters()) / 1e6, train_s=time.time() - t0, synth=evaluate()),
           open(a.out + ".json", "w"), indent=1)

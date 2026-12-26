@@ -154,6 +154,18 @@ Y="python scripts/42_world_exam.py --work data/monde --sorties v120=sorties/mond
 $Y duels                                                               # planches, puis annoter à l'aveugle
 $Y duels --jugements data/monde_duels.csv
 
+# seconde lecture en gros plan : règle dans docs/protocole_gros_plan.md
+$M scenes --split train
+G="python scripts/45_close_up_exam.py"
+$G vides --work data/monde
+eolien run --manifest data/monde/sc_train/lot.csv --close-up 1 --out sorties/avant --workers 4
+eolien run --manifest data/monde/sc_train/lot.csv --close-up 1.7 --out sorties/apres --workers 4
+eolien run --manifest data/monde/sc_train/lot_vides.csv --close-up 1.7 --out sorties/vides --workers 4
+O="--work data/monde --avant sorties/avant --apres sorties/apres --out gros_plan"
+$G tirer $O                                                            # planches, puis annoter à l'aveugle : j1.csv
+$G relire $O --jugements j1.csv                                        # second regard : j2.csv
+$G bilan $O --vides sorties/vides --jugements j1.csv j2.csv
+
 # images Maxar annotées
 python scripts/25_eval_chain.py --help
 pytest

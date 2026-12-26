@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import logging
 import sys
@@ -12,6 +11,7 @@ from multiprocessing import get_context
 from pathlib import Path
 
 from . import __version__
+from .tables import number, read_table
 
 _ENGINE = None
 NUMBERS = ("off_nadir", "view_azimuth", "hub_height", "wind_from", "wind_speed", "sun_azimuth", "sun_elevation")
@@ -50,6 +50,8 @@ def _job(a):
 def _settings(a):
     """Réglages de prise de vue donnés en ligne de commande, communs à ``run`` et ``find``."""
     base = dict(use_shadow=not a.no_shadow, use_metadata=not a.no_metadata) | {k: getattr(a, k) for k in NUMBERS if getattr(a, k, None) is not None}
+    if a.close_up:
+        base["close_up"] = a.close_up
     if a.bands:
         base["bands"] = tuple(int(b) for b in a.bands.split(","))
     if a.acquired:
@@ -62,18 +64,30 @@ def run(a):
     jobs, out = [], Path(a.out)
     if a.manifest:  # colonnes scene, positions et, au choix, les réglages de prise de vue
         root = Path(a.manifest).parent
-        for r in csv.DictReader(open(a.manifest, newline="")):
-            o = dict(base) | {k: float(r[k]) for k in NUMBERS if r.get(k)}
+        names, rows = read_table(a.manifest)
+        if "scene" not in names:
+            sys.exit(f"{a.manifest} : colonne scene attendue, trouvé {names}")
+        for line, r in rows:
+            o = dict(base) | {k: number(r[k], f"{a.manifest}, ligne {line}") for k in NUMBERS if r.get(k)}
             if r.get("acquired"):
                 o["acquired"] = r["acquired"]
             p = str(root / r["positions"]) if r.get("positions") else a.positions
-            jobs.append((str(root / r["scene"]), p, str(out / Path(r["scene"]).stem), o, a.models, a.threads))
+            scene = r["scene"] if "://" in r["scene"] else str(root / r["scene"])  # une adresse n'est pas un chemin relatif
+            jobs.append((scene, p, str(out / Path(r["scene"]).stem), o, a.models, a.threads))
     else:
         jobs = [(s, a.positions, str(out / Path(s).stem), base, a.models, a.threads) for s in a.scenes]
     if not jobs:
         sys.exit("aucune scène à traiter")
     if len({j[2] for j in jobs}) < len(jobs):
         sys.exit("deux scènes portent le même nom de fichier : leurs résultats s'écraseraient")
+    done = [j for j in jobs if Path(f"{j[2]}.report.json").exists()]
+    if done and not (a.resume or a.overwrite):
+        sys.exit(f"{len(done)} scène(s) sur {len(jobs)} ont déjà un résultat dans {out} (dont {Path(done[0][2]).name}) : --resume ne lit que les autres, --overwrite les remplace, ou changez --out")
+    if done and a.resume:
+        print(f"{len(done)} scène(s) déjà faites, gardées telles quelles ; {len(jobs) - len(done)} à lire", file=sys.stderr)
+        jobs = [j for j in jobs if j not in done]
+        if not jobs:
+            return 0
     if a.workers > 1:
         with ProcessPoolExecutor(min(a.workers, len(jobs)), get_context("spawn")) as ex:  # « fork » peut bloquer un programme qui a déjà des fils
             res = list(ex.map(_job, jobs))
@@ -154,6 +168,9 @@ def main(argv=None):
     r.add_argument("--wind-speed", type=float)
     r.add_argument("--image-only", action="store_true", help="n'utilise ni le parc ni le vent")
     r.add_argument("--workers", type=int, default=1, help="scènes traitées en parallèle")
+    again = r.add_mutually_exclusive_group()
+    again.add_argument("--resume", action="store_true", help="reprend un lot interrompu : ne lit que les scènes sans résultat dans --out")
+    again.add_argument("--overwrite", action="store_true", help="relit tout et remplace les résultats déjà présents dans --out")
     r.set_defaults(fn=run)
     f = sub.add_parser("find", help="(à l'essai) cherche les éoliennes d'une scène, sans liste -> fichier de positions pour « eolien run »")
     f.add_argument("scene")
@@ -168,6 +185,7 @@ def main(argv=None):
         p.add_argument("--sun-azimuth", type=float, help="à la place de --acquired")
         p.add_argument("--sun-elevation", type=float)
         p.add_argument("--no-shadow", action="store_true", help="ne lit pas l'ombre")
+        p.add_argument("--close-up", type=float, help="seconde lecture des machines refusées, cadrées ce nombre de fois plus serré (examiné : 1.7) ; éteinte par défaut")
         p.add_argument("--no-metadata", action="store_true", help="ignore les fichiers du fournisseur livrés à côté de l'image")
     p = sub.add_parser("sheet", help="planches de contrôle : image, ombre redressée et azimut lu, pour vérifier à l'œil")
     p.add_argument("reports", nargs="+", help="fichiers .report.json écrits par « eolien run »")

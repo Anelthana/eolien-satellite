@@ -1,0 +1,54 @@
+{
+ "photos": 2344,
+ "lieux": 1101,
+ "perdues": 0,
+ "modifiees": 0,
+ "acceptees": {
+  "toutes": {
+   "n": 2344,
+   "avant": 1929,
+   "apres": 2042
+  },
+  "IND": {
+   "n": 196,
+   "avant": 130,
+   "apres": 146
+  },
+  "CHN": {
+   "n": 886,
+   "avant": 751,
+   "apres": 798
+  },
+  "autres": {
+   "n": 1262,
+   "avant": 1048,
+   "apres": 1098
+  }
+ },
+ "repechees": {
+  "total": 113,
+  "jugees": 113,
+  "fausses": 0,
+  "dont_sans_machine": 0,
+  "illisibles": 0,
+  "taux": 0.0,
+  "intervalle_95": [
+   0.0002,
+   0.0321
+  ],
+  "taux_pessimiste": 0.0,
+  "ecart_median": 4.3,
+  "sous_10": 0.814,
+  "intervalle_90_contient": 0.823
+ },
+ "temoins": {
+  "jugees": 40,
+  "fausses": 1,
+  "illisibles": 0
+ },
+ "vides": {
+  "n": 877,
+  "acceptes_premiere": 2,
+  "acceptes_seconde": 0
+ }
+}

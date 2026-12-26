@@ -1,17 +1,21 @@
 """Lecture de l'ombre : géométrie, puis rôle de second avis dans la chaîne."""
 import dataclasses
+import json
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from eolien.engine import MODELS
 from eolien.fusion import Interval, diff
-from eolien.pipeline import FIELDS, Settings, _finish, process_scene
+from eolien.pipeline import FIELDS, Settings, _far, _finish, _intervals, process_scene, unusable_sun
 from eolien.satsim import ground_projection, shadow_mask
 from eolien.selftest import make_scene
 from eolien.shadow import plausible, read
 from eolien.simulator import Turbine
 from eolien.sun import SunView, shadow_shift
+
+ROOT = Path(__file__).parents[1]
 
 HAS_SHADOW = (MODELS / "shadow_yaw.onnx").exists()
 SUN = dict(sun_azimuth=150.0, sun_elevation=45.0, hub_height=80)
@@ -155,6 +159,59 @@ def test_heure_fausse(tmp_path):
     assert any("heure de prise" in w for w in rep.warnings)
     good = [r for r, t in zip(rows, truth) if r["status"] == "ok" and abs(diff(r["yaw_deg"], t[3])) < 10]
     assert len(good) >= 7 and rep.counts.get("ok", 0) == len(good)
+
+
+@pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
+@pytest.mark.parametrize("elevation,word", [(-20.0, "couché"), (8.0, "hauteur"), (45.0, None)])
+def test_ombre_non_lue_mais_annoncee(elevation, word):
+    """Sans soleil utilisable, le contrôle par l'ombre disparaît : il faut le dire."""
+    said = unusable_sun((150.0, elevation))
+    assert said is None if word is None else word in said
+
+
+@pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
+def test_heure_impossible(tmp_path):
+    truth = make_scene(tmp_path / "s.tif", n=3)
+    pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    zone = pos[0]["lon"] / 15  # minuit solaire
+    night = f"2024-03-20T{round(24 - zone) % 24:02d}:00:00Z"
+    _, rep = process_scene(tmp_path / "s.tif", pos, s=Settings(acquired=night))
+    assert any("soleil est couché" in w for w in rep.warnings)
+
+
+def test_machine_lue_loin_de_sa_position():
+    """Compté depuis l'endroit où le mât doit pencher ; signalé sans changer le statut, et jamais pour une machine sans azimut."""
+    row = dict.fromkeys(FIELDS) | dict(status="ok", yaw_deg=10.0, hub_east_m=30.0, hub_north_m=0.0, reasons="")
+    rows = [dict(row), row | dict(hub_east_m=75.0, reasons="écart au parc"), row | dict(hub_east_m=90.0, yaw_deg=None), dict.fromkeys(FIELDS)]
+    said = _far(rows, (25.0, 0.0))
+    assert [r["hub_offset_m"] for r in rows] == [5.0, 50.0, None, None]
+    assert rows[0]["reasons"] == "" and rows[1]["reasons"] == "écart au parc ; machine lue à 50 m de sa position" and rows[1]["status"] == "ok"
+    assert len(said) == 1 and _far(rows[:1], (25.0, 0.0)) == []
+
+
+@pytest.mark.parametrize("folder", ["src/eolien/weights", "models/monde"])
+def test_marges_livrees(folder):
+    """La marge décroît avec la confiance, et n'est jamais plus fine que l'erreur commune aux deux lectures ; le gros plan a la sienne."""
+    meta = json.loads((ROOT / folder / "calibration.json").read_text())
+    usual, small = _intervals(meta)
+    w = usual[False](np.linspace(0.7, 1, 50))
+    assert (np.diff(w) <= 0).all() and w.min() > meta["with_shadow"]["common_error"]
+    assert small[True](0.95) == small[False](0.999) == 14.4
+
+
+@pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
+def test_une_machine_ne_compte_qu_une_fois(tmp_path):
+    """Trois positions périmées à 25 m de vraies machines : la vraie garde sa lecture, l'autre part en vérification."""
+    truth = make_scene(tmp_path / "s.tif")
+    pos = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    old = [dict(id=f"vieux_{p['id']}", lon=p["lon"], lat=p["lat"] + d / 110950) for p, d in zip(pos[::3], (25, -25, 25), strict=True)]
+    s = Settings(off_nadir=18, view_azimuth=202, use_context=False, **SUN)
+    plain, clean = process_scene(tmp_path / "s.tif", pos, s=s)
+    rows, rep = process_scene(tmp_path / "s.tif", old + pos, s=s)
+    assert [r["status"] for r in rows[len(old):]] == [r["status"] for r in plain]
+    assert not any(r["status"] == "ok" for r in rows[:len(old)])
+    assert sum(r["reasons"].startswith("même machine que") for r in rows[:len(old)]) >= 2
+    assert any("doublon" in w for w in rep.warnings) and not any("doublon" in w for w in clean.warnings)
 
 
 @pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")
