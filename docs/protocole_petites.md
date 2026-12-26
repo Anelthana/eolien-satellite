@@ -26,3 +26,21 @@ Réseaux de la 1.4.0, **sans heure**, sans parc ni vent, sur les images satellit
 2. elle fait perdre **10 % au plus** des bonnes lectures.
 
 Le résultat est publié ici, bon ou mauvais. Le seuil ne sera pas retouché après coup.
+
+## Résultat : règle non livrée
+
+226 lectures acceptées sans l'heure, dont 4 fausses de plus de 30°.
+
+| | Lectures | Fausses | Part |
+|---|---|---|---|
+| Refusées par la règle | 31 | 2 | 6,5 % |
+| Gardées | 195 | 2 | 1,0 % |
+
+1. Erreurs trois fois plus fréquentes parmi les refusées : **tenu** (6 fois), mais sur 4 erreurs seulement ; un tel écart peut venir du hasard (p = 0,09).
+2. Au plus 10 % de bonnes lectures perdues : **non tenu**, 13,1 % (29 sur 222).
+
+La règle n'est donc pas livrée, et le seuil n'est pas retouché. L'outil dit maintenant, quand l'heure manque, que les petites machines peuvent être acceptées à l'envers. La vraie parade reste de donner l'heure.
+
+**Limites du contrôle** : ces photos avaient été choisies parmi des lectures acceptées avec l'heure, et les lectures suspectes y sont surreprésentées. La taille des machines n'y est pas connue : l'essai mesure le coût de la règle, pas son effet sur les seules petites machines.
+
+Détail : `results/petites_sans_heure.csv`, `results/petites_sans_heure.json`, `scripts/52_small_no_time.py`.

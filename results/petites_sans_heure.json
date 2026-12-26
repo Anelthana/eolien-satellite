@@ -1,0 +1,28 @@
+{
+ "annotees": 318,
+ "acceptees": 226,
+ "seuil": 0.9,
+ "toutes": {
+  "refusees": 31,
+  "refusees_fausses": 2,
+  "gardees": 195,
+  "gardees_fausses": 2,
+  "taux_refusees": 0.0645,
+  "taux_gardees": 0.0103,
+  "bonnes_perdues": 0.1306
+ },
+ "tirage_au_sort": {
+  "refusees": 22,
+  "refusees_fausses": 1,
+  "gardees": 147,
+  "gardees_fausses": 0,
+  "taux_refusees": 0.0455,
+  "taux_gardees": 0.0,
+  "bonnes_perdues": 0.125
+ },
+ "criteres": {
+  "erreurs_trois_fois_plus_frequentes": true,
+  "perte_de_10_pourcent_au_plus": false
+ },
+ "livree": false
+}

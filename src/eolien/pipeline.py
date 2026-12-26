@@ -388,7 +388,8 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
 def unusable_sun(pos):
     """Avertissement si l'ombre ne peut pas être lue avec ce soleil (azimut, hauteur, ou None s'il est inconnu) ; sinon None."""
     if pos is None:
-        return "position du soleil inconnue (date et heure absentes) : l'ombre n'est pas lue, moins de lectures acceptées"
+        return ("position du soleil inconnue (date et heure absentes) : l'ombre n'est pas lue, moins de lectures acceptées ; "
+                "les petites machines (pales de moins de 18 m environ) peuvent être acceptées à l'envers")
     if pos[1] <= 0:
         return "heure de prise impossible : le soleil est couché à cet endroit ; vérifiez la date et l'heure (UTC). L'ombre n'est pas lue, les machines ne sont pas contrôlées par elle"
     if not shadow.SUN_RANGE[0] <= pos[1] <= shadow.SUN_RANGE[1]:
