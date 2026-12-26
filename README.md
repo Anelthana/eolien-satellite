@@ -59,6 +59,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 
 - **Peu de mesures physiques** : 15 lectures de capteurs dans deux parcs, et 39 comparées à un relevé laser dans un troisième (écart médian de 2,6°, une inversion, sans l'aide de l'ombre). Les autres références ont été annotées par une IA (Claude), sans voir les résultats, et non par un expert. À compléter avant tout usage contractuel.
 - **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues : 48 % sont acceptées en Inde, 81 % ailleurs. L'option `--close-up 1.7` en repêche une partie ([mode d'emploi](docs/exploitation.md)).
+- **Les petites éoliennes (pales de moins de 16 m) demandent l'heure de la photo.** Sans elle, l'outil peut accepter une lecture à l'envers : 19 désaccords de sens pour 319 lectures dans un grand parc californien, contre 7 pour 303 avec l'heure, qui lui permet de contrôler l'ombre. Donnez toujours `--acquired` ([détail](docs/etude.md#un-parc-jamais-vu-de-toutes-tailles--tehachapi)).
 - **Les nuages** : une machine sous un nuage épais est signalée « à vérifier », pas absente. Un voile partiel peut encore tromper le programme.
 - **L'ombre compte** : sans heure de prise, ou avec un soleil bas, de la neige ou de la forêt, moins de machines sont acceptées.
 - **La marge d'erreur annoncée à 90 %** a été élargie en 1.4.0. Elle contient l'azimut dans 94 % des cas de l'essai mondial, et 89 % sur des prises Maxar laissées de côté pendant le réglage (82 % avant). Sur un autre capteur, contrôlez-la.
@@ -92,6 +93,7 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | [Maxar Open Data](https://www.maxar.com/open-data) | essais, réglage des marges d'erreur | CC-BY-NC-4.0 |
 | Overture Maps, © contributeurs OpenStreetMap | positions des éoliennes | ODbL |
 | [Environment Agency](https://environment.data.gov.uk/survey), photos et laser aériens | contrôle | Open Government Licence v3 |
+| [USGS 3DEP](https://www.usgs.gov/3d-elevation-program), relevés laser, et [NAIP](https://naip-usdaonline.hub.arcgis.com/), photos aériennes (États-Unis) | contrôle | domaine public |
 | [SMARTEOLE](https://zenodo.org/records/7342466), La Haute Borne (Engie) | mesures de nacelles | Licence Ouverte pour SMARTEOLE ; voir la source pour l'autre |
 | ERA5 (Copernicus/ECMWF) | vent | licence Copernicus |
 
