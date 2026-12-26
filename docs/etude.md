@@ -14,11 +14,11 @@ La **1.3.0** est la version livrée ; elle a été mesurée sous le nom de 1.3.0
 
 | Test | | 1.2.0 | 1.3.0 | réseaux « monde » |
 |---|---|---|---|---|
-| **Monde entier**, 0,3-0,6 m, 40 pays, 2 664 machines [18] | erreurs franches parmi les acceptées | 4,0 % (2,0 à 7,4) | **0 %** (moins de 1,3) | **0 %** (moins de 1,1) |
+| **Monde entier**, 0,3-0,6 m, 40 pays, 2 664 photos de 1 235 machines [18] | erreurs franches parmi les acceptées | 4,0 % (2,0 à 7,4) | **0 %** (moins de 1,3) | **0 %** (moins de 1,1) |
 | | machines acceptées | 61 % | 68 % | **77 %** |
 | | lectures jugées à moins de 10° de l'annotation | 87 % sur 245 | **96 %** sur 256 | **95 %** sur 287 |
 | | intervalle à 90 % : contient l'annotation | 90 % | 93 % | 87 % |
-| **France**, 1,5 m, vent établi, 1 869 positions | erreurs franches parmi les acceptées | 1,6 % (0,9 à 2,6) | **0 %** (moins de 0,5) | 0,1 % (0,02 à 0,6) |
+| **France**, 1,5 m, vent établi, 1 869 positions | erreurs franches parmi les acceptées | 1,6 % (0,9 à 2,6) | **0 %** (moins de 0,5 ; 0,7 en tenant compte des parcs) | 0,1 % (0,02 à 0,6) |
 | | lectures acceptées | 887 | 892 | 894 |
 | **Duels** : photos neuves où 1.2.0 et « monde » diffèrent de 8 à 30° | plus proche de l'annotation que la 1.2.0 | | **47 sur 51** | **50 sur 57** |
 | | écart médian à l'annotation | 13,3° | **5,0°** | **4,7°** |
@@ -31,6 +31,11 @@ La **1.3.0** est la version livrée ; elle a été mesurée sous le nom de 1.3.0
 | **Lieux vides** : machine vue à tort, à 0,5 m ; à 1,5 m | sur 327 ; sur 718 | 2,1 % ; 1,1 % | 1,5 % ; **0 %** | **1,2 %** ; 0,3 % |
 
 Erreur franche : plus de 30° d'écart, ou pas de machine. Entre parenthèses, l'intervalle à 95 %.
+
+Deux précisions sur ces taux :
+
+- **Les lectures d'une même image ne sont pas indépendantes.** Les 892 lectures françaises viennent de 508 machines et de 35 images seulement. Les 14 erreurs de la 1.2.0 sont groupées dans 7 images, ce qui divise à peu près par deux le nombre de lectures vraiment indépendantes : la borne honnête est **0,7 %**, pas 0,5 %. Dans l'essai mondial, les 256 lectures jugées viennent de 224 lieux : l'effet y est négligeable.
+- **En France, 45 lectures sur 892 ont été regardées à l'œil** (43 lisibles, toutes justes), dont les 21 qui s'écartaient de plus de 45° du vent. Les autres sont tenues pour justes parce qu'elles s'accordent avec le vent : une fausse lecture tombée par hasard dans sa direction ne serait pas vue.
 
 - **Adoptée par décision du responsable du projet, malgré trois critères manqués** sur huit écrits d'avance : les 99 images Maxar (91 lectures à moins de 10°, contre 95), SMARTEOLE, et 6 points de machines acceptées en plus au lieu de 10. Les réseaux « monde » manquent les deux premiers.
 - **La perte ne se retrouve pas sur des images neuves.** Sur les photos de l'examen mondial prises à plus de 25° et acceptées aussi par la 1.2.0, 97 % de ses lectures jugées sont à moins de 10°, et 99 % avec les réseaux « monde », contre 84 % pour la 1.2.0. La perte Maxar vient surtout de 45 vues très obliques des Caraïbes.

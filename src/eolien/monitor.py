@@ -16,11 +16,13 @@ from .engine import MODELS
 
 def summarize(files):
     p = [f["properties"] for g in files for f in json.loads(Path(g).read_text(encoding="utf-8"))["features"]]
-    seen = [q for q in p if q["status"] in ("ok", "review")]
-    inside = [q for q in p if q["status"] not in ("outside", "invalid")]
+    # une position au sol invisible est « à vérifier », mais rien n'y a été lu
+    seen = [q for q in p if q["status"] in ("ok", "review") and q["confidence"] is not None]
+    veiled = [q for q in p if q["status"] == "review" and q["confidence"] is None]
+    inside = [q for q in p if q["status"] not in ("outside", "invalid") and q not in veiled]
     sought = [q for q in seen if q.get("shadow_presence") is not None]
     n = max(len(seen), 1)
-    return dict(eoliennes=len(p), lues=len(seen), positions_invalides=sum(q["status"] == "invalid" for q in p), sans_eolienne=round(1 - len(seen) / len(inside), 3) if inside else None,
+    return dict(eoliennes=len(p), lues=len(seen), positions_invalides=sum(q["status"] == "invalid" for q in p), sol_invisible=len(veiled), sans_eolienne=round(1 - len(seen) / len(inside), 3) if inside else None,
                 a_verifier=round(sum(q["status"] == "review" for q in seen) / n, 3),
                 confiance_mediane=round(float(np.median([q["confidence"] for q in seen])), 3) if seen else None,
                 sans_ombre=round(sum(q["shadow_yaw_deg"] is None for q in sought) / len(sought), 3) if sought else None,

@@ -1,5 +1,22 @@
 # Journal des versions
 
+## 1.3.1
+
+Aucun réseau ni seuil ne change : les lectures acceptées sont celles de la 1.3.0. Corrige des cas où le résultat était faux ou trompeur sans prévenir.
+
+### Corrigé
+- **Machine sous un nuage** : déclarée absente. Elle part maintenant en vérification, motif « sol invisible », avec un avertissement.
+- **Bord d'image sans données** déclaré autrement que par zéro (255, 65535, `NaN`...) : les machines y étaient déclarées absentes, ou lues dans le vide. Elles sont maintenant `outside`.
+- **Fichiers écrits par Excel** : identifiants perdus en silence (CSV UTF-8), points-virgules et virgules décimales refusés. Ils sont lus, pour les positions comme pour le manifeste.
+- **Adresses `https://` dans un manifeste** : elles étaient abîmées.
+
+### Ajouté
+- Avertissements : colonne `id` absente, identifiants en double.
+- `eolien.monitor` compte à part les positions au sol invisible (`sol_invisible`).
+
+### Documentation
+- Essai mondial : 2 664 **photos** de 1 235 machines, et non 2 664 machines. Essai France : borne de 0,7 % au lieu de 0,5 %, car les lectures d'une même image ne sont pas indépendantes.
+
 ## 1.3.0
 
 Adoptée par décision du responsable du projet, malgré trois critères manqués sur huit fixés d'avance (`docs/protocole_monde.md`). Mesurée sous le nom de 1.3.0rc3.

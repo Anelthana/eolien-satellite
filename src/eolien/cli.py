@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import logging
 import sys
@@ -12,6 +11,7 @@ from multiprocessing import get_context
 from pathlib import Path
 
 from . import __version__
+from .tables import number, read_table
 
 _ENGINE = None
 NUMBERS = ("off_nadir", "view_azimuth", "hub_height", "wind_from", "wind_speed", "sun_azimuth", "sun_elevation")
@@ -62,12 +62,16 @@ def run(a):
     jobs, out = [], Path(a.out)
     if a.manifest:  # colonnes scene, positions et, au choix, les réglages de prise de vue
         root = Path(a.manifest).parent
-        for r in csv.DictReader(open(a.manifest, newline="")):
-            o = dict(base) | {k: float(r[k]) for k in NUMBERS if r.get(k)}
+        names, rows = read_table(a.manifest)
+        if "scene" not in names:
+            sys.exit(f"{a.manifest} : colonne scene attendue, trouvé {names}")
+        for line, r in rows:
+            o = dict(base) | {k: number(r[k], f"{a.manifest}, ligne {line}") for k in NUMBERS if r.get(k)}
             if r.get("acquired"):
                 o["acquired"] = r["acquired"]
             p = str(root / r["positions"]) if r.get("positions") else a.positions
-            jobs.append((str(root / r["scene"]), p, str(out / Path(r["scene"]).stem), o, a.models, a.threads))
+            scene = r["scene"] if "://" in r["scene"] else str(root / r["scene"])  # une adresse n'est pas un chemin relatif
+            jobs.append((scene, p, str(out / Path(r["scene"]).stem), o, a.models, a.threads))
     else:
         jobs = [(s, a.positions, str(out / Path(s).stem), base, a.models, a.threads) for s in a.scenes]
     if not jobs:

@@ -11,9 +11,11 @@ import json
 import logging
 import math
 import time
+from collections import Counter
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from . import __version__, shadow
@@ -22,9 +24,11 @@ from .fusion import Interval, blend, diff, resolve, wind_prior
 from .lean import measure
 from .metadata import read_metadata
 from .sun import parse_time, shadow_shift, sun
+from .tables import number, read_table
 
 log = logging.getLogger("eolien")
 UNSURE = "résultats à vérifier"
+HIDDEN = "sol invisible : nuage, brume, neige ou eau"
 MIN_SUPPORT, MIN_LEAD = 0.35, 0.1  # inclinaison commune : part des machines qui la suivent, avance sur la rivale
 GROUND = 1.1  # sinus de l'angle de visée au sol / au satellite, entre 450 et 770 km d'altitude : la Terre est ronde
 MAX_OFFSET = 25.0  # écart de calage ordinaire entre une image et des positions relevées ailleurs, en mètres
@@ -119,15 +123,18 @@ def read_positions(path):
         rows = []
         for i, f in enumerate(json.loads(path.read_text())["features"]):
             q, (lon, lat) = f.get("properties") or {}, f["geometry"]["coordinates"][:2]
-            rows.append(dict(id=f.get("id", q.get("id", i)), lon=lon, lat=lat, hub_height=q.get("hub_height")))
+            rows.append((i + 1, dict(id=f.get("id", q.get("id", i)), lon=lon, lat=lat, hub_height=q.get("hub_height"))))
     else:
-        with open(path, newline="") as h:
-            rows = list(csv.DictReader(h))
-        if rows and not {"lon", "lat"} <= set(rows[0]):
-            raise ValueError(f"{path} : colonnes lon et lat attendues, trouvé {list(rows[0])}")
+        names, rows = read_table(path)
+        if not {"lon", "lat"} <= set(names):
+            raise ValueError(f"{path} : colonnes lon et lat attendues, trouvé {names}")
+        if "id" not in names:
+            log.warning("%s : pas de colonne « id », les machines sont numérotées à partir de 0", path)
     out = []
-    for i, r in enumerate(rows):
-        p, h = dict(id=str(r.get("id") or i), lon=float(r["lon"]), lat=float(r["lat"])), float(r.get("hub_height") or 0)
+    for i, (line, r) in enumerate(rows):
+        at, name = f"{path}, ligne {line}", r.get("id")
+        p = dict(id=str(i if name in (None, "") else name), lon=number(r.get("lon", ""), at), lat=number(r.get("lat", ""), at))
+        h = number(r.get("hub_height") or 0, at)
         if h and not 10 <= h <= 250:
             raise ValueError(f"{path} : hub_height = {h} pour {p['id']}, valeur attendue entre 10 et 250")
         out.append(p | dict(hub_height=h) if h else p)
@@ -207,10 +214,12 @@ class _Scene:
         self.g, self.inv, self.whole = abs(self.v.res[0]), ~self.v.transform, None
         bands = [b for b in s.bands if b <= src.count] or [1]
         self.bands, self.lohi = bands if len(bands) == 3 else bands[:1], None
+        self.empty = src.nodata is not None and src.nodata != 0  # valeur « pas de données » autre que zéro
         if src.dtypes[0] != "uint8":  # même étirement pour toute la scène
             k = max(1, int(max(src.width, src.height) / 2000))
-            o = src.read(self.bands, out_shape=(len(self.bands), max(1, src.height // k), max(1, src.width // k))).astype(float)
-            m = o[:, (o > 0).all(0)]
+            size = len(self.bands), max(1, src.height // k), max(1, src.width // k)
+            o = src.read(self.bands, out_shape=size).astype(float)
+            m = o[:, (o > 0).all(0) & (src.read_masks(self.bands, out_shape=size) > 0).all(0)]
             self.lohi = np.percentile(m, [0.5, 99.5], axis=1) if m.size else None
 
     def pixel(self, x, y):
@@ -220,13 +229,27 @@ class _Scene:
         c, r = self.pixel(x, y)
         return 0 <= c < self.v.width and 0 <= r < self.v.height
 
+    def read(self, window=None):
+        """Valeurs d'origine, zéro là où l'image n'a pas de données.
+
+        Une zone vide de moins de 10 m reste telle quelle : c'est une pale blanche saturée, qui vaut 255 comme un bord d'image blanc."""
+        im = self.v.read(self.bands, window=window)
+        if im.dtype.kind == "f":
+            im = np.nan_to_num(im, nan=0.0)
+        if self.empty:
+            hole = (self.v.read_masks(self.bands, window=window) == 0).all(0).astype(np.uint8)
+            if hole.any():
+                k = max(3, round(10 / self.g))
+                im[:, cv2.morphologyEx(hole, cv2.MORPH_OPEN, np.ones((k, k), np.uint8)) > 0] = 0
+        return im
+
     def window(self, col, row, side):
         """Carré de ``side`` pixels, (bandes, side, side), valeurs d'origine ; des zéros hors de la scène."""
         from rasterio.windows import Window
         c, r = (np.clip([k, k + side], 0, n) for k, n in ((col, self.v.width), (row, self.v.height)))
         out = np.zeros((len(self.bands), side, side), self.v.dtypes[0])
         if c[1] > c[0] and r[1] > r[0]:
-            part = self.whole[:, r[0]:r[1], c[0]:c[1]] if self.whole is not None else self.v.read(self.bands, window=Window(c[0], r[0], c[1] - c[0], r[1] - r[0]))
+            part = self.whole[:, r[0]:r[1], c[0]:c[1]] if self.whole is not None else self.read(Window(c[0], r[0], c[1] - c[0], r[1] - r[0]))
             out[:, r[0] - row:r[1] - row, c[0] - col:c[1] - col] = part
         return out
 
@@ -234,7 +257,7 @@ class _Scene:
         """Lit toute la scène d'un coup si l'on doit de toute façon en lire ``area`` m² ou plus, et si elle tient dans ``limit`` octets."""
         n = self.v.width * self.v.height
         if n * self.g**2 <= area and n * len(self.bands) * np.dtype(self.v.dtypes[0]).itemsize <= limit:
-            self.whole = self.v.read(self.bands)
+            self.whole = self.read()
 
     def render(self, im):
         """Valeurs d'origine -> image 8 bits BVR."""
@@ -306,6 +329,9 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
     for r, bad in zip(rows, check_positions(positions), strict=True):
         if bad:
             r.update(status="invalid", reasons=bad)
+    twice = sorted(k for k, n in Counter(p["id"] for p in positions).items() if n > 1)
+    if twice:
+        rep.warnings.append(f"identifiants portés par plusieurs positions : {', '.join(twice[:5])}{'...' if len(twice) > 5 else ''} ; résultats impossibles à distinguer")
     if s.wind_from is not None and s.wind_speed < 3:
         rep.warnings.append("vent inférieur à 3 m/s ou vitesse absente : direction du vent ignorée")
     with rasterio.open(scene) as src:
@@ -329,12 +355,14 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         keep: list[int] = []
         for a in range(0, len(todo), chunk):
             part = todo[a:a + chunk]
-            read = _read(rows, sc, engine, s, shift, part)
+            read, veiled = _read(rows, sc, engine, s, shift, part)
             shade = _read_shadow(rows, sc, engine, s, [q for q in part if q[0] in read], heights) if shadows else {}
             for i, p in read.items():
                 if rows[i]["presence"] >= s.low_presence or i in shade:
                     probs.append(_merge(rows[i], p, shade.get(i)))
                     keep.append(i)
+                elif i in veiled:
+                    rows[i]["status"], rows[i]["reasons"] = "review", HIDDEN
                 else:
                     rows[i]["status"], rows[i]["reasons"] = "no_turbine", "aucune éolienne visible"
         if keep:
@@ -344,6 +372,9 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
                 rep.warnings.append("machines nettes mais ombres introuvables : heure de prise à vérifier (UTC ?), ou sol qui les cache (neige, forêt) ; lecture sur les machines seules")
             _finish(rows, keep, np.array(probs), interval, s, sc.to_grid, doubt, blind, UNSURE in (warn or ""))
         sc.v.close()
+    veiled = sum(r["reasons"] == HIDDEN for r in rows)
+    if veiled:
+        rep.warnings.append(f"{HIDDEN} sur {veiled} position{'s' * (veiled > 1)} : une machine peut s'y trouver")
     for r in rows:
         rep.counts[r["status"]] = rep.counts.get(r["status"], 0) + 1
     rep.seconds = round(time.time() - t0, 3)
@@ -352,6 +383,18 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         log.warning("%s : %s", scene, w)
     log.info("%s : %s en %.1f s", scene, rep.counts, rep.seconds)
     return rows, rep
+
+
+def hidden(im, gsd, half_m=45.0):
+    """Le sol est-il caché, au milieu de cette vignette 8 bits ? Un nuage est clair, gris, et sans aucun détail de quelques mètres.
+
+    Neige fraîche, brume épaisse et eau claire répondent oui aussi : on n'y conclut pas davantage à l'absence d'une machine.
+    Règle fixée à la main ; ``docs/exploitation.md`` donne ce qu'elle vaut sur de vraies images."""
+    n, h = im.shape[0], max(8, round(half_m / gsd))
+    f = im[max(0, n // 2 - h):n // 2 + h, max(0, n // 2 - h):n // 2 + h].astype(np.float32)
+    y, b = f.mean(2), cv2.GaussianBlur(f, (0, 0), 2 / gsd)
+    detail = np.abs(cv2.GaussianBlur(y, (0, 0), 1 / gsd) - cv2.GaussianBlur(y, (0, 0), 4 / gsd))
+    return bool(np.median(y) > 90 and np.median(b.max(2) - b.min(2)) < 25 and np.percentile(detail, 90) < 6)
 
 
 def _place(rows: list[dict], sc, rep):
@@ -372,7 +415,7 @@ def _place(rows: list[dict], sc, rep):
 
 
 def _read(rows, sc, engine, s, shift, todo):
-    """Lit un paquet de machines : présence et moyeu dans ``rows`` ; renvoie {ligne: probabilités d'azimut}."""
+    """Lit un paquet de machines : présence et moyeu dans ``rows``. Renvoie ({ligne: probabilités d'azimut}, lignes au sol invisible)."""
     idx, ims = [], []
     for i, x, y in todo:
         im = sc.chip(x + shift[0], y + shift[1], s.half_m)  # centrée sur le moyeu attendu
@@ -382,13 +425,13 @@ def _read(rows, sc, engine, s, shift, todo):
             idx.append(i)
             ims.append(im)
     if not ims:
-        return {}
+        return {}, set()
     q, out = engine.predict(ims, sc.g), {}
     for i, h, pres, p in zip(idx, q["hub"], q["presence"], q["probs"], strict=True):
         r, (de, dn) = rows[i], sc.metres(h, ims[0].shape[0])
         r["presence"], r["hub_east_m"], r["hub_north_m"] = float(pres), shift[0] + de, shift[1] + dn
         out[i] = p
-    return out
+    return out, {i for i, im in zip(idx, ims, strict=True) if rows[i]["presence"] < s.low_presence and hidden(im, sc.g)}
 
 
 def _read_shadow(rows, sc, engine, s, todo, heights):

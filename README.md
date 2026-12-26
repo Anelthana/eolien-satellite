@@ -16,14 +16,14 @@ Chaque éolienne est lue deux fois, **sur elle-même et dans son ombre**. Si les
 
 | Essai | Version 1.3.0 |
 |---|---|
-| **40 pays**, 2 664 machines, images de 0,3 à 0,6 m | 68 % lues et acceptées ; **aucune erreur franche** sur 256 lectures vérifiées (taux réel : moins de 1,3 %) |
+| **40 pays**, 2 664 photos de 1 235 machines (79 % en Inde et en Chine), images de 0,3 à 0,6 m | 68 % lues et acceptées ; **aucune erreur franche** sur 256 lectures vérifiées (taux réel : moins de 1,3 %) |
 | | **96 %** des lectures vérifiées à moins de 10° de la référence ; écart médian de 3,5° |
-| **France**, machines en marche, images de 1,5 m | **aucune erreur franche** parmi 892 lectures acceptées (taux réel : moins de 0,5 %) |
+| **France**, machines en marche, images de 1,5 m | **aucune erreur franche trouvée** parmi 892 lectures acceptées, sur 508 machines et 35 images (taux réel : moins de 0,7 %) |
 | **Capteurs des machines**, 15 lectures dans deux parcs français | écart médian de 1,7° et de 3,6° |
 | **99 images Maxar** prises après des catastrophes | 92 % des lectures à moins de 10° |
 | **Vitesse** | environ 19 éoliennes par seconde sur 4 cœurs |
 
-Erreur franche : plus de 30° d'écart, ou pas d'éolienne à cet endroit. Les taux réels sont des maximums, à 95 % de confiance. Aucune de ces images n'a servi à l'apprentissage. Les règles des deux grands essais ont été écrites avant de les lire, et leurs taux se recalculent depuis les fichiers de ce dépôt.
+Erreur franche : plus de 30° d'écart, ou pas d'éolienne à cet endroit. Les taux réels sont des maximums, à 95 % de confiance. En France, la plupart des lectures ont été contrôlées par le vent : seules celles qui s'en écartaient, et un échantillon des autres, ont été regardées à l'œil (45 sur 892). Aucune de ces images n'a servi à l'apprentissage. Les règles des deux grands essais ont été écrites avant de les lire, et leurs taux se recalculent depuis les fichiers de ce dépôt.
 
 ## Démarrer
 
@@ -58,7 +58,8 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 ## Limites
 
 - **Peu de mesures de capteurs** : 15 lectures dans deux parcs. Les autres références ont été annotées par une IA (Claude), sans voir les résultats, et non par un expert. À compléter avant tout usage contractuel.
-- **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues.
+- **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues : 48 % sont acceptées en Inde, 81 % ailleurs.
+- **Les nuages** : une machine sous un nuage épais est signalée « à vérifier », pas absente. Un voile partiel peut encore tromper le programme.
 - **L'ombre compte** : sans heure de prise, ou avec un soleil bas, de la neige ou de la forêt, moins de machines sont acceptées.
 - **La marge d'erreur annoncée à 90 %** est juste dans l'essai mondial (93 %), mais trop étroite sur les images Maxar (80 %).
 - **`eolien find`** ne retrouve que 77 % des machines.
