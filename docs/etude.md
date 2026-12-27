@@ -10,7 +10,9 @@ Le poste dominant est l'achat d'images, pas le calcul.
 
 ## Résultats de la version livrée et des précédentes
 
-La **1.5.0** est la version livrée. Mêmes réseaux et mêmes règles que la 1.4.0, avec un apprentissage de plus, sur des images satellite et aériennes libres de droits. Son examen, contre la 1.4.0 sur les mêmes fichiers, est dans [`protocole_libre.md`](protocole_libre.md) : 3,2 points de machines acceptées en plus dans le monde, à justesse égale. Les essais ci-dessous, sauf mention contraire, ont été faits avec les versions indiquées et n'ont pas été refaits.
+La **1.5.1** est la version livrée : les réseaux, directions et statuts de la 1.5.0, avec des marges d'erreur refaites ([`protocole_marges.md`](protocole_marges.md)).
+
+La **1.5.0** garde les réseaux et les règles de la 1.4.0, avec un apprentissage de plus, sur des images satellite et aériennes libres de droits. Son examen, contre la 1.4.0 sur les mêmes fichiers, est dans [`protocole_libre.md`](protocole_libre.md) : 3,2 points de machines acceptées en plus dans le monde, à justesse égale. Les essais ci-dessous, sauf mention contraire, ont été faits avec les versions indiquées et n'ont pas été refaits.
 
 La **1.3.0** a été mesurée sous le nom de 1.3.0rc3 ; les 1.3.1 et 1.4.0 ont gardé ses réseaux. Elle réunit les deux lectures au lieu de se servir de l'ombre comme simple contrôle (1.2.0), et mesure l'inclinaison des mâts sur l'image. Elle existe avec deux jeux de réseaux : ceux du paquet d'alors, appris sur des images à licence ouverte, et les réseaux « monde » (`models/monde/`, version 1.3.0rc2), appris aussi sur une archive à usage non commercial [18]. Règles et critères ont été publiés avant de lire les tests.
 

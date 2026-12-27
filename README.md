@@ -14,7 +14,7 @@ Chaque éolienne est lue deux fois, **sur elle-même et dans son ombre**. Si les
 
 ## Résultats
 
-| Essai de la version 1.5.0 | Résultat |
+| Essai des réseaux actuels (1.5.0 et 1.5.1) | Résultat |
 |---|---|
 | **50 pays**, 2 344 photos de 1 101 lieux, images de 0,3 à 0,6 m | **85 %** des machines lues et acceptées (72 % en Inde, 87 % ailleurs) ; environ 2 % d'erreurs franches (0,6 à 7,0 %) |
 | **Laser, Estonie**, photos aériennes ramenées à 0,5 m | 189 lectures acceptées sur 226 ; écart médian de **2,7°** ; 2 désaccords de plus de 30° |

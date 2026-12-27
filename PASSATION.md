@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 27 décembre 2026, version 1.5.0, `main` au commit `05865c8`.
+Mis à jour le 27 décembre 2026, version 1.5.1.
 
 ## Objectif
 
@@ -9,20 +9,17 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 ## En cours
 
-Rien.
-
-**En attente du responsable** : la [demande de fusion n° 8](https://github.com/Anelthana/eolien/pull/8), branche `claude/vigilant-curie-a34xwr`. Elle contient les nouvelles marges d'erreur, le cinquième essai laser et l'inventaire des données.
-Ni fusionnée, ni numéro de version changé.
+**Enquête : qu'est-ce qui nous empêche de faire ce que l'outil ne sait pas encore faire ?** Branche `claude/vigilant-curie-a34xwr`. Demande du responsable : identifier le problème seulement, sans proposer encore de solution. Aucun code ni réseau n'est modifié.
 
 ## État actuel
 
-- **Version 1.5.0 livrée** et fusionnée dans `main`.
-- **Marges d'erreur refaites, pas encore fusionnées** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq. Le 78 % venait surtout du bruit de l'annotation à l'œil.
+- **Version 1.5.1 livrée** et fusionnée dans `main` ([demande n° 8](https://github.com/Anelthana/eolien/pull/8)) : les réseaux de la 1.5.0, avec de nouvelles marges.
+- **Marges d'erreur refaites** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq. Le 78 % venait surtout du bruit de l'annotation à l'œil.
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
 - **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 82 sources) : à lire avant de dire qu'il manque des données. Son premier compte de vues satellite, trois fois trop haut, est corrigé.
 - **Fonctionnement** : quatre petits réseaux, deux pour la machine, deux pour son ombre. Les deux lectures sont réunies ; si elles se contredisent, la machine part « à vérifier ».
 
-| Ce qui est mesuré avec la 1.5.0 | Résultat |
+| Ce qui est mesuré avec les réseaux de la 1.5.0 et de la 1.5.1 | Résultat |
 |---|---|
 | Monde, 2 344 photos de 0,3 à 0,6 m | 85 % acceptées ; environ 2 % d'erreurs franches (0,6 à 7,0) |
 | Estonie, photos d'avion contre laser, avec l'heure | 189 acceptées sur 226 ; écart médian 2,7° |
@@ -40,7 +37,7 @@ Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, 
 
 ## Reste à faire, par priorité
 
-1. **Décider de la fusion et du numéro** (responsable). Deux « 1.5.0 » auraient sinon des marges différentes.
+1. **Finir les marges d'erreur.**
    - Marges de `--close-up` et de `models/monde/` : toujours pas refaites.
    - Piste : l'écart entre la machine et son ombre, propre à chaque lecture, prédit sans doute mieux l'erreur que la netteté. La part « apprentissage » du cinquième essai permet maintenant de l'essayer.
 2. **Apprendre sur ce que l'inventaire a trouvé** (`docs/donnees.md`), sans rien acheter :

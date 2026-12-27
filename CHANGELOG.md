@@ -1,8 +1,8 @@
 # Journal des versions
 
-## À venir
+## 1.5.1
 
-Le numéro reste 1.5.0 tant que le responsable n'en décide pas : deux installations « 1.5.0 » peuvent donc donner des marges différentes.
+Mêmes réseaux que la 1.5.0 : **seule la marge d'erreur change**. Azimuts, statuts et motifs sont identiques.
 
 ### Changé
 - **Marges d'erreur (`half_width_90_deg`) refaites pour les réseaux de la 1.5.0** : 9,5° pour les lectures nettes (5,4 à 7,6° avant), 11° pour les autres (12,9°), 11,4° inchangé pour une lecture seule peu nette. En moyenne, 10,2° au lieu de 9,4°. Règle publiée d'avance (`docs/protocole_marges.md`). **Aucun azimut, statut ni motif ne change.**

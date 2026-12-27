@@ -1,6 +1,6 @@
 # Marge d'erreur : protocole
 
-Écrit et publié le 27 décembre 2026, avant de mesurer le résultat. La règle, les marges et les critères ne changent plus ensuite.
+Écrit et publié le 27 décembre 2026, avant de mesurer le résultat. La règle, les marges et les critères ne changent plus ensuite. Marges livrées dans la **1.5.1**, sur décision du responsable.
 
 ## Le problème
 
