@@ -1,0 +1,126 @@
+{
+ "cas": 132,
+ "lieux": 120,
+ "tires": 119,
+ "suspects": 14,
+ "deux_regards": {
+  "n": 104,
+  "ecart_median": 3.0,
+  "sous_80": 7.0,
+  "sous_90": 12.0
+ },
+ "annotation_dans_la_marge": {
+  "n": 119,
+  "avant": 0.807,
+  "avant_nettes": 0.725,
+  "avant_moins_nettes": 0.92
+ },
+ "sans_le_bruit_de_l_oeil": {
+  "queues_longues": {
+   "log_vraisemblance": -938.7,
+   "axe_vrai_dans_la_marge": {
+    "avant": {
+     "ensemble": [
+      0.901,
+      0.847,
+      0.948
+     ],
+     "nettes": [
+      0.86,
+      0.775,
+      0.936
+     ],
+     "moins_nettes": [
+      0.96,
+      0.906,
+      0.99
+     ]
+    }
+   },
+   "erreur_90_sous": {
+    "outil_nettes": 8.1,
+    "outil_moins_nettes": 8.7,
+    "oeil": 6.3
+   },
+   "outil_parfait": 0.944
+  },
+  "normale": {
+   "log_vraisemblance": -960.0,
+   "axe_vrai_dans_la_marge": {
+    "avant": {
+     "ensemble": [
+      0.839,
+      0.727,
+      0.953
+     ],
+     "nettes": [
+      0.76,
+      0.602,
+      0.944
+     ],
+     "moins_nettes": [
+      0.951,
+      0.814,
+      1.0
+     ]
+    }
+   },
+   "erreur_90_sous": {
+    "outil_nettes": 9.7,
+    "outil_moins_nettes": 10.7,
+    "oeil": 7.2
+   },
+   "outil_parfait": 0.929
+  }
+ },
+ "memes_reseaux_deux_seances": {
+  "premier_examen": {
+   "annotation_dans_la_marge": {
+    "n": 197,
+    "avant": 0.934,
+    "avant_nettes": 0.869,
+    "avant_moins_nettes": 0.982
+   },
+   "axe_vrai_dans_la_marge": [
+    0.936,
+    0.903,
+    0.967
+   ],
+   "erreur_90_sous": {
+    "outil_nettes": 5.8,
+    "outil_moins_nettes": 7.8,
+    "oeil": 4.8
+   }
+  },
+  "second_examen_reglage": {
+   "annotation_dans_la_marge": {
+    "n": 118,
+    "avant": 0.737,
+    "avant_nettes": 0.631,
+    "avant_moins_nettes": 0.868
+   },
+   "axe_vrai_dans_la_marge": [
+    0.877,
+    0.81,
+    0.938
+   ],
+   "erreur_90_sous": {
+    "outil_nettes": 7.8,
+    "outil_moins_nettes": 9.6,
+    "oeil": 6.3
+   }
+  }
+ },
+ "marges_necessaires": {
+  "queues_longues": [
+   8.5,
+   9.0
+  ],
+  "normale": [
+   9.5,
+   11.0
+  ]
+ },
+ "nettes": 9.5,
+ "moins_nettes": 11.0
+}
