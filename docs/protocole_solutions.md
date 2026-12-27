@@ -96,6 +96,29 @@ Même lecture, mêmes règles. Les critères 8 et 10 sont jugés une seconde foi
 **Recherche du changement, figée sur l'essai 6 avant d'avoir regardé l'essai 7** (27 décembre 2026, 20 h 32 UTC) : test de Pettitt, sur les rangs des écarts divisés par la dispersion du parc ce jour-là. Un jour sans vent, où chaque machine regarde ailleurs, compte donc moins.
 Choisi parmi huit variantes, sur des sauts ajoutés aux 157 machines de l'essai 6 : c'est elle qui en voit le plus.
 
+## Essai 8 : les photos d'avion refaites chaque année
+
+Ajouté le 27 décembre 2026 vers 21 h 30 UTC, quand le responsable a ouvert les sites d'images à la machine de calcul. **Écrit avant de lire ces parcs.** Déjà regardés pour mettre au point le téléchargement, donc hors jugement : 4 cases de 4 km, au Flevoland et à Gand (`TRIAL` dans `scripts/67_yearly_photos.py`).
+
+**Pourquoi là.** Aux Pays-Bas et en Flandre, le terrain est plat : le relief ne peut pas expliquer un écart. Et les photos, à 25 cm ou mieux, laissent voir l'orientation à l'œil.
+
+- **Photos** : Pays-Bas, 15 séries de 2016 à 2026 (neuf à 25 cm, six à 8 cm) ; Flandre, une série chaque hiver de 2012 à 2026. Toutes sont demandées à 25 cm.
+- **Parcs** : cases de 4 km (grille néerlandaise) avec au moins 8 machines dans OpenStreetMap, dont au moins 8 que l'outil voit déjà sur la photo de 2017 (Pays-Bas) ou de 2016 (Flandre). Tous sont lus.
+- **Lecture** : l'outil livré, réglages d'origine. L'heure des photos n'est pas publiée : l'ombre n'est donc pas lue.
+- **Défaut de ces photos** : ce sont des mosaïques. Deux machines d'un même parc peuvent avoir été photographiées à des minutes, voire des jours d'écart. Seule protection : la règle de la commande, qui écarte les dates où le parc n'est pas d'accord avec lui-même.
+
+11. Sur les parcs qui ont au moins 10 dates lisibles : 8 lectures acceptées sur 10 à moins de 20° de la direction du parc, et écart persistant retrouvé à 3° près en médiane des parcs, entre dates paires et impaires. Ce sont les critères 4 et 5.
+12. `eolien offsets`, une fois le virage du vent retiré (règle de `scripts/65_without_operator.py`, inchangée), ne signale pas plus de machines que la commande livrée, et perd au plus 5 points sur les défauts ajoutés de 10° et de 15°, pour les machines à 10 dates ou plus.
+    Le second garde-fou, l'accord du rotor et de l'ombre, ne peut pas être rejugé ici.
+13. Au moins une machine porte un **défaut établi**, c'est-à-dire qui remplit tout ceci :
+    - signalée par la commande, virage du vent retiré, avec au moins 10 dates utiles et 10° d'écart ;
+    - 10° d'écart aussi avec chacune de ses deux plus proches voisines, et du même côté sur 85 % des dates ;
+    - encore 10° aux dates où aucune machine n'est en amont (à moins de 1 500 m et à 20° près), sur 3 dates au moins ;
+    - du même côté, avec 7° ou plus, par vent d'est comme par vent d'ouest, avec 3 dates au moins de chaque côté ;
+    - l'écart se voit à l'œil : mesuré sur les photos sans savoir quelle machine est la suspecte, il vaut au moins 7°, du même côté.
+14. Au moins une machine **change** d'écart de 10° ou plus à une date, avec 5 % de fausses découvertes au plus parmi toutes les machines testées. Ses deux plus proches voisines ne changent pas (moins de 7°), et le changement tient sans les dates à machine en amont.
+    Le test de Pettitt ne peut rien voir avec 15 dates. Un autre test sera réglé sur les parcs CBERS déjà lus, puis écrit ici **avant de regarder ces lectures**.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
