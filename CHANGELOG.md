@@ -1,5 +1,23 @@
 # Journal des versions
 
+## 1.5.1
+
+Mêmes réseaux que la 1.5.0 : **seule la marge d'erreur change**. Azimuts, statuts et motifs sont identiques.
+
+### Changé
+- **Marges d'erreur (`half_width_90_deg`) refaites pour les réseaux de la 1.5.0** : 9,5° pour les lectures nettes (5,4 à 7,6° avant), 11° pour les autres (12,9°), 11,4° inchangé pour une lecture seule peu nette. En moyenne, 10,2° au lieu de 9,4°. Règle publiée d'avance (`docs/protocole_marges.md`). **Aucun azimut, statut ni motif ne change.**
+- Part des cas où la marge contient la vraie orientation : en Estonie, contre le laser, 95 → 96 % avec l'heure et 89 → 95 % sans ; sur des photos du monde laissées de côté pendant le réglage, 90 → 92 % une fois retiré le bruit de l'annotation à l'œil.
+
+### Mesuré
+- **Des machines jamais vues** (Espagne, Canaries, Flandre, Luxembourg, Japon), photos d'avion contre laser, règle publiée d'avance : 405 machines acceptées sur 458 avec l'heure, écart médian de 2,5°, 3 écarts de plus de 30°. Les nouvelles marges y contiennent la vraie orientation dans 94 % des cas avec l'heure, 93 % sans (anciennes : 93 et 87 %).
+- Les réseaux `models/monde` n'y acceptent pas davantage de machines que ceux du paquet.
+
+### Documentation
+- `docs/donnees.md` : inventaire des données gratuites, 82 sources avec licences et accès. `data/satellite_vues.csv` : 1 179 vues satellite fines, orientations à annoter. Les images à usage non commercial sont désormais utilisables pour le projet ; des réseaux appris dessus resteraient à part, comme `models/monde/`.
+
+### Corrigé
+- Documentation : les 71 % attribués à la marge de la 1.4.0 sur les photos du monde étaient calculés avec les marges de la 1.3.1. C'est 77 %.
+
 ## 1.5.0
 
 Nouveaux réseaux : **les azimuts et les statuts changent**. Commandes, champs de sortie, seuils et règles restent ceux de la 1.4.0.
@@ -11,7 +29,7 @@ Nouveaux réseaux : **les azimuts et les statuts changent**. Commandes, champs d
 
 ### À savoir
 - **Ne mélangez pas deux versions dans une même série de dates** (`eolien offsets`) : relisez toutes les images avec `--overwrite`.
-- Marges d'erreur (`half_width_90_deg`) : inchangées, réglées sur les réseaux de la 1.4.0. Sur les photos du monde jugées à l'œil, elles contiennent l'azimut dans 78 % des cas, pas 90 % (71 % en 1.4.0).
+- Marges d'erreur (`half_width_90_deg`) : inchangées, réglées sur les réseaux de la 1.4.0. Sur les photos du monde jugées à l'œil, elles contiennent l'azimut dans 78 % des cas, pas 90 % (77 % en 1.4.0 ; 71 % écrit d'abord, par erreur).
 - **Lieux sans éolienne** : 133 sur 877 partent « à vérifier », au lieu de 96 en 1.4.0. Aucune machine inventée n'est acceptée. Une première candidate en envoyait 318 ; ce défaut, trouvé juste avant la livraison, a été corrigé.
 - Pour retrouver les réseaux précédents : `src/eolien/weights/` au commit `9b88907`, à donner à `--models`.
 

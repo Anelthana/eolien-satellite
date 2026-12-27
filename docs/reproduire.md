@@ -186,6 +186,10 @@ eolien run $R --manifest scenes/val/lot.csv --out sorties/val_m --workers 4
 eolien run $R --manifest data/monde/sc_val/lot.csv --out sorties/monde_val_m --workers 4
 python scripts/39_fit_shadow_intervals.py $R --lectures sorties/val_m sorties/monde_val_m
 
+# marges livrées depuis décembre 2026, qui remplacent les intervalles ci-dessus pour les réseaux du paquet ; sans image, règle dans docs/protocole_marges.md
+python scripts/58_margins.py regler --out results/marges_reglage.json --ecrire
+python scripts/58_margins.py juger --out results/marges_jugement.json
+
 # banc d'essai « vent » : règle dans docs/protocole_vent.md
 $D scenes --work data/dates --split test --out scenes/test
 eolien run --manifest scenes/test/lot.csv --out sorties/test --workers 4
@@ -224,7 +228,24 @@ python scripts/25_eval_chain.py --help
 pytest
 ```
 
-## 9. Juger une version de plus
+## 9. Mesurer contre le laser
+
+Cinq essais, règles et résultats dans [protocole_laser.md](protocole_laser.md). Chaque script donne ses commandes en tête : `46_laser_truth.py` (Out Newton), `48_laser_us_data.py` puis `49_laser_us_exam.py` (Angleterre, Californie),
+`51_laser_estonia.py` (Estonie), `59_laser_points.py` et `59_laser_japan.py` (Espagne, Canaries, Flandre, Luxembourg, Japon). Les chiffres du cinquième se refont sans image :
+
+```bash
+python scripts/59_laser_points.py bilan
+```
+
+Pour une version neuve, la part **réserve** de `data/laser_points_machines.csv` n'a jamais été ouverte. Écrire la règle avant, et ne s'en servir qu'une fois :
+
+```bash
+python scripts/59_laser_points.py points --work reserve --role reserve      # demande machines.csv et turbines.parquet : étape inventaire
+```
+
+L'inventaire des données gratuites se met à jour avec `scripts/60_data_catalogue.py` ([donnees.md](donnees.md)).
+
+## 10. Juger une version de plus
 
 Les lectures de la 1.2.0 (`v120`), de la 1.3.0rc2 (`rc2`) et de la 1.3.0 (`rc3`, son nom de candidate) sont publiées, comme les annotations. Une version neuve s'y compare
 sans relancer les anciennes. Seuls les cas que personne n'a jugés sont à annoter : les commandes les mettent en planches et s'arrêtent.

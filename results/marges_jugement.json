@@ -1,0 +1,161 @@
+{
+ "monde": {
+  "cas": 105,
+  "lieux": 98,
+  "annotation_dans_la_marge": {
+   "n": 93,
+   "avant": 0.828,
+   "apres": 0.871,
+   "avant_nettes": 0.828,
+   "avant_moins_nettes": 0.829,
+   "apres_nettes": 0.914,
+   "apres_moins_nettes": 0.8
+  },
+  "sans_le_bruit_de_l_oeil": {
+   "queues_longues": {
+    "log_vraisemblance": -703.1,
+    "axe_vrai_dans_la_marge": {
+     "avant": {
+      "ensemble": [
+       0.896,
+       0.828,
+       0.942
+      ],
+      "nettes": [
+       0.896,
+       0.821,
+       0.951
+      ],
+      "moins_nettes": [
+       0.896,
+       0.744,
+       0.969
+      ]
+     },
+     "apres": {
+      "ensemble": [
+       0.92,
+       0.846,
+       0.959
+      ],
+      "nettes": [
+       0.954,
+       0.907,
+       0.98
+      ],
+      "moins_nettes": [
+       0.864,
+       0.693,
+       0.956
+      ]
+     }
+    },
+    "erreur_90_sous": {
+     "outil_nettes": 6.9,
+     "outil_moins_nettes": 12.9,
+     "oeil": 5.5
+    },
+    "outil_parfait": 0.955
+   },
+   "normale": {
+    "log_vraisemblance": -741.4,
+    "axe_vrai_dans_la_marge": {
+     "avant": {
+      "ensemble": [
+       0.814,
+       0.739,
+       0.945
+      ],
+      "nettes": [
+       0.922,
+       0.805,
+       0.994
+      ],
+      "moins_nettes": [
+       0.636,
+       0.629,
+       0.963
+      ]
+     },
+     "apres": {
+      "ensemble": [
+       0.83,
+       0.776,
+       0.963
+      ],
+      "nettes": [
+       0.988,
+       0.928,
+       1.0
+      ],
+      "moins_nettes": [
+       0.573,
+       0.571,
+       0.932
+      ]
+     }
+    },
+    "erreur_90_sous": {
+     "outil_nettes": 6.3,
+     "outil_moins_nettes": 23.0,
+     "oeil": 7.2
+    },
+    "outil_parfait": 0.921
+   }
+  }
+ },
+ "estonie": {
+  "avec_l_heure": {
+   "n": 189,
+   "carres": 38,
+   "ecart_median": 2.7,
+   "avant": {
+    "sous_la_marge": 0.947,
+    "intervalle_95": [
+     0.918,
+     0.972
+    ],
+    "marge_moyenne": 9.1,
+    "score": 43.9
+   },
+   "apres": {
+    "sous_la_marge": 0.963,
+    "intervalle_95": [
+     0.935,
+     0.985
+    ],
+    "marge_moyenne": 10.2,
+    "score": 45.0
+   }
+  },
+  "sans_l_heure": {
+   "n": 198,
+   "carres": 38,
+   "ecart_median": 2.05,
+   "avant": {
+    "sous_la_marge": 0.889,
+    "intervalle_95": [
+     0.836,
+     0.929
+    ],
+    "marge_moyenne": 7.1,
+    "score": 65.3
+   },
+   "apres": {
+    "sous_la_marge": 0.949,
+    "intervalle_95": [
+     0.911,
+     0.978
+    ],
+    "marge_moyenne": 9.9,
+    "score": 67.7
+   }
+  }
+ },
+ "criteres": {
+  "monde_ensemble": true,
+  "monde_chaque_classe": true,
+  "estonie_avec_l_heure": true,
+  "estonie_sans_l_heure": true
+ }
+}

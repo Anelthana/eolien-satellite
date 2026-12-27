@@ -55,6 +55,43 @@ def test_open_exam():
     assert new == old
 
 
+def test_laser_points_exam(tmp_path, monkeypatch):
+    """Cinquième essai laser : le bilan se refait depuis une ligne par couple, et chaque machine d'examen a bien été tirée d'avance."""
+    for d in ("results", "data"):
+        (tmp_path / d).mkdir()
+        for f in (ROOT / d).glob("laser_[jp]*.csv"):
+            (tmp_path / d / f.name).symlink_to(f)
+    monkeypatch.chdir(tmp_path)
+    points = script("59_laser_points")
+    points.bilan(Namespace(tirages=40))
+    new, old = json.loads((tmp_path / "results/laser_points_bilan.json").read_text()), published("laser_points_bilan.json")
+    assert old["criteres"] == new["criteres"] and all(old["criteres"].values())
+    essais = [e for e, v in old.items() if isinstance(v, dict) and "principal" in v]
+    assert {"seule", "complet", "monde", "ombre", "monde_complet"} <= set(essais)
+    for e in essais:
+        for k in ("principal", "hors_principal"):
+            new[e][k].pop("intervalle_95"), old[e][k].pop("intervalle_95")  # calculé par simulation
+            assert new[e][k] == old[e][k]
+        assert new[e]["refus"] == old[e]["refus"]
+    machines = pd.read_csv(ROOT / "data/laser_points_machines.csv")
+    assert set(pd.read_csv(ROOT / "results/laser_points.csv").machine) <= set(machines.id[machines.role == "examen"])
+    assert all(points.role(m.lon, m.lat) == (m.case, m.role) for m in machines.sample(200, random_state=0).itertuples())
+    vraies = pd.read_csv(ROOT / "data/laser_points_orientations.csv")  # pour apprendre : ni examen, ni réserve
+    assert set(vraies.machine) <= set(machines.id[machines.role == "apprentissage"]) and vraies.laser.between(0, 360).all()
+
+
+def test_satellite_views():
+    """Liste des vues satellite : un passage par machine, images de 2018 ou après, et celles de nos examens signalées pour ne pas apprendre dessus."""
+    pd = pytest.importorskip("pandas")
+    V = pd.read_csv(ROOT / "data/satellite_vues.csv", dtype={"passage": str})
+    assert not V.duplicated(["machine", "passage"]).any() and V.finesse.between(0, 0.75).all() and (V.date.str[:4] >= "2018").all()
+    assert set(V.licence) <= {"CC BY 4.0", "CC BY-NC 4.0"} and V.image.str.startswith("https://").all()
+    assert (V.heure == "jour seulement").eq(V.source == "OpenAerialMap").all()  # ce site écrit une heure ronde inventée
+    annotees = pd.concat([pd.read_csv(ROOT / f"data/real_labels_{n}.csv") for n in ("satellite", "oblique")]).catalog.astype(str)
+    examinees = V[V.passage.isin(annotees) & (V.deja_examinee == 1)]
+    assert len(examinees) > 50 and V.deja_examinee.isin([0, 1]).all()
+
+
 @pytest.mark.parametrize("candidate", ["rc2", "rc3"])
 def test_wind_bench(tmp_path, candidate):
     a = Namespace(lectures=ROOT / "results/vent_lectures.csv", sorties=["v120", candidate], jugements=ROOT / "data/vent_jugements.csv", temoins=20, wind=5.5, out=tmp_path)
@@ -90,3 +127,28 @@ def test_margins_on_maxar():
     assert len(T) == 98 and fit(T) == 4.0 and round(covered(T, 0).mean(), 2) == 0.82
     held_out = np.concatenate([covered(q, fit(T[T.prise != p])) for p, q in T.groupby("prise")])
     assert round(held_out.mean(), 2) == 0.89
+
+
+def test_margins_are_the_judged_ones(tmp_path):
+    """Marges livrées : celles que donne la moitié « réglage », jugées sur l'autre moitié et contre le laser."""
+    m, folder = script("58_margins"), ROOT / "src/eolien/weights"
+    tuned, old, meta = published("marges_reglage.json"), published("marges_jugement.json"), json.loads((folder / "calibration.json").read_text())
+    D, share = m.cases()
+    fine, wide, _ = m.tune(D[D.part == "reglage"].reset_index(drop=True), share)
+    assert meta["with_shadow"]["half_width_90"] == [wide, fine] == [tuned["moins_nettes"], tuned["nettes"]]
+    m.DRAWS = 5  # les intervalles se tirent au sort ; seules les valeurs sont comparées
+    new = m.juger(Namespace(models=folder, out=tmp_path / "jugement.json"))
+    assert new["criteres"] == old["criteres"] and all(new["criteres"].values())
+    assert new["monde"]["annotation_dans_la_marge"] == old["monde"]["annotation_dans_la_marge"]
+    for k, v in old["monde"]["sans_le_bruit_de_l_oeil"].items():
+        for when, groups in v["axe_vrai_dans_la_marge"].items():
+            got = new["monde"]["sans_le_bruit_de_l_oeil"][k]["axe_vrai_dans_la_marge"][when]
+            assert [q[0] for q in got.values()] == pytest.approx([q[0] for q in groups.values()], abs=2e-3)
+    for k, v in old["estonie"].items():
+        assert all(new["estonie"][k][when]["sous_la_marge"] == v[when]["sous_la_marge"] for when in ("avant", "apres"))
+
+
+def test_margins_change_nothing_else():
+    """Anciennes et nouvelles marges, mêmes scènes : directions, statuts et motifs identiques."""
+    seen, other = script("58_margins").verifier(Namespace(models=ROOT / "src/eolien/weights"), scenes=4)
+    assert len(seen) == 36 and not other and any(a != b for a, b in seen)
