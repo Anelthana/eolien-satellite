@@ -64,10 +64,10 @@ K="data/pack2_PLEIADES data/pack2_SPOT data/r1_machine"
 $P --task yaw --pack $K --init runs/r2_yaw.pt --real-steps 1600 --lr 5e-4 --seed 32 --out runs/r3_yaw                     # -> yaw.pt
 $P --task hub --pack $K --init runs/r2_hub.pt --real-steps 1000 --lr 5e-4 --seed 31 --out runs/r3_hub
 $P --task hub --pack $K data/r1_chantier --init runs/r3_hub.pt --real-steps 800 --lr 4e-4 --seed 41 --out runs/r4_hub     # -> hub.pt
-python scripts/15_export_onnx.py --src runs --out src/eolien/weights    # réseaux du paquet
+python scripts/15_export_onnx.py --src runs --out modeles140 ; cp src/eolien/weights/calibration.json modeles140/    # réseaux des versions 1.3.0 à 1.4.0
 ```
 
-Les poids PyTorch de ces quatre réseaux sont dans `models/` (`hub.pt`, `yaw.pt`, `shadow_hub.pt`, `shadow_yaw.pt`).
+Les poids PyTorch et ONNX de ces quatre réseaux sont dans `models/` et `src/eolien/weights/` au commit `9b88907`. Ceux de la version courante viennent de la section 7.
 
 ## 6. Réseaux « monde » : le monde entier, à 0,3-0,6 m
 
@@ -81,7 +81,7 @@ $M index ; $M images ; $M vent ; $M machines
 $M scenes --split train val                                            # la part « test » ne se lit qu'une fois le modèle figé
 
 L="python scripts/41_label_world.py --work data/monde"
-$L lire       --lot data/monde/sc_train/lot.csv --models src/eolien/weights --out data/monde/l1
+$L lire       --lot data/monde/sc_train/lot.csv --models modeles140 --out data/monde/l1
 $L etiqueter  --lectures data/monde/l1 --out data/monde/e1
 $L empaqueter --lectures data/monde/e1 --out data/w1                   # data/w1_machine et data/w1_ombre
 
@@ -121,7 +121,60 @@ python scripts/15_export_onnx.py --src tour1 tour2 --out models/monde    # moyen
 
 Le premier tour voit davantage de petites machines difficiles, le second en imagine moins : leur moyenne garde les deux qualités.
 
-## 7. Réglage, puis test
+## 7. Réseaux livrés : images libres du monde entier
+
+Depuis la 1.5.0. On part des réseaux de la section 5 (`models/*.pt` au commit `9b88907`), rangés dans `tour0/`. Règles et écarts : `protocole_libre.md`.
+
+```bash
+O="python scripts/53_open_satellite.py --work data/satellite_libre"
+$O lister ; $O machines ; $O croiser                                   # -> results/satellogic_vues.csv
+F="python scripts/54_free_data.py --work data/libre --fmow data/monde/images.csv"      # évite les lieux des examens
+$F tirage ; $F photos ; $F heure ; $F scenes                           # photos NAIP -> data/libre/naip
+$F --petites tirage ; $F --petites photos ; $F --petites heure ; $F --petites scenes      # -> data/libre/naip_petites
+$F --noms data/satellite_libre/satellogic.txt satellite
+$F --turbines data/satellite_libre/turbines.parquet mosaiques          # -> satellogic_train et satellogic_exam
+
+# étiquettes : la première fois avec les réseaux de départ, la seconde avec ceux du premier tour
+paquets() {    # $1 : réseaux ; $2 : dossier des paquets
+  L="python scripts/41_label_world.py" ; W=data/libre ; mkdir -p $2
+  for d in satellogic_train naip ; do
+    $L lire --work $W/$d --lot $W/$d/sc_train/lot.csv --models $1 --out $W/$d/lu ; $L etiqueter --work $W/$d --lectures $W/$d/lu --out $W/$d/et ; done
+  d=naip_petites
+  $L lire --work $W/$d --lot $W/$d/sc_train/lot.csv --zoom 2 --models $1 --out $W/$d/lu ; $L etiqueter --work $W/$d --lectures $W/$d/lu --out $W/$d/et
+  $L empaqueter --work $W/satellogic_train --lectures $W/satellogic_train/et --out $2/sat
+  $L empaqueter --work $W/naip --lectures $W/naip/et --out $2/naip
+  $L empaqueter --work $W/$d --lectures $W/$d/et --petites --zoom 1 --out $2/pet1
+  $L empaqueter --work $W/$d --lectures $W/$d/et --petites --zoom 2 --out $2/pet2
+}
+apprendre() {    # $1 : paquets ; $2 : réseaux de départ ; $3 : arrivée ; $4 : graine ; $5 à $7 : nombres de pas
+  K="data/pack2_PLEIADES data/r1_machine data/r1_machine $1/naip_machine $1/sat_machine $1/pet1_machine $1/pet2_machine"
+  P="python scripts/14_train_two_stage.py --train data/syn/sat_train --test data/syn/sat_test --labels data/real_labels_dev.csv --chips data/chips --real-frac 0.62 --aerial-frac 0.08 --epochs 4"
+  S="python scripts/35_train_sun_view.py --train data/syn/sun_train data/syn/look_train --share 0.33 0.67 --test data/syn/sun_test data/syn/look_test"
+  R="data/r1_ombre $1/naip_ombre $1/sat_ombre $1/pet1_ombre $1/pet2_ombre" ; mkdir -p $3
+  $P --task hub --pack $K $HM --init $2/hub.pt --real-steps $5 --lr 5e-4 --seed $4 --out $3/hub
+  $P --task yaw --pack $K --init $2/yaw.pt --real-steps $6 --lr 6e-4 --seed $(($4 + 1)) --out $3/yaw
+  $S --task hub --real $R $HO --real-frac $HF --init $2/shadow_hub.pt --steps $5 --lr 6e-4 --seed $(($4 + 2)) --out $3/shadow_hub
+  $S --task yaw --real $R --real-frac 0.25 0.12 0.12 0.08 0.08 --init $2/shadow_yaw.pt --steps $7 --lr 6e-4 --seed $(($4 + 3)) --out $3/shadow_yaw
+}
+HM="" ; HO="" ; HF="0.25 0.12 0.12 0.08 0.08"
+paquets modeles140 p1 ; apprendre p1 tour0 tour1 91 1000 1800 1800
+python scripts/15_export_onnx.py --src tour1 --out modeles1 ; cp src/eolien/weights/calibration.json modeles1/
+
+# second tour : ce que le premier voit à tort devient un contre-exemple. lot_v.csv : 130 scènes Satellogic et 110 NAIP tirées au sort ;
+# vfr : le paquet data/r1 de la section 4, où seules les lignes « absent » gardent un poids
+paquets modeles1 p2
+$L vides --models modeles1 --par-image 5 --lot data/libre/satellogic_train/sc_train/lot_v.csv --out p2/vsat
+$L vides --models modeles1 --par-image 5 --lot data/libre/naip/sc_train/lot_v.csv --out p2/vnaip
+HM="p2/vsat_machine p2/vnaip_machine p2/vfr_machine" ; HO="p2/vsat_ombre p2/vnaip_ombre p2/vfr_ombre" ; HF="0.22 0.1 0.1 0.07 0.07 0.05 0.05 0.06"
+apprendre p2 tour1 tour2 101 900 1500 1300
+python scripts/15_export_onnx.py --src tour2 --only yaw shadow_hub shadow_yaw --out src/eolien/weights    # réseaux du paquet ; poids PyTorch dans models/
+python scripts/15_export_onnx.py --src tour0 tour2 --only hub --out src/eolien/weights                    # moyenne : moins de machines vues à tort
+```
+
+Ces lignes regroupent les commandes réellement lancées ; elles n'ont pas été rejouées d'un bout à l'autre sous cette forme. Les scènes simulées de l'ombre étaient
+moins nombreuses qu'à la section 3 : 9 000 et 6 000. Les réseaux obtenus ne seront donc pas identiques au bit près.
+
+## 8. Réglage, puis test
 
 ```bash
 # intervalles, sans annotation : écrits dans le calibration.json de chaque jeu de réseaux
@@ -171,7 +224,7 @@ python scripts/25_eval_chain.py --help
 pytest
 ```
 
-## 8. Juger une version de plus
+## 9. Juger une version de plus
 
 Les lectures de la 1.2.0 (`v120`), de la 1.3.0rc2 (`rc2`) et de la 1.3.0 (`rc3`, son nom de candidate) sont publiées, comme les annotations. Une version neuve s'y compare
 sans relancer les anciennes. Seuls les cas que personne n'a jugés sont à annoter : les commandes les mettent en planches et s'arrêtent.

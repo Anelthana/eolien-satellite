@@ -14,12 +14,22 @@ Chaque éolienne est lue deux fois, **sur elle-même et dans son ombre**. Si les
 
 ## Résultats
 
-| Essai | Version 1.3.0 |
+| Essai de la version 1.5.0 | Résultat |
+|---|---|
+| **50 pays**, 2 344 photos de 1 101 lieux, images de 0,3 à 0,6 m | **85 %** des machines lues et acceptées (72 % en Inde, 87 % ailleurs) ; environ 2 % d'erreurs franches (0,6 à 7,0 %) |
+| **Laser, Estonie**, photos aériennes ramenées à 0,5 m | 189 lectures acceptées sur 226 ; écart médian de **2,7°** ; 2 désaccords de plus de 30° |
+| **Laser, Californie**, 586 machines, dont beaucoup de petites | 454 acceptées ; écart médian de 7,3°, rotation entre la photo et le laser comprise ; 14 désaccords de sens |
+| **France**, machines en marche, images satellite de 1,5 m | 898 lectures acceptées sur 1 869 ; aucune erreur franche connue |
+| **Lieux sans éolienne**, 877 points | aucune machine inventée ; 15 % partent « à vérifier » au lieu de « aucune éolienne » |
+| **Capteurs des machines**, 18 lectures dans deux parcs français | écart médian de 2,6° et de 3,5° |
+
+Ces essais avaient des règles écrites d'avance : [protocole, résultats et réserves](docs/protocole_libre.md). D'autres essais n'ont été faits qu'avec une version précédente :
+
+| Essai de la version 1.3.0 | Résultat |
 |---|---|
 | **40 pays**, 2 664 photos de 1 235 machines (79 % en Inde et en Chine), images de 0,3 à 0,6 m | 68 % lues et acceptées ; **aucune erreur franche** sur 256 lectures vérifiées (taux réel : moins de 1,3 %) |
 | | **96 %** des lectures vérifiées à moins de 10° de la référence ; écart médian de 3,5° |
 | **France**, machines en marche, images de 1,5 m | **aucune erreur franche trouvée** parmi 892 lectures acceptées, sur 508 machines et 35 images (taux réel : moins de 0,7 %) |
-| **Capteurs des machines**, 15 lectures dans deux parcs français | écart médian de 1,7° et de 3,6° |
 | **99 images Maxar** prises après des catastrophes | 92 % des lectures à moins de 10° |
 | **Vitesse** | environ 19 éoliennes par seconde sur 4 cœurs |
 
@@ -53,17 +63,17 @@ Avec Docker : `docker build -t eolien . && docker run --rm -v "$PWD:/data" eolie
 3. Deux autres font de même sur l'ombre, redressée comme si l'on regardait depuis le soleil.
 4. Les deux lectures sont réunies. Le reste du parc et le vent ne servent qu'à départager l'avant de l'arrière.
 
-Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies machines étiquetées sans intervention humaine.
+Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies machines étiquetées sans intervention humaine : satellites en France et dans le monde, photos aériennes de Nouvelle-Zélande et des États-Unis. Toutes ces images sont sous licence ouverte ou du domaine public.
 
 ## Limites
 
-- **Précision mesurée sur photos aériennes, peu sur satellite.** En Estonie, contre un laser pris à quelques minutes de la photo : 192 lectures acceptées, écart médian de 2,1°, 3 désaccords de plus de 30° dont 2 vraies inversions ; aucune inversion sur 185 avec l'heure et l'ombre ([détail](docs/etude.md#la-précision-en-degrés-enfin--lestonie)). Sur de vraies images satellite, il n'y a que 15 lectures comparées à des capteurs, dans deux parcs. Les autres références ont été annotées par une IA (Claude), sans voir les résultats, et non par un expert. À compléter avant tout usage contractuel.
-- **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues : 48 % sont acceptées en Inde, 81 % ailleurs. L'option `--close-up 1.7` en repêche une partie ([mode d'emploi](docs/exploitation.md)).
-- **Les petites éoliennes (pales de moins de 16 m) demandent l'heure de la photo.** Sans elle, l'outil peut accepter une lecture à l'envers : 19 désaccords de sens pour 319 lectures dans un grand parc californien, contre 7 pour 303 avec l'heure, qui lui permet de contrôler l'ombre. Donnez toujours `--acquired` ([détail](docs/etude.md#un-parc-jamais-vu-de-toutes-tailles--tehachapi)).
+- **Précision mesurée sur photos aériennes, peu sur satellite.** En Estonie, contre un laser pris à quelques minutes de la photo : écart médian de 2,7° avec l'heure et l'ombre, 2 désaccords de plus de 30° sur 189 lectures, dont 1 de sens ([détail](docs/etude.md#la-précision-en-degrés-enfin--lestonie)). Sur de vraies images satellite, il n'y a que 18 lectures comparées à des capteurs, dans deux parcs. Les autres références ont été annotées par une IA (Claude), sans voir les résultats, et non par un expert. À compléter avant tout usage contractuel.
+- **Une partie des machines reste à vérifier à la main**, surtout les petites à mât en treillis et les images floues, fréquentes en Inde. L'option `--close-up 1.7` en repêche une partie ([mode d'emploi](docs/exploitation.md)).
+- **Les petites éoliennes (pales de moins de 16 m) demandent l'heure de la photo.** Sans elle, l'outil peut accepter une lecture à l'envers : 21 désaccords de sens pour 400 lectures dans un grand parc californien, contre 14 pour 454 avec l'heure, qui lui permet de contrôler l'ombre. Le gain de la 1.5.0 sur ces machines n'est mesuré qu'en Californie, région où elle a aussi appris. Donnez toujours `--acquired` ([détail](docs/etude.md#un-parc-jamais-vu-de-toutes-tailles--tehachapi)).
 - **Les nuages** : une machine sous un nuage épais est signalée « à vérifier », pas absente. Un voile partiel peut encore tromper le programme.
 - **L'ombre compte** : sans heure de prise, ou avec un soleil bas, de la neige ou de la forêt, moins de machines sont acceptées.
-- **La marge d'erreur annoncée à 90 %** a été élargie en 1.4.0. Elle contient l'azimut dans 94 % des cas de l'essai mondial, et 89 % sur des prises Maxar laissées de côté pendant le réglage (82 % avant). Sur un autre capteur, contrôlez-la.
-- **`eolien find`** ne retrouve que 77 % des machines.
+- **La marge d'erreur annoncée à 90 % est parfois trop étroite.** Elle contient l'azimut dans 95 % des cas en Estonie avec l'heure, mais 78 % sur les photos du monde jugées à l'œil (71 % avec la 1.4.0). Réglée sur la version précédente, elle n'a pas été refaite. Sur un autre capteur, contrôlez-la.
+- **`eolien find`** ne retrouve que 77 % des machines (mesuré en 1.3.0).
 - **Une seule image ne révèle pas un défaut d'alignement** : il en faut une vingtaine pour voir 5° d'écart sur une machine.
 
 ## Aller plus loin
@@ -73,7 +83,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 | [Mode d'emploi](docs/exploitation.md) | toutes les options, les champs de sortie, les bonnes pratiques |
 | [Étude](docs/etude.md) | approches comparées (dont JEPA), résultats détaillés, coûts |
 | [Refaire les mesures](docs/reproduire.md) | données, apprentissage et essais, commande par commande |
-| [Essai mondial](docs/protocole_monde.md), [essai France](docs/protocole_vent.md), [gros plan](docs/protocole_gros_plan.md) | règles fixées d'avance et résultats complets |
+| [Essai mondial](docs/protocole_monde.md), [essai France](docs/protocole_vent.md), [gros plan](docs/protocole_gros_plan.md), [images libres](docs/protocole_libre.md) | règles fixées d'avance et résultats complets |
 | [Journal des versions](CHANGELOG.md) | ce qui a changé |
 
 Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annotations dans `data/`, les mesures dans `results/`.
@@ -88,13 +98,15 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | Source | Usage | Licence |
 |---|---|---|
 | [LINZ](https://www.linz.govt.nz/), photos aériennes | apprentissage, illustration | CC-BY-4.0 |
+| [Satellogic EarthView](https://registry.opendata.aws/satellogic-earthview/), © Satellogic, images satellite | apprentissage, essais | CC-BY-4.0 |
+| [SpaceEye-T](https://registry.opendata.aws/st-open-data), images satellite | contrôle | CC-BY-4.0 |
 | **IGN – ORTHO-SAT Pléiades et SPOT**, [Géoplateforme](https://cartes.gouv.fr/) | apprentissage, essais | Licence Ouverte |
 | [Functional Map of the World](https://github.com/fMoW/dataset), images Maxar | essai mondial, réseaux de `models/monde/` | images : usage non commercial |
 | [Maxar Open Data](https://www.maxar.com/open-data) | essais, réglage des marges d'erreur | CC-BY-NC-4.0 |
 | Overture Maps, © contributeurs OpenStreetMap | positions des éoliennes | ODbL |
 | [Environment Agency](https://environment.data.gov.uk/survey), photos et laser aériens | contrôle | Open Government Licence v3 |
 | [Maa- ja Ruumiamet](https://geoportaal.maaruum.ee/), photos aériennes et laser (Estonie, 2026) | contrôle | données ouvertes, source à citer |
-| [USGS 3DEP](https://www.usgs.gov/3d-elevation-program), relevés laser, et [NAIP](https://naip-usdaonline.hub.arcgis.com/), photos aériennes (États-Unis) | contrôle | domaine public |
+| [USGS 3DEP](https://www.usgs.gov/3d-elevation-program), relevés laser, et [NAIP](https://naip-usdaonline.hub.arcgis.com/), photos aériennes (États-Unis) | contrôle ; NAIP aussi pour l'apprentissage | domaine public |
 | [SMARTEOLE](https://zenodo.org/records/7342466), La Haute Borne (Engie) | mesures de nacelles | Licence Ouverte pour SMARTEOLE ; voir la source pour l'autre |
 | ERA5 (Copernicus/ECMWF) | vent | licence Copernicus |
 

@@ -17,6 +17,7 @@ import argparse
 import multiprocessing as mp
 import os
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -28,19 +29,27 @@ from eolien.fusion import diff
 from eolien.pipeline import FIELDS, Report, Settings, _place, _read, _Scene, expected_shift, grid_to_true, read_positions, view_shift
 from eolien.sun import shadow_shift
 
+SMALL = 60.0
 SIDE, PIX = 450, 0.4  # vignette de la machine : pixels, mètres par pixel
 
 
-def read_scene(engine, folder, r):
+def settings(r):
+    """Réglages d'une image ; angle de visée vide : inconnu, c'est l'image qui le donne."""
+    known = r["off_nadir"] == r["off_nadir"]
+    return Settings(off_nadir=r["off_nadir"] if known else None, view_azimuth=r["view_azimuth"] if known else None, acquired=r["acquired"], use_metadata=False)
+
+
+def read_scene(engine, folder, r, zoom=1.0):
     """Tout ce que la chaîne mesure sur chaque machine, avant fusion. Azimuts dans le repère de la grille ; ``nord`` : à retrancher."""
     import rasterio
-    s, out = Settings(off_nadir=r["off_nadir"], view_azimuth=r["view_azimuth"], acquired=r["acquired"], use_metadata=False), []
+    s, out = settings(r), []
+    s = replace(s, hub_height=s.hub_height / zoom, half_m=s.half_m / zoom)
     rows = [dict.fromkeys(FIELDS) | dict(id=q["id"], lon=q["lon"], lat=q["lat"], reasons="") for q in read_positions(f"{folder}/{r['positions']}")]
     with rasterio.open(f"{folder}/{r['scene']}") as src:
         sc = _Scene(src, s)
         todo = _place(rows, sc, Report(r["scene"]))
-        shift, warn = view_shift(sc, engine, [q[1:] for q in todo], expected_shift(s))
-        P, at = _read(rows, sc, engine, s, shift, todo), {}
+        shift, warn = view_shift(sc, engine, [q[1:] for q in todo], None if s.off_nadir is None else expected_shift(s))
+        P, at = _read(rows, sc, engine, s, shift, todo, zoom)[0], {}
         for i, x, y in todo:
             if i in P:
                 north, sky = grid_to_true(sc.to_grid, rows[i]["lon"], rows[i]["lat"]), s.sun_at(rows[i]["lon"], rows[i]["lat"])
@@ -50,15 +59,15 @@ def read_scene(engine, folder, r):
             x, y, az, el, _ = at[i]
             if not shadow.SUN_RANGE[0] <= el <= shadow.SUN_RANGE[1]:
                 return None
-            (e, n), half = shadow_shift(az, el, h), shadow.reach(el, h)
+            (e, n), half = shadow_shift(az, el, h), shadow.reach(el, h, zoom)
             im = sc.chip(x + e, y + n, half)
             if im is None:
                 return None
-            v = shadow.view(sc.g, sc.within(x, y, (x + e, y + n), half), az, el, h)
+            v = shadow.view(sc.g, sc.within(x, y, (x + e, y + n), half), az, el, h, zoom)
             return v, v.warp(im)
 
-        seen, found = shadow.read(engine, make, dict.fromkeys(at, shadow.HEIGHT))
-        lean = np.array(expected_shift(s)) / s.hub_height  # écart du moyeu par mètre de hauteur
+        seen, found = shadow.read(engine, make, dict.fromkeys(at, shadow.HEIGHT / zoom), slack=25.0 / zoom)
+        lean = (np.nan, np.nan) if s.off_nadir is None else np.array(expected_shift(s)) / s.hub_height  # écart du moyeu par mètre de hauteur
         for i, p in P.items():
             o = found.get(i, dict(across=np.nan, height=np.nan, probs=np.full(NB, 1 / NB)))
             out.append(dict(file=Path(r["scene"]).stem + ".jpg", id=rows[i]["id"], lon=rows[i]["lon"], lat=rows[i]["lat"], az=at[i][2], el=at[i][3], nord=at[i][4],
@@ -69,14 +78,14 @@ def read_scene(engine, folder, r):
 
 
 def read_group(job):
-    folder, records, models = job
+    folder, records, models, zoom = job
     engine = Engine(models, threads=1)
-    return sum((read_scene(engine, folder, r) for r in records), [])
+    return sum((read_scene(engine, folder, r, zoom) for r in records), [])
 
 
 def lire(a):
     t, records = time.time(), pd.read_csv(a.lot).to_dict("records")
-    jobs = [(str(Path(a.lot).parent), records[k:k + 12], a.models) for k in range(0, len(records), 12)]
+    jobs = [(str(Path(a.lot).parent), records[k:k + 4], a.models, a.zoom) for k in range(0, len(records), 4)]
     with mp.get_context("spawn").Pool(a.workers) as p:
         R = sum(p.imap(read_group, jobs), [])
     np.savez_compressed(f"{a.out}.npz", **{k: np.stack([r.pop(k) for r in R]).astype("f4") for k in "PQ"})
@@ -143,64 +152,68 @@ def cut(job):
     """Vignette de la machine et vue redressée de l'ombre, pour chaque machine d'une image."""
     import cv2
     import rasterio
-    folder, records = job
+    folder, records, zoom = job
     cv2.setNumThreads(1)
-    out = []
+    out, pix = [], PIX / zoom
     with rasterio.open(folder / f"sc_{records[0]['split']}" / (Path(records[0]["file"]).stem + ".vrt")) as src:
         sc = _Scene(src, Settings())
         for r in records:
             x, y = sc.to_grid.transform(r["lon"], r["lat"])
-            im, view = sc.chip(x + r["sx"], y + r["sy"], SIDE * PIX / 2 + 2), None
+            im, view = sc.chip(x + r["sx"], y + r["sy"], SIDE * pix / 2 + 2), None
             if im is not None:
-                im = cv2.resize(im, None, fx=sc.g / PIX, fy=sc.g / PIX, interpolation=cv2.INTER_AREA if sc.g < PIX else cv2.INTER_CUBIC)
+                im = cv2.resize(im, None, fx=sc.g / pix, fy=sc.g / pix, interpolation=cv2.INTER_AREA if sc.g < pix else cv2.INTER_CUBIC)
                 o = (im.shape[0] - SIDE) // 2
                 im = im[o:o + SIDE, o:o + SIDE]
-            (e, n), half = shadow_shift(r["az"], max(r["el"], 15), r["hv"]), shadow.reach(max(r["el"], 15), r["hv"])
+            (e, n), half = shadow_shift(r["az"], max(r["el"], 15), r["hv"]), shadow.reach(max(r["el"], 15), r["hv"], zoom)
             ground = sc.chip(x + e, y + n, half) if shadow.SUN_RANGE[0] <= r["el"] <= shadow.SUN_RANGE[1] else None
             if ground is not None:
-                view = shadow.view(sc.g, sc.within(x, y, (x + e, y + n), half), r["az"], r["el"], r["hv"]).warp(ground)
+                view = shadow.view(sc.g, sc.within(x, y, (x + e, y + n), half), r["az"], r["el"], r["hv"], zoom).warp(ground)
             out.append((im, view))
         sc.v.close()
     return out
 
 
-def geometry(D):
+def geometry(D, zoom=1.0):
     """Position du moyeu et de son ombre, chacune lue ou, à défaut, déduite de l'autre par la hauteur et les angles du soleil et de visée.
 
     Renvoie (est, nord) du moyeu, écart en travers des rayons et hauteur de son ombre, et deux drapeaux : moyeu lu, ombre exploitable."""
     H = D.H.where(D.nH >= 2, D.oh.where(D.ombre))
-    h, t, slope = H.fillna(80), np.radians(D.az), np.tan(np.radians(D.el))
+    h, t, slope = H.fillna(80 / zoom), np.radians(D.az), np.tan(np.radians(D.el))
     right = np.stack([-np.cos(t), np.sin(t)], 1)  # droite de la vue redressée, en (est, nord)
     along = ((D.oh - H) / slope).fillna(0)
     # calage de l'image : d'après l'ombre, puis d'après la machine
     gx, gy = D.ot.fillna(0) * right[:, 0] - along * np.sin(t), D.ot.fillna(0) * right[:, 1] - along * np.cos(t)
-    mx, my = D.hx - h * D.ex, D.hy - h * D.ey
+    for k, foot, hub in (("ex", gx, D.hx), ("ey", gy, D.hy)):  # visée inconnue : celle des machines sûres de la même image
+        D[k] = D[k].fillna(((hub - foot) / h).where(D.deux).groupby(D.file).transform("median")).fillna(0)
     px, py = gx + h * D.ex, gy + h * D.ey
+    mx, my = D.hx - h * D.ex, D.hy - h * D.ey
     gap = np.hypot(px - D.hx, py - D.hy)
-    D.loc[(D.niveau == "rejet") & (D.pres > 0.8) & (D.opres > 0.8) & D.ombre & (gap < 10), "niveau"] = "presente"
-    direct = (D.pres > 0.5) & (gap < 12) | D.niveau.isin(["deux", "machine", "presente"])
+    D.loc[(D.niveau == "rejet") & (D.pres > 0.8) & (D.opres > 0.8) & D.ombre & (gap < 10 / zoom), "niveau"] = "presente"
+    direct = (D.pres > 0.5) & (gap < 12 / zoom) | D.niveau.isin(["deux", "machine", "presente"])
     shade = D.ombre & (D.niveau != "machine")
     side = np.where(shade, D.ot, mx * right[:, 0] + my * right[:, 1])
     high = np.where(shade, D.oh, h - (mx * np.sin(t) + my * np.cos(t)) * slope)
-    good = shade | (D.niveau == "machine") & (D.nH >= 2) & (np.abs(side) < 30) & (high > 20) & (high < 170)
+    good = shade | (D.niveau == "machine") & (D.nH >= 2) & (np.abs(side) < 30 / zoom) & (high > 20 / zoom) & (high < 170 / zoom)
     return D.assign(X=np.where(direct, D.hx, px), Y=np.where(direct, D.hy, py), cote=side, haut=high, bon=good, ecart_moyeu=gap)
 
 
 def empaqueter(a):
     rng = np.random.default_rng(0)
-    D = geometry(pd.read_csv(f"{a.lectures}.csv"))
+    D, z = geometry(pd.read_csv(f"{a.lectures}.csv"), a.zoom if a.petites else 1.0), a.zoom
+    if a.petites:
+        D = D[D.H.fillna(0) < SMALL].copy()
     q = D[D.deux & (D.nH >= 3)]
     print("moyeu déduit de l'ombre - moyeu lu (m), quartiles :", q.ecart_moyeu.quantile([0.25, 0.5, 0.75]).round(1).tolist())
     D = D[D.niveau != "rejet"].sort_values(["file", "id"]).reset_index(drop=True)
     none, u = (D.niveau == "absente").values, rng.random(len(D))
     # vue de l'ombre centrée à 95 m, parfois plus bas ou plus haut, comme les cherche ``shadow.read``
-    mid_h, low, top = (shadow.HEIGHT * k for k in shadow.LOOKS)
-    D["hv"] = np.where(~none & (D.haut < 95) & ((u < 0.35) | (D.haut < 50)) | none & (u < 0.3), low,
-                       np.where(~none & (D.haut > 90) & ((u > 0.9) | (D.haut > 145)) | none & (u > 0.9), top, mid_h))
+    mid_h, low, top = (shadow.HEIGHT / z * k for k in shadow.LOOKS)
+    D["hv"] = np.where(~none & (D.haut < 95 / z) & ((u < 0.35) | (D.haut < 50 / z)) | none & (u < 0.3), low,
+                       np.where(~none & (D.haut > 90 / z) & ((u > 0.9) | (D.haut > 145 / z)) | none & (u > 0.9), top, mid_h))
     A, B = (np.lib.format.open_memmap(f"{a.out}_{k}.npy", mode="w+", dtype=np.uint8, shape=(len(D), n, n, 3)) for k, n in (("machine", SIDE), ("ombre", shadow.SIZE)))
     ok, i = np.zeros((2, len(D)), bool), 0
     with mp.get_context("spawn").Pool(a.workers) as p:
-        for pairs in p.imap(cut, [(a.work, g.to_dict("records")) for _, g in D.groupby("file")], chunksize=8):
+        for pairs in p.imap(cut, [(a.work, g.to_dict("records"), z) for _, g in D.groupby("file")], chunksize=8):
             for im, view in pairs:
                 if im is not None and im.shape[:2] == (SIDE, SIDE):
                     A[i], ok[0, i] = im, True
@@ -209,10 +222,10 @@ def empaqueter(a):
                 i += 1
     A.flush()
     B.flush()
-    base, mid, g = 1 / np.sqrt(D.groupby("file").id.transform("size")), (shadow.SIZE - 1) / 2, shadow.GSD * np.maximum(1, D.hv / shadow.HEIGHT)
+    base, mid, g = 1 / np.sqrt(D.groupby("file").id.transform("size")), (shadow.SIZE - 1) / 2, np.array([shadow.scale(h, z) for h in D.hv])
     wm, ws = (base * D.niveau.map(dict(deux=1.0, ombre=o, machine=m, presente=0.8, absente=1.0)) for o, m in ((2.0, 1.2), (1.2, 2.0)))  # l'erreur corrigée pèse double
     M = pd.DataFrame(dict(file=D.file, parc=D.lieu_id, annee=D.timestamp.str[:4], gsd=PIX, niveau=np.where(none, "absent", D.niveau), label=D.label,
-                          x=SIDE / 2 - 0.5 + (D.X - D.sx) / PIX, y=SIDE / 2 - 0.5 - (D.Y - D.sy) / PIX, w=wm * ok[0]))
+                          x=SIDE / 2 - 0.5 + (D.X - D.sx) * z / PIX, y=SIDE / 2 - 0.5 - (D.Y - D.sy) * z / PIX, w=wm * ok[0]))
     S = pd.DataFrame(dict(file=D.file, scn=D.file, niveau=D.niveau, label=(D.label - D.az - 180) % 360, hauteur_vue=D.hv, x=mid + D.cote / g, y=mid - (D.haut - D.hv) / g,
                           w=ws * ok[1] * (D.bon | none)))
     for q in (M, S):
@@ -245,11 +258,11 @@ def mine(job):
     import rasterio
 
     from eolien import search
-    folder, records, models = job
+    folder, records, models, most = job
     cv2.setNumThreads(1)
     engine, out = Engine(models, threads=1), []
     for r in records:
-        rng, s = np.random.default_rng(abs(hash(r["scene"])) % 2**32), Settings(off_nadir=r["off_nadir"], view_azimuth=r["view_azimuth"], acquired=r["acquired"], use_metadata=False)
+        rng, s = np.random.default_rng(abs(hash(r["scene"])) % 2**32), settings(r)
         with rasterio.open(f"{folder}/{r['scene']}") as src:
             sc = _Scene(src, s)
             sc.load()
@@ -269,7 +282,10 @@ def mine(job):
                 """Loin de tout moyeu, ou de toute ombre, des machines connues : ``move`` par mètre de hauteur."""
                 return all(np.hypot(*(p - F - h * move).T).min(initial=1e9) > 100 for h in (40, 80, 120))  # noqa: B023
             chance = [corner + size * rng.random(2) for _ in range(8)]
-            for p, v in [*zip(hubs, seen, strict=True), *[(q, 0.0) for q in chance if clear(q, lean)][:1]] if sky else []:
+            n = len(out)
+            for p, v in [*sorted(zip(hubs, seen, strict=True), key=lambda q: -q[1]), *[(q, 0.0) for q in chance if clear(q, lean)][:1]] if sky else []:
+                if v and len(out) - n >= most:  # les plus trompeurs d'abord ; sinon une seule image remplirait la mémoire
+                    continue
                 im = sc.chip(*p, SIDE * PIX / 2 + 2) if clear(p, lean) and search.covered(sc, p, 60.0) and not shaded(sc, engine, p, lean, sky) else None
                 if im is not None:
                     im = cv2.resize(im, None, fx=sc.g / PIX, fy=sc.g / PIX, interpolation=cv2.INTER_AREA if sc.g < PIX else cv2.INTER_CUBIC)
@@ -278,7 +294,10 @@ def mine(job):
             if sky:
                 (az, el), t = sky, np.radians(sky[0])
                 away = -np.array([np.sin(t), np.cos(t)]) / np.tan(np.radians(el))
-                for p, v in [*zip(spots, k, strict=True), *[(q, 0.0) for q in chance if clear(q, away)][:1]]:
+                n = len(out)
+                for p, v in [*sorted(zip(spots, k, strict=True), key=lambda q: -q[1]), *[(q, 0.0) for q in chance if clear(q, away)][:1]]:
+                    if v and len(out) - n >= most:
+                        continue
                     half, foot = shadow.reach(el, shadow.HEIGHT), p - shadow.HEIGHT * away
                     im = sc.chip(*p, half) if clear(p, away) and search.covered(sc, p, 60.0) else None
                     if im is not None and v < 0.8:  # au-delà, presque toujours la vraie ombre d'une machine qui manque aux listes
@@ -289,9 +308,9 @@ def mine(job):
 
 def vides(a):
     L = pd.read_csv(a.lot)
-    L = L.assign(lieu=L.scene.str.extract(r"(\d+)_\d+_rgb")[0]).sample(frac=1, random_state=0).groupby("lieu").head(1).drop(columns="lieu").to_dict("records")
+    L = L.assign(lieu=L.scene.str.extract(r"(\d+)_\d+_rgb")[0].fillna(L.scene)).sample(frac=1, random_state=0).groupby("lieu").head(1).drop(columns="lieu").to_dict("records")
     with mp.get_context("spawn").Pool(a.workers) as p:
-        R = sum(p.imap_unordered(mine, [(str(Path(a.lot).parent), L[k:k + 12], a.models) for k in range(0, len(L), 12)]), [])
+        R = sum(p.imap_unordered(mine, [(str(Path(a.lot).parent), L[k:k + 4], a.models, a.par_image) for k in range(0, len(L), 4)]), [])
     for k, name in ((0, "machine"), (1, "ombre")):
         q = [x for x in R if x[k] is not None]
         np.save(f"{a.out}_{name}.npy", np.stack([x[k] for x in q]))
@@ -308,6 +327,9 @@ if __name__ == "__main__":
     ap.add_argument("--lot", help="manifeste des scènes, pour « lire » et « vides »")
     ap.add_argument("--models", default="src/eolien/weights")
     ap.add_argument("--lectures", help="sortie de l'étape précédente, sans extension")
+    ap.add_argument("--zoom", type=float, default=1.0, help="« lire » et « empaqueter » : gros plan, pour les petites machines ; vignettes agrandies d'autant")
+    ap.add_argument("--petites", action="store_true", help="« empaqueter » : seulement les moyeux à moins de 60 m, lus en gros plan")
+    ap.add_argument("--par-image", type=int, default=20, help="« vides » : contre-exemples gardés par image, de chaque sorte")
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--out", required=True)
     a = ap.parse_args()

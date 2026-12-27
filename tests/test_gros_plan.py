@@ -21,7 +21,7 @@ def test_une_seconde_chance_se_merite():
 
 
 @pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
-@pytest.mark.parametrize("size", [0.28, 1.0])
+@pytest.mark.parametrize("size", [0.24, 1.0])  # à 0,28, les réseaux de la 1.5.0 lisent tout du premier coup
 def test_repeche_sans_rien_changer(tmp_path, size):
     f = tmp_path / "s.tif"
     truth = make_scene(f, size=size, seed=1, res=0.4)

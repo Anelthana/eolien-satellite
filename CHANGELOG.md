@@ -1,5 +1,20 @@
 # Journal des versions
 
+## 1.5.0
+
+Nouveaux réseaux : **les azimuts et les statuts changent**. Commandes, champs de sortie, seuils et règles restent ceux de la 1.4.0.
+
+### Changé
+- **Un apprentissage de plus, sur des images libres du monde entier** : satellite (Satellogic EarthView, 1 m, CC BY 4.0) et photos aériennes américaines (NAIP, domaine public). Toujours aucune image à usage non commercial.
+- **Davantage de machines lues, à justesse égale.** Examen à règles publiées d'avance (`docs/protocole_libre.md`), sept critères tenus sur sept : 2 003 machines acceptées au lieu de 1 929 sur 2 344 photos du monde, 2,3 % d'erreurs franches pour les deux versions.
+- **Petites éoliennes** : dans un grand parc californien, avec l'heure de la photo, 169 acceptées au lieu de 53 pour des pales de moins de 18 m, écart médian au laser de 4,8° au lieu de 9,7°. Mesuré en Californie seulement.
+
+### À savoir
+- **Ne mélangez pas deux versions dans une même série de dates** (`eolien offsets`) : relisez toutes les images avec `--overwrite`.
+- Marges d'erreur (`half_width_90_deg`) : inchangées, réglées sur les réseaux de la 1.4.0. Sur les photos du monde jugées à l'œil, elles contiennent l'azimut dans 78 % des cas, pas 90 % (71 % en 1.4.0).
+- **Lieux sans éolienne** : 133 sur 877 partent « à vérifier », au lieu de 96 en 1.4.0. Aucune machine inventée n'est acceptée. Une première candidate en envoyait 318 ; ce défaut, trouvé juste avant la livraison, a été corrigé.
+- Pour retrouver les réseaux précédents : `src/eolien/weights/` au commit `9b88907`, à donner à `--models`.
+
 ## 1.4.0
 
 Sans option, les lectures sont celles de la 1.3.1, sauf quand deux positions de la liste mènent à la même machine.
