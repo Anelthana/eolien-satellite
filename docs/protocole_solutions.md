@@ -182,6 +182,10 @@ Sans critère : la machine n° 20 du même parc (50,92631 ; 6,28133), +15° dans
 20. **L'outil lit juste à 0,5 m.** Au moins cinq lectures acceptées sur six, écart médian de 5° au plus, aucune à plus de 15°. Une machine qui a tourné de plus de 15° entre les deux enregistrements est signalée, pas retirée.
     Si le catalogue ne donne pas un jour unique, le critère n'est jugé que si un seul des jours possibles convient, et si un jour pris au hasard ferait aussi bien dans moins de 5 % des cas, nombre de jours possibles compris.
 
+**Jour trouvé, écrit avant d'ouvrir les capteurs.** Le catalogue public [DINAMIS](https://catalogue-dinamis.data-terra.org/) donne l'heure et l'angle de visée de chaque prise Pléiades (`results/pleiades_haute_borne_prises.csv`). L'angle dit où doit tomber le haut du mât, à 80 m de haut ; on le compare à celui que l'outil mesure sur l'image.
+- 2013 : prise du **9 juillet à 10 h 47 min 02 s UTC**, à 1,4 m près. Les autres jours de 2013 sont à 13 m au moins.
+- 2014 : prise du **24 juin à 10 h 55 min 30 s UTC**, à 2,4 m près. C'est le seul jour de 2014 au catalogue ; l'autre prise du même jour, 13 secondes plus tôt, est à 12 m.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
