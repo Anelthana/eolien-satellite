@@ -93,6 +93,9 @@ Seul le critère 10 prouverait un défaut sans l'aide de personne. S'il est manq
 La règle de l'essai 3, sans la limite d'un parc par degré carré : toutes les cases de 4 km avec au moins 8 machines et 20 jours de prise, d'après le contour exact de chaque scène. Les machines déjà lues sont retirées.
 Même lecture, mêmes règles. Les critères 8 et 10 sont jugés une seconde fois, sur ces seules machines.
 
+**Recherche du changement, figée sur l'essai 6 avant d'avoir regardé l'essai 7** (27 décembre 2026, 20 h 33 UTC) : test de Pettitt, sur les rangs des écarts divisés par la dispersion du parc ce jour-là. Un jour sans vent, où chaque machine regarde ailleurs, compte donc moins.
+Choisi parmi huit variantes, sur des sauts ajoutés aux 157 machines de l'essai 6 : c'est elle qui en voit le plus.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.

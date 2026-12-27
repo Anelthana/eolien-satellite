@@ -5,6 +5,7 @@ dates : c'est son écart persistant.
 
     python scripts/63_cbers.py compter --turbines turbines.parquet   # toute l'archive : combien de dates par machine -> results/cbers_dates.json
     python scripts/63_cbers.py lire --turbines turbines.parquet      # chaque parc -> results/cbers_lectures.csv (--parc c09 pour un seul)
+    python scripts/63_cbers.py autres --turbines turbines.parquet    # essai 7, tous les autres parcs vus 20 jours -> results/cbers_autres_lectures.csv
     python scripts/63_cbers.py vent                                  # vent d'ERA5 à l'heure de chaque image -> results/cbers_vent.csv
     python scripts/63_cbers.py bilan                                 # sans image -> results/cbers_bilan.json
 
@@ -30,7 +31,7 @@ import pandas as pd
 from eolien.fusion import diff
 
 ROOT = Path(__file__).resolve().parents[1]
-READINGS, REPORT, COUNTS, WIND = (ROOT / "results" / f for f in ("cbers_lectures.csv", "cbers_bilan.json", "cbers_dates.json", "cbers_vent.csv"))
+READINGS, REPORT, COUNTS, WIND, OTHERS = (ROOT / "results" / f for f in ("cbers_lectures.csv", "cbers_bilan.json", "cbers_dates.json", "cbers_vent.csv", "cbers_autres_lectures.csv"))
 BUCKET, GSD, SAMPLE = "https://brazil-eosats.s3.us-west-2.amazonaws.com/", 2.0, 240
 TRIAL, TRIAL_AT = "atacama", (-68.96, -22.89)  # parc de mise au point, hors jugement
 JUDGED = [(-38.3836, -3.8742), (-50.7880, -30.2680), (-68.5854, -22.1037), (-69.0900, -22.4999), (-37.9017, -4.3480), (-38.0772, -4.1949), (-69.8864, -24.9480), (-69.8472, -25.0862), (-42.5941, -11.4283), (-57.5624, -34.3424), (-42.5250, -10.9859), (-51.7096, -26.5980)]  # centres des douze parcs du protocole
@@ -286,13 +287,30 @@ def read_farm(name, lon, lat, A, t, a):
     return d.round(dict(lu=1, marge=1, rotor=1, ombre=1, moyeu=0, ecart_outil=1, accord=2))[["parc", "m", "id", "lon", "lat", "t", "statut", "sol_visible", "lu", "marge", "rotor", "ombre", "moyeu", "ecart_outil", "accord"]]
 
 
+def write(new, path):
+    """Remplace les lectures d'un parc dans un fichier de résultats."""
+    old = pd.read_csv(path) if path.exists() else new[:0]
+    pd.concat([old[old.parc != new.parc.iloc[0]], new]).sort_values(["parc", "t", "m"]).to_csv(path, index=False)
+
+
 def lire(a):
     A, t = Archive(a.work), pd.read_parquet(a.turbines)
     for name, at in {TRIAL: TRIAL_AT, **{f"c{k:02d}": p for k, p in enumerate(JUDGED)}}.items():
         if a.parc in (None, name):
-            new = read_farm(name, *at, A, t, a)
-            old = pd.read_csv(READINGS) if READINGS.exists() else new[:0]
-            pd.concat([old[old.parc != name], new]).sort_values(["parc", "t", "m"]).to_csv(READINGS, index=False)
+            write(read_farm(name, *at, A, t, a), READINGS)
+
+
+def autres(a):
+    """Toutes les cases de 4 km qui ont au moins 8 machines jamais lues et vues au moins 20 jours."""
+    A, t = Archive(a.work), pd.read_parquet(a.turbines)
+    t = t[(A.days(t.lon.to_numpy(), t.lat.to_numpy()) >= 20) & ~t.id.astype(str).isin(pd.read_csv(READINGS).id)]
+    cells = t.groupby([np.floor(t.lon * np.cos(np.radians(t.lat)) * 111.2 / 4), np.floor(t.lat * 111.2 / 4)])
+    farms = {f"d{k:02d}": g for k, g in enumerate(g for _, g in cells if len(g) >= 8)}
+    print(len(farms), "parcs,", sum(map(len, farms.values())), "machines", flush=True)
+    done = set(pd.read_csv(OTHERS).parc) if OTHERS.exists() else set()
+    for name, g in farms.items():
+        if a.parc == name or a.parc is None and name not in done:
+            write(read_farm(name, (g.lon.min() + g.lon.max()) / 2, (g.lat.min() + g.lat.max()) / 2, A, g, a), OTHERS)
 
 
 def winds(times, lat, lon):
@@ -497,7 +515,7 @@ def bilan(d=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["compter", "lire", "vent", "bilan"])
+    ap.add_argument("etape", choices=["compter", "lire", "autres", "vent", "bilan"])
     ap.add_argument("--turbines", type=Path, help="positions des éoliennes (id, lon, lat)")
     ap.add_argument("--work", type=Path, default=Path("cbers"))
     ap.add_argument("--parc", help="un seul parc")
@@ -508,4 +526,4 @@ if __name__ == "__main__":
         REPORT.write_text(json.dumps(B, indent=1, ensure_ascii=False, allow_nan=False) + "\n")
         print(pd.DataFrame({k: {x: y for x, y in v.items() if x != "ecarts"} for k, v in B["parcs"].items()}).T.to_string(), B["criteres"], B["part_qui_se_repete"], B["defauts_ajoutes"], B["defauts_ajoutes_dates_groupees"], B["suspects"], B["contre_le_vent"], B["commande_livree"], B["commande_livree_avec_le_vent"], sep="\n")
     else:
-        dict(compter=compter, lire=lire, vent=vent)[a.etape](a)
+        dict(compter=compter, lire=lire, autres=autres, vent=vent)[a.etape](a)
