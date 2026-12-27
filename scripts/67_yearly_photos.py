@@ -312,6 +312,37 @@ def changed(w, farms, near, test):
     return dict(machines_testees=len(tests), sous_le_seuil=max(good, default=0), changements=out)
 
 
+def beside(xy, some, i):
+    """La plus proche voisine de la machine ``i`` parmi ``some``, ou None."""
+    return min((k for k in some if k != i), key=lambda k: np.hypot(*(xy[k] - xy[i])), default=None)
+
+
+def shared(farms, draws=4000, seed=0):
+    """L'écart durable est-il propre à la machine, ou commun avec sa plus proche voisine, comme le serait un vent local ? Les dates paires de l'une sont comparées aux dates impaires
+    de l'autre : ce que deux voisines partagent un même jour ne compte pas."""
+    own, near, far = [], [], []
+    for g in farms.values():
+        ids, _, gaps, _ = table(g)
+        first = g.drop_duplicates("m").set_index("m").loc[ids]
+        xy = np.c_[first.lon * np.cos(np.radians(first.lat.mean())), first.lat] * 111
+        n = np.array([np.isfinite(gaps[:, k::2]).sum(1) for k in (0, 1)])
+        some = np.flatnonzero((n.sum(0) >= 10) & (n.min(0) >= 3))
+        if len(some) < 4:
+            continue
+        half = np.array([np.nanmean(gaps[some, k::2], 1) for k in (0, 1)]).T
+        pairs = [beside(xy[some], range(len(some)), i) for i in range(len(some))]
+        own.append(half)
+        near.append(np.r_[np.c_[half[:, 0], half[pairs, 1]], np.c_[half[:, 1], half[pairs, 0]]])
+        far += [float(np.hypot(*(xy[some][i] - xy[some][j]))) for i, j in enumerate(pairs)]
+
+    def both(k):
+        return [float(np.cov(np.concatenate([q[i] for i in k]).T)[0, 1]) for q in (own, near)]
+    rng = np.random.default_rng(seed)
+    (a, b), tries = both(range(len(own))), [both(rng.integers(len(own), size=len(own))) for _ in range(draws)]
+    return dict(machines=len(far), cases=len(own), voisine_a_km=round(float(np.median(far)), 2), ecart_type_durable=round(float(np.sqrt(max(a, 0))), 1), part_commune_avec_la_voisine=round(b / a, 2),
+                intervalle_95=[round(float(v), 2) for v in np.quantile([y / x for x, y in tries if x > 0], (0.025, 0.975))])
+
+
 def bilan(added=True):
     """``added`` : avec les défauts et les sauts ajoutés, le plus long du calcul."""
     w = sibling("65_without_operator")
@@ -332,6 +363,7 @@ def bilan(added=True):
     test = Changes(tables)
     out["critere_13"] = sum((look_closer(w, k, g, near) for k, g in farms.items()), [])
     out["critere_14"] = changed(w, farms, near, test)
+    out["propre_a_la_machine"] = shared(farms)
     if added:
         out["critere_14"]["sauts_ajoutes"] = known(tables, test)
         out["test_regle_sur_cbers"] = regler()

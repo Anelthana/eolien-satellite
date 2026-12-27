@@ -136,6 +136,12 @@ def bilan():
     half = np.corrcoef(both.moitie_0, both.moitie_1)[0, 1]
     out = dict(machines_lues=int(p.groupby(["parc", "m"]).ngroups), machines_mesurees=int(measured(p).groupby(["parc", "m"]).ngroups), avec_un_parc_d_accord=len(laser), jours=[g.jour.min(), g.jour.max()])
     out["pente"] = compare(both, np.random.default_rng(0)) | dict(pente_attendue=round(float(2 * half / (1 + half)), 2))  # l'écart des photos est lui-même bruité : la pente ne peut pas atteindre 1
+    # la même pente, mais avec le laser de la plus proche voisine : un vent local toucherait les deux machines, un défaut une seule
+    at, beside = d.drop_duplicates(["parc", "m"]).set_index(["parc", "m"])[["lon", "lat"]], []
+    for parc, q in both.groupby("parc"):
+        xy = at.loc[[(parc, m) for m in q.m]].to_numpy() * [np.cos(np.radians(at.loc[parc].lat.mean())) * 111, 111]
+        beside += [dict(parc=parc, photo=q.photo.iloc[i], laser=q.laser.iloc[j]) for i in range(len(q)) if (j := yearly.beside(xy, range(len(q)), i)) is not None]
+    out["pente_avec_la_voisine"] = compare(pd.DataFrame(beside), np.random.default_rng(0))
     big = both[both.photo.abs() >= 7]
     out["ecarts_de_7_ou_plus"] = dict(machines=len(big), meme_cote=int((np.sign(big.photo) == np.sign(big.laser)).sum()), photo=round(float(big.photo.abs().median()), 1), laser=round(float((np.sign(big.photo) * big.laser).median()), 1))
     known = json.loads(yearly.REPORT.read_text())

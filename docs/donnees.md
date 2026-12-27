@@ -81,6 +81,7 @@ python scripts/60_data_catalogue.py satellite --work catalogue
 ## Pas vérifié
 
 - « Page trouvée » dans le catalogue : la source a été vue dans une recherche, pas ouverte ni essayée. C'est le cas de presque toutes les photos aériennes nationales, dont les sites sont fermés à notre machine de calcul.
+  **Ouverts depuis le 27 décembre 2026**, dans l'environnement Claude Code nommé « eolien » : `data.geopf.fr` (France), `service.pdok.nl` (Pays-Bas), `geo.api.vlaanderen.be` (Flandre), `planetarycomputer.microsoft.com` et `naipeuwest.blob.core.windows.net` (États-Unis). Choisir cet environnement au début d'une session.
 - Vues satellite : Global Renewables Watch s'arrête en juin 2024 et ne connaît pas les petites machines. Une partie des vues écartées de `data/satellite_vues.csv` est donc bonne. À l'inverse, environ une vue de la liste sur dix ne montre pas la machine.
 - Nombre d'éoliennes d'une photo nationale : celui du pays dans OpenStreetMap, pas une couverture vérifiée.
 - Dans le miroir de Flai, la Slovaquie et deux archives lituaniennes ne sont pas comptées : leur plan n'est pas publié sous la forme que lit le script.

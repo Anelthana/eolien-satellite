@@ -129,6 +129,9 @@ Ajouté le 27 décembre 2026 à 21 h 25 UTC, quand le responsable a ouvert les s
     - Sur les machines qui ont au moins 10 dates utiles en photo, l'écart au laser suit l'écart durable que donne `eolien offsets` : pente positive, intervalle à 95 % (parcs tirés au sort) entièrement au-dessus de 0, sur 100 machines au moins.
     - Chaque machine qui remplit les conditions du critère 13 est décalée du même côté au laser, de 7° ou plus. Si le laser ne la voit pas, c'est écrit.
 
+**Contrôle sans critère, ajouté à 22 h UTC, avant de regarder les lectures : la machine, ou le vent local ?** Un vent qui change d'un endroit à l'autre du parc donne aussi un écart durable, que le laser verrait aussi. Mais il toucherait de la même façon deux voisines, alors qu'un défaut n'en touche qu'une.
+Chaque machine est donc comparée à sa plus proche voisine : l'écart durable de l'une aux dates paires contre celui de l'autre aux dates impaires, puis l'écart durable de l'une contre l'écart au laser de l'autre. Près de zéro, l'écart est propre à la machine. Essayé sur des données fabriquées : 9 % en commun quand l'écart est propre à la machine, 87 % quand il vient du vent.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
