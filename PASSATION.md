@@ -12,6 +12,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 | Tâche | Branche | Depuis |
 |---|---|---|
 | Priorité 1 : rendre la marge d'erreur fiable (validée par le responsable) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026 |
+| Ensuite, demandé par le responsable : inventaire approfondi de toutes les données gratuites utilisables (images, positions, orientations vraies) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026, commence après la priorité 1 |
 
 ## État actuel
 
