@@ -3,46 +3,57 @@
 Ce que l'outil permet de faire, du début à la fin, du point de vue de quelqu'un qui s'en sert. Tout est vrai : vraies images, vraies commandes, fichiers réellement obtenus avec la version 1.5.1.
 Ce sont des cas qui marchent bien, choisis pour être clairs. Les échecs et les chiffres d'ensemble sont dans le [README](../README.md) et dans [`solutions.md`](solutions.md).
 
-| Étape | Ce qu'on donne | Ce qu'on obtient |
+| Étape | On donne | On obtient |
 |---|---|---|
-| 1. Lire une image | une image satellite, la liste des éoliennes, l'heure de prise | la direction de 67 éoliennes, en 3 secondes |
+| 1. Lire une image | une image satellite et la liste des éoliennes | la direction de 67 éoliennes, en 2 secondes |
 | 2. Contrôler | le résultat de l'étape 1 | une planche avec une flèche sur chaque machine |
-| 3. Lire neuf années | neuf photos du même parc | 192 directions, en 20 secondes |
-| 4. Chercher une machine mal alignée | les neuf résultats | deux machines à inspecter, sur 24 |
+| 3. Se passer de liste | l'image seule | 73 éoliennes trouvées puis lues, en 35 secondes |
+| 4. Lire neuf années | neuf photos du même parc | 192 directions, en 20 secondes |
+| 5. Chercher une machine mal alignée | les neuf résultats | deux machines à inspecter, sur 24 |
 
-## Installer
+Durées mesurées sur un ordinateur à 4 cœurs, sans carte graphique.
+
+## Installer, et essayer tout de suite
 
 ```bash
 pip install .
 eolien selftest
 ```
 
-## 1. Lire une image satellite
-
-Un parc du Dakota du Sud, aux États-Unis, vu le 30 juillet 2022 par un satellite à 1 m par pixel. L'outil n'a jamais appris sur cette zone. Il faut deux fichiers :
-
-- l'image, `2022-07-30.tif` ;
-- la liste des éoliennes, `parc.csv` :
+Une vraie éolienne, lue directement en ligne, sans télécharger l'image. Créez un fichier `une.csv` avec ces deux lignes :
 
 ```
 id,lon,lat
-M01,-96.61422,44.595554
-M02,-96.585838,44.593582
+M46,-96.622726,44.504341
 ```
 
 ```bash
-eolien run 2022-07-30.tif --positions parc.csv --acquired 2022-07-30T18:01:16Z --out lectures/
+eolien run https://satellogic-earthview.s3.us-west-2.amazonaws.com/data/tif/zone=14N/region=688794_4930830/date=2022-07-30/20220730_180116_SN25_14N_688794_4930830_VISUAL.tif --positions une.csv --acquired 2022-07-30T18:01:16Z --out essai/
 ```
 
-Réponse : 67 machines acceptées, 2 en dehors de l'image, 2,6 secondes. Un extrait de `lectures/2022-07-30.csv` :
+Réponse en 2 secondes, dans `essai/` : 218° ± 9,5°. La direction se compte en degrés depuis le nord : 218°, c'est le sud-ouest.
+
+## 1. Lire une image satellite
+
+Le même parc en entier, dans le Dakota du Sud (États-Unis), vu le 30 juillet 2022 par un satellite à 1 m par pixel. L'outil n'a jamais appris sur cette zone. Il faut :
+
+- l'image, `2022-07-30.tif` ;
+- la liste des éoliennes, `parc.csv` ;
+- si possible, la fiche livrée par le fournisseur, `2022-07-30.json`, à côté de l'image : l'outil y lit tout seul l'heure de prise et l'angle de visée. Sans elle, ajoutez l'heure : `--acquired 2022-07-30T18:01:16Z`.
+
+```bash
+eolien run 2022-07-30.tif --positions parc.csv --out lectures/
+```
+
+Réponse : 67 machines acceptées, 2 en dehors de l'image. Un extrait de `lectures/2022-07-30.csv` :
 
 | `id` | `status` | `yaw_deg` : direction | `half_width_90_deg` : marge | `deviation_deg` : écart au parc | `machine_yaw_deg` | `shadow_yaw_deg` |
 |---|---|---|---|---|---|---|
-| M02 | ok | 223,7° | ± 9,5° | +3,8° | 227,6° | 219,6° |
-| M04 | ok | 215,5° | ± 9,5° | −4,5° | 215,0° | 216,4° |
-| M48 | ok | 218,3° | ± 11,4° | −1,6° | 128,2° | 222,8° |
+| M02 | ok | 223,5° | ± 9,5° | +3,6° | 227,6° | 218,4° |
+| M04 | ok | 215,3° | ± 9,5° | −4,6° | 215,0° | 216,1° |
+| M48 | ok | 218,4° | ± 11,4° | −1,4° | 128,2° | 223,0° |
 
-La direction se compte en degrés depuis le nord : 220°, c'est le sud-ouest. Le même contenu existe en GeoJSON, à ouvrir dans un logiciel de cartes comme QGIS.
+Le même contenu existe en GeoJSON, à ouvrir dans un logiciel de cartes comme QGIS.
 
 ## 2. Contrôler à l'œil
 
@@ -54,9 +65,21 @@ eolien sheet lectures/2022-07-30.report.json --status ok
 
 Pour chaque éolienne, la machine à gauche et son ombre redressée à droite. La flèche jaune est la direction retenue.
 
-**M48 montre pourquoi l'ombre compte.** Lue seule, la machine donnait une mauvaise direction (flèche bleue). L'ombre, plus nette, donnait la bonne (flèche magenta). L'outil a suivi l'ombre. C'est pour cela qu'il faut toujours donner l'heure de prise.
+**M48 montre pourquoi l'ombre compte.** Lue seule, la machine donnait une mauvaise direction (flèche bleue). L'ombre, plus nette, donnait la bonne (flèche magenta). L'outil a suivi l'ombre. C'est pour cela qu'il lui faut l'heure de prise.
 
-## 3. Lire neuf années du même parc
+## 3. Se passer de liste (à l'essai)
+
+```bash
+eolien find 2022-07-30.tif --out trouvees.csv
+eolien run 2022-07-30.tif --positions trouvees.csv --out sans_liste/
+```
+
+L'outil parcourt 124 km² et trouve 73 éoliennes. Toutes sont sur la carte publique OpenStreetMap. Celle-ci en a deux de plus : elles sont coupées par le bord de l'image. Les 73 sont ensuite lues et acceptées.
+
+- **C'est un cas favorable.** Sur 150 images de test, cette commande retrouvait 77 % des machines (mesuré en 1.3.0).
+- **L'angle de visée compte.** Ce satellite regardait de biais, à 19,5°. Sans la fiche du fournisseur, `find` place les mâts 28 m trop loin, et `run` n'accepte plus que 51 machines sur 71.
+
+## 4. Lire neuf années du même parc
 
 Un parc de 24 machines en Allemagne, près de la frontière néerlandaise, sur neuf photos aériennes gratuites, de 2016 à 2025. L'heure de ces photos n'est pas publiée : l'outil le signale, et lit les machines sans leur ombre.
 
@@ -72,13 +95,13 @@ photos/2017.tif,parc.csv
 eolien run --manifest lot.csv --out resultats/ --workers 4
 ```
 
-Réponse : 192 directions acceptées sur 216, en 20 secondes sur un ordinateur à 4 cœurs. Voici la photo de 2025 :
+Réponse : 192 directions acceptées sur 216, en 20 secondes. Voici la photo de 2025 :
 
 ![Vue aérienne d'un parc : quatorze éoliennes avec leur direction, deux d'entre elles en rouge.](exemple_parc.jpg)
 
 Les machines pas encore construites ne sont pas inventées. E11 et E23 sont déclarées absentes ou « à vérifier » jusqu'en 2020, puis lues à partir de 2022. E06 apparaît en 2024.
 
-## 4. Chercher une machine mal alignée
+## 5. Chercher une machine mal alignée
 
 ```bash
 eolien offsets resultats/*.csv --out ecarts.csv
@@ -98,7 +121,7 @@ Voici E10 sur les neuf photos. En rouge, sa direction ; en blanc, celle du reste
 
 ![La même éolienne sur neuf photos, de 2016 à 2025. Elle est toujours tournée du même côté du parc, de 2 à 51 degrés.](exemple_alerte.jpg)
 
-Neuf fois sur neuf, elle est tournée du même côté.
+Neuf fois sur neuf, elle est tournée du même côté. La photo de 2017 n'entre pas dans le calcul : au-delà de 45° d'écart, l'outil suppose une machine à l'arrêt ou mal lue.
 
 ## Que faire de cette alerte
 
@@ -115,10 +138,8 @@ Avec 3 à 9 photos, un défaut de 15° est signalé deux fois sur trois, un déf
 
 | Besoin | Commande |
 |---|---|
-| Trouver les éoliennes d'une image sans liste (à l'essai) | `eolien find scene.tif --out positions.csv` |
 | Lire une petite photo sans position géographique | `eolien chip photo.png --gsd 0.5` |
-| Repêcher des machines refusées, en gros plan | `eolien run … --close-up 1.7` |
-| Lire une image en ligne sans la télécharger | `eolien run https://…/image.tif …` |
+| Repêcher des machines refusées, en gros plan (demande l'heure de prise) | `eolien run … --close-up 1.7` |
 
 ## Ce qu'il ne fait pas
 

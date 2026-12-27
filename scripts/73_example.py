@@ -23,6 +23,7 @@ from rasterio.windows import Window
 ROOT = Path(__file__).resolve().parents[1]
 FARM, YEARS, SQUARE = "054_081", (2016, 2017, 2018, 2019, 2020, 2022, 2023, 2024, 2025), 500  # parc de l'essai 8, à la frontière allemande ; côté d'un carré de photo (m)
 SPACE, TILE, TAKE, BOX = "https://satellogic-earthview.s3.us-west-2.amazonaws.com/data/", 384, ("20220730", "180116", "SN25", "14N"), (-96.8, 44.3, -96.4, 44.7)
+SHEET = 688794, 4930830  # le carré dont on garde la fiche, au milieu du parc ; M46 y est
 SHOWN, NORTHERN = ("M02", "M04", "M08", "M13", "M48", "M58"), ("E01", "E02", "E03", "E04", "E05", "E09", "E10", "E12", "E13", "E14", "E16", "E17", "E19", "E21")
 YELLOW, RED, WHITE = (255, 221, 0), (255, 70, 50), (255, 255, 255)
 AERIAL = "Beeldmateriaal Nederland, par PDOK, CC BY 4.0"
@@ -58,18 +59,21 @@ def aerial(out):
 
 
 def space(out):
-    """Un passage de satellite, 1 m par pixel, sur un parc du Dakota du Sud."""
+    """Un passage de satellite, 1 m par pixel, sur un parc du Dakota du Sud, avec la fiche du fournisseur (heure et angle de visée) : celle d'un des carrés assemblés."""
     out.mkdir(parents=True, exist_ok=True)
     day, hour, sat, zone = TAKE
     v = pd.read_csv(ROOT / "results/satellogic_vues.csv", dtype=dict(jour=str, heure=str))
     v = v[(v.jour == day) & (v.heure.str.zfill(6) == hour) & (v.satellite == sat) & v.lon.between(BOX[0], BOX[2]) & v.lat.between(BOX[1], BOX[3])]
 
+    def fetch(q, kind, end):
+        url = f"{SPACE}{kind}/zone={zone}/region={q[0]}_{q[1]}/date={day[:4]}-{day[4:6]}-{day[6:]}/{day}_{hour}_{sat}_{zone}_{q[0]}_{q[1]}_{end}"
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "eolien-research/1.0"}), timeout=60) as r:
+            return r.read()
+
     def tile(q):
-        name = f"{day}_{hour}_{sat}_{zone}_{q[0]}_{q[1]}"
         try:
-            with urllib.request.urlopen(urllib.request.Request(f"{SPACE}tif/zone={zone}/region={q[0]}_{q[1]}/date={day[:4]}-{day[4:6]}-{day[6:]}/{name}_VISUAL.tif", headers={"User-Agent": "eolien-research/1.0"}), timeout=60) as r:
-                with rasterio.MemoryFile(r.read()) as m, m.open() as s:
-                    return q, s.read((1, 2, 3))
+            with rasterio.MemoryFile(fetch(q, "tif", "VISUAL.tif")) as m, m.open() as s:
+                return q, s.read((1, 2, 3))
         except urllib.error.HTTPError:  # hors de la bande vue ce jour-là
             return None
     with cf.ThreadPoolExecutor(32) as ex:
@@ -80,6 +84,7 @@ def space(out):
     for (e, n), p in got.items():
         a[:, y1 - n:y1 - n + TILE, e - x0:e - x0 + TILE] = p
     write(out / "2022-07-30.tif", a, 32600 + int(zone[:-1]), x0, y1, 1.0, compress="deflate")
+    (out / "2022-07-30.json").write_bytes(fetch(SHEET, "json", "metadata.json"))
     d = pd.read_csv(ROOT / "results/moment_lectures.csv").query("passage == @sat and t.str.startswith('2022-07-30T18:01')", engine="python").sort_values(["lat", "lon"], ascending=[False, True])
     pd.DataFrame(dict(id=[f"M{i + 1:02d}" for i in range(len(d))], lon=d.lon.round(6).to_numpy(), lat=d.lat.round(6).to_numpy())).to_csv(out / "parc.csv", index=False)
     print(out / "2022-07-30.tif", len(d), "machines")

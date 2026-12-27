@@ -78,6 +78,8 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
    - `eolien offsets` : retirer le virage du vent quand il est net : 19 alertes au lieu de 32 en Amérique du Sud, sans effet en terrain plat (essais 7 et 8). Fonctions prêtes dans `scripts/65_without_operator.py` ;
    - messages clairs au lieu d'erreurs Python dans `offsets`, `sheet`, `--bands`, et quand un fichier manque ;
    - une date sans heure est prise pour minuit UTC : la refuser ;
+   - `eolien find` sur une image prise de biais, sans l'angle de visée : mâts placés trop loin (28 m à 19,5°), et `run` refuse ensuite 20 machines sur 71. La colonne `misfit_m` le trahit : environ 25 m sur toutes les machines, contre 1 à 2 avec l'angle. Au moins prévenir, au mieux en déduire l'angle ;
+   - `--close-up` sans l'heure est ignoré sans le dire ;
    - images à palette de couleurs ; planche de `eolien sheet` à moitié vide quand l'ombre n'est pas lue ;
    - mémoire avec des images plus fines que 10 cm : environ 1 Go par processus à 8 cm, 3 Go à 5 cm (calculé, pas mesuré).
 2. **Remesurer avec la 1.5** ce qui ne l'a été qu'avec la 1.3.0 : 40 pays, 99 images Maxar, `eolien find`, justesse de `--close-up`, vitesse. L'image du README a été lue par la 1.3.0.

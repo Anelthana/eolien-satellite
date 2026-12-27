@@ -59,7 +59,7 @@ eolien run scene.tif --positions parc.csv --acquired 2024-03-07T17:32:00Z --out 
 | `eolien offsets` | repérer les machines mal alignées, à partir de plusieurs dates |
 | `eolien find` | chercher les éoliennes sans liste de positions (à l'essai) |
 
-**[Un exemple complet, avec de vraies images](docs/exemple.md)** : 67 éoliennes lues en 3 secondes sur une image satellite, puis une machine suspecte repérée sur neuf ans de photos.
+**[Un exemple complet, avec de vraies images](docs/exemple.md)** : 73 éoliennes trouvées puis lues sur une image satellite, sans aucune liste, puis une machine suspecte repérée sur neuf ans de photos.
 
 Avec Docker : `docker build -t eolien . && docker run --rm -v "$PWD:/data" eolien run /data/scene.tif --positions /data/parc.csv --out /data/resultats`
 

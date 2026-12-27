@@ -77,7 +77,7 @@ Essayé aux Pays-Bas et en Flandre, sur 1 988 machines et 30 séries de photos (
 - **Lecture** : 85 % des directions sont à moins de 20° de celle du parc (critère : 80 %, tenu).
 - **Écart durable** : retrouvé à 3,2° près d'une moitié des dates à l'autre. **Critère manqué de peu** : 3° demandés.
 - **Aucun défaut établi.** Quatre machines examinées, aucune ne remplit toutes les conditions écrites d'avance. Sur 606 machines à 10 dates ou plus, aucune n'a d'écart durable de 15° : un défaut permanent aussi gros y touche moins d'une machine sur cent. **Il faut donc regarder beaucoup de machines pour en trouver une.**
-- **Contrôle par un second appareil** : l'écart durable lu en photo se retrouve à moitié au laser, dans le bon sens (pente de 0,31), mais l'intervalle touche zéro (−0,05 à 0,63 ; 205 machines). **Critère manqué de peu** : c'est un indice, pas une preuve.
+- **Contrôle par un second appareil** : le laser retrouve environ un tiers de l'écart durable lu en photo (pente de 0,31 ; le hasard des photos en laissait attendre 0,37). C'est le bon sens, mais l'intervalle touche zéro (−0,05 à 0,63 ; 205 machines). **Critère manqué de peu** : c'est un indice, pas une preuve.
 - **Une troisième suspecte**, en Allemagne juste après la frontière (50,93105 ; 6,27254). Elle est tournée de +20° par rapport à ses deux voisines, en moyenne sur 9 photos. Vérifié à l'œil par l'IA, à l'aveugle : ce n'est pas une erreur de lecture. Mais son écart varie de −8 à +54°, ce qui ne ressemble pas à un simple défaut de réglage.
 
 | Où | Images | Dates par machine | Éoliennes du pays | État |
