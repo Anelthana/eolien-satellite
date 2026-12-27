@@ -57,3 +57,63 @@ Tous tenus : la candidate est proposée comme prochaine version. Un seul manque 
 | Monde, 962 positions : acceptées | 662 | 711 |
 | France, 3 120 positions : acceptées | 1 465 | 1 481 |
 | France : lieux « sans éolienne » | 1 525 | 1 451 |
+
+## Résultat : les six critères sont tenus
+
+Examen du 27 décembre 2026. La candidate est **proposée comme prochaine version** ; elle ne la devient que sur décision du responsable du projet. D'ici là, la 1.4.0 ne change pas.
+
+| Critère | Demandé | 1.4.0 | Candidate | |
+|---|---|---|---|---|
+| 1. Monde : erreurs franches parmi les lectures acceptées | pas plus que la 1.4.0 | 2,3 % (0,6 à 7,1) | 2,2 % (0,5 à 6,9) | tenu, à égalité |
+| 2a. Monde : machines acceptées sur 2 344 photos | 3 points de plus | 1 929 | 2 021, soit **3,9 points de plus** | tenu |
+| 2b. Tehachapi sans l'heure, pales de moins de 18 m : à plus de 90° du laser | part divisée par deux | 16 sur 88 (18,2 %) | 13 sur 138 (9,4 %) | **manqué de peu** ; 2a suffisait |
+| 3. Estonie, laser, avec l'heure : acceptées ; écart médian ; à plus de 30° | 180 ; 3,0° ; 2 | 185 ; 2,7° ; 1 | 190 ; 2,75° ; 2 | tenu, à la limite |
+| 4. Satellogic, mailles réservées : acceptées ; machine et ombre à plus de 30° | autant ; pas plus | 1 210 ; 5,0 % | 1 270 ; 4,2 % | tenu |
+| 5. France : lectures acceptées | 880 | 891 | 901 | tenu |
+| 6. Capteurs, écart médian : La Haute Borne ; SMARTEOLE | 1° de plus au maximum | 3,3° ; 3,5° | 2,6° ; 3,5° | tenu |
+
+**Ce que la candidate apporte : des machines lues en plus, surtout les petites, pas une meilleure justesse.**
+
+- **Tehachapi avec l'heure** : 502 machines acceptées sur 586 au lieu de 303, écart médian au laser de 6,3° au lieu de 10,1°. Pour les pales de moins de 18 m : 214 au lieu de 53, et 3,5° au
+  lieu de 9,7°. L'apprentissage a vu des machines californiennes du même genre, jamais celles-ci (15 km au moins les séparent) : ce gain ne se transpose pas forcément ailleurs.
+- **Monde** : 122 lectures gagnées, 30 perdues. Des gagnées, 74 sont justes, 2 fausses et 46 illisibles à l'œil.
+
+**Ce qui ne va pas mieux, ou moins bien :**
+
+- Les 2 erreurs tirées au sort dans le monde sont les mêmes pour les deux versions. Avec 120 cas tirés, un écart de 0,1 point ne veut rien dire.
+- **Près de 4 cas sur 10 ne se jugent pas à l'œil** (134 sur 348). Si toutes ces lectures étaient fausses, le taux monterait à 27 % pour les deux versions.
+- **L'intervalle « à 90 % » contient l'annotation dans 79 % des cas** tirés au sort (1.4.0 : 71 %). L'œil se trompe lui-même de quelques degrés, mais cela n'explique peut-être pas tout.
+- Tehachapi : les écarts de plus de 90° avec l'heure passent de 7 sur 303 à 11 sur 502, la même part. Entre 18 et 30 m de pale, l'écart médian reste de 9°.
+- Estonie sans l'heure : 198 acceptées au lieu de 192, mais 4 écarts de plus de 30° au lieu de 3.
+- France : sur toutes les scènes, vent faible compris, la machine et son ombre diffèrent de plus de 30° dans 5,9 % des lectures acceptées au lieu de 5,3 %. Des 23 lectures à plus de 45° du vent,
+  22 avaient déjà été annotées et sont justes ; la dernière (scène 1120_2016) est illisible, regardée en connaissant la réponse.
+
+**SpaceEye-T, à part, sans critère** : le parc d'Enriquillo, 75 machines, 5 dates, images de 25 cm ramenées à 0,5 m, visées de 15 à 50°. 374 positions dans l'image, 324 lectures acceptées
+par la 1.4.0 et 323 par la candidate. **Aucune ne s'écarte de plus de 45° de la direction commune du parc**, et les deux versions ne s'opposent jamais. Trois réserves : ce n'est pas une mesure
+indépendante, le parc regarde toujours vers l'est-nord-est (67 à 74°), et les positions ont dû être recalées à la main à chaque date, de 9 à 105 m. Sans ce recalage, la lecture n'a pas été essayée.
+
+**Annotation** : trois regards à l'aveugle par une IA (Claude), mélangés et renumérotés ; la réponse retenue est celle donnée deux fois. Les deux premiers regards diffèrent de 4° en médiane
+sur 157 cas, et une fois de plus de 30°.
+
+**Écart au protocole : trois erreurs de saisie.** En enregistrant les angles, l'IA a écrit des valeurs différentes de celles notées devant les images : 21 au premier regard, puis 13 et 16 au second.
+Les notes d'origine ont été remises chaque fois, avant toute comparaison avec les lectures. Les 16 dernières différaient de 12° au plus ; avec les valeurs fautives, la liste des cas à revoir et les deux
+taux sont identiques. Le troisième regard a été écrit une seule fois, sans recopie. C'est une raison de plus de faire annoter un échantillon par des personnes.
+
+```bash
+python scripts/50_dinov3_exam.py bilan --work examen --avant sorties/v140 --apres sorties/candidate --jugements r1.csv r2.csv r3.csv --out examen_libre
+python scripts/38_wind_bench.py comparer --lectures results/vent_lectures.csv --sorties v140=france/v140 candidate=france/candidate --out banc
+python scripts/55_sensor_parks.py --work capteurs --models src/eolien/weights candidate --out results/libre_capteurs.csv
+python scripts/56_spaceeye.py images --positions eoliennes.csv --out spaceeye
+```
+
+Cas et annotations : `data/libre_jugements.csv` (`avant` : 1.4.0 ; `apres` : candidate). Chiffres : `results/libre_bilan.json`, `libre_laser_estonie.csv`, `libre_laser_us.csv`,
+`libre_capteurs.csv`, `libre_spaceeye.csv`. Les images fMoW ne sont pas redistribuées.
+
+Réseaux examinés, dans `models/libre/` (empreintes SHA-256) :
+
+| Fichier | Empreinte |
+|---|---|
+| `hub.onnx` | `7c2b5977bb8ef5dac69ceac3373efba437387de194c146e954417daff1eb42f2` |
+| `yaw.onnx` | `5df1c4334e65dab366fa904e8069af999c995b53a00ef6663893311bf3ed0260` |
+| `shadow_hub.onnx` | `ab433e61cdd9347bd3617280ac000c1c43bb43f74f35f434e97a3de28e884fab` |
+| `shadow_yaw.onnx` | `d940eb596864440fdf5ee4f44f758972621ad25fd79da52a86af1b26a32e3d90` |

@@ -323,7 +323,8 @@ Copernicus les réserve aux services européens, autorités publiques et projets
 | [SpaceEye-T](https://registry.opendata.aws/st-open-data), 2025 et 2026 | 25 cm | un parc de 75 machines en République dominicaine à 5 dates de mai 2026 ; jusqu'à 29 à Baotou (Chine) à 10 dates ; quelques machines ailleurs | idem ; environ 20 Go par scène |
 
 - **Satellogic, premier regard** : sur 600 vues tirées au sort (une par machine d'abord), 451 montrent une éolienne à l'outil et 374 sont acceptées. Sur les douze autres regardées à l'œil, aucune éolienne n'est visible : mer vide, ville, montagne, sans doute des machines construites depuis ou très petites. L'ombre et la machine s'écartent de 3,7° en médiane, et de plus de 30° dans 24 cas sur 351. Ce n'est pas une mesure de précision : aucune vérité physique n'accompagne ces images.
-- **SpaceEye-T** : emprises et aperçu d'une scène vérifiés, les 75 machines y sont, une partie sous un voile de nuages. Images entières pas encore lues.
+- **SpaceEye-T** : emprises et aperçu d'une scène vérifiés, les 75 machines y sont, une partie sous un voile de nuages. Lu ensuite à 5 dates, à 0,5 m : 324 lectures acceptées sur 374 positions, aucune à plus de 45° de la direction commune du parc ([détail et réserves](protocole_libre.md)).
+- **Résultat du nouvel apprentissage** : six critères tenus sur six. 3,9 points de machines acceptées en plus dans le monde, à justesse égale, et beaucoup plus de petites machines lues. Réseaux candidats dans `models/libre/`, pas encore livrés ([protocole](protocole_libre.md)).
 - **Intérêt** : apprendre sur du vrai satellite sans restriction d'usage, l'ombre servant d'étiquette, et juger l'outil sur deux satellites jamais vus.
 
 Écartés : [Airbus Wind Turbines](https://huggingface.co/datasets/isp-uv-es/satin-airbus-wind-turbines-taco) (usage non commercial), TinyWT (10 m, trop grossier), Umbra (radar). Inventaire : `scripts/53_open_satellite.py`, `results/satellogic_vues.csv`.

@@ -1,0 +1,88 @@
+{
+ "photos": 2344,
+ "lieux": 1101,
+ "acceptees": {
+  "avant": 1929,
+  "apres": 2021
+ },
+ "gain_points": 3.92,
+ "erreurs": {
+  "avant": {
+   "acceptees": 1929,
+   "suspects": {
+    "juges": 66,
+    "faux": 2,
+    "dont_sans_machine": 0,
+    "illisibles": 31
+   },
+   "tirage": {
+    "juges": 115,
+    "faux": 2,
+    "dont_sans_machine": 0,
+    "illisibles": 28
+   },
+   "taux": 0.0232,
+   "intervalle_95": [
+    0.0059,
+    0.0709
+   ],
+   "taux_pessimiste": 0.2691,
+   "lieux_en_erreur": 4,
+   "ecart_median_a_l_annotation": 4.5
+  },
+  "apres": {
+   "acceptees": 2021,
+   "suspects": {
+    "juges": 43,
+    "faux": 1,
+    "dont_sans_machine": 0,
+    "illisibles": 19
+   },
+   "tirage": {
+    "juges": 120,
+    "faux": 2,
+    "dont_sans_machine": 0,
+    "illisibles": 30
+   },
+   "taux": 0.0222,
+   "intervalle_95": [
+    0.0052,
+    0.069
+   ],
+   "taux_pessimiste": 0.2709,
+   "lieux_en_erreur": 3,
+   "ecart_median_a_l_annotation": 4.0
+  }
+ },
+ "gagnee": {
+  "n": 122,
+  "justes": 74,
+  "fausses": 2,
+  "illisibles": 46
+ },
+ "perdue": {
+  "n": 30,
+  "justes": 12,
+  "fausses": 1,
+  "illisibles": 17
+ },
+ "finesse": {
+  "cas": 3,
+  "annotes": 1,
+  "candidate_plus_proche": 1
+ },
+ "opposes": {
+  "cas": 47,
+  "annotes": 15,
+  "avant_juste": 7,
+  "apres_juste": 5
+ },
+ "tirage_commun": {
+  "n": 87,
+  "avant_median": 4.763,
+  "avant_sous_10": 0.816,
+  "apres_median": 4.488,
+  "apres_sous_10": 0.816
+ },
+ "intervalle_90_contient": 0.789
+}

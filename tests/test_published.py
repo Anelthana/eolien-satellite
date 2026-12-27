@@ -58,7 +58,8 @@ def test_wind_bench(tmp_path, candidate):
     assert json.loads((tmp_path / "taux.json").read_text()) == old["taux"]
 
 
-@pytest.mark.parametrize("folder,protocol", [("src/eolien/weights", "protocole_vent.md"), ("models/monde", "protocole_monde.md")])
+@pytest.mark.parametrize("folder,protocol", [("src/eolien/weights", "protocole_vent.md"), ("models/monde", "protocole_monde.md"),
+                                             ("models/libre", "protocole_libre.md")])
 def test_networks_are_the_examined_ones(folder, protocol):
     text = (ROOT / "docs" / protocol).read_text()
     for name in ("hub", "yaw", "shadow_hub", "shadow_yaw"):
