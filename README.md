@@ -59,6 +59,8 @@ eolien run scene.tif --positions parc.csv --acquired 2024-03-07T17:32:00Z --out 
 | `eolien offsets` | repérer les machines mal alignées, à partir de plusieurs dates |
 | `eolien find` | chercher les éoliennes sans liste de positions (à l'essai) |
 
+**[Un exemple complet, avec de vraies images](docs/exemple.md)** : 67 éoliennes lues en 3 secondes sur une image satellite, puis une machine suspecte repérée sur neuf ans de photos.
+
 Avec Docker : `docker build -t eolien . && docker run --rm -v "$PWD:/data" eolien run /data/scene.tif --positions /data/parc.csv --out /data/resultats`
 
 ## Comment ça marche
@@ -85,6 +87,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 
 | | |
 |---|---|
+| [**Un exemple complet**](docs/exemple.md) | d'une image satellite à une machine à inspecter, commande par commande |
 | [Mode d'emploi](docs/exploitation.md) | toutes les options, les champs de sortie, les bonnes pratiques |
 | [Étude](docs/etude.md) | approches comparées (dont JEPA), résultats détaillés, coûts |
 | [Refaire les mesures](docs/reproduire.md) | données, apprentissage et essais, commande par commande |
@@ -106,13 +109,13 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | Source | Usage | Licence |
 |---|---|---|
 | [LINZ](https://www.linz.govt.nz/), photos aériennes | apprentissage, illustration | CC-BY-4.0 |
-| [Satellogic EarthView](https://registry.opendata.aws/satellogic-earthview/), © Satellogic, images satellite | apprentissage, essais | CC-BY-4.0 |
+| [Satellogic EarthView](https://registry.opendata.aws/satellogic-earthview/), © Satellogic, images satellite | apprentissage, essais, illustration | CC-BY-4.0 |
 | [SpaceEye-T](https://registry.opendata.aws/st-open-data), images satellite | contrôle | CC-BY-4.0 |
 | **IGN – ORTHO-SAT Pléiades et SPOT**, [Géoplateforme](https://cartes.gouv.fr/) | apprentissage, essais | Licence Ouverte |
 | [Functional Map of the World](https://github.com/fMoW/dataset), images Maxar | essai mondial, réglage des marges d'erreur, réseaux de `models/monde/` | images : usage non commercial |
 | [Maxar Open Data](https://www.maxar.com/open-data) | essais, réglage des marges d'erreur | CC-BY-NC-4.0 |
 | [CBERS-4A](https://registry.opendata.aws/cbers/), © INPE, images satellite à 2 m | essai des défauts d'alignement | CC BY-SA 3.0 |
-| [Beeldmateriaal Nederland](https://data.overheid.nl/en/dataset/54436-luchtfoto-beeldmateriaal-2024-25cm-rgb-open-data), par PDOK, photos aériennes annuelles (Pays-Bas) | essai des défauts d'alignement | CC-BY-4.0 |
+| [Beeldmateriaal Nederland](https://data.overheid.nl/en/dataset/54436-luchtfoto-beeldmateriaal-2024-25cm-rgb-open-data), par PDOK, photos aériennes annuelles (Pays-Bas) | essai des défauts d'alignement, illustration | CC-BY-4.0 |
 | [Orthofotomozaïek](https://www.vlaanderen.be/datavindplaats/catalogus/orthofotomozaiek-middenschalig-winteropnamen), Digitaal Vlaanderen, photos aériennes annuelles (Flandre) | essai des défauts d'alignement | données ouvertes de Flandre, source à citer |
 | AHN4, laser aérien (Pays-Bas, 2020-2022), par le [miroir de Flai](https://github.com/flai-ai/open-lidar-data) | contrôle | sans restriction |
 | [Copernicus DEM](https://registry.opendata.aws/copernicus-dem/) GLO-30, © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni par l'Union européenne et l'ESA | relief autour des parcs | libre, source à citer |
@@ -128,4 +131,4 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | [SMARTEOLE](https://zenodo.org/records/7342466), La Haute Borne (Engie) | mesures de nacelles | Licence Ouverte pour SMARTEOLE ; voir la source pour l'autre |
 | ERA5 (Copernicus/ECMWF) | vent | licence Copernicus |
 
-Hors de l'illustration ci-dessus, aucune photo n'est redistribuée ici.
+Hors de l'illustration du haut et de celles de [l'exemple](docs/exemple.md), toutes en CC-BY-4.0, aucune photo n'est redistribuée ici.

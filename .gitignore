@@ -8,5 +8,6 @@ data/chips/
 data/bg/
 data/syn/
 runs/
+exemple/
 build/
 .coverage
