@@ -359,7 +359,7 @@ Copernicus les réserve aux services européens, autorités publiques et projets
 **Autre jeu annoncé** : WINSO (novembre 2026) réunit 10 962 images de 50 à 70 cm des États-Unis, du Japon et de Taïwan, éoliennes comprises, annoncées comme redistribuables. Aucun lien de téléchargement trouvé.
 Elles serviraient à juger l'outil à l'œil sur du vrai satellite, pas à mesurer sa précision : elles n'ont pas de mesure physique associée.
 
-Croisés depuis, en décembre 2026 : la Pologne, la Finlande, la Suisse, la Saxe et la Lettonie ont un laser daté, sans photo du même instant ; au Danemark, la photo est d'un autre moment. Inventaire complet, avec les licences : [donnees.md](donnees.md).
+Croisés depuis, en décembre 2026 : la Pologne, la Finlande, la Suisse, la Saxe et la Lettonie ont un laser daté, presque jamais avec une photo du même instant ; au Danemark, la photo est d'un autre moment. Inventaire complet, avec les licences : [donnees.md](donnees.md).
 
 ## Lire l'ombre : du second avis à la seconde lecture
 
@@ -479,7 +479,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 ## Suite proposée
 
 1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). L'Estonie, l'Espagne et le Japon ont tranché pour des photos d'avion à 50 cm (2 à 3° en médiane) ; il manque la même preuve sur satellite.
-2. **Apprendre sur du vrai satellite fin.** Fait en partie avec la 1.5.0, sur des images à 1 m. Il reste 3 800 vues datées à 75 cm ou mieux, gratuites pour un usage non commercial, ce que le projet accepte ([donnees.md](donnees.md)). Les réseaux obtenus porteraient la mention « non commercial ».
+2. **Apprendre sur du vrai satellite fin.** Fait en partie avec la 1.5.0, sur des images à 1 m. Il reste 1 052 vues datées à 75 cm ou mieux, gratuites pour un usage non commercial, ce que le projet accepte ([donnees.md](donnees.md)). Les réseaux obtenus porteraient la mention « non commercial ».
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
 
 ## Travaux voisins

@@ -105,6 +105,7 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | **IGN – ORTHO-SAT Pléiades et SPOT**, [Géoplateforme](https://cartes.gouv.fr/) | apprentissage, essais | Licence Ouverte |
 | [Functional Map of the World](https://github.com/fMoW/dataset), images Maxar | essai mondial, réglage des marges d'erreur, réseaux de `models/monde/` | images : usage non commercial |
 | [Maxar Open Data](https://www.maxar.com/open-data) | essais, réglage des marges d'erreur | CC-BY-NC-4.0 |
+| [Global Renewables Watch](https://github.com/microsoft/global-renewables-watch) | dates de construction, liste des vues satellite | MIT |
 | Overture Maps, © contributeurs OpenStreetMap | positions des éoliennes | ODbL |
 | [Environment Agency](https://environment.data.gov.uk/survey), photos et laser aériens | contrôle | Open Government Licence v3 |
 | [Maa- ja Ruumiamet](https://geoportaal.maaruum.ee/), photos aériennes et laser (Estonie, 2026) | contrôle | données ouvertes, source à citer |

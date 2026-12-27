@@ -25,6 +25,7 @@ import hashlib
 import importlib
 import json
 import re
+import signal
 import sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
@@ -102,17 +103,24 @@ def lire_dalles(w, epsg, dossier):
     """Points du carré de la photo : est, nord et altitude, heure GPS, couleurs."""
     import laspy
 
+    def bloquee(*_):
+        raise TimeoutError("lecture bloquée")
+
+    signal.signal(signal.SIGALRM, bloquee)  # laspy attend sans fin quand une connexion se perd
     L, d = [], COTE / 2
     for f in w.fichiers.split():
         for essai in range(4):
+            signal.alarm(120)
             try:
-                with laspy.CopcReader.open(f"{SEAU}data/{dossier}/copc/{quote(f)}") as r:
+                with laspy.CopcReader.open(f if f.startswith("https:") else f"{SEAU}data/{dossier}/copc/{quote(f)}") as r:
                     a, b = np.maximum([w.x - d, w.y - d], r.header.mins[:2]), np.minimum([w.x + d, w.y + d], r.header.maxs[:2])
                     p = r.query(laspy.copc.Bounds(mins=a, maxs=b)) if (a < b).all() else []  # quatre dalles d'Aragon sont dans le fuseau 31, pas dans le 30
                 break
             except Exception:  # coupure du réseau : on recommence
                 if essai == 3:
                     raise
+            finally:
+                signal.alarm(0)
         if len(p):
             couleurs = [p.red, p.green, p.blue] if "red" in p.point_format.dimension_names else 3 * [np.zeros(len(p))]
             L.append(np.c_[p.x - w.x, p.y - w.y, p.z, p.gps_time, *couleurs].astype(float))
