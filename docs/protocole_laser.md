@@ -324,7 +324,8 @@ Hors de l'Espagne, les nombres sont trop petits pour comparer les pays entre eux
 ### Le reste
 
 - **Ce que l'outil avait déjà vu.** Aucune photo aérienne de ces pays, mais au plus 135 machines d'Espagne, de Belgique et du Japon sur les images satellite Satellogic à 1 m qui ont servi à l'apprentissage. Aucune n'est dans l'essai : la plus
-  proche est à 15 km. Neuf machines de l'essai, dont huit au Japon, figuraient sur d'autres photos dans les examens mondiaux précédents.
+  proche est à 15 km. Neuf machines de l'essai figuraient sur d'autres photos dans les examens mondiaux précédents : huit au Japon, une en Flandre. Celle de Flandre était dans la moitié qui a réglé les marges ; sa lecture est refusée
+  ici, elle ne compte donc pas dans le contrôle des marges.
 - **Hors de l'ensemble principal**, 258 couples dont la photo et le laser ne sont pas du même moment : 213 lectures acceptées avec l'heure, 3,1° en médiane, 27 à plus de 30°. Les machines ont pu
   tourner entre-temps : ces cas ne se jugent pas.
 - **Les refus sont utiles** : sur les 53 lectures refusées avec l'heure dans l'ensemble principal, 14 étaient fausses de plus de 30°, contre 3 sur les 405 acceptées. Mais 30 étaient justes à 10° près : c'est la marge de

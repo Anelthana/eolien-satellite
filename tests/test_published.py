@@ -76,6 +76,8 @@ def test_laser_points_exam(tmp_path, monkeypatch):
     machines = pd.read_csv(ROOT / "data/laser_points_machines.csv")
     assert set(pd.read_csv(ROOT / "results/laser_points.csv").machine) <= set(machines.id[machines.role == "examen"])
     assert all(points.role(m.lon, m.lat) == (m.case, m.role) for m in machines.sample(200, random_state=0).itertuples())
+    vraies = pd.read_csv(ROOT / "data/laser_points_orientations.csv")  # pour apprendre : ni examen, ni réserve
+    assert set(vraies.machine) <= set(machines.id[machines.role == "apprentissage"]) and vraies.laser.between(0, 360).all()
 
 
 @pytest.mark.parametrize("candidate", ["rc2", "rc3"])

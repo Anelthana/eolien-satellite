@@ -18,14 +18,14 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
 |---|---|---|
 | Mesurer la précision en degrés | laser et photo du même vol : Espagne, Canaries, Flandre, Luxembourg, Japon | fait sur la part « examen » ([cinquième essai](protocole_laser.md)) |
 | Juger une version future sans tricher | mêmes relevés, part « réserve » : 1 447 machines dans `data/laser_points_machines.csv` | jamais ouverte ; elle ne sert qu'une fois |
-| Apprendre sur de vraies orientations | mêmes relevés, part « apprentissage » : 2 154 machines | en cours : `data/laser_points_orientations.csv` |
+| Apprendre sur de vraies orientations | mêmes relevés, part « apprentissage » : 2 154 machines | prêt : [`data/laser_points_orientations.csv`](../data/laser_points_orientations.csv), 1 053 orientations de 982 machines d'Espagne et des Canaries, dont 734 avec la photo du même instant (`meme_instant`). En écarter 14 qui tournaient pendant le vol (`ecart_passages` de plus de 10°). Les photos se refont en une demi-heure (`scripts/59_laser_points.py`). Flandre et Luxembourg : pas encore mesurés |
 | En avoir dix fois plus | Espagne, relevé 2015-2021 : 22 500 machines | trier d'abord les photos du même instant, comme au cinquième essai |
 | Apprendre sur du vrai satellite fin | Maxar Open Data, OpenAerialMap, Vantor | prêt ; orientation à lire sur l'ombre, l'heure étant connue |
 | Lire les images à 1,5 m | ORTHO-SAT SPOT de l'IGN ; vignettes SPOT d'Airbus | la première déjà utilisée ; la seconde à ouvrir |
 | Petites machines | Canaries (rayon médian de 15 m), Californie | dans le cinquième essai et dans la part « apprentissage » |
 | Vues obliques datées | Danemark, Skråfoto : cinq angles, heure à la seconde, 6 700 machines | demande une clé gratuite, au nom du responsable |
 | Ne pas chercher une machine pas encore construite | Global Renewables Watch : trimestre de construction, 375 000 machines, licence MIT | à brancher sur `eolien run` |
-| Mieux contrôler le sens par le vent | HRRR (3 km, États-Unis), CERRA (5,5 km, Europe) au lieu d'ERA5 (31 km) | à essayer |
+| Mieux contrôler le sens par le vent | HRRR (3 km, États-Unis), CERRA (5,5 km, Europe, jusqu'en juin 2021) au lieu d'ERA5 (31 km) | à essayer |
 | Hauteur et rotor exacts | registres allemand, danois, suédois, américain ; laser | utile pour l'ombre |
 | Prouver la précision sur satellite à 50 cm | rien de gratuit | trois images payantes identifiées (`docs/etude.md`) |
 

@@ -221,10 +221,15 @@ def principal(d):
 
 def orientations(a):
     """Vérité laser prête à l'emploi. ``meme_instant`` : règle de l'ensemble principal, la photo montre la machine comme le laser l'a mesurée. ``vol_utc`` : heure
-    à donner à l'outil (celle du passage de l'avion, à défaut celle de l'ombre)."""
-    d = pd.read_csv(importlib.import_module("49_laser_us_exam").RESULTS / f"{a.nom}.csv")
+    à donner à l'outil (celle du passage de l'avion, à défaut celle de l'ombre). ``ecart_passages`` : plus grand écart entre la direction retenue et un passage
+    laser à 10 minutes au plus de la photo ; grand, la machine tournait pendant le vol."""
+    E = importlib.import_module("49_laser_us_exam")
+    d = pd.read_csv(E.RESULTS / f"{a.nom}.csv")
+    p = E.valables(pd.read_csv(E.RESULTS / f"{a.nom}_passages.csv")).merge(d[["id", "photo_utc", "laser"]], on="id")
+    p = p[((p.utc - p.photo_utc).abs() * 60).round() <= 10]
+    d["ecart_passages"] = d.id.map(E.turn(p.azimut, p.laser).abs().groupby(p.id).max().round(1))
     d["meme_instant"], d["vol_utc"] = principal(d).astype(int), d.id.map(pd.read_csv(a.work / "heures.csv").set_index("id").utc_vol)
-    d[["id", "machine", "source", "lon", "lat", "jour", "photo_utc", "vol_utc", "minutes", "laser", "etalement", "rayon", "moyeu", "meme_instant"]].sort_values("id").to_csv(ORIENTATIONS, index=False)
+    d[["id", "machine", "source", "lon", "lat", "jour", "photo_utc", "vol_utc", "minutes", "laser", "etalement", "ecart_passages", "rayon", "moyeu", "meme_instant"]].sort_values("id").to_csv(ORIENTATIONS, index=False)
     print(d.groupby("source").meme_instant.agg(["size", "sum"]).to_string())
 
 

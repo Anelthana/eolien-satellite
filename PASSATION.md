@@ -9,9 +9,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 ## En cours
 
-| Tâche | Branche | Depuis |
-|---|---|---|
-| Demandé par le responsable : inventaire des données gratuites. Écrit ; restent les derniers comptes laser et le fichier `data/laser_points_orientations.csv` | `claude/vigilant-curie-a34xwr` | 27 décembre 2026 |
+Rien.
 
 **En attente du responsable** : la [demande de fusion n° 8](https://github.com/Anelthana/eolien/pull/8), branche `claude/vigilant-curie-a34xwr`. Elle contient les nouvelles marges d'erreur, le cinquième essai laser et l'inventaire des données.
 Ni fusionnée, ni numéro de version changé.
@@ -47,7 +45,7 @@ Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, 
    - Piste : l'écart entre la machine et son ombre, propre à chaque lecture, prédit sans doute mieux l'erreur que la netteté. La part « apprentissage » du cinquième essai permet maintenant de l'essayer.
 2. **Apprendre sur ce que l'inventaire a trouvé** (`docs/donnees.md`), sans rien acheter :
    - du vrai satellite fin : 3 800 vues datées de 1 300 machines (Maxar, OpenAerialMap, Vantor), usage non commercial, donc des réseaux à part ;
-   - de vraies orientations : `data/laser_points_orientations.csv`, en Espagne surtout. Les photos se refont avec `scripts/59_laser_points.py`.
+   - de vraies orientations : `data/laser_points_orientations.csv`, 982 machines d'Espagne et des Canaries, dont 734 avec la photo du même instant. Écarter celles dont `ecart_passages` dépasse 10°. Les photos se refont avec `scripts/59_laser_points.py`.
    Le juge est prêt : la **réserve** de 1 447 machines, jamais ouverte. Elle ne sert qu'une fois : la garder pour une version candidate, règle écrite avant.
 3. **Accepter davantage de machines.** Au cinquième essai, 53 refus sur 458 avec l'heure, dont 30 lectures justes à 10° près. Surtout les petites machines et les versants (Canaries, Japon).
 4. **Lire un parc entier d'un coup**, pour les images à 1,5 m où la moitié des machines sont refusées. C'est un pari. Danger : masquer la machine mal orientée, celle qu'on cherche. Lire d'abord
