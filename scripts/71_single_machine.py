@@ -115,8 +115,14 @@ def lire(a):
         d = d[d.source.str.startswith("Maxar")]
         groups = [(k, g) for k, g in d.groupby(["image", "date", "passage"]) if len(g) >= 4]
         how, jobs, to, by = space, [(i, t[:19] + "Z", p, [dict(id=m, lon=x, lat=y) for m, x, y in zip(g.machine, g.lon, g.lat)]) for (i, t, p), g in groups], SPACE, ["passage", "date", "id"]
+    rows = []
     with cf.ProcessPoolExecutor(a.processus, multiprocessing.get_context("spawn"), initializer=start) as ex:
-        out = pd.DataFrame(sum(ex.map(how, jobs), []))
+        for f in [ex.submit(how, j) for j in jobs]:
+            if f.exception():  # panne du serveur : les autres images comptent quand même
+                print("image perdue :", f.exception(), flush=True)
+            else:
+                rows += f.result()
+    out = pd.DataFrame(rows)
     out = out.round({c: 6 if c in ("lon", "lat") else 2 if c.endswith("confiance") else 1 for c in out.select_dtypes("number")}).sort_values(by)
     out.to_csv(to, index=False)
     print(len(out), "machines")

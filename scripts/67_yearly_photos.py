@@ -52,9 +52,9 @@ def picture(url, layer, epsg, x0, y1, side, tries=5):
                     raise OSError(r.read(200))
                 a = np.asarray(Image.open(io.BytesIO(r.read())).convert("RGB"))
             return a if a.std() > 3 else None
-        except OSError:
+        except OSError as e:
             if k == tries - 1:
-                raise
+                raise OSError(f"{layer} : {e}") from None  # l'erreur d'origine garde une connexion ouverte, et ne revient pas d'un autre processus
             time.sleep(2 + 3 * k)
 
 
@@ -130,10 +130,24 @@ def lire(a):
                 out.append(d.assign(parc=n, source=s))
                 later |= {(n, s, k): ex.submit(read, job(n, s, k)) for k in SOURCES[s][2] if k != FIRST[s]}
         print(len(farms), "cases,", len(kept), "photographiées,", sum(k["lu"] for k in kept), "retenues,", len(later), "séries à lire", flush=True)
-        for k, ((n, s, _), f) in enumerate(later.items()):
-            out.append(pd.DataFrame(f.result()).assign(parc=n, source=s))
+        failed = []
+        for k, (q, f) in enumerate(later.items()):
+            if f.exception():
+                failed.append(q)
+            else:
+                out.append(pd.DataFrame(f.result()).assign(parc=q[0], source=q[1]))
             if k % 50 == 0:
                 print(k, time.strftime("%H:%M:%S"), flush=True)
+        for q in failed:  # panne du serveur : une seconde lecture, à la fin
+            f = ex.submit(read, job(*q))
+            if f.exception():
+                print("série perdue :", q, f.exception(), flush=True)
+            else:
+                out.append(pd.DataFrame(f.result()).assign(parc=q[0], source=q[1]))
+    write(kept, out, farms)
+
+
+def write(kept, out, farms):
     d = pd.concat(out, ignore_index=True)
     at = pd.concat([g.reset_index(drop=True).rename_axis("m").reset_index().assign(parc=n) for n, g in farms.items()]).set_index(["parc", "m"])
     d = d.join(at[["id", "lon", "lat"]].round(6), on=["parc", "m"]).round(dict(lu=1, marge=1, presence=2, ecart_outil=1, accord=2, est=1, nord=1, penche_est=1, penche_nord=1))
