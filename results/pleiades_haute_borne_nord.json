@@ -1,0 +1,101 @@
+[
+ {
+  "scene": "PLEIADES.2013",
+  "turbine": "R80711",
+  "debut": "2013-04-22",
+  "fin": "2014-04-20",
+  "enregistrements": 11057,
+  "decalage": -25.5,
+  "incertitude": 0.7,
+  "p5": -28.0,
+  "p95": -24.0
+ },
+ {
+  "scene": "PLEIADES.2013",
+  "turbine": "R80790",
+  "debut": "2013-04-22",
+  "fin": "2014-04-20",
+  "enregistrements": 10908,
+  "decalage": -30.5,
+  "incertitude": 1.1,
+  "p5": -31.0,
+  "p95": -29.0
+ },
+ {
+  "scene": "PLEIADES.2013",
+  "turbine": "R80721",
+  "debut": "2013-04-22",
+  "fin": "2014-04-20",
+  "enregistrements": 10520,
+  "decalage": -26.5,
+  "incertitude": 1.5,
+  "p5": -29.0,
+  "p95": -24.450000000000003
+ },
+ {
+  "scene": "PLEIADES.2013",
+  "turbine": "R80736",
+  "debut": "2013-04-22",
+  "fin": "2014-04-20",
+  "enregistrements": 10414,
+  "decalage": -22.5,
+  "incertitude": 0.7,
+  "p5": -24.0,
+  "p95": -20.5
+ },
+ {
+  "scene": "PLEIADES.2014",
+  "turbine": "R80711",
+  "debut": "2014-06-09",
+  "fin": "2014-10-31",
+  "enregistrements": 9516,
+  "decalage": -27.0,
+  "incertitude": 3.0,
+  "p5": -32.05,
+  "p95": -24.475
+ },
+ {
+  "scene": "PLEIADES.2014",
+  "turbine": "R80790",
+  "debut": "2014-06-09",
+  "fin": "2014-10-31",
+  "enregistrements": 9196,
+  "decalage": -32.0,
+  "incertitude": 0.7,
+  "p5": -33.0,
+  "p95": -31.475
+ },
+ {
+  "scene": "PLEIADES.2014",
+  "turbine": "R80721",
+  "debut": "2014-06-09",
+  "fin": "2014-10-31",
+  "enregistrements": 8650,
+  "decalage": -23.5,
+  "incertitude": 0.7,
+  "p5": -24.0,
+  "p95": -21.975
+ },
+ {
+  "scene": "PLEIADES.2014",
+  "turbine": "R80736",
+  "debut": "2014-06-09",
+  "fin": "2014-10-31",
+  "enregistrements": 8731,
+  "decalage": -23.0,
+  "incertitude": 1.5,
+  "p5": -25.025,
+  "p95": -20.475
+ },
+ {
+  "scene": "avant l'arrêt",
+  "turbine": "R80790",
+  "debut": "2013-01-01",
+  "fin": "2013-03-31",
+  "enregistrements": 6154,
+  "decalage": -28.0,
+  "incertitude": 1.5,
+  "p5": -30.0,
+  "p95": -26.475
+ }
+]

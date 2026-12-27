@@ -186,6 +186,10 @@ Sans critère : la machine n° 20 du même parc (50,92631 ; 6,28133), +15° dans
 - 2013 : prise du **9 juillet à 10 h 47 min 02 s UTC**, à 1,4 m près. Les autres jours de 2013 sont à 13 m au moins.
 - 2014 : prise du **24 juin à 10 h 55 min 30 s UTC**, à 2,4 m près. C'est le seul jour de 2014 au catalogue ; l'autre prise du même jour, 13 secondes plus tôt, est à 12 m.
 
+**Précisions ajoutées à 23 h 18 UTC, toujours avant l'ouverture.** Semaine par semaine, les nacelles comparées entre elles et à la météo ERA5 montrent deux choses :
+- *Le calage a bougé fin avril 2014*, de 4 à 7° selon la machine, au milieu de la période déjà publiée (décembre 2013 à octobre 2014). Le recalage est donc refait par le même programme sur deux périodes stables : du 22 avril 2013 au 20 avril 2014 pour la première image, du 9 juin au 31 octobre 2014 pour la seconde. Le critère se juge là-dessus. Le résultat avec le calage déjà publié est donné à côté ; s'il ne donne pas le même verdict en 2014, le critère est dit « non tranché ».
+- *R80790 était à l'arrêt d'avril à décembre 2013.* Sa nacelle est mesurée, mais son nord ne se vérifie qu'avant (janvier à mars 2013) et après l'arrêt. Celui d'après sert de référence ; l'écart avec celui d'avant est publié.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
