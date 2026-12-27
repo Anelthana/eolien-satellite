@@ -158,3 +158,100 @@ Photos d'avion et non de satellite. Peu de parcs, donc peu de sites indépendant
 
 Publié dans [etude.md](etude.md#la-précision-en-degrés-enfin--lestonie) : 226 couples dans l'ensemble principal, 192 lectures acceptées, écart médian de 2,1°, 3 écarts de plus de 30°, dont 2 vraies inversions et 1 erreur du laser.
 Écart au protocole : la mesure laser a été corrigée avant toute lecture pour accepter des points tous à la même hauteur (elle s'arrêtait sur une erreur). Aucun seuil n'a changé, et les mesures américaines sont identiques.
+
+# Cinquième essai : la photo et la vérité dans le même fichier, règle fixée avant de comparer
+
+Écrit le 27 décembre 2026. À cet instant, l'outil n'a lu aucune des photos ci-dessous, et aucun de ses réseaux n'a appris sur des photos aériennes de ces pays.
+
+## Pourquoi
+
+Jusqu'ici, une seule mesure en degrés se fait contre une vérité physique du même instant que la photo : l'Estonie, 226 couples, qui ont déjà servi à examiner plusieurs versions.
+C'est trop peu pour juger une marge d'erreur, et c'est un seul pays.
+
+Plusieurs relevés laser publics portent, pour chaque point, l'heure GPS à la seconde **et la couleur d'une photo prise pendant le vol**. En remettant ces couleurs à plat, on retrouve la photo aérienne.
+Le même fichier donne donc l'image et la vraie orientation. Ils sont en accès libre dans le [miroir de Flai](https://github.com/flai-ai/open-lidar-data).
+
+## Quelles machines
+
+| Source | Années | Points par m² | Licence |
+|---|---|---|---|
+| Espagne : Aragon et Estrémadure, troisième couverture nationale | 2023 | 5 à 13 | CC BY 4.0, IGN-CNIG |
+| Canaries, même programme | 2023-2024 | 5 à 18 | CC BY 4.0, IGN-CNIG |
+| Flandre, DHMV II | 2013-2015 | 26 à 50 | données ouvertes gratuites de Flandre, source à citer |
+| Luxembourg | 2019 | 19 à 33 | CC0 |
+| Japon : préfecture de Shizuoka, photos livrées à part | 2019-2020 | 20 à 60 | CC BY 4.0 |
+
+Les 4 852 éoliennes couvertes en Europe sont réparties **avant toute lecture** par cases de 0,1° (environ 10 km), selon l'empreinte SHA-256 du nom de la case (`data/laser_points_machines.csv`) :
+
+- **examen**, un quart des cases, 1 251 machines : cet essai. 1 094 ont une photo et un laser daté, soit 1 195 couples. Trois machines d'Aragon sont perdues : leurs fichiers sont dans un autre système de coordonnées que les autres ;
+- **réserve**, un quart, 1 447 machines : jamais ouvertes, pour juger une seule fois une version future ;
+- **apprentissage**, la moitié, 2 154 machines : libres pour les réglages. Ceux de cet essai ont été faits là.
+
+**Toutes** les machines d'examen sont gardées, sans trier sur l'aspect des photos, si un passage laser au moins est valable. Au Japon : les 53 machines qui ont une photo et un laser daté, soit 75 couples.
+
+## La photo
+
+Couleur moyenne des points de chaque case de 50 cm ; une case vide prend la couleur de la case remplie la plus proche. **Les points de la machine sont retirés avant** : au Luxembourg, ceux des pales portent
+la couleur de la pale à sa vraie place, et l'image aurait contenu la réponse. En Espagne et en Flandre, points hauts et points au sol d'une même case ont la même couleur, et deux passages de l'avion aussi :
+c'est bien une seule photo, posée à plat.
+
+## Mesure laser et heure de la photo
+
+Celles des troisième et quatrième essais, avec le même code et les mêmes seuils (`scripts/49_laser_us_exam.py`). L'heure de la photo se lit sur l'ombre des mâts, jamais supposée égale à celle du laser. Deux ajouts,
+réglés sur la part apprentissage :
+
+- **Mesures instables écartées.** Chaque azimut est refait 8 fois sur des points retirés au sort ; s'il bouge de plus de 4°, le passage est rejeté. Sur 559 passages, il bouge de 0,1° en médiane, et 6 sont rejetés.
+- **Heure donnée à l'outil.** L'ombre donne l'heure à quelques minutes près, soit parfois plusieurs degrés de soleil en été. Quand elle tombe à 10 minutes au plus d'un passage de l'avion, c'est l'heure exacte de ce
+  passage qui est donnée à l'outil, comme un utilisateur aurait l'heure officielle. La lecture avec l'heure de l'ombre, celle des essais précédents, est publiée aussi.
+
+Ce que vaut cette vérité, sur la part apprentissage : dans 469 cas où les voisines sont d'accord entre elles au même moment, 2 passages sont à l'envers du parc et 28 à plus de 30°, sans qu'on sache si c'est le laser ou
+la machine. Et les machines bougent : entre deux passages séparés de 30 minutes au plus, 5° en médiane.
+
+**Ensemble principal** :
+- passage laser à 10 minutes au plus de la photo ;
+- un seul jour de vol possible : si la machine a été survolée plusieurs jours à la même heure, on ne sait pas de quel jour est la photo, et elle est mise à part ;
+- passages d'accord à 10° près, sinon la machine tournait.
+
+## Lecture
+
+Version 1.5.0 avec les **nouvelles marges** ([protocole_marges.md](protocole_marges.md)). Position d'OpenStreetMap, photo à 50 cm par pixel, chaque machine lue seule : ni parc, ni vent.
+Deux mesures principales : **avec l'heure** (l'usage conseillé) et **sans l'heure**.
+
+À côté, deux comparaisons annoncées d'avance :
+
+- **Anciennes marges**, sur les mêmes lectures : lesquelles sont les plus proches de 90 % ?
+- **Réseaux `models/monde`**, avec et sans l'heure. Le responsable a levé la réserve sur les images à usage non commercial, puisqu'il ne vend rien. S'ils tiennent les critères 1, 2 et 5 et acceptent au moins 3 points de
+  couples de plus que les réseaux livrés, avec l'heure, ils lui seront proposés comme choix par défaut. Leurs marges n'ont pas été refaites : elles sont publiées, pas jugées.
+
+## Les critères
+
+Tous pays réunis, sur l'ensemble principal. Un demi-tour compte comme un raté.
+
+| | Demandé |
+|---|---|
+| 1. Écart médian au laser | 3° au plus, avec et sans l'heure |
+| 2. Écarts de plus de 30° parmi les lectures acceptées | 3 % au plus avec l'heure, 4 % sans |
+| 3. Écarts sous la nouvelle marge | au moins 87 %, avec et sans l'heure |
+| 4. Idem, lectures nettes, puis les autres | au moins 83 % chacune, avec l'heure |
+| 5. Lectures acceptées | au moins 75 % des couples, avec l'heure |
+
+**Critères 1, 2 et 5 manqués** : l'outil est moins bon hors des pays déjà vus, et c'est publié en tête. **Critères 3 et 4 manqués** : les nouvelles marges sont fausses hors des photos qui les ont réglées. Elles
+seront refaites sur la part apprentissage, et jugées sur une autre part.
+
+## Ce qui sera publié, quel que soit le résultat
+
+- Les mêmes chiffres par source et par taille de rotor, et hors de l'ensemble principal. Incertitude calculée en retirant au hasard des carrés de 2 km. L'accord entre deux passages laser à moins de 10 minutes.
+- **Désaccords de plus de 30° regardés à l'œil, à l'aveugle** : l'image est montrée avec les deux directions, sans dire laquelle vient de l'outil. Le compte publié reste celui d'avant ce contrôle ; les erreurs du laser sont
+  données à côté.
+- Une ligne par couple dans `results/laser_points.csv` et `results/laser_japon.csv`, pour que tout le bilan se refasse sans image.
+
+## Ce qui a été vu avant d'écrire
+
+Des images de 13 machines d'Espagne et des Canaries, 6 de Flandre, 6 du Luxembourg et 3 du Japon, avec la direction du soleil à l'heure du laser, pour vérifier que photo et laser sont du même moment. Certaines sont dans la
+part examen. Les azimuts laser et les heures de photo de l'ensemble ont été calculés aussi. Aucune lecture par l'outil.
+
+## Limites connues d'avance
+
+- Photos d'avion ramenées à 50 cm, un peu plus granuleuses qu'une vraie photo : pas du satellite.
+- L'Espagne pèse près de neuf couples sur dix de l'ensemble principal.
+- Les machines d'un même parc, le même jour, ne sont pas indépendantes. Les cases d'examen touchent parfois des cases d'apprentissage, sans partager de machine.

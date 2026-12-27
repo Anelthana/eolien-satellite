@@ -9,8 +9,11 @@ python scripts/49_laser_us_exam.py comparer --work us                # -> result
 """
 
 import argparse
+import importlib
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta, UTC
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -19,10 +22,13 @@ from scipy.optimize import minimize
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
-PART, MARGE = 0.6, 0.1  # passage gardé ; avant et arrière jugés
-ESSAIS = {"seule": (None, False), "complet": (None, True), "monde": ("models/monde", False)}  # réseaux, ombre et heure
+sys.path.insert(0, str(Path(__file__).parent))
+PART, MARGE, JEU = 0.6, 0.1, 4  # passage gardé ; avant et arrière jugés ; azimut stable (degrés), quand il a été vérifié
+# réseaux, puis heure donnée à l'outil. Depuis le cinquième essai, « utc_vol » est l'heure exacte du passage de l'avion, et « utc » celle que donne l'ombre
+ESSAIS = {"seule": (None, None), "complet": (None, "utc_vol"), "monde": ("models/monde", None), "ombre": (None, "utc"), "monde_complet": ("models/monde", "utc_vol")}
 RAYONS = [0, 15, 30, 99]
 RESULTS = Path("results")
+OLD = importlib.import_module("58_margins").OLD  # marges des versions 1.4.0 et 1.5.0
 
 
 def turn(a, b):
@@ -83,8 +89,13 @@ def fit(P, zh):
     return {k: round(float(v), 2 if k in ("part", "marge") else 1) for k, v in out.items()}
 
 
-def passages(f):
-    X = np.load(f)
+def valables(p):
+    return p[(p.part >= PART) & (p.marge >= MARGE) & (p.get("jeu", 0) <= JEU)]
+
+
+def passages(f, tirages=0):
+    """``jeu`` : de combien l'azimut bouge (écart quadratique) quand il est refait sur des points retirés au sort."""
+    X, rng = np.load(f), np.random.default_rng(0)
     (sol, _, _, j0), X = X[0], X[1:][np.argsort(X[1:, 3])]
     L = []
     for p in np.split(X, np.where(np.diff(X[:, 3]) > 10)[0] + 1):
@@ -92,12 +103,15 @@ def passages(f):
         r = fit(Q, zh) if len(Q) >= 25 else None
         if r:
             L.append(dict(id=f.stem, utc=round((p[:, 3].mean() - j0) / 3600, 3), points=len(Q), moyeu=round(zh - sol, 1), **r))
+            if tirages and r["part"] >= PART and r["marge"] >= MARGE:
+                b = [fit(Q[rng.integers(0, len(Q), len(Q))], zh) for _ in range(tirages)]
+                L[-1]["jeu"] = round(float(np.sqrt(np.mean([turn(q["azimut"], r["azimut"]) ** 2 if q else 180**2 for q in b]))), 2)
     return L
 
 
 def mesurer(a):
     with ProcessPoolExecutor() as p:
-        L = [r for q in p.map(passages, sorted((a.work / "pts").glob("*.npy")), chunksize=8) for r in q]
+        L = [r for q in p.map(partial(passages, tirages=a.jeu), sorted((a.work / "pts").glob("*.npy")), chunksize=8) for r in q]
     pd.DataFrame(L).to_csv(RESULTS / f"{a.nom}_passages.csv", index=False)
 
 
@@ -138,7 +152,7 @@ def heure(a):
     for i, g in d.groupby("id"):
         if not (a.work / "ph" / f"{i}.tif").exists():
             continue
-        q = g[(g.part >= PART) & (g.marge >= MARGE)]
+        q = valables(g)
         q = q if len(q) else g
         az, over = np.radians(q.azimut), 0.035 * q.rayon.median() + 1  # le mât est un peu en arrière du rotor
         base = np.median(q.cx - over * np.sin(az)), np.median(q.cy - over * np.cos(az))
@@ -152,23 +166,41 @@ def heure(a):
     m["utc"] = [round(a.debut + 0.05 * (S[n] * m.moyeu.to_numpy()[n, None]).sum(0).argmax(), 2) for n in near]
     for q in a.fixe:  # jour=heure : relevée à l'œil quand les ombres se perdent dans la forêt
         m.loc[m.jour == q.split("=")[0], "utc"] = float(q.split("=")[1])
+    if a.vol:
+        proche = [p[abs(p - u).argmin()] for u, p in ((u, d.utc[d.id == i].to_numpy()) for i, u in zip(m.id, m.utc))]
+        m["utc_vol"] = np.where(abs(proche - m.utc) <= 1 / 6, proche, m.utc)
     m.to_csv(a.work / "heures.csv", index=False)
 
 
-def lire(a):
+def ouvrir(models):
     from eolien.engine import Engine
-    from eolien.pipeline import Settings, process_scene
 
-    models, shadow = ESSAIS[a.essai]
-    engine, tags = Engine(models) if models else Engine(), pd.read_csv(a.work / "eoliennes.csv").set_index("id").tags
-    L = []
-    for w in pd.read_csv(a.work / "heures.csv").itertuples():
-        if "vertical_axis" in str(tags[w.id]):
-            continue
-        k = dict(acquired=f"{w.jour}T{int(w.utc):02d}:{int(w.utc % 1 * 60):02d}:00Z") if shadow else {}
-        r = process_scene(str(a.work / "ph" / f"{w.id}.tif"), [dict(id="0", lon=w.lon, lat=w.lat)], engine, Settings(use_context=False, use_shadow=shadow, **k))[0][0]
-        L.append((w.id, r["status"], r["yaw_deg"], r["half_width_90_deg"], r["reasons"]))
-    pd.DataFrame(L, columns=["id", "statut", "lu", "marge90", "motifs"]).to_csv(a.work / f"lu_{a.essai}.csv", index=False)
+    global ENGINE
+    ENGINE = Engine(models, threads=1) if models else Engine(threads=1)
+
+
+def lecture(q):
+    """Une photo lue seule. ``ancienne`` : la marge qu'elle aurait eue avant la refonte de décembre 2026 (docs/protocole_marges.md)."""
+    from eolien.fusion import Interval
+    from eolien.pipeline import Settings, _apart, process_scene
+
+    f, w, shadow = q
+    u = w.get(shadow or "utc", w["utc"])
+    j, h = datetime.fromisoformat(w["jour"]) + timedelta(days=u // 24), u % 24  # au Japon, la matinée commence la veille en UTC
+    s = Settings(use_context=False, use_shadow=bool(shadow), **(dict(acquired=f"{j:%Y-%m-%d}T{int(h):02d}:{int(h % 1 * 60):02d}:00Z") if shadow else {}))
+    r = process_scene(str(f), [dict(id="0", lon=w["lon"], lat=w["lat"])], ENGINE, s)[0][0]
+    if r["confidence"] is None:
+        return w["id"], r["status"], r["yaw_deg"], r["half_width_90_deg"], r["reasons"], None, None
+    old = OLD["seule" if r["read_from"] != "machine+ombre" or _apart(r, s) else "double"]
+    return w["id"], r["status"], r["yaw_deg"], r["half_width_90_deg"], r["reasons"], float(Interval(*old)(r["confidence"])), round(r["confidence"], 5)
+
+
+def lire(a):
+    (models, shadow), tags = ESSAIS[a.essai], pd.read_csv(a.work / "eoliennes.csv").set_index("id").tags
+    J = [(a.work / "ph" / f"{w['id']}.tif", w, shadow) for w in pd.read_csv(a.work / "heures.csv").to_dict("records") if "vertical_axis" not in str(tags[w["id"]])]
+    with ProcessPoolExecutor(initializer=ouvrir, initargs=(models,)) as p:
+        L = list(p.map(lecture, J, chunksize=4))
+    pd.DataFrame(L, columns=["id", "statut", "lu", "marge90", "motifs", "ancienne", "nettete"]).to_csv(a.work / f"lu_{a.essai}.csv", index=False)
 
 
 def resume(d, e):
@@ -180,7 +212,7 @@ def resume(d, e):
 
 def comparer(a):
     p, h, L = pd.read_csv(RESULTS / f"{a.nom}_passages.csv"), pd.read_csv(a.work / "heures.csv").set_index("id"), []
-    p = p[(p.part >= PART) & (p.marge >= MARGE)]
+    p = valables(p)
     for i, g in p[p.id.isin(h.index)].groupby("id"):
         dt = abs(g.utc - h.utc[i]) * 60
         q = g[dt <= dt.min() + 3]  # le ou les passages les plus proches de la photo
@@ -188,14 +220,15 @@ def comparer(a):
         L.append(dict(id=i, jour=h.jour[i], lon=h.lon[i], lat=h.lat[i], rayon=g.rayon.median(), moyeu=g.moyeu.median(), photo_utc=h.utc[i],
                       minutes=round(dt.min()), laser=round(m, 1), etalement=round(np.abs(turn(q.azimut, m)).max(), 1)))
     d = pd.DataFrame(L)
-    for e in ESSAIS:
+    faits = [e for e in ESSAIS if (a.work / f"lu_{e}.csv").exists()]
+    for e in faits:
         r = pd.read_csv(a.work / f"lu_{e}.csv")[["id", "statut", "lu", "marge90"]]
         d = d.merge(r.rename(columns=lambda c, e=e: c if c == "id" else f"{c}_{e}"), on="id")
         d[f"ecart_{e}"] = turn(d[f"lu_{e}"], d.laser).round(1)
         d[f"lu_{e}"] = d[f"lu_{e}"].round(1)
     d.to_csv(RESULTS / f"{a.nom}.csv", index=False)
     d = d[d.etalement <= 10]
-    for e in ESSAIS:
+    for e in faits:
         T = {f"{j} rayon {k}": resume(g, e) for (j, k), g in d.groupby(["jour", pd.cut(d.rayon, RAYONS, right=False)], observed=True)}
         T |= {f"{j} {k} min": resume(g, e) for (j, k), g in d.groupby(["jour", pd.cut(d.minutes, [0, 10, 60, 120, 999], right=False)], observed=True)}
         print(e, pd.DataFrame(T).T.to_string(), sep="\n")
@@ -211,6 +244,8 @@ if __name__ == "__main__":
     ap.add_argument("--essai", choices=list(ESSAIS), default="seule")
     ap.add_argument("--fixe", nargs="*", default=[], help="jour=heure UTC décimale, relevée à l'œil")
     ap.add_argument("--nom", default="laser_us", help="début du nom des fichiers écrits dans results/ (laser_estonie : quatrième essai)")
+    ap.add_argument("--vol", action="store_true", help="heure : photo et laser du même avion ; à 10 minutes au plus, l'heure exacte du passage remplace celle de l'ombre")
+    ap.add_argument("--jeu", type=int, default=0, help="mesurer : nombre de tirages pour vérifier la stabilité de l'azimut (8 au cinquième essai)")
     ap.add_argument("--debut", type=float, default=14, help="première heure UTC essayée pour la photo ; les 11 suivantes le sont aussi")
     a = ap.parse_args()
     globals()[a.etape](a)
