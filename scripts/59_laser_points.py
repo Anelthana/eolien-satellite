@@ -276,14 +276,17 @@ def bilan(a):
                     sous_marge_nettes=part(x[net] <= m[net]), sous_marge_autres=part(x[~net] <= m[~net]), sous_ancienne=part(x <= avant), sous_ancienne_nettes=part(x[net] <= avant[net]),
                     sous_ancienne_autres=part(x[~net] <= avant[~net]), marge=part(m), ancienne=part(avant)) if len(x) else dict(acceptees=0.0)
 
+    def net4(v):
+        return None if np.isnan(v) else round(float(v), 4)
+
     def resume(g, e):
         A = np.c_[g[f"statut_{e}"] == "ok", g[f"ecart_{e}"].abs(), g[f"marge90_{e}"], g[f"ancienne_{e}"]].astype(float)
         x, m, _ = A[A[:, 0] == 1, 1:].T
         P = list(g.groupby("carre").indices.values())
         r = dict(couples=len(g), machines=int(g.machine.nunique()), carres=len(P), acceptees=len(x), nettes=int((m < 10).sum()), plus_de_30=int((x > 30).sum()), inversions=int((x > 90).sum()))
         T = pd.DataFrame([mesures(A[np.concatenate([P[k] for k in rng.integers(len(P), size=len(P))])]) for _ in range(a.tirages)])
-        r["mesures"] = {k: round(float(v), 4) for k, v in mesures(A).items()}
-        r["intervalle_95"] = {k: [round(float(v), 4) for v in T[k].quantile([0.025, 0.975])] for k in T}
+        r["mesures"] = {k: net4(v) for k, v in mesures(A).items()}
+        r["intervalle_95"] = {k: [net4(v) for v in T[k].quantile([0.025, 0.975])] for k in T}
         return r
 
     q = pd.concat([pd.read_csv(f) for n in ("laser_points", "laser_japon") if (f := E.RESULTS / f"{n}_passages.csv").exists()])
@@ -305,7 +308,7 @@ def bilan(a):
     B["criteres"] = {"1 mediane": avec["mediane"] <= 3 and sans["mediane"] <= 3, "2 plus de 30°": avec["plus_de_30"] <= 0.03 and sans["plus_de_30"] <= 0.04,
                      "3 sous la marge": min(avec["sous_marge"], sans["sous_marge"]) >= 0.87, "4 par classe": min(avec["sous_marge_nettes"], avec["sous_marge_autres"]) >= 0.83,
                      "5 acceptees": avec["acceptees"] >= 0.75}
-    (E.RESULTS / "laser_points_bilan.json").write_text(json.dumps(B, indent=1, ensure_ascii=False) + "\n")
+    (E.RESULTS / "laser_points_bilan.json").write_text(json.dumps(B, indent=1, ensure_ascii=False, allow_nan=False) + "\n")
     print(json.dumps({k: v for k, v in B.items() if k not in E.ESSAIS}, ensure_ascii=False))
     for e in essais:
         print(e, B[e].get("controle_a_l_oeil", ""), pd.DataFrame({k: {**{m: r[m] for m in ("couples", "acceptees", "plus_de_30", "inversions")}, **{m: r["mesures"][m] for m in ("mediane", "p90", "sous_marge", "sous_ancienne")}}
