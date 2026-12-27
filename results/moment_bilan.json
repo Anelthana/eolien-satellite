@@ -1,0 +1,252 @@
+{
+ "lectures": 1309,
+ "lectures_acceptees": 986,
+ "paires": 896,
+ "paires_acceptees": 706,
+ "lignes": [
+  {
+   "source": "Maxar",
+   "apprise": false,
+   "minutes": [
+    0.0,
+    1.5
+   ],
+   "paires": 21,
+   "machines": 21,
+   "prises": 6,
+   "ecart_median": 2.1,
+   "ecart_90": 10.4,
+   "plus_de_30": 0,
+   "a_l_envers": 0,
+   "une_lecture": 1.5,
+   "une_lecture_95": [
+    0.2,
+    3.6
+   ],
+   "rotor_contre_ombre": 4.2
+  },
+  {
+   "source": "Maxar",
+   "apprise": false,
+   "minutes": [
+    5.0,
+    15.0
+   ],
+   "paires": 6,
+   "machines": 6,
+   "prises": 1,
+   "ecart_median": 9.4,
+   "ecart_90": 20.9,
+   "plus_de_30": 0,
+   "a_l_envers": 0,
+   "une_lecture": 10.6,
+   "une_lecture_95": [
+    0.0,
+    17.4
+   ],
+   "rotor_contre_ombre": 10.0
+  },
+  {
+   "source": "Satellogic",
+   "apprise": false,
+   "minutes": [
+    0.0,
+    1.5
+   ],
+   "paires": 1,
+   "machines": 1,
+   "prises": 1,
+   "ecart_median": 1.0,
+   "ecart_90": 1.0,
+   "plus_de_30": 0,
+   "a_l_envers": 0,
+   "une_lecture": 0.0,
+   "une_lecture_95": [
+    0.0,
+    0.0
+   ],
+   "rotor_contre_ombre": 1.4
+  },
+  {
+   "source": "Satellogic",
+   "apprise": false,
+   "minutes": [
+    1.5,
+    5.0
+   ],
+   "paires": 28,
+   "machines": 7,
+   "prises": 5,
+   "ecart_median": 2.3,
+   "ecart_90": 6.9,
+   "plus_de_30": 0,
+   "a_l_envers": 0,
+   "une_lecture": 1.8,
+   "une_lecture_95": [
+    1.2,
+    3.6
+   ],
+   "rotor_contre_ombre": 3.3
+  },
+  {
+   "source": "Satellogic",
+   "apprise": false,
+   "minutes": [
+    5.0,
+    15.0
+   ],
+   "paires": 74,
+   "machines": 63,
+   "prises": 5,
+   "ecart_median": 4.1,
+   "ecart_90": 17.9,
+   "plus_de_30": 1,
+   "a_l_envers": 0,
+   "une_lecture": 3.6,
+   "une_lecture_95": [
+    2.8,
+    5.8
+   ],
+   "rotor_contre_ombre": 3.9
+  },
+  {
+   "source": "Satellogic",
+   "apprise": false,
+   "minutes": [
+    15.0,
+    65.0
+   ],
+   "paires": 198,
+   "machines": 75,
+   "prises": 8,
+   "ecart_median": 6.7,
+   "ecart_90": 18.7,
+   "plus_de_30": 1,
+   "a_l_envers": 1,
+   "une_lecture": 7.3,
+   "une_lecture_95": [
+    5.3,
+    8.8
+   ],
+   "rotor_contre_ombre": 4.3
+  },
+  {
+   "source": "Satellogic",
+   "apprise": true,
+   "minutes": [
+    0.0,
+    1.5
+   ],
+   "paires": 135,
+   "machines": 47,
+   "prises": 4,
+   "ecart_median": 2.3,
+   "ecart_90": 8.0,
+   "plus_de_30": 0,
+   "a_l_envers": 0,
+   "une_lecture": 2.2,
+   "une_lecture_95": [
+    1.7,
+    3.0
+   ],
+   "rotor_contre_ombre": 4.6
+  },
+  {
+   "source": "Satellogic",
+   "apprise": true,
+   "minutes": [
+    1.5,
+    5.0
+   ],
+   "paires": 29,
+   "machines": 25,
+   "prises": 5,
+   "ecart_median": 2.0,
+   "ecart_90": 9.8,
+   "plus_de_30": 0,
+   "a_l_envers": 0,
+   "une_lecture": 2.2,
+   "une_lecture_95": [
+    1.5,
+    4.2
+   ],
+   "rotor_contre_ombre": 4.0
+  },
+  {
+   "source": "Satellogic",
+   "apprise": true,
+   "minutes": [
+    5.0,
+    15.0
+   ],
+   "paires": 32,
+   "machines": 28,
+   "prises": 5,
+   "ecart_median": 2.0,
+   "ecart_90": 7.0,
+   "plus_de_30": 0,
+   "a_l_envers": 0,
+   "une_lecture": 1.4,
+   "une_lecture_95": [
+    0.8,
+    2.8
+   ],
+   "rotor_contre_ombre": 3.2
+  },
+  {
+   "source": "Satellogic",
+   "apprise": true,
+   "minutes": [
+    15.0,
+    65.0
+   ],
+   "paires": 182,
+   "machines": 65,
+   "prises": 6,
+   "ecart_median": 16.6,
+   "ecart_90": 32.4,
+   "plus_de_30": 23,
+   "a_l_envers": 0,
+   "une_lecture": 11.8,
+   "une_lecture_95": [
+    9.7,
+    13.7
+   ],
+   "rotor_contre_ombre": 3.1
+  }
+ ],
+ "cinq_minutes": {
+  "paires": 214,
+  "machines": 99,
+  "a_l_envers": 0,
+  "plus_de_30": 0,
+  "ecart_median": 2.2
+ },
+ "machines_en_train_de_tourner": [
+  {
+   "secondes": 25,
+   "rotor": 13.9,
+   "ombre": 11.6
+  },
+  {
+   "secondes": 25,
+   "rotor": 5.4,
+   "ombre": 5.6
+  },
+  {
+   "secondes": 81,
+   "rotor": 6.2,
+   "ombre": 16.4
+  },
+  {
+   "secondes": 25,
+   "rotor": -9.3,
+   "ombre": -7.3
+  },
+  {
+   "secondes": 25,
+   "rotor": 13.3,
+   "ombre": 14.5
+  }
+ ]
+}

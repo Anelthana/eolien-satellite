@@ -62,6 +62,14 @@ def test_blockers():
     assert new == old
 
 
+def test_same_moment():
+    """L'erreur sur du vrai satellite, par paires d'images prises à quelques minutes : docs/solutions.md se refait depuis une ligne par lecture."""
+    new, old = script("62_same_moment").bilan(), published("moment_bilan.json")
+    for a, b in zip(new["lignes"], old["lignes"], strict=True):
+        assert a.pop("une_lecture_95") == pytest.approx(b.pop("une_lecture_95"), abs=0.5)  # tirage au sort
+    assert new == old
+
+
 def test_laser_points_exam(tmp_path, monkeypatch):
     """Cinquième essai laser : le bilan se refait depuis une ligne par couple, et chaque machine d'examen a bien été tirée d'avance."""
     for d in ("results", "data"):
