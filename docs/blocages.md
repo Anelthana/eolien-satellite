@@ -20,8 +20,8 @@ Le frein n'est plus le modèle. **Il manque de la vérité** : des machines dont
 
 ## Le but : pourquoi une machine mal alignée ne se voit pas
 
-1. **Le bruit vient des machines, pas de la lecture.** Des voisines mesurées au laser à dix minutes près s'écartent de 12,7° (écart-type, 1 349 machines). Sur 584 machines vues des deux façons : 12,3° au laser, 13,2° avec l'outil.
-   Une lecture parfaite ferait passer de 55 à 48 dates.
+1. **Le bruit vient des machines, pas de la lecture.** Des voisines mesurées au laser à dix minutes près s'écartent de 12,8° (écart-type, 1 345 machines). Sur 580 machines vues des deux façons : 12,4° au laser, 13,2° avec l'outil.
+   Une lecture parfaite ferait passer de 55 à 49 dates.
 2. **Même en marche, elles bougent.** En France, par vent d'au moins 5,5 m/s, l'écart au parc change de 9,1° d'une date à l'autre, erreur de lecture comprise. Il diminue quand le vent forcit : 10,3° sous 7 m/s, 5,0° à partir de 9 m/s (69 lectures seulement).
 3. **Il faut donc beaucoup de dates** : 26 pour voir 5° sur une machine, 57 pour surveiller un parc de 50 machines.
 4. **On ne les a pas.** Images gratuites recensées : 1 à 4 dates par machine le plus souvent, 9 au mieux dans l'archive mondiale. Seize machines en ont au moins 26 (Satellogic, 1 m, 2022, un coin du Japon et un du Dakota du Nord), et rien ne dit si l'une est mal alignée.

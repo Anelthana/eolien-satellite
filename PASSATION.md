@@ -129,6 +129,9 @@ eolien run scene.tif --positions parc.csv --models runs/poids140 --out runs/r140
 - **Tester les endroits vides à chaque nouveau réseau** (`scripts/45_close_up_exam.py vides`). Cet oubli a failli faire livrer un modèle qui doutait trois fois trop.
 - Les photos du monde, la Californie et l'Estonie ont déjà servi à plusieurs examens. Plus on y choisit de versions, plus leurs chiffres deviennent flatteurs.
 - **Ne pas ouvrir la réserve pour essayer.** Dans `data/laser_points_machines.csv`, le rôle « reserve » sert une seule fois, à juger une version candidate. Régler sur « apprentissage ». La part « examen » a déjà servi : ne plus juger dessus.
+- **Distances entre machines** : ne pas multiplier chaque longitude par le cosinus de sa propre latitude. Loin de Greenwich, cela déforme (plusieurs km au Japon). Prendre `voisin` de `scripts/60_data_catalogue.py`. `scripts/40_world_archive.py` et
+  `scripts/49_laser_us_exam.py` le font encore, pour repérer des doublons et tirer des intervalles : effet non mesuré.
+- **`scipy` n'est pas installé sur GitHub** : un script appelé par les tests ne doit pas l'importer en tête de fichier.
 - **Recopier des annotations à la main crée des erreurs** : c'est arrivé trois fois. Les écrire une seule fois, dans un fichier.
 - En Californie, la photo et le laser ont 1 h 30 d'écart en moyenne : cet essai juge le sens, pas la précision en degrés.
 - Dans les fichiers `results/libre_*`, `v150` est la 1.5.0, et `candidate` la première version, **non livrée**.

@@ -1,27 +1,27 @@
 {
  "ecart_naturel": {
   "au_laser": {
-   "machines": 1349,
+   "machines": 1345,
    "plus_de_45_deg": 39,
-   "ecart_type": 12.7,
+   "ecart_type": 12.8,
    "mediane": 7.5
   },
   "memes_machines": {
    "au_laser": {
-    "machines": 584,
+    "machines": 580,
     "plus_de_45_deg": 17,
-    "ecart_type": 12.3,
+    "ecart_type": 12.4,
     "mediane": 7.3
    },
    "par_l_outil": {
-    "machines": 584,
+    "machines": 580,
     "plus_de_45_deg": 18,
     "ecart_type": 13.2,
-    "mediane": 8.2
+    "mediane": 8.3
    }
   },
   "dates_pour_voir_5_deg": {
-   "lecture_parfaite": 48,
+   "lecture_parfaite": 49,
    "outil": 55
   }
  },

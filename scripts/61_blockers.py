@@ -14,7 +14,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.spatial import cKDTree
 
 from eolien.fusion import diff
 from eolien.offsets import MAX_DEVIATION, MIN_SUPPORT, dates_needed, scatter
@@ -58,16 +57,14 @@ def laser():
 
 
 def ecart_naturel():
-    D = laser()
-    lat = np.radians(D.lat.to_numpy())
-    X = 6371000 * np.c_[np.radians(D.lon.to_numpy()) * np.cos(lat), lat]
-    day, hour, true, read = D.jour.to_numpy(), D.heure.to_numpy(float), D.laser.to_numpy(float), D.lu.to_numpy(float)
     rows = []
-    for i, near in enumerate(cKDTree(X).query_ball_point(X, RADIUS)):
-        n = np.array(near)
-        n = n[(day[n] == day[i]) & (np.abs(hour[n] - hour[i]) <= MINUTES / 60) & (np.linalg.norm(X[n] - X[i], axis=1) > APART)]
-        seen = n[~np.isnan(read[n])]
-        rows.append((gap(true[i], true[n]), gap(read[i], read[seen]) if not np.isnan(read[i]) else np.nan))
+    for _, g in laser().groupby("jour"):
+        lon, lat = np.radians(g.lon.to_numpy()), np.radians(g.lat.to_numpy())
+        X = 6371000 * np.c_[np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)]
+        away, hour = np.linalg.norm(X[:, None] - X, axis=2), g.heure.to_numpy(float)
+        near = (away > APART) & (away <= RADIUS) & (np.abs(hour[:, None] - hour) <= MINUTES / 60)
+        true, read = g.laser.to_numpy(float), g.lu.to_numpy(float)
+        rows += [(gap(true[i], true[n]), gap(read[i], read[n & ~np.isnan(read)]) if not np.isnan(read[i]) else np.nan) for i, n in enumerate(near)]
     e, tool = np.transpose(rows)
     both = ~np.isnan(e) & ~np.isnan(tool)
     parfaite, outil = spread(e[both]), spread(tool[both])
