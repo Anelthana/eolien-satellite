@@ -9,16 +9,21 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 ## En cours
 
-**Chercher les solutions aux points 1 et 2 de `docs/blocages.md`** (trouver une machine mal alignée ; prouver la précision sur satellite fin). Branche `claude/vigilant-curie-a34xwr`, demande du responsable le 27 décembre 2026.
-Recherche et essais de faisabilité seulement : ni les réseaux ni les lectures livrées ne changent. Le diagnostic `docs/blocages.md` est sur la même branche, pas encore dans `main`.
+Rien.
 
 ## État actuel
 
 - **Version 1.5.1 livrée** et fusionnée dans `main` ([demande n° 8](https://github.com/Anelthana/eolien/pull/8)) : les réseaux de la 1.5.0, avec de nouvelles marges.
 - **Marges d'erreur refaites** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq. Le 78 % venait surtout du bruit de l'annotation à l'œil.
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
-- **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 82 sources) : à lire avant de dire qu'il manque des données. Son compte de vues satellite a été corrigé deux fois : 1 179 vues.
+- **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 86 sources) : à lire avant de dire qu'il manque des données. Son compte de vues satellite a été corrigé deux fois : 1 179 vues.
 - **Ce qui bloque, et pourquoi** : `docs/blocages.md`. En bref, le frein n'est plus le modèle : il manque des orientations ou des défauts connus au moment d'une image satellite, et assez de dates sur un même parc.
+- **Solutions aux deux premiers blocages** : `docs/solutions.md`, critères et échecs dans `docs/protocole_solutions.md`.
+  - Trouver une machine mal alignée : possible pour 10 à 15°, avec 10 à 20 dates d'un satellite gratuit à 2 m (CBERS-4A, Amérique du Sud), l'outil livré et `eolien offsets`. Deux machines suspectes sur 342 ; le relief et les sillages n'expliquent pas leur écart, mais rien ne prouve un défaut.
+  - `eolien offsets` signale à tort des machines quand le vent tourne d'un bout à l'autre du parc (16 sur 38 au Pérou). Correction essayée, **pas livrée** : voir le point 5 plus bas.
+  - Précision sur satellite fin : 214 paires d'images à moins de 5 minutes, 2,2° d'écart médian.
+  - Cinq critères manqués sur dix. Sentinel-2 et VENµS sont trop grossiers, sauf en Oklahoma. Aucun changement brusque d'écart trouvé.
+- **Pas encore dans `main`** : `docs/blocages.md`, `docs/solutions.md`, leurs scripts (61 à 66) et leurs résultats. Tout est sur la branche `claude/vigilant-curie-a34xwr`. Aucun réseau, aucune lecture livrée ne change. La fusion revient au responsable.
 - **Fonctionnement** : quatre petits réseaux, deux pour la machine, deux pour son ombre. Les deux lectures sont réunies ; si elles se contredisent, la machine part « à vérifier ».
 
 | Ce qui est mesuré avec les réseaux de la 1.5.0 et de la 1.5.1 | Résultat |
@@ -31,11 +36,25 @@ Recherche et essais de faisabilité seulement : ni les réseaux ni les lectures 
 | France, satellite à 1,5 m, images de 2014 à 2017 | 898 acceptées sur 1 869 positions, dont beaucoup sans machine encore construite. Sur des images de 2023 à 2025 : 80 % (1.2.0) |
 | Capteurs des machines, satellite à 1,5 m | 18 lectures seulement ; 2,6° et 3,5° selon le parc |
 | 877 endroits sans éolienne | 0 machine inventée ; 133 « à vérifier » |
+| Même machine, deux images satellite à moins de 5 minutes | 214 paires ; 2,2° en médiane ; aucune à l'envers |
+| Défaut ajouté à de vraies lectures à 2 m, 10 à 19 dates, `eolien offsets` | signalé dans 29 % des cas à 5°, 65 % à 10°, 91 % à 15° ; 32 machines sur 381 signalées sans défaut ajouté, 15 avec la correction essayée |
 | Marge à 90 %, nouvelles valeurs | laser estonien 96 % avec l'heure, 95 % sans ; cinquième essai 94 et 93 % ; monde, moitié contrôle : 92 % (85 à 96), bruit de l'œil retiré |
 
 Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, `docs/etude.md`.
 
 **Pas remesuré avec la 1.5.0** : examen des 40 pays (1.3.0), 99 images Maxar, `eolien find`, justesse de `--close-up`, vitesse.
+
+## Ce qui manque pour une présentation très sérieuse
+
+Question du responsable, le 27 décembre 2026. Par ordre d'importance :
+
+1. **Un vrai défaut d'alignement, trouvé et prouvé.** C'est la promesse du projet (point 5 ci-dessous).
+2. **Une mesure de vérité sur de vraies images satellite** : 18 lectures seulement contre des capteurs (point 6).
+3. **Un regard humain extérieur** : tout est vérifié par une IA (point 8), et personne d'autre n'a refait un essai.
+4. **Ce que rapporte une machine réalignée** : une seule ligne dans `docs/solutions.md`, tirée d'extraits d'articles non ouverts. À vérifier dans les articles, puis à chiffrer.
+5. **Les supports** : article court, diapositives, démonstration. Rien n'existe.
+
+La comparaison avec plus simple est faite : la météo seule est à 16,2° du laser, l'outil à 2,7° (`docs/etude.md`).
 
 ## Reste à faire, par priorité
 
@@ -49,9 +68,13 @@ Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, 
 3. **Accepter davantage de machines.** Au cinquième essai, 53 refus sur 458 avec l'heure, dont 30 lectures justes à 10° près. Surtout les petites machines et les versants (Canaries, Japon).
 4. **Lire un parc entier d'un coup**, pour les images à 1,5 m. **Moins utile qu'annoncé** : la « moitié de machines refusées » était surtout faite de machines pas encore construites (`docs/blocages.md`). C'est un pari. Danger : masquer la machine mal orientée, celle qu'on cherche. Lire d'abord
    « Règles de conception à ne pas défaire » dans `docs/exploitation.md`.
-5. **Prouver la précision sur satellite fin (50 cm).** *Bloqué : demande au responsable.* L'inventaire le confirme : aucune image gratuite n'a été prise au moment d'une mesure. Trois images payantes existent aux dates où les capteurs
-   mesuraient : Kelmarsh (5 juin 2016), La Haute Borne (3 août 2015 et 24 août 2016). Autre voie : un exploitant qui partage ses mesures. Voir « Autres mesures publiques examinées » dans `docs/etude.md`.
-6. **Tester `eolien offsets` sur un vrai défaut d'alignement connu.** Jamais fait. Aucune donnée publique : il faut un exploitant.
+5. **Trouver et prouver un vrai défaut d'alignement, sans exploitant.** Deux machines suspectes, que ni le relief ni les sillages n'expliquent (`docs/solutions.md`). Dans l'ordre :
+   - **les regarder dans Google Earth Pro**, à l'écran, à plusieurs dates : −22,88479 ; −68,96099 (Chili) et −30,27080 ; −50,79615 (Brésil). C'est à une personne de le faire ;
+   - **corriger `eolien offsets`** : retirer le virage du vent, exiger l'accord du rotor et de l'ombre. Les deux fonctions sont dans `scripts/65_without_operator.py`. Moitié moins d'alertes, mais réglé après coup : à rejuger sur des parcs jamais lus, critères écrits avant. Nouvelle version, donc accord du responsable ;
+   - lire le reste de l'archive CBERS-4A : environ 3 000 autres machines ont au moins 10 dates nettes ;
+   - lire les photos refaites chaque année en France, aux Pays-Bas, en Flandre et aux États-Unis. Sites à ouvrir à la machine de calcul : liste à la fin de `docs/solutions.md`.
+6. **Mesurer la vérité sur satellite fin (50 cm).** Deux images à moins de 5 minutes diffèrent de 2,2° : bon signe, mais une erreur commune aux deux ne se verrait pas. Contre des capteurs, 18 lectures seulement, à 1,5 m.
+   Gratuit : les images SPOT de l'IGN à La Haute Borne, une fois `data.geopf.fr` ouvert. Payant : trois images à 50 cm aux dates où des capteurs mesuraient, Kelmarsh (5 juin 2016), La Haute Borne (3 août 2015 et 24 août 2016). Voir « Autres mesures publiques examinées » dans `docs/etude.md`.
 7. **Remesurer avec la 1.5.0** ce qui ne l'a pas été (liste ci-dessus).
 8. **Faire annoter un échantillon par des personnes.** Tout est annoté par une IA, et plus d'un tiers des cas du dernier examen mondial sont illisibles. Le laser remplace l'annotation sur les photos d'avion, pas sur satellite.
 9. **Garder les images et les vérités laser** hors de la machine de calcul, qui est effacée après chaque session : Zenodo, 50 Go gratuits, au nom du responsable.
@@ -71,6 +94,7 @@ Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, 
 | `--close-up` éteint par défaut | Un critère manqué sur quatre : le gain en Inde |
 | Pas de refus automatique des petites machines sans l'heure | Essayé : 13 % de bonnes lectures perdues, 10 % permis (`docs/protocole_petites.md`) |
 | Données gratuites d'abord ; pas de dossier à l'ESA | Projet personnel, sans budget |
+| **Aucune étape ne dépend d'un exploitant** (27 décembre 2026) | Le responsable ne peut compter sur aucun. Un défaut doit se prouver avec des données publiques |
 | Le voisinage et le vent choisissent entre deux sens opposés, jamais l'angle | Un parc turc avait de vraies machines opposées ; un consensus les aurait « corrigées » |
 
 ## Lancer et tester
@@ -130,6 +154,8 @@ eolien run scene.tif --positions parc.csv --models runs/poids140 --out runs/r140
 - **Ne pas ouvrir la réserve pour essayer.** Dans `data/laser_points_machines.csv`, le rôle « reserve » sert une seule fois, à juger une version candidate. Régler sur « apprentissage ». La part « examen » a déjà servi : ne plus juger dessus.
 - **Distances entre machines** : ne pas multiplier chaque longitude par le cosinus de sa propre latitude. Loin de Greenwich, cela déforme : au Japon, deux machines distantes de 3 km du nord au sud paraissent à 5 km. Prendre `voisin` de `scripts/60_data_catalogue.py`. `scripts/40_world_archive.py` et
   `scripts/49_laser_us_exam.py` le font encore, l'un pour repérer des doublons, l'autre pour regrouper des voisines et dater la photo : effet non mesuré.
+- **Des lectures d'accord entre elles ne prouvent pas qu'elles sont justes.** Sur Sentinel-2 et VENµS, des points sans éolienne s'accordent aussi. Toujours lire des points vides, et comparer au vent.
+- **Un script qui télécharge puis calcule à plusieurs** doit lancer ses processus à neuf (`spawn`). Sinon il se bloque sans message : c'est arrivé avec `scripts/64_coarse_shadow.py`, corrigé.
 - **`scipy` n'est pas installé sur GitHub** : un script appelé par les tests ne doit pas l'importer en tête de fichier.
 - **Recopier des annotations à la main crée des erreurs** : c'est arrivé trois fois. Les écrire une seule fois, dans un fichier.
 - En Californie, la photo et le laser ont 1 h 30 d'écart en moyenne : cet essai juge le sens, pas la précision en degrés.

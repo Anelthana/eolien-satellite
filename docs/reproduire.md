@@ -245,7 +245,29 @@ python scripts/59_laser_points.py points --work reserve --role reserve      # de
 
 L'inventaire des données gratuites se met à jour avec `scripts/60_data_catalogue.py` ([donnees.md](donnees.md)).
 
-## 10. Juger une version de plus
+## 10. Défauts d'alignement et précision sur satellite
+
+Règles, résultats et échecs dans [protocole_solutions.md](protocole_solutions.md), conclusions dans [solutions.md](solutions.md). Sans image, en trois minutes :
+
+```bash
+python scripts/62_same_moment.py bilan      # deux images à quelques minutes
+python scripts/63_cbers.py bilan            # beaucoup de dates, satellite à 2 m
+python scripts/64_coarse_shadow.py bilan    # Sentinel-2 et VENµS
+python scripts/65_without_operator.py bilan # relief, sillages, changement d'écart, et la correction essayée sur « eolien offsets »
+python scripts/66_weather_alone.py bilan    # l'outil contre la météo seule, face au laser
+```
+
+Avec les images, téléchargées toutes seules : environ une demi-heure pour les treize premiers parcs de CBERS-4A, autant pour les dix-huit cases suivantes. `turbines.parquet` vient de `scripts/53_open_satellite.py machines`.
+
+```bash
+python scripts/63_cbers.py lire --turbines turbines.parquet --work cbers --processus 4
+python scripts/63_cbers.py vent
+python scripts/63_cbers.py autres --turbines turbines.parquet --work cbers --processus 4
+python scripts/65_without_operator.py relief --turbines turbines.parquet
+python scripts/66_weather_alone.py vent
+```
+
+## 11. Juger une version de plus
 
 Les lectures de la 1.2.0 (`v120`), de la 1.3.0rc2 (`rc2`) et de la 1.3.0 (`rc3`, son nom de candidate) sont publiées, comme les annotations. Une version neuve s'y compare
 sans relancer les anciennes. Seuls les cas que personne n'a jugés sont à annoter : les commandes les mettent en planches et s'arrêtent.

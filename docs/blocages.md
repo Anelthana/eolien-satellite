@@ -1,6 +1,6 @@
 # Ce qui nous bloque
 
-Diagnostic du 27 décembre 2026. **Il nomme les problèmes, il ne propose pas encore de solution.** Chiffres : `results/blocages.json`, refaits par `scripts/61_blockers.py`, sauf mention contraire.
+Diagnostic du 27 décembre 2026. **Il nomme les problèmes. Les solutions aux deux premiers sont dans [`solutions.md`](solutions.md)**, et les lignes « Depuis » ci-dessous disent ce qu'elles changent. Chiffres : `results/blocages.json`, refaits par `scripts/61_blockers.py`, sauf mention contraire.
 
 ## En une phrase
 
@@ -24,10 +24,14 @@ Le frein n'est plus le modèle. **Il manque de la vérité** : des machines dont
    Une lecture parfaite ferait passer de 55 à 49 dates.
 2. **Même en marche, elles bougent.** En France, par vent d'au moins 5,5 m/s, l'écart au parc change de 9,1° d'une date à l'autre, erreur de lecture comprise. Il diminue quand le vent forcit : 10,3° sous 7 m/s, 5,0° à partir de 9 m/s (69 lectures seulement).
 3. **Il faut donc beaucoup de dates** : 26 pour voir 5° sur une machine, 57 pour surveiller un parc de 50 machines.
+   *Depuis : trop optimiste pour 5°, à cause du point 6. Pour 10 à 15°, une vingtaine de dates suffisent le plus souvent.*
 4. **On ne les a pas.** Images gratuites recensées : 1 à 4 dates par machine le plus souvent, 9 au mieux dans l'archive mondiale. Seize machines en ont au moins 26 (Satellogic, 1 m, 2022, un coin du Japon et un du Dakota du Nord), et rien ne dit si l'une est mal alignée.
+   *Depuis : un satellite gratuit à 2 m, CBERS-4A, en donne au moins 10 à environ 3 300 machines d'Amérique du Sud, et l'outil le lit.*
 5. **Le vent ne peut pas servir de référence.** ERA5 s'écarte de 7,4° en médiane de la direction du parc entier. Et si tout le parc a le même défaut, le comparer à lui-même ne montre rien.
 6. **Ce qui se répète d'une date à l'autre est petit** : 2,6°, et pas prouvé (au plus 3,9°, à 95 %). Le relief et les sillages y comptent aussi : un écart qui persiste n'est pas une preuve de défaut.
+   *Depuis : mesuré sur 140 machines d'Amérique du Sud, 3,9° (1,9 à 5,7). C'est cela qui cache un défaut de 5°.*
 7. **Aucun cas connu pour vérifier.** Aucune donnée publique ne donne une machine dont le défaut est mesuré ([donnees.md](donnees.md)).
+   *Depuis : deux machines suspectes. Ni le relief ni les sillages n'expliquent leur écart, mais aucune mesure au sol ne le confirme.*
 
 Taille d'un défaut courant : selon un [fabricant d'appareils de mesure](https://www.nrgsystems.com/assets/resources/White-Paper-Wind-Iris-Operational-Applications.pdf), près de 30 % des campagnes trouvent plus de 6° (lu dans un extrait de recherche, document non ouvert).
 

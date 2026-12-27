@@ -13,7 +13,9 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
 - **Du vrai satellite fin : trouvé, pour un usage non commercial.** 1 179 vues de 696 éoliennes, à 75 cm ou mieux, dont 863 avec l'heure exacte : [`data/satellite_vues.csv`](../data/satellite_vues.csv).
   Contrôle à l'œil, fait par l'IA : machine visible sur 123 des 136 vues tirées au sort, presque toutes les autres étant sous les nuages. Le responsable a confirmé que le projet ne vend rien : elles sont utilisables.
 - **Toujours introuvable gratuitement : une image satellite à 50 cm prise au moment où un capteur ou un laser mesurait la machine**, et une machine dont le défaut d'alignement est connu.
-  Vérifié en croisant les images satellite gratuites et tous ces relevés laser : la plus proche d'un passage daté en est à 128 jours. Il faut acheter une image ou convaincre un exploitant.
+  Vérifié en croisant les images satellite gratuites et tous ces relevés laser : la plus proche d'un passage daté en est à 128 jours. Pour la précision, on s'en passe : deux images prises à quelques minutes suffisent ([solutions.md](solutions.md)).
+  Pour le défaut, une seule donnée publique : une machine désalignée exprès, par périodes, en France ([SMARTEOLE](https://zenodo.org/records/7342466)). Sur la seule image repérée pendant ces essais, elle suivait son parc. Deux machines suspectes ont été trouvées autrement, sans preuve ([solutions.md](solutions.md)).
+- **Beaucoup de dates de la même machine : trouvé, en Amérique du Sud.** Le satellite CBERS-4A (2 m, gratuit) donne au moins 10 dates nettes à environ 3 300 éoliennes. En Europe et aux États-Unis, les photos refaites chaque année sont à ouvrir.
 
 ## Pour quel besoin
 
@@ -23,7 +25,8 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
 | Juger une version future sans tricher | mêmes relevés, part « réserve » : 1 447 machines dans `data/laser_points_machines.csv` | jamais ouverte ; elle ne sert qu'une fois |
 | Apprendre sur de vraies orientations | mêmes relevés, part « apprentissage » : 2 154 machines | prêt : [`data/laser_points_orientations.csv`](../data/laser_points_orientations.csv), 1 053 orientations de 982 machines d'Espagne et des Canaries, dont 734 avec la photo du même instant (`meme_instant`). En écarter 14 qui tournaient pendant le vol (`ecart_passages` de plus de 10°). Les photos se refont en une demi-heure (`scripts/59_laser_points.py`). Flandre et Luxembourg : pas encore mesurés |
 | En avoir davantage, avec photo | Espagne, relevé 2015-2021 : 22 100 machines | d'après 48 tirages seulement, environ 14 000 mesurables, dont un tiers avec la photo du même instant : à trier comme au cinquième essai. 1 à 3 points par m² |
-| La même machine à plusieurs dates | Estonie, relevés 2017-2023 : 233 machines, chacune dans 3 à 10 relevés | relevés jamais utilisés ; utiles pour éprouver `eolien offsets`. 139 de ces machines ont servi au quatrième essai, 94 sont neuves |
+| La même machine à 10 dates ou plus | CBERS-4A, satellite brésilien et chinois à 2 m : surtout l'Amérique du Sud | 517 machines lues, dans 18 parcs ([solutions.md](solutions.md)) ; environ 3 300 machines possibles |
+| La même machine à plusieurs dates, avec le laser | Estonie, relevés 2017-2023 : 233 machines, chacune dans 3 à 10 relevés | relevés jamais utilisés ; utiles pour éprouver `eolien offsets`. 139 de ces machines ont servi au quatrième essai, 94 sont neuves |
 | Apprendre sur du vrai satellite fin | Maxar Open Data, OpenAerialMap, Vantor : [`data/satellite_vues.csv`](../data/satellite_vues.csv) | liste prête, orientations à annoter. Écarter les 128 machines qui ont déjà servi à nos examens (`deja_examinee`). OpenAerialMap ne donne que le jour : l'heure se déduit de l'ombre du mât |
 | Lire les images à 1,5 m | ORTHO-SAT SPOT de l'IGN ; vignettes SPOT d'Airbus | la première déjà utilisée ; la seconde à ouvrir |
 | Petites machines | Canaries (rayon médian de 15 m), Californie | dans le cinquième essai et dans la part « apprentissage » |
@@ -31,7 +34,7 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
 | Ne pas chercher une machine qui n'existe pas | Global Renewables Watch : 375 000 machines vues par satellite jusqu'à mi-2024, licence MIT | ses positions servent, **ses dates de construction non** (voir « Pièges rencontrés »). Machine visible sur 123 vues sur 136 quand il la connaît et que l'image est de 2018 ou après, 3 sur 40 quand l'image est plus ancienne |
 | Mieux contrôler le sens par le vent | HRRR (3 km, États-Unis), CERRA (5,5 km, Europe, jusqu'en juin 2021) au lieu d'ERA5 (31 km) | à essayer |
 | Hauteur et rotor exacts | registres allemand, danois, suédois, américain ; laser | utile pour l'ombre |
-| Prouver la précision sur satellite à 50 cm | rien de gratuit | trois images payantes identifiées (`docs/etude.md`) |
+| Prouver la précision sur satellite fin | paires d'images prises à moins de 5 minutes : Satellogic, Maxar Open Data | fait : 214 paires ([solutions.md](solutions.md)). Contre une mesure au sol : rien de gratuit, trois images payantes identifiées (`docs/etude.md`) |
 
 ## Les droits
 

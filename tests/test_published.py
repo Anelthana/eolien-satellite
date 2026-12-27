@@ -68,6 +68,46 @@ def test_same_moment():
     for a, b in zip(new["lignes"], old["lignes"], strict=True):
         assert a.pop("une_lecture_95") == pytest.approx(b.pop("une_lecture_95"), abs=0.5)  # tirage au sort
     assert new == old
+    assert not old["triple_comparaison"]["a_un_degre_pres"]  # critère 7 manqué : méthode non utilisée
+
+
+def test_cbers():
+    """Beaucoup de dates par machine, satellite à 2 m : parcs, critères, suspects et défauts ajoutés se refont depuis une ligne par lecture."""
+    pytest.importorskip("pandas")
+    c = script("63_cbers")
+    c.DRAWS = 5
+    new, old = c.bilan(), published("cbers_bilan.json")
+    assert new["suspects"].pop("par_hasard") <= 1 and old["suspects"].pop("par_hasard") < 0.2  # tirage au sort
+    assert new == old and len(old["suspects"]["trouves"]) == 2
+    assert old["criteres"]["a_moins_de_20"] >= 0.8 and old["criteres"]["repetition_mediane"] > 3  # critère 4 tenu, critère 5 manqué
+
+
+def test_coarse_shadow():
+    """Images grossières, VENµS et Sentinel-2 : les critères 1, 2, 3 et 6 se refont, et les deux échecs restent affichés."""
+    pytest.importorskip("pandas")
+    new, old = script("64_coarse_shadow").bilan(), published("grossier_bilan.json")
+    assert json.loads(json.dumps(new)) == old
+    assert old["critere_1"]["tenus"] < 5 and old["critere_3"]["hasard"] > 0.01  # manqués
+
+
+def test_without_operator():
+    """Relief, sillages, changement d'écart et garde-fous de « eolien offsets » : tout se refait depuis les lectures publiées, et les échecs restent affichés."""
+    pytest.importorskip("pandas")
+    new, old = script("65_without_operator").bilan(), published("sans_exploitant_bilan.json")
+    assert json.loads(json.dumps(new)) == old
+    first, second, every = old["essai_6"], old["essai_7"], old["ensemble"]
+    assert first["critere_8"]["hasard"] < 0.01 < second["critere_8"]["hasard"]  # critère 8 tenu, puis manqué
+    assert [s["tenu"] for s in first["critere_9"]] == [True, True] and not second["critere_9"]
+    assert first["critere_10"]["retenus"] == second["critere_10"]["retenus"] == 0  # critère 10 manqué
+    assert len(every["virage_retire_rotor_et_ombre_d_accord"]["alertes"]) < len(every["commande_livree"]["alertes"]) / 2
+
+
+def test_weather_alone():
+    """L'outil face à la météo seule, contre le laser : même vérité, mêmes machines."""
+    pytest.importorskip("pandas")
+    old = published("meteo_seule_bilan.json")
+    assert script("66_weather_alone").bilan() == old
+    assert old["ensemble"]["tous"]["meteo"]["mediane"] > 5 * old["ensemble"]["tous"]["outil"]["mediane"]
 
 
 def test_laser_points_exam(tmp_path, monkeypatch):

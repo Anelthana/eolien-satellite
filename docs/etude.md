@@ -299,6 +299,20 @@ Ensemble principal (458 couples, 458 machines, photo et laser à 10 minutes au p
 Détail par pays et par taille : [protocole_laser.md](protocole_laser.md#résultat--les-cinq-critères-sont-tenus). Données : IGN-CNIG (Espagne), Digitaal Vlaanderen, Luxembourg, préfecture de Shizuoka, par le [miroir de Flai](https://github.com/flai-ai/open-lidar-data)
 et [Virtual Shizuoka](https://registry.opendata.aws/virtual-shizuoka/).
 
+### L'image fait-elle mieux que la météo ?
+
+La direction du vent donne déjà une idée de l'orientation. Comparaison sur les 594 lectures acceptées des deux essais laser ci-dessus (Estonie et machines jamais vues, 61 jours), avec la même vérité (`scripts/66_weather_alone.py`, `results/meteo_seule_bilan.json`) :
+
+| Écart au laser | Outil | Vent d'ERA5 à 100 m, à la même heure |
+|---|---|---|
+| Médiane | **2,7°** | 16,2° |
+| 90 % des écarts | 7,5° | 93° |
+| À moins de 10° | 94 % | 33 % |
+| Plus de 30° | 5 | 140 |
+
+- **L'outil est environ six fois plus près de la vérité.** Ce n'est pas dû aux jours calmes : par vent de 4 m/s ou plus (366 lectures), 2,4° contre 15,5°.
+- **Limites** : comparaison faite après coup, sans critère écrit d'avance. ERA5 est un modèle mondial, à mailles de 25 km : un mât de mesure sur place ferait mieux que lui.
+
 ### Autres mesures publiques examinées
 
 Recherche de décembre 2026. Il faut à la fois la position de nacelle, un lieu connu et une image datée assez fine.
@@ -475,7 +489,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 - **Sans heure de prise, pas d'ombre** : la machine est lue seule, avec moins de lectures acceptées et plus d'erreurs. Soleil trop bas, neige, forêt ou relief : même effet.
 - **Capteurs vérifiés** : WorldView-2 et 3, GeoEye-1, SPOT, et un peu QuickBird (80 images). Pléiades n'a été vérifié qu'avec la version précédente. Les autres restent à vérifier.
 - **Positions supposées connues**, à une trentaine de mètres près. La recherche sans liste est à l'essai.
-- **L'azimut du rotor n'est pas le désalignement au vent.** Une machine en marche s'écarte de ses voisines d'une dizaine de degrés sans défaut. Pour voir un défaut de 5°, il faut une vingtaine de dates pour une machine suivie seule, et 40 à 60 quand on surveille tout un parc sans fausse alerte (`eolien offsets`).
+- **L'azimut du rotor n'est pas le désalignement au vent.** Une machine en marche s'écarte de ses voisines d'une dizaine de degrés sans défaut. Pour voir un défaut de 5°, il faut une vingtaine de dates pour une machine suivie seule, et 40 à 60 quand on surveille tout un parc sans fausse alerte (`eolien offsets`). Mesuré depuis sur de vraies séries de dates : 10 à 15° ressortent, 5° restent cachés ([solutions.md](solutions.md)).
 - **Réseaux « monde »** : une partie de leurs images d'apprentissage ne peut être copiée que pour un usage non commercial [18]. À réserver à cet usage.
 
 ## Suite proposée

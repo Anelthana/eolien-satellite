@@ -93,7 +93,7 @@ Seul le critère 10 prouverait un défaut sans l'aide de personne. S'il est manq
 La règle de l'essai 3, sans la limite d'un parc par degré carré : toutes les cases de 4 km avec au moins 8 machines et 20 jours de prise, d'après le contour exact de chaque scène. Les machines déjà lues sont retirées.
 Même lecture, mêmes règles. Les critères 8 et 10 sont jugés une seconde fois, sur ces seules machines.
 
-**Recherche du changement, figée sur l'essai 6 avant d'avoir regardé l'essai 7** (27 décembre 2026, 20 h 33 UTC) : test de Pettitt, sur les rangs des écarts divisés par la dispersion du parc ce jour-là. Un jour sans vent, où chaque machine regarde ailleurs, compte donc moins.
+**Recherche du changement, figée sur l'essai 6 avant d'avoir regardé l'essai 7** (27 décembre 2026, 20 h 32 UTC) : test de Pettitt, sur les rangs des écarts divisés par la dispersion du parc ce jour-là. Un jour sans vent, où chaque machine regarde ailleurs, compte donc moins.
 Choisi parmi huit variantes, sur des sauts ajoutés aux 157 machines de l'essai 6 : c'est elle qui en voit le plus.
 
 ## Ce que ces essais ne prouveront pas
@@ -103,19 +103,22 @@ Choisi parmi huit variantes, sur des sauts ajoutés aux 157 machines de l'essai 
 
 # Résultats
 
-Mesurés le 27 décembre 2026, après l'envoi du protocole. **Trois critères tenus sur sept, dont un sans valeur.** Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 décembre 2026, après l'envoi du protocole. **Sur dix critères, cinq sont manqués. Des cinq autres, un est sans valeur et un n'a pas tenu la seconde fois.** Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
 | 1. VENµS : direction du parc | 5 parcs sur 7 | 1 sur 7 | **manqué** |
 | 2. VENµS : écart persistant répété | 3° | 1,3° | tenu, mais **ne prouve rien** : des points sans éolienne se répètent aussi |
 | 3. VENµS et Sentinel-2 concordent | hasard sous 1 % | corrélation 0,09 sur 127 machines ; hasard 31 % | **manqué** |
-| 4. CBERS-4A : lectures à moins de 20° du parc | 8 sur 10 | 81 % de 2 745 lectures, 9 parcs | tenu, de justesse |
+| 4. CBERS-4A : lectures à moins de 20° du parc | 8 sur 10 | 81 % de 2 743 lectures, 9 parcs | tenu, de justesse |
 | 5. CBERS-4A : écart persistant répété | 3° | 3,4°, 8 parcs | **manqué** |
 | 6. Défaut caché de 10° | 8 sur 10, 5 % de fausses alertes | 8 sur 8, avec un seuil qui ne signale aucune des 16 machines sans défaut | tenu, sur un seul site |
 | 7. Triple comparaison, face au laser | 1° | rotor 4,3° au lieu de 3,0° ; ombre 5,9° au lieu de 7,2° | **manqué** : méthode abandonnée |
+| 8. Relief calculé et écart lu vont ensemble | hasard sous 1 % | essai 6 : corrélation 0,22, hasard 0,1 % ; essai 7 : 0,13, hasard 6,7 % | tenu, puis **manqué** |
+| 9. Machines suspectes : ni relief, ni sillage | relief sous le quart de l'écart ; 10° sans sillage | les deux suspectes : relief 0,0° ; sans sillage, −15,3° et +12,2° | tenu |
+| 10. Un changement net d'écart | au moins une machine | aucune sur 157, puis aucune sur 185 | **manqué**, deux fois |
 
-Fichiers : `results/grossier_*.csv` et `grossier_bilan.json` (`scripts/64_coarse_shadow.py`), `results/cbers_*` (`scripts/63_cbers.py`), `results/triple_lectures.csv` et `moment_bilan.json` (`scripts/62_same_moment.py`).
+Fichiers : `results/grossier_*.csv` et `grossier_bilan.json` (`scripts/64_coarse_shadow.py`), `results/cbers_*` (`scripts/63_cbers.py`), `results/triple_lectures.csv` et `moment_bilan.json` (`scripts/62_same_moment.py`), `results/sans_exploitant_bilan.json` (`scripts/65_without_operator.py`).
 
 ## Essais 1 et 2 : VENµS et Sentinel-2
 
@@ -147,20 +150,52 @@ Douze endroits et 55 dates ventées pour Sentinel-2, onze et 30 pour VENµS. San
 
 | Parc | Machines | Dates | Lectures acceptées | Dates lisibles | À moins de 20° | À l'envers | Écart répété à |
 |---|---|---|---|---|---|---|---|
-| c00, Ceará | 20 | 28 | 48 sur 560 | 5 | | | |
-| c01, Rio Grande do Sul | 15 | 21 | 285 sur 315 | 21 | 84 % | 6,0 % | 2,2° |
+| c00, Ceará | 20 | 28 | 49 sur 560 | 4 | | | |
+| c01, Rio Grande do Sul | 15 | 21 | 283 sur 315 | 21 | 83 % | 6,0 % | 2,4° |
 | c02, Chili | 15 | 53 | 202 sur 795 | 21 | 76 % | 3,5 % | 3,8° |
 | c03, Chili | 19 | 59 | 832 sur 1 121 | 49 | 80 % | 8,3 % | 1,7° |
 | c04, Ceará | 18 | 23 | 277 sur 414 | 21 | 90 % | 0,4 % | 3,1° |
-| c05, Ceará | 32 | 24 | 107 sur 768 | 12 | 93 % | 2,2 % | aucune machine à 10 dates |
+| c05, Ceará | 32 | 24 | 107 sur 768 | 12 | 93 % | 2,2 % | trop peu de machines à 10 dates |
 | c06, Chili | 30 | 14 | 410 sur 420 | 14 | 78 % | 4,9 % | 3,6° |
 | c07, Chili | 18 | 13 | 218 sur 234 | 13 | 57 % | 7,3 % | 9,2° |
 | c08, Bahia | 18 | 15 | 248 sur 270 | 15 | 89 % | 0,8 % | 1,9° |
-| c09, Uruguay ou Argentine | 19 | 7 | 121 sur 133 | 7 | | | |
+| c09, Uruguay | 19 | 7 | 121 sur 133 | 7 | | | |
 | c10, Bahia | 18 | 16 | 212 sur 288 | 16 | 92 % | 0,5 % | 3,9° |
 | c11, sud du Brésil | 23 | 7 | 89 sur 161 | 7 | | | |
 
 « À l'envers » : à plus de 90° du parc. Une partie est vraie : une machine arrêtée regarde ailleurs. « Écart répété à » : incertitude de l'écart persistant, soit la moitié de l'écart-type entre les deux moitiés des dates.
+
+**Contrôle ajouté après coup : le vent d'ERA5**, que l'outil n'a pas vu (`results/cbers_vent.csv`). Les neuf parcs à 10 dates lisibles :
+
+| Vent d'ERA5 | Dates | Parc contre vent, médiane | Dates à l'envers | Lectures à moins de 20° du parc | Dispersion du parc |
+|---|---|---|---|---|---|
+| 0 à 3 m/s | 62 | 59° | 24 | 68 % | 14,0° |
+| 3 à 5 m/s | 42 | 14° | 3 | 84 % | 7,5° |
+| 5 m/s ou plus | 74 | 10° | 2 | 92 % | 7,0° |
+
+Dès que le vent souffle, le parc entier regarde le vent, à la précision d'ERA5 près. Les lectures à 2 m sont donc bonnes ; ce sont les matins sans vent qui brouillent le Chili.
+
+**Essai ajouté après coup : la commande livrée**, `eolien offsets`, écrite bien avant ces images. Sur les treize parcs, elle juge 182 machines et en signale 7 : atacama n° 9 (−17,4°, 16 dates) ; c01 n° 5 (+13,5°, 11 dates) ; c02 n° 9 (−19,4°, 3 dates) ; c02 n° 6 (+11,6°, 5 dates) ; c03 n° 3 (−6,3°, 35 dates) ; c06 n° 2 (+10,9°, 10 dates) ; c08 n° 11 (+10,8°, 11 dates).
+On ajoute ensuite un défaut à une machine à la fois, dans un sens puis dans l'autre :
+
+| Dates utiles | Machines | 5° signalés | 10° | 15° |
+|---|---|---|---|---|
+| 3 à 9 dates | 66 | 8 % | 38 % | 64 % |
+| 10 à 19 dates | 98 | 23 % | 61 % | 90 % |
+| 20 dates ou plus | 18 | 61 % | 97 % | 100 % |
+
+En lui donnant le vent d'ERA5, elle écarte les jours sous 4 m/s : 152 machines jugées, 2 signalées, et un défaut de 10° signalé dans 59 % des cas avec 10 à 19 dates. Ni mieux ni moins bien, avec moins de dates.
+
+**Autre calcul, seuil fixé pour 5 % de machines signalées à tort**, sur les neuf parcs, avec un nombre de dates tiré au sort :
+
+| Dates | Machines | Seuil | 5° vus | 10° vus | 15° vus |
+|---|---|---|---|---|---|
+| 5 | 153 | 17,6° | 6 % | 13 % | 32 % |
+| 10 | 140 | 12,6° | 9 % | 29 % | 70 % |
+| 20 | 25 | 7,6° | 17 % | 82 % | 97 % |
+| 40 | 18 | 5,4° | 38 % | 97 % | 100 % |
+
+Moins bon que la commande livrée, qui laisse de côté les jours où le parc n'est pas d'accord avec lui-même.
 
 ## Essai 4 : défauts cachés
 
@@ -174,10 +209,44 @@ Quarante éoliennes simulées dans de vraies images Sentinel-2 d'Oklahoma, dont 
 
 Trop beau pour être généralisé : un seul site, plat et uniforme, le seul où ce lecteur marche ; des ombres simulées ; aucun effet de relief ni de sillage. Le défaut est sous-estimé d'un cinquième.
 
+## Essais 6 et 7 : se passer d'un exploitant
+
+Essai 6 : les 13 parcs de l'essai 3, 157 machines à 10 dates. Essai 7 : 18 cases de 4 km de plus, 255 machines lues, 185 à 10 dates. Aucune suspecte à l'essai 7, avec la même règle.
+
+**Relief.** Il compte peu : 0,8° d'écart-type calculé dans les deux essais, contre 5,7° et 4,3° lus. Le retirer ne change rien à la part qui se répète : 4,0° (2,0 à 5,7) et 3,6° (2,0 à 4,7).
+
+**Suspectes, écart selon la direction du vent** (nombre de dates). Le relief donnerait le même écart pour deux vents opposés, et l'écart contraire pour un vent perpendiculaire.
+- Chili : NE −14,5° (14), E −15,7° (1), O −19,8° (4), NO −0,8° (1).
+- Brésil : N +12,7° (5), NE +10,4° (4), E +10,8° (2), S +59,4° (1), SO +15,6° (1), O +8,9° (1), NO +12,4° (2).
+
+**Changement d'écart.** Le plus net de l'essai 6 : c04 n° 11, au Ceará, +11,5° à partir du 17 juin 2023. Rotor +10,5°, ombre +14,5°, voisines +0,7° et −1,5°. Parmi toutes les machines testées, 7 % de risque d'être un hasard, pour 5 % permis : pas retenu.
+Le plus net de l'essai 7 : +7,6°, 89 % de risque. Sauts ajoutés que la méthode retrouve (essai 6 ; essai 7) :
+
+| Dates | Machines | Saut de 10° vu | 15° | 20° |
+|---|---|---|---|---|
+| 10 à 19 dates | 116 ; 101 | 0 % ; 0 % | 1 % ; 0 % | 3 % ; 5 % |
+| 20 dates ou plus | 41 ; 84 | 15 % ; 7 % | 24 % ; 24 % | 51 % ; 45 % |
+
+## Ajouté après coup : le vent qui tourne, et deux garde-fous
+
+En regardant l'essai 7, un parc du Pérou (d00, d01 et d02, 38 machines sur 6 km) montre des écarts de −21° au sud à +18° au nord-est, au rotor comme à l'ombre. Vérifié à l'œil sur les images, par l'IA : les rotors tournent bien peu à peu d'une machine à la suivante. C'est le vent qui tourne, pas les machines qui sont déréglées.
+
+`eolien offsets` compare chaque machine à la direction commune du parc : elle signale alors les machines des bords. Deux garde-fous essayés, sur les 31 cases réunies en 18 parcs (deux cases dont des machines sont à moins de 2 km forment un même parc) :
+- **le virage du vent est retiré** s'il est net, c'est-à-dire si une pente régulière prédit chaque machine à partir des autres avec 20 % d'erreur en moins. C'est le cas de trois parcs, d'un bout à l'autre : c03+d03 (28 machines) 7,4° ; d00+d01+d02 (38 machines) 27,2° ; d10+d11 (18 machines) 11,7° ;
+- **le rotor et l'ombre**, lus séparément, doivent montrer chacun au moins la moitié de l'écart, du même côté.
+
+| `eolien offsets` | Machines signalées, sur 381 | Défaut de 5° retrouvé, 10 à 19 dates | 10° | 15° |
+|---|---|---|---|---|
+| telle que livrée | 32 | 29 % | 65 % | 91 % |
+| virage du vent retiré | 19 | 23 % | 62 % | 92 % |
+| et rotor et ombre d'accord | 15 | 20 % | 61 % | 90 % |
+
+Le seuil de 20 % a été pris d'emblée, sans en essayer d'autre. Mais l'idée vient de ces parcs, et elle est jugée sur eux : à refaire sur des parcs jamais lus. L'outil livré n'est pas modifié.
+
 ## Écarts au protocole
 
 - **Le choix des douze parcs CBERS reposait sur un compte inexact.** Des jours étaient comptés deux fois là où deux cases de l'archive se recouvrent, et le contour d'une case était pris sur une seule scène. Avec le bon compte, six seulement des douze parcs ont 20 jours de prise (c00 à c05). Les douze avaient été fixés avant toute lecture : ils sont tous jugés.
-- **Les lectures CBERS ont été faites deux fois** : d'abord par une chaîne d'étude, puis par le script du dépôt, avec le contour exact de chaque scène et quelques dates de plus. Sur les vues communes, elles diffèrent de 0,3° en médiane. Les chiffres publiés sont ceux de la seconde fois. La première donnait 81 % au critère 4 et 3,4° au critère 5.
+- **Les lectures CBERS ont été faites deux fois** : d'abord par une chaîne d'étude, puis par le script du dépôt, avec le contour exact de chaque scène et quelques dates de plus. Sur 5 819 vues communes, 99,3 % ont le même statut, et 95 % des directions diffèrent de moins de 0,5°. Les chiffres publiés sont ceux de la seconde fois. La première donnait 81 % au critère 4 et 3,4° au critère 5.
 - **c00 n'était pas vraiment neuf** : la recherche du décalage entre image et carte a été mise au point dessus. Il échoue, et n'entre pas dans les critères 4 et 5.
 - **Positions des éoliennes** : elles viennent d'OpenStreetMap, par Overture Maps, et non de Global Renewables Watch comme écrit plus haut.
 - **« Date lisible » n'était pas définie.** Pris ici : au moins 4 machines acceptées ce jour-là.
@@ -186,3 +255,6 @@ Trop beau pour être généralisé : un seul site, plat et uniforme, le seul où
 - **« 39 zones » VENµS** : l'archive en compte 236, dont 68 avec des éoliennes et 41 avec au moins huit.
 - **Lignes VENµS des fichiers publiés** : elles viennent de la chaîne d'étude. Le script publié, relancé sur un parc (FR-LUS), redonne les mêmes directions. Tout le reste vient des scripts du dépôt.
 - Le lecteur de VENµS se trompe parfois de position : sur 3 parcs, certaines machines sont déplacées de plus de 20 m, à la limite de la recherche. Une partie des échecs vient peut-être de là. Pas creusé.
+- **Recherche d'un changement** : la première version comparait les médianes avant et après. Elle ne voyait aucun saut ajouté, même de 20°. Elle a été remplacée par le test de Pettitt, choisi sur l'essai 6 avant de lire l'essai 7.
+  Les probabilités par tirage au sort hésitaient autour du seuil pour la machine du Ceará, d'où un calcul exact jusqu'à 20 dates. Le verdict est le même.
+- **« Jamais lues »** : une partie des cases de l'essai 7 touche un parc de l'essai 6, au Chili. Les machines sont neuves, le site ne l'est pas toujours.
