@@ -9,7 +9,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 ## En cours
 
-Rien.
+- **Essai 8, photos d'avion refaites chaque année (Pays-Bas, Flandre)** : chercher des machines mal alignées sur 10 à 15 dates, et rejuger `eolien offsets` sur des parcs jamais lus. Sites ouverts par le responsable le 27 décembre 2026. Branche `claude/vigilant-curie-a34xwr`.
 
 ## État actuel
 

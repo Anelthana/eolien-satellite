@@ -215,11 +215,15 @@ def changes(farms, rng, added=True):
 def whole_farms(c, d):
     """Réunit les cases voisines d'un même parc : machines renumérotées, écarts repris contre la direction commune de chaque jour."""
     at = d.drop_duplicates(["parc", "m"])
-    spots = {n: np.c_[g.lon * np.cos(np.radians(g.lat)) * 111.32, g.lat * 110.57] for n, g in at.groupby("parc")}
+    spots = {n: g[["lon", "lat"]].to_numpy() for n, g in at.groupby("parc")}
     root = {n: n for n in spots}
+
+    def apart(p, q):  # une seule latitude pour les deux cases : prendre celle de chaque machine déforme les distances loin de Greenwich
+        x, y = (p[:, None] - q[None]).transpose(2, 0, 1)
+        return np.hypot(x * np.cos(np.radians((p[:, 1].mean() + q[:, 1].mean()) / 2)) * 111.32, y * 110.57).min()
     for a in spots:
         for b in spots:
-            if a < b and np.hypot(*(spots[a][:, None] - spots[b][None]).transpose(2, 0, 1)).min() < SAME_FARM_KM:
+            if a < b and apart(spots[a], spots[b]) < SAME_FARM_KM:
                 root = {k: root[a] if v == root[b] else v for k, v in root.items()}
     out = []
     for _, g in d.assign(case=d.parc, numero=d.m).groupby(d.parc.map(root)):
