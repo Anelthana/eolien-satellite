@@ -117,3 +117,30 @@ Réseaux examinés, dans `models/libre/` (empreintes SHA-256) :
 | `yaw.onnx` | `5df1c4334e65dab366fa904e8069af999c995b53a00ef6663893311bf3ed0260` |
 | `shadow_hub.onnx` | `ab433e61cdd9347bd3617280ac000c1c43bb43f74f35f434e97a3de28e884fab` |
 | `shadow_yaw.onnx` | `d940eb596864440fdf5ee4f44f758972621ad25fd79da52a86af1b26a32e3d90` |
+
+## Correction après l'examen : un défaut que les critères ne voyaient pas
+
+Écrit le 27 décembre 2026, avant de relire l'examen avec la version corrigée.
+
+**Le défaut.** Un contrôle ajouté juste avant la livraison, sur 877 lieux vides des photos de l'examen (`45_close_up_exam.py vides`) : le premier réseau de la candidate croit voir une machine dans 165 cas,
+contre 24 pour la 1.4.0. Ces lieux partent « à vérifier » (318 au lieu de 96) ; 5 sont acceptés au lieu de 2. Vues à l'œil, 4 de ces 5 lectures tombent près de vraies machines absentes de la liste ;
+la dernière est inventée. **Aucun des six critères ne portait sur les lieux vides : c'était un oubli.** La candidate ci-dessus n'est donc pas livrée.
+
+**La correction.** Un seul réseau change, `hub.onnx` : moyenne, à parts égales, des poids de celui de la 1.4.0 et de celui de la candidate. Choisie sur les seules parts de réglage (701 lieux vides,
+2 237 machines), parmi sept réseaux :
+
+| Premier réseau, réglage, photos du monde | Lieux vides vus à plus de 0,5 | Machines vues à plus de 0,5 | Aire sous la courbe |
+|---|---|---|---|
+| 1.4.0 | 1,6 % | 85,4 % | 0,962 |
+| candidate | 30,2 % | 93,2 % | 0,947 |
+| **moyenne des poids** | **3,6 %** | **89,3 %** | **0,963** |
+
+Chaîne complète, 962 positions de réglage : 704 acceptées (candidate 711, 1.4.0 662). Empreinte de `hub.onnx` corrigé : 48f5e63b227ca145.
+
+**La règle.** Les six critères sont remesurés sur les mêmes fichiers, sans changement, et un septième s'ajoute :
+
+7. **Lieux vides**, les 877 mêmes : au plus 5 points de plus que la 1.4.0 qui ne soient pas déclarés « aucune éolienne » (1.4.0 : 98, soit 11,2 %), et au plus une lecture acceptée là où l'œil ne voit
+   aucune machine à moins de 110 m.
+
+Tous tenus : la version corrigée devient la 1.5.0. Un seul manque : elle n'est pas livrée. **Réserve** : le protocole prévoyait une seule candidate ; celle-ci est la deuxième à passer cet examen.
+Le défaut a été trouvé sur ses photos, mais la correction n'a été ni choisie ni réglée sur elles.
