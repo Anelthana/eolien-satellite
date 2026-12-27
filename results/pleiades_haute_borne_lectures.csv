@@ -1,0 +1,9 @@
+image,turbine,soleil_azimut,soleil_hauteur,statut,azimut_lu,demi_intervalle_90,confiance,est,nord,raisons
+PLEIADES.2013,R80711,153.1,63.3,review,,,,-3.5,-29.9,"sol invisible : nuage, brume, neige ou eau"
+PLEIADES.2013,R80790,153.1,63.3,ok,58.9,9.5,0.996,-1.0,-32.6,
+PLEIADES.2013,R80721,153.1,63.3,ok,42.5,9.5,0.999,-1.7,-32.1,
+PLEIADES.2013,R80736,153.1,63.3,ok,45.7,9.5,0.998,-1.6,-30.7,
+PLEIADES.2014,R80711,157.3,63.4,review,,,,21.5,-3.0,"sol invisible : nuage, brume, neige ou eau"
+PLEIADES.2014,R80790,157.3,63.4,ok,58.3,9.5,0.999,24.8,-3.1,
+PLEIADES.2014,R80721,157.3,63.4,ok,72.6,9.5,0.999,23.4,-5.1,
+PLEIADES.2014,R80736,157.3,63.4,ok,79.1,9.5,0.997,22.8,-6.5,

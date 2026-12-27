@@ -170,6 +170,18 @@ Chaque machine est donc comparée à sa plus proche voisine : l'écart durable d
 
 Sans critère : la machine n° 20 du même parc (50,92631 ; 6,28133), +15° dans l'essai 8, et le relevé laser du même service, s'il les voit.
 
+## Essai 11 : deux images Pléiades à 0,5 m face aux capteurs
+
+Écrit à 23 h 11 UTC, avant d'ouvrir la moindre mesure des capteurs pour ces deux dates. Pour le point 2, il manquait une mesure au sol au moment d'une image satellite fine et gratuite. L'IGN publie deux images Pléiades (0,5 m) du parc de La Haute Borne, en 2013 et en 2014, et les capteurs de ce parc sont publics de 2013 à janvier 2018. Ces images avaient été laissées de côté, faute de jour connu ([`protocole_haute_borne.md`](protocole_haute_borne.md)).
+
+- **Images** : flux `ORTHOIMAGERY.ORTHO-SAT.PLEIADES.2013` et `.2014`. Trois des quatre machines y sont : R80790, R80721 et R80736. Les réseaux de l'outil n'ont jamais appris sur cette zone (`KEEP_OUT` dans `scripts/27_fetch_ign.py`).
+- **Lecture** : l'outil livré, réglages d'origine. La position du soleil lui est donnée, mesurée sur l'ombre des mâts (80 m) : azimut 153,1° et hauteur 63,3° en 2013 ; 157,3° et 63,4° en 2014. Les lectures sont donc figées sans connaître la date, et publiées avant l'ouverture des capteurs.
+- **Jour et heure** : le soleil les place entre début juin et début juillet, vers 10 h 47 (2013) et 10 h 54 UTC (2014), à quelques minutes près. Le jour exact est cherché dans les catalogues publics de prises de vue, sans regarder les capteurs. À défaut, l'orbite du satellite et l'angle de visée donnent des jours possibles.
+- **Vérité** : direction de la nacelle, interpolée entre les deux enregistrements de 10 minutes qui encadrent la prise, recalée au nord par les sillages (`scripts/33_north_by_wakes.py`), sur une période de calage stable qui contient le jour. Celle de 2014 est déjà publiée ; celle de 2013 est à calculer de la même façon, sans regarder l'image.
+
+20. **L'outil lit juste à 0,5 m.** Au moins cinq lectures acceptées sur six, écart médian de 5° au plus, aucune à plus de 15°. Une machine qui a tourné de plus de 15° entre les deux enregistrements est signalée, pas retirée.
+    Si le catalogue ne donne pas un jour unique, le critère n'est jugé que si un seul des jours possibles convient, et si un jour pris au hasard ferait aussi bien dans moins de 5 % des cas, nombre de jours possibles compris.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
