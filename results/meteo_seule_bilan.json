@@ -1,0 +1,152 @@
+{
+ "ensemble": {
+  "tous": {
+   "lectures": 594,
+   "jours": 61,
+   "outil": {
+    "mediane": 2.7,
+    "p90": 7.5,
+    "a_moins_de_10": 0.94,
+    "plus_de_30": 5
+   },
+   "meteo": {
+    "mediane": 16.2,
+    "p90": 93.3,
+    "a_moins_de_10": 0.33,
+    "plus_de_30": 140
+   }
+  },
+  "vent_de_4_ms_ou_plus": {
+   "lectures": 366,
+   "jours": 38,
+   "outil": {
+    "mediane": 2.4,
+    "p90": 7.0,
+    "a_moins_de_10": 0.95,
+    "plus_de_30": 4
+   },
+   "meteo": {
+    "mediane": 15.5,
+    "p90": 39.1,
+    "a_moins_de_10": 0.33,
+    "plus_de_30": 65
+   }
+  },
+  "vent_faible": {
+   "lectures": 228,
+   "jours": 26,
+   "outil": {
+    "mediane": 2.9,
+    "p90": 8.1,
+    "a_moins_de_10": 0.93,
+    "plus_de_30": 1
+   },
+   "meteo": {
+    "mediane": 16.9,
+    "p90": 151.5,
+    "a_moins_de_10": 0.35,
+    "plus_de_30": 75
+   }
+  }
+ },
+ "Estonie": {
+  "tous": {
+   "lectures": 189,
+   "jours": 24,
+   "outil": {
+    "mediane": 2.7,
+    "p90": 7.4,
+    "a_moins_de_10": 0.96,
+    "plus_de_30": 2
+   },
+   "meteo": {
+    "mediane": 14.1,
+    "p90": 28.7,
+    "a_moins_de_10": 0.32,
+    "plus_de_30": 18
+   }
+  },
+  "vent_de_4_ms_ou_plus": {
+   "lectures": 173,
+   "jours": 18,
+   "outil": {
+    "mediane": 2.8,
+    "p90": 7.7,
+    "a_moins_de_10": 0.95,
+    "plus_de_30": 2
+   },
+   "meteo": {
+    "mediane": 13.3,
+    "p90": 26.1,
+    "a_moins_de_10": 0.34,
+    "plus_de_30": 12
+   }
+  },
+  "vent_faible": {
+   "lectures": 16,
+   "jours": 7,
+   "outil": {
+    "mediane": 2.7,
+    "p90": 3.9,
+    "a_moins_de_10": 1.0,
+    "plus_de_30": 0
+   },
+   "meteo": {
+    "mediane": 27.5,
+    "p90": 97.5,
+    "a_moins_de_10": 0.12,
+    "plus_de_30": 6
+   }
+  }
+ },
+ "cinquième essai": {
+  "tous": {
+   "lectures": 405,
+   "jours": 37,
+   "outil": {
+    "mediane": 2.5,
+    "p90": 7.5,
+    "a_moins_de_10": 0.93,
+    "plus_de_30": 3
+   },
+   "meteo": {
+    "mediane": 17.3,
+    "p90": 141.3,
+    "a_moins_de_10": 0.34,
+    "plus_de_30": 122
+   }
+  },
+  "vent_de_4_ms_ou_plus": {
+   "lectures": 193,
+   "jours": 20,
+   "outil": {
+    "mediane": 2.0,
+    "p90": 6.3,
+    "a_moins_de_10": 0.95,
+    "plus_de_30": 2
+   },
+   "meteo": {
+    "mediane": 19.8,
+    "p90": 73.2,
+    "a_moins_de_10": 0.32,
+    "plus_de_30": 53
+   }
+  },
+  "vent_faible": {
+   "lectures": 212,
+   "jours": 19,
+   "outil": {
+    "mediane": 3.0,
+    "p90": 8.1,
+    "a_moins_de_10": 0.92,
+    "plus_de_30": 1
+   },
+   "meteo": {
+    "mediane": 16.0,
+    "p90": 152.8,
+    "a_moins_de_10": 0.36,
+    "plus_de_30": 69
+   }
+  }
+ }
+}

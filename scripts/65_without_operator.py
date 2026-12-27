@@ -1,6 +1,7 @@
 """Séparer un défaut d'alignement de ce qui lui ressemble, sans l'aide d'un exploitant (docs/protocole_solutions.md, essais 6 et 7).
 
 Trois causes possibles d'un écart persistant se contrôlent avec des données gratuites : le relief, le sillage d'une voisine, et le réglage de la machine, seul à pouvoir changer d'un coup.
+Une quatrième s'est montrée au Pérou : le vent tourne d'un bout à l'autre du parc. Deux garde-fous sont donc essayés sur la commande « eolien offsets ».
 
     python scripts/65_without_operator.py relief --turbines turbines.parquet   # relief et voisines de chaque machine lue -> results/cbers_relief.csv et cbers_voisines.csv
     python scripts/65_without_operator.py bilan                                # sans image -> results/sans_exploitant_bilan.json
@@ -9,6 +10,7 @@ Trois causes possibles d'un écart persistant se contrôlent avec des données g
   Lectures : scripts/63_cbers.py. turbines.parquet : étape « machines » de 53_open_satellite.py.
 """
 import argparse
+import collections
 import importlib.util
 import json
 import os
@@ -25,6 +27,7 @@ DEM = "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/{0}/{0}.tif"
 HUB, STEP, SIDE = 90.0, 50.0, 640  # hauteur de moyeu, maille et côté de la carte du relief (32 km)
 WAKE_M, WAKE_DEG = 1500, 20
 SHUFFLES, FEWER = 400000, 40000  # mélanges au plus : pour juger une machine, pour les sauts ajoutés
+SAME_FARM_KM, GAIN = 2.0, 0.2  # deux machines plus proches : même parc ; baisse d'erreur exigée pour retirer le virage du vent
 
 
 def sibling(name):
@@ -166,8 +169,8 @@ def step(gap, t, day):
     return float(np.nanmedian(b) - np.nanmedian(a)) if min(a.notna().sum(), b.notna().sum()) >= 3 else None
 
 
-def changes(farms, rng):
-    """Machines dont l'écart change d'un coup. Seuil : 5 % de fausses découvertes sur toutes les machines testées. Puis les sauts ajoutés que la méthode aurait vus."""
+def changes(farms, rng, added=True):
+    """Machines dont l'écart change d'un coup. Seuil : 5 % de fausses découvertes sur toutes les machines testées. Puis (``added``) les sauts ajoutés que la méthode aurait vus."""
     tests = []
     for name, (d, farm, gap, spread) in farms.items():
         at = d.drop_duplicates("m").set_index("m")[["lon", "lat"]]
@@ -192,7 +195,7 @@ def changes(farms, rng):
         found.append(dict(parc=q["parc"], machine=q["m"], dates=len(q["i"]), a_partir_de=day[:10], saut=round(q["jump"], 1), hasard=round(q["p"], 5), hasard_parmi_toutes=round(min(1.0, float(q["p"] * len(p) / np.searchsorted(p, q["p"], "right"))), 3), **{k: None if v is None else round(v, 1) for k, v in seen.items()},
                           voisines=[round(v, 1) for v in beside], retenu=bool(q["p"] <= limit and abs(q["jump"]) >= 10 and all(v is not None and side * v >= 7 for v in seen.values()) and len(beside) == 2 and max(map(abs, beside)) < 7)))
     power = {}
-    for least, most in ((10, 19), (20, 999)):
+    for least, most in ((10, 19), (20, 999)) if added else ():
         some = [q for q in tests if least <= len(q["g"]) <= most]
         rows = {}
         for size in (10, 15, 20):
@@ -207,9 +210,94 @@ def changes(farms, rng):
     return dict(machines_testees=len(tests), les_plus_nets=found, retenus=sum(f["retenu"] for f in found), sauts_ajoutes=power)
 
 
+# --- la commande « eolien offsets » et deux garde-fous ------------------------------------------------------------------------------------------------------------
+
+def whole_farms(c, d):
+    """Réunit les cases voisines d'un même parc : machines renumérotées, écarts repris contre la direction commune de chaque jour."""
+    at = d.drop_duplicates(["parc", "m"])
+    spots = {n: np.c_[g.lon * np.cos(np.radians(g.lat)) * 111.32, g.lat * 110.57] for n, g in at.groupby("parc")}
+    root = {n: n for n in spots}
+    for a in spots:
+        for b in spots:
+            if a < b and np.hypot(*(spots[a][:, None] - spots[b][None]).transpose(2, 0, 1)).min() < SAME_FARM_KM:
+                root = {k: root[a] if v == root[b] else v for k, v in root.items()}
+    out = []
+    for _, g in d.assign(case=d.parc, numero=d.m).groupby(d.parc.map(root)):
+        cells = sorted(g.case.unique())
+        if len(cells) > 1:
+            g = g.assign(parc="+".join(cells), m=g.numero + 100 * g.case.map(cells.index), t=g.t.str[:10])
+            gap = pd.Series(diff(g.lu, g.t.map(c.persistent(c.readable(g))[0])), g.index)
+            g = g.assign(ecart_outil=gap, statut=g.statut.where(gap.notna(), "review"))
+        out.append(g)
+    return pd.concat(out)
+
+
+def turn(xy, gaps):
+    """Virage du vent : le plan des écarts dans le parc, s'il prédit chaque machine nettement mieux que la moyenne des autres. Sinon zéro."""
+    n = len(gaps)
+    if n < 8:
+        return np.zeros(n)
+    A = np.c_[np.ones(n), xy]
+    H = A @ np.linalg.pinv(A)
+    flat, tilt = np.abs(gaps - gaps.mean()) / (1 - 1 / n), np.abs(gaps - H @ gaps) / np.maximum(1 - np.diag(H), 0.05)  # erreur sur chaque machine, prédite sans elle
+    if tilt.mean() > (1 - GAIN) * flat.mean():
+        return np.zeros(n)
+    weight = np.ones(n)
+    for _ in range(30):  # ajustement robuste : une machine défaillante ne doit pas tirer le plan à elle
+        w = np.sqrt(weight)[:, None]
+        plane = A @ np.linalg.lstsq(A * w, gaps * w[:, 0], rcond=None)[0]
+        left = np.abs(gaps - plane)
+        weight = np.minimum(1, 1.345 * max(1.4826 * np.median(left), 1.0) / np.maximum(left, 1e-6))
+    return plane - np.median(plane)
+
+
+def verdicts(seen, xy, turning, both, who=None, defect=0.0):
+    """Verdict de la commande livrée sur chaque machine d'un parc, et le virage du vent retiré. ``seen`` : écarts [lecture réunie, rotor, ombre] x machines x dates. ``defect`` : degrés ajoutés à la machine ``who``."""
+    from eolien.offsets import MAX_DEVIATION, MIN_DATES, judge
+    v = seen.copy()
+    if who is not None:
+        v[:, who] += defect
+        v[:, who, np.abs(v[0, who]) > MAX_DEVIATION] = np.nan
+    some, bend = np.flatnonzero(np.isfinite(v[0]).sum(1) >= MIN_DATES), np.zeros(len(xy))
+    if turning:
+        bend[some] = turn(xy[some], np.nanmean(v[0, some], 1))
+    rows = judge({i: list(g[np.isfinite(g)] - b) for i, (g, b) in enumerate(zip(v[0], bend))}, dict.fromkeys(range(len(xy)), v.shape[2]))[0]
+    out = {r["id"]: r for r in rows if r["dates"] >= MIN_DATES}
+    for i, r in out.items():
+        r["alerte"] = r["verdict"] == "écart persistant"
+        if both and r["alerte"]:
+            r["alerte"] = bool((np.sign(r["offset_deg"]) * (np.nanmedian(v[1:, i], 1) - bend[i]) >= abs(r["offset_deg"]) / 2).all())
+    return out, bend
+
+
+def command(d, turning, both, added=True):
+    """« eolien offsets » sur ces lectures. ``turning`` : le virage du vent est retiré. ``both`` : le rotor et l'ombre, lus séparément, doivent montrer chacun au moins la moitié de l'écart, du même côté."""
+    from eolien.offsets import MIN_DATES, usable
+    judged, alerts, turns, found = 0, [], [], collections.defaultdict(list)
+    for name, every in d.groupby("parc"):
+        ids, dates = np.unique(every.m), np.unique(every.t)
+        first = every.drop_duplicates("m").set_index("m").loc[ids]
+        xy = np.c_[first.lon * np.cos(np.radians(first.lat.mean())), first.lat] * 111
+        ok = every[[usable(dict(status=s, deviation_deg=str(g), site_support=a)) is not None for s, g, a in zip(every.statut, every.ecart_outil, every.accord)]]
+        seen = np.full((3, len(ids), len(dates)), np.nan)
+        side = [ok.ecart_outil + (ok[k] - ok.lu + 90) % 180 - 90 for k in ("rotor", "ombre")]  # le sens vient de la lecture réunie
+        seen[:, np.searchsorted(ids, ok.m), np.searchsorted(dates, ok.t)] = np.stack([ok.ecart_outil, *side])
+        plain, bend = verdicts(seen, xy, turning, both)
+        judged += len(plain)
+        if bend.any():
+            turns.append(dict(parc=name, machines=len(plain), d_un_bout_a_l_autre=round(float(np.ptp(bend[list(plain)])), 1)))
+        alerts += [dict(parc=first.case.iloc[i], machine=int(first.numero.iloc[i]), dates=r["dates"], ecart=round(r["offset_deg"], 1)) for i, r in sorted(plain.items()) if r["alerte"]]
+        for i, r in plain.items() if added else ():
+            size = next(k for k in (20, 10, MIN_DATES) if r["dates"] >= k)
+            found[size].append([np.mean([verdicts(seen, xy, turning, both, i, e)[0].get(i, dict(alerte=False))["alerte"] for e in (z, -z)]) for z in (5, 10, 15)])
+    names = {3: "3 à 9 dates", 10: "10 à 19 dates", 20: "20 dates ou plus"}
+    return dict(machines_jugees=judged, alertes=alerts, **(dict(virages=turns) if turning else {}),
+                defauts_ajoutes={names[k]: dict(machines=len(v), vus=dict(zip(("5", "10", "15"), np.mean(v, 0).round(2).tolist()))) for k, v in sorted(found.items())})
+
+
 # --- le bilan -----------------------------------------------------------------------------------------------------------------------------------------------------
 
-def one_trial(c, d, relief, near):
+def one_trial(c, d, relief, near, added=True):
     """Critères 8, 9 et 10 sur un fichier de lectures."""
     rng, table, farms, before, after, sure = np.random.default_rng(0), [], {}, [], [], []
     for name, every in d.groupby("parc"):
@@ -239,12 +327,18 @@ def one_trial(c, d, relief, near):
             sure.append(dict(parc=name, machine=m, dates=len(i), ecart=s["ecart"], relief=round(float(model[m]), 1), part_du_relief=round(float(model[m] / own[m]), 2), pente=float(r.pente[m]), **middle,
                              par_direction_du_vent={n: dict(dates=int((sector == k).sum()), ecart=round(float(np.median(gap[i][sector == k])), 1)) for k, n in enumerate(("N", "NE", "E", "SE", "S", "SO", "O", "NO")) if (sector == k).any()},
                              tenu=bool(abs(model[m] / own[m]) < 0.25 and middle["sans_sillage"]["dates"] >= 3 and np.sign(own[m]) * middle["sans_sillage"]["ecart"] >= 10)))
-    return dict(critere_8=together(table, rng), part_qui_se_repete=dict(lue=c.repeated(before, np.random.default_rng(0)), relief_retire=c.repeated(after, np.random.default_rng(0))), critere_9=sure, critere_10=changes(farms, rng))
+    return dict(critere_8=together(table, rng), part_qui_se_repete=dict(lue=c.repeated(before, np.random.default_rng(0)), relief_retire=c.repeated(after, np.random.default_rng(0))), critere_9=sure, critere_10=changes(farms, rng, added))
 
 
-def bilan():
+def bilan(added=True):
+    """``added`` : avec les défauts et les sauts ajoutés, le plus long du calcul."""
     c, relief, near = sibling("63_cbers"), pd.read_csv(RELIEF), pd.read_csv(NEAR)
-    return {name: one_trial(c, pd.read_csv(f), relief, near) for name, f in (("essai_6", c.READINGS), ("essai_7", c.OTHERS)) if f.exists()}
+    d = {"essai_6": pd.read_csv(c.READINGS), "essai_7": pd.read_csv(c.OTHERS)}
+    out = {name: one_trial(c, q, relief, near, added) for name, q in d.items()}
+    every = whole_farms(c, pd.concat(d.values(), ignore_index=True))
+    out["ensemble"] = dict(cases=every.case.nunique(), parcs=every.parc.nunique(), machines=len(every.drop_duplicates(["parc", "m"])), lectures=len(every),
+                           **{name: command(every, *guards, added) for name, guards in (("commande_livree", (False, False)), ("virage_retire", (True, False)), ("virage_retire_rotor_et_ombre_d_accord", (True, True)))})
+    return out
 
 
 if __name__ == "__main__":

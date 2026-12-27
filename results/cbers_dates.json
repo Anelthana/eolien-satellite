@@ -1,0 +1,31 @@
+{
+ "scenes": 12334,
+ "machines_survolees": 14021,
+ "tirage": 240,
+ "machines_selon_les_dates_nettes": {
+  "1": {
+   "machines": 10460,
+   "marge": 770
+  },
+  "3": {
+   "machines": 9410,
+   "marge": 830
+  },
+  "5": {
+   "machines": 7540,
+   "marge": 880
+  },
+  "8": {
+   "machines": 5080,
+   "marge": 850
+  },
+  "10": {
+   "machines": 3330,
+   "marge": 750
+  },
+  "15": {
+   "machines": 1290,
+   "marge": 510
+  }
+ }
+}
