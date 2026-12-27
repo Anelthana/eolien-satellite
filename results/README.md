@@ -1,0 +1,36 @@
+# Résultats : quel fichier vient d'où
+
+Aucune image ici : des lectures (une ligne par machine et par photo) et des bilans (`*_bilan.json`). Les bilans récents se refont depuis les lectures, sans rien télécharger, et `tests/test_published.py` le vérifie à chaque envoi.
+
+| Fichiers | Contenu | Script | Texte |
+|---|---|---|---|
+| `libre_*` | examen de la 1.5.0 : monde, lieux vides, laser, capteurs, satellite à 25 cm | 55, 56, 57 | [protocole_libre](../docs/protocole_libre.md) |
+| `monde_*`, `trois_versions.json` | essai mondial, versions 1.2.0 et 1.3.0 | 42 | [protocole_monde](../docs/protocole_monde.md) |
+| `vent_*`, `maxar_1.3.0rc2.json` | essai France, par vent établi ; images Maxar | 38 | [protocole_vent](../docs/protocole_vent.md) |
+| `gros_plan_*` | option `--close-up` | 45 | [protocole_gros_plan](../docs/protocole_gros_plan.md) |
+| `petites_sans_heure.*` | parade pour les petites machines, non retenue | 52 | [protocole_petites](../docs/protocole_petites.md) |
+| `dinov3_bilan.json` | essai d'un grand réseau, non retenu | 50 | [protocole_dinov3](../docs/protocole_dinov3.md) |
+| `marges_*` | marges d'erreur | 58 | [protocole_marges](../docs/protocole_marges.md) |
+| `laser_passages.csv`, `laser_lectures.csv` | premier essai laser, Out Newton | 46, 47 | [protocole_laser](../docs/protocole_laser.md) |
+| `laser_us*` | deuxième et troisième essais, Angleterre et Californie | 48, 49 | idem |
+| `laser_estonie*` | quatrième essai, Estonie | 51 | idem |
+| `laser_points*`, `laser_japon*` | cinquième essai, machines jamais vues | 59 | idem |
+| `scada_*` | comparaison aux capteurs de nacelle, La Haute Borne et SMARTEOLE | 21 à 23, 33, 34 | [etude](../docs/etude.md), [protocole_haute_borne](../docs/protocole_haute_borne.md) |
+| `meteo_seule*` | l'outil contre la météo seule | 66 | [etude](../docs/etude.md) |
+| `blocages.json` | ce que l'outil ne sait pas faire | 61 | [blocages](../docs/blocages.md) |
+| `moment_*`, `triple_lectures.csv` | deux images à quelques minutes | 62 | [solutions](../docs/solutions.md) |
+| `cbers_*` | beaucoup de dates, satellite à 2 m ; `cbers_relief.csv` et `cbers_voisines.csv` viennent du script 65 | 63, 65 | idem |
+| `grossier_*` | Sentinel-2 et VENµS | 64 | idem |
+| `sans_exploitant_bilan.json` | relief, sillages, garde-fous de `eolien offsets` | 65 | idem |
+| `annuel_*` | photos d'avion refaites chaque année, et contrôle au laser | 67, 69 | idem |
+| `perte_annuelle.json` | ce que coûte un défaut sur un an | 68 | idem |
+| `donnees_*`, `satellogic_vues.csv` | inventaire des données gratuites | 60, 53 | [donnees](../docs/donnees.md) |
+
+**Fichiers d'origine, 24 décembre 2026.** Ils ne se refont qu'au commit `ab8704e` (version 1.2.0) :
+
+| Fichiers | Contenu |
+|---|---|
+| `probe_*`, `cnn_132.json`, `geometric.json`, `final.json`, `tiny_*`, `gsd_v3.json`, `wind_v3.json`, `latences.json` | comparaison des approches, dont JEPA et DINOv2 |
+| `v1_*`, `v1_2_*`, `ombre_test.*`, `visee_verifiee*`, `images_reelles_*` | versions 1.0 à 1.2 |
+
+**Colonnes courantes** : `lu` ou `yaw_deg`, direction lue en degrés depuis le nord ; `statut`, `ok` si la lecture est acceptée ; `marge`, demi-largeur à 90 % ; `presence`, note de 0 à 1 qu'une éolienne soit là ; `ecart_outil`, écart à la direction du parc ; `accord`, part du parc d'accord avec cette direction ; `raisons`, motif du statut.
