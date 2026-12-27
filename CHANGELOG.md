@@ -4,6 +4,9 @@
 
 ### Documentation
 - `docs/blocages.md` : ce que l'outil ne sait pas encore faire, et le vrai problème derrière chaque point. Chiffres refaits par `scripts/61_blockers.py`.
+- `docs/solutions.md` et `docs/protocole_solutions.md` : solutions aux deux premiers points. Avec 10 à 20 dates d'un satellite gratuit à 2 m, `eolien offsets` retrouve le plus souvent un défaut de 10 à 15° ; deux images à moins de 5 minutes sont lues à 2,2° près. Cinq critères manqués sur dix. Scripts 62 à 65.
+- `docs/etude.md` : l'outil comparé à la météo seule, face au laser. Script 66.
+- `docs/exploitation.md` : `eolien offsets` signale à tort des machines quand le vent tourne d'un bout à l'autre du parc.
 
 ### Corrigé
 - Documentation : « à 1,5 m, la moitié des machines sont refusées » était faux. Les images dataient de 2014 à 2017, et la plupart des machines « absentes » n'étaient pas encore construites. Sur des images de 2023 à 2025, 80 % sont acceptées (mesuré avec la 1.2.0).
