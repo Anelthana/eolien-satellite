@@ -39,3 +39,21 @@ Une seule candidate passe l'examen. Durée d'apprentissage et seuils ne se règl
 Tous tenus : la candidate est proposée comme prochaine version. Un seul manque : elle n'est pas livrée, et le résultat est publié tel quel. SpaceEye-T est lu à part, sans critère.
 
 **Limites connues d'avance.** Tehachapi, l'Estonie et les photos du monde ont déjà servi à examiner d'autres versions : leurs défauts ont inspiré cet essai, même si aucune de leurs images ne sert à apprendre.
+
+## Candidate figée
+
+Écrit le 27 décembre 2026, après le réglage et avant l'examen. Empreintes SHA-256 (début) des réseaux ONNX : `hub` 7c2b5977bb8ef5da, `yaw` 5df1c4334e65dab3, `shadow_hub` ab433e61cdd9347b,
+`shadow_yaw` d940eb596864440f. Règles et intervalles : ceux de la 1.4.0, inchangés.
+
+- **Images apprises** : 1 882 vues Satellogic, 3 007 vues NAIP de grandes et moyennes machines, 2 781 de petites (montrées à deux échelles), plus les images de la 1.4.0 (France, Nouvelle-Zélande,
+  simulation). Étiquettes automatiques ; une centaine de vignettes regardées. **Écart au protocole** : les petites machines font 48 % des vues NAIP étiquetées, pas « la moitié au moins » ; elles sont
+  tirées deux fois plus souvent.
+- **Deux tours.** Le premier voyait aussi des éoliennes dans des fondations, des toits et des arbres. Au second, ces erreurs deviennent des contre-exemples.
+- **Réglage.** Trois versions comparées sur les seules parts de réglage : premier tour, second tour, moyenne des deux. Le second est retenu : un peu moins de gain que la moyenne, mais moins de lectures
+  gagnées qui contredisent le vent (6 sur 52, contre 10 sur 63).
+
+| Part de réglage | 1.4.0 | Candidate |
+|---|---|---|
+| Monde, 962 positions : acceptées | 662 | 711 |
+| France, 3 120 positions : acceptées | 1 465 | 1 481 |
+| France : lieux « sans éolienne » | 1 525 | 1 451 |
