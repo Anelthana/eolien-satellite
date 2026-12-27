@@ -151,6 +151,19 @@ Chaque machine est donc comparée à sa plus proche voisine : l'écart durable d
 17. **Corriger sans nuire.** Sur les photos d'avion, la correction divise au moins par deux le nombre de lectures fausses, sans perdre plus de 2 points de lectures acceptées. Sur satellite, où le moyeu est vraiment loin du pied, elle n'ajoute pas plus de 1 point de lectures fausses.
 18. **Le conseil suffit.** Sur les photos d'avion, dire à l'outil livré que la photo est prise à la verticale divise aussi par deux le nombre de lectures fausses.
 
+## Essai 10 : la machine suspecte d'Allemagne, sur d'autres photos
+
+Écrit à 22 h 53 UTC, avant d'ouvrir une seule de ces images. L'essai 8 n'a prouvé aucun défaut, mais une machine s'y détache : la n° 9 de la case 054_081 (50,93105 ; 6,27254), en Allemagne, juste après la frontière. Neuf photos de 2016 à 2025, et neuf fois elle est tournée de 10 à 50° dans le même sens par rapport à ses cinq plus proches voisines. Parmi 1 438 machines vues au moins sept fois, c'est la seule dans ce cas. Elle n'avait pas assez de dates pour le critère 13, et elle a été choisie après coup : il faut donc d'autres images.
+
+- **Images** : photos aériennes actuelles et anciennes de Rhénanie-du-Nord-Westphalie, gratuites, prises par un autre service. Toutes les séries où la machine est debout. Une photo déjà vue dans l'essai 8 est écartée.
+- **Lecture** : l'outil livré, réglages d'origine, sur toutes les machines du parc.
+- **Mesure** : direction de la machine moins la médiane de ses cinq plus proches voisines acceptées sur la même photo. La date compte si au moins quatre des cinq sont à moins de 25° de cette médiane, et si l'écart ne dépasse pas 90°. Un écart est plafonné à 45°.
+
+19. **Le défaut se retrouve sur des images neuves.** Au moins trois dates ; une seule au plus du côté opposé ; écart moyen d'au moins 1,65 × 12° / √n, soit moins de 5 % de risque d'être un hasard (12° : ce qu'une machine ordinaire change d'une date à l'autre). À trois dates, il faut donc 11,4° ; à cinq, 8,9°.
+    - Contrôle à l'œil, à l'aveugle, sur ces images : la machine et ses deux plus proches voisines, vignettes tournées d'un angle tiré au sort. Même sens, et 7° ou plus en médiane.
+
+Sans critère : la machine n° 20 du même parc (50,92631 ; 6,28133), +15° dans l'essai 8, et le relevé laser du même service, s'il les voit.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
