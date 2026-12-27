@@ -26,12 +26,12 @@ Le frein n'est plus le modèle. **Il manque de la vérité** : des machines dont
 3. **Il faut donc beaucoup de dates** : 26 pour voir 5° sur une machine, 57 pour surveiller un parc de 50 machines.
    *Depuis : trop optimiste pour 5°, à cause du point 6. Pour 10 à 15°, une vingtaine de dates suffisent le plus souvent.*
 4. **On ne les a pas.** Images gratuites recensées : 1 à 4 dates par machine le plus souvent, 9 au mieux dans l'archive mondiale. Seize machines en ont au moins 26 (Satellogic, 1 m, 2022, un coin du Japon et un du Dakota du Nord), et rien ne dit si l'une est mal alignée.
-   *Depuis : un satellite gratuit à 2 m, CBERS-4A, en donne au moins 10 à environ 3 300 machines d'Amérique du Sud, et l'outil le lit.*
+   *Depuis : un satellite gratuit à 2 m, CBERS-4A, en donne au moins 10 à environ 3 300 machines d'Amérique du Sud, et l'outil le lit. Aux Pays-Bas et en Flandre, les photos d'avion annuelles en donnent au moins 10 d'utiles à 606 machines sur 1 988.*
 5. **Le vent ne peut pas servir de référence.** ERA5 s'écarte de 7,4° en médiane de la direction du parc entier. Et si tout le parc a le même défaut, le comparer à lui-même ne montre rien.
 6. **Ce qui se répète d'une date à l'autre est petit** : 2,6°, et pas prouvé (au plus 3,9°, à 95 %). Le relief et les sillages y comptent aussi : un écart qui persiste n'est pas une preuve de défaut.
-   *Depuis : mesuré sur 140 machines d'Amérique du Sud, 3,9° (1,9 à 5,7). C'est cela qui cache un défaut de 5°.*
+   *Depuis : mesuré sur 140 machines d'Amérique du Sud, 3,9° (1,9 à 5,7) ; en terrain plat, 3,6° au plus. C'est cela qui cache un défaut de 5°.*
 7. **Aucun cas connu pour vérifier.** Aucune donnée publique ne donne une machine dont le défaut est mesuré ([donnees.md](donnees.md)).
-   *Depuis : deux machines suspectes. Ni le relief ni les sillages n'expliquent leur écart, mais aucune mesure au sol ne le confirme.*
+   *Depuis : trois machines suspectes sur environ 2 200. Pour deux d'entre elles, ni le relief ni les sillages n'expliquent l'écart, mais aucune mesure au sol ne le confirme.*
 
 Taille d'un défaut courant : selon un [fabricant d'appareils de mesure](https://www.nrgsystems.com/assets/resources/White-Paper-Wind-Iris-Operational-Applications.pdf), près de 30 % des campagnes trouvent plus de 6° (lu dans un extrait de recherche, document non ouvert).
 
@@ -56,6 +56,7 @@ Une machine déjà lue une fois est acceptée de nouveau dans 95 % des cas (vers
 
 ## Ce qui reste incertain ici
 
+- Depuis, deux images à 0,5 m ont pu être comparées aux capteurs d'un parc : six lectures, 8,4° de médiane, critère manqué. Par vent faible, une moyenne de dix minutes n'est pas une vérité assez précise ([`solutions.md`](solutions.md)).
 - L'écart naturel au laser compte aussi des machines arrêtées : une image fixe ne dit pas si une machine tourne.
 - Les chiffres français viennent des versions 1.2.0 et 1.3.0, sur des images à 1,5 m. Les lectures de la version livrée n'y sont pas publiées une par une.
 - En Californie, photo et laser ont 1 h 30 d'écart : la part de refus « justes » y est sous-estimée.

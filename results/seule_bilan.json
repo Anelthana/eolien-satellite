@@ -1,0 +1,157 @@
+{
+ "photos_d_avion": {
+  "machines": 1200,
+  "livre": {
+   "acceptees": 1177,
+   "fausses": 0,
+   "dont_moyeu_ailleurs": 0,
+   "part_fausse": 0.0,
+   "ecart_median": 0.1
+  },
+  "corrige": {
+   "acceptees": 1178,
+   "fausses": 0,
+   "dont_moyeu_ailleurs": 0,
+   "part_fausse": 0.0,
+   "ecart_median": 0.1
+  },
+  "vertical": {
+   "acceptees": 1176,
+   "fausses": 0,
+   "dont_moyeu_ailleurs": 0,
+   "part_fausse": 0.0,
+   "ecart_median": 0.1
+  }
+ },
+ "par_pays": {
+  "nl": {
+   "machines": 1128,
+   "livre": {
+    "acceptees": 1108,
+    "fausses": 0,
+    "dont_moyeu_ailleurs": 0,
+    "part_fausse": 0.0,
+    "ecart_median": 0.1
+   },
+   "corrige": {
+    "acceptees": 1109,
+    "fausses": 0,
+    "dont_moyeu_ailleurs": 0,
+    "part_fausse": 0.0,
+    "ecart_median": 0.1
+   },
+   "vertical": {
+    "acceptees": 1107,
+    "fausses": 0,
+    "dont_moyeu_ailleurs": 0,
+    "part_fausse": 0.0,
+    "ecart_median": 0.1
+   }
+  },
+  "vl": {
+   "machines": 72,
+   "livre": {
+    "acceptees": 69,
+    "fausses": 0,
+    "dont_moyeu_ailleurs": 0,
+    "part_fausse": 0.0,
+    "ecart_median": 0.1
+   },
+   "corrige": {
+    "acceptees": 69,
+    "fausses": 0,
+    "dont_moyeu_ailleurs": 0,
+    "part_fausse": 0.0,
+    "ecart_median": 0.1
+   },
+   "vertical": {
+    "acceptees": 69,
+    "fausses": 0,
+    "dont_moyeu_ailleurs": 0,
+    "part_fausse": 0.0,
+    "ecart_median": 0.0
+   }
+  }
+ },
+ "satellite": {
+  "machines": 239,
+  "livre": {
+   "acceptees": 234,
+   "fausses": 0,
+   "dont_moyeu_ailleurs": 0,
+   "part_fausse": 0.0,
+   "ecart_median": 0.0
+  },
+  "corrige": {
+   "acceptees": 229,
+   "fausses": 0,
+   "dont_moyeu_ailleurs": 0,
+   "part_fausse": 0.0,
+   "ecart_median": 0.0
+  }
+ },
+ "satellite_mats_penches_de_plus_de_40_m": {
+  "machines": 92,
+  "livre": {
+   "acceptees": 90,
+   "fausses": 0,
+   "dont_moyeu_ailleurs": 0,
+   "part_fausse": 0.0,
+   "ecart_median": 0.1
+  },
+  "corrige": {
+   "acceptees": 85,
+   "fausses": 0,
+   "dont_moyeu_ailleurs": 0,
+   "part_fausse": 0.0,
+   "ecart_median": 0.1
+  }
+ },
+ "france": {
+  "photos": 587,
+  "regardees": 516,
+  "livre": {
+   "acceptees": 514,
+   "fausses": 4,
+   "a_l_envers": 3,
+   "pas_une_machine": 1,
+   "part_fausse": 0.0078,
+   "intervalle_95": [
+    0.003,
+    0.0198
+   ]
+  },
+  "corrige": {
+   "acceptees": 516,
+   "fausses": 4,
+   "a_l_envers": 3,
+   "pas_une_machine": 1,
+   "part_fausse": 0.0078,
+   "intervalle_95": [
+    0.003,
+    0.0198
+   ]
+  },
+  "vertical": {
+   "acceptees": 512,
+   "fausses": 4,
+   "a_l_envers": 3,
+   "pas_une_machine": 1,
+   "part_fausse": 0.0078,
+   "intervalle_95": [
+    0.003,
+    0.0199
+   ]
+  },
+  "echantillon_prevu": {
+   "regardees": 65,
+   "fausses": 1
+  },
+  "confiance_sous_0_92": {
+   "lectures": 18,
+   "fausses": 3
+  },
+  "critere_17": false,
+  "critere_18": false
+ }
+}

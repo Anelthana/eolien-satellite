@@ -4,9 +4,13 @@
 
 ### Documentation
 - `docs/blocages.md` : ce que l'outil ne sait pas encore faire, et le vrai problème derrière chaque point. Chiffres refaits par `scripts/61_blockers.py`.
-- `docs/solutions.md` et `docs/protocole_solutions.md` : solutions aux deux premiers points. Avec 10 à 20 dates d'un satellite gratuit à 2 m, `eolien offsets` retrouve le plus souvent un défaut de 10 à 15° ; deux images à moins de 5 minutes sont lues à 2,2° près. Cinq critères manqués sur dix. Scripts 62 à 65.
+- `docs/solutions.md` et `docs/protocole_solutions.md` : solutions aux deux premiers points. Onze essais, vingt critères écrits d'avance, treize manqués. Scripts 62 à 65 et 67 à 72.
+    - Avec 10 à 20 dates d'images gratuites, `eolien offsets` retrouve le plus souvent un défaut de 10 à 15° : satellite à 2 m en Amérique du Sud (18 parcs), photos d'avion annuelles aux Pays-Bas et en Flandre (120 parcs). Trois machines suspectes sur environ 2 200, aucun défaut prouvé.
+    - Deux images à moins de 5 minutes sont lues à 2,2° près. Contre des capteurs, sur deux images Pléiades à 0,5 m : 8,4°, critère manqué.
+    - Une machine seule dans l'image, sans l'heure : 4 lectures fausses sur 514 acceptées.
+    - Ce que rapporte une machine réalignée : environ 1 à 3 % de production par an pour 10° (calcul, pas mesure).
 - `docs/etude.md` : l'outil comparé à la météo seule, face au laser. Script 66.
-- `docs/exploitation.md` : `eolien offsets` signale à tort des machines quand le vent tourne d'un bout à l'autre du parc.
+- `docs/exploitation.md` : `eolien offsets` signale à tort des machines quand le vent tourne d'un bout à l'autre du parc ; que faire d'une machine seule dans son image.
 
 ### Corrigé
 - Documentation : « à 1,5 m, la moitié des machines sont refusées » était faux. Les images dataient de 2014 à 2017, et la plupart des machines « absentes » n'étaient pas encore construites. Sur des images de 2023 à 2025, 80 % sont acceptées (mesuré avec la 1.2.0).

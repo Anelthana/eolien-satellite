@@ -2,7 +2,9 @@
 
 Deux voisines sont soufflées par presque le même vent : une partie de leur écart au parc est commune, et n'apprend rien sur leur réglage. On la prédit d'après les autres machines
 lues ce jour-là (krigeage : les plus proches comptent le plus, et le vent peut tourner régulièrement d'un bout à l'autre du parc), puis on la retire.
-Réglé sur les parcs CBERS-4A des essais 6 et 7, jugé sur les photos annuelles de l'essai 8. Ce n'est pas dans l'outil livré.
+Réglé sur les parcs CBERS-4A des essais 6 et 7, jugé sur les photos annuelles de l'essai 8. **Critère manqué : pas de gain.** Ce n'est pas dans l'outil livré.
+Défaut trouvé après coup : quand toutes les machines sauf une sont sur une même droite, la pente du vent en travers est inconnue, et la prédiction de cette machine peut valoir des
+milliers de degrés (27 écarts sur 14 668). La version corrigée renonce alors à la pente. Elle ne gagne rien non plus : « apres_coup » dans le bilan.
 
     python scripts/70_neighbours.py   # sans image -> results/voisines_bilan.json
 """
@@ -32,20 +34,27 @@ def sibling(name):
     return m
 
 
-def alone(xy, gaps):
-    """Écart de chaque machine (machines x dates) moins celui que les autres machines du même jour annoncent à cet endroit. ``xy`` en km."""
+def alone(xy, gaps, least=0.0):
+    """Écart de chaque machine (machines x dates) moins celui que les autres machines du même jour annoncent à cet endroit. ``xy`` en km.
+
+    ``least`` : en dessous, la pente est jugée impossible à connaître sans cette machine, et n'est pas utilisée pour elle (0 : la règle figée avant l'essai 8)."""
     apart, out = np.hypot(*(xy[:, None] - xy[None]).transpose(2, 0, 1)), np.full(gaps.shape, np.nan)
     for t in range(gaps.shape[1]):
         k = np.flatnonzero(np.isfinite(gaps[:, t]))
         n = len(k)
         if n < LEAST:
             continue
-        v, trend = np.clip(gaps[k, t], -CLIP, CLIP), np.ones((n, 1))
+        v, flat = np.clip(gaps[k, t], -CLIP, CLIP), np.ones((n, 1))
+
+        def without(trend):  # chaque machine prédite sans elle-même
+            p = trend.shape[1]
+            Q = np.linalg.pinv(np.block([[np.eye(n) - SLOPE * apart[np.ix_(k, k)], trend], [trend.T, np.zeros((p, p))]]))[:n, :n]  # noqa: B023
+            return Q @ v / np.diag(Q), np.diag(Q)  # noqa: B023
+        left = without(flat)[0] if n < TILTED or least else None
         if n >= TILTED:
-            trend = np.c_[trend, xy[k] - xy[k].mean(0)]
-        p = trend.shape[1]
-        Q = np.linalg.pinv(np.block([[np.eye(n) - SLOPE * apart[np.ix_(k, k)], trend], [trend.T, np.zeros((p, p))]]))[:n, :n]
-        out[k, t] = gaps[k, t] - v + Q @ v / np.diag(Q)  # chaque machine prédite sans elle-même
+            tilted, sure = without(np.c_[flat, xy[k] - xy[k].mean(0)])
+            left = np.where(sure >= least, tilted, left) if least else tilted
+        out[k, t] = gaps[k, t] - v + left
     return out
 
 
@@ -154,6 +163,14 @@ def trial(d, w, yearly, draws=2000):
             v.append(best - found(sharp[k], some))
     out["gain_des_voisines"] = {k: {str(d): dict(gain=round(float(found(sharp["voisines"])[j] - found(sharp[k])[j]), 2), intervalle_95=[round(float(q), 2) for q in np.quantile(np.array(v)[:, j], (0.025, 0.975))]) for j, d in enumerate(DEFECTS)} for k, v in gain.items()}
     out["regle_stricte"] = strict(farms, names, tables["voisines"][0], sharp["voisines"])
+    safe = [alone(*f, 0.3) for f in farms]  # après coup, une fois le défaut du calcul trouvé
+    sharp["corrigee"], tries = sharpness(farms, safe, True)[0], []
+    for _ in range(draws):
+        some = np.concatenate([members[k] for k in rng.integers(len(members), size=len(members))])
+        tries.append(found(sharp["corrigee"], some) - found(sharp["commande_livree"], some))
+    out["apres_coup"] = dict(d_une_date_a_l_autre=round(scatter(safe), 1), defauts_vus=dict(zip(map(str, DEFECTS), found(sharp["corrigee"]).round(2).tolist())),
+                             gain_sur_la_commande_livree={str(d): dict(gain=round(float(found(sharp["corrigee"])[j] - found(sharp["commande_livree"])[j]), 2), intervalle_95=[round(float(q), 2) for q in np.quantile(np.array(tries)[:, j], (0.025, 0.975))]) for j, d in enumerate(DEFECTS)},
+                             regle_stricte=strict(farms, names, safe, sharp["corrigee"]))
     return out
 
 

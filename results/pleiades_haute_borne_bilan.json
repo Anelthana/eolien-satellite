@@ -1,0 +1,41 @@
+{
+ "lectures": 6,
+ "mediane": 8.4,
+ "max": 17.8,
+ "moyenne": 8.3,
+ "biais": -8.4,
+ "dans_la_marge": 4,
+ "en_rotation": [
+  "PLEIADES.2014 R80736"
+ ],
+ "dans_l_arc_balaye": 4,
+ "par_image": {
+  "PLEIADES.2013": {
+   "mediane": 9.9,
+   "max": 17.8
+  },
+  "PLEIADES.2014": {
+   "mediane": 3.2,
+   "max": 7.8
+  }
+ },
+ "sans_recaler_le_nord": {
+  "mediane": 20.9,
+  "max": 26.2
+ },
+ "meteo_seule": {
+  "mediane": 9.8,
+  "max": 15.8
+ },
+ "critere_20": false,
+ "calage_deja_publie": {
+  "mediane": 8.2,
+  "max": 17.8,
+  "critere_20": false
+ },
+ "apres_coup_nord_des_voisines": {
+  "mediane": 5.5,
+  "max": 9.9,
+  "critere_20": false
+ }
+}

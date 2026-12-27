@@ -10,6 +10,8 @@ l'IGN, il a préféré un croisement de traces de tracteur, à 84 m de la machin
     python scripts/71_single_machine.py satellite   # vues Maxar datées de data/satellite_vues.csv, lues à distance -> results/seule_satellite.csv
     python scripts/71_single_machine.py france      # machines de data/ign_turbines.csv tirées au sort, sans tri, photo actuelle de l'IGN -> results/seule_france.csv
     python scripts/71_single_machine.py bilan       # sans image -> results/seule_bilan.json
+
+En France, pas de lecture de référence : les 516 lectures acceptées ont été regardées une par une, à l'œil, par l'IA (results/seule_oeil.csv).
 """
 import argparse
 import concurrent.futures as cf
@@ -25,11 +27,12 @@ import pandas as pd
 from eolien.fusion import diff
 
 ROOT = Path(__file__).resolve().parents[1]
-AERIAL, SPACE, FRANCE, REPORT = (ROOT / "results" / f for f in ("seule_avion.csv", "seule_satellite.csv", "seule_france.csv", "seule_bilan.json"))
+AERIAL, SPACE, FRANCE, EYES, REPORT = (ROOT / "results" / f for f in ("seule_avion.csv", "seule_satellite.csv", "seule_france.csv", "seule_oeil.csv", "seule_bilan.json"))
 IGN = ("https://data.geopf.fr/wms-r/wms", 2154, "HR.ORTHOIMAGERY.ORTHOPHOTOS")
 CLEAR, AHEAD = 0.5, 0.3  # moyeu vu autour du pied : vraisemblance exigée, et avance sur le meilleur rival
 AGREED, SAME = 0.8, 20.0  # la lecture faite avec le parc sert de référence si le parc est d'accord avec lui-même, et la machine avec lui
 WRONG = 30.0  # degrés : au-delà, ce n'est pas une imprécision, la machine lue n'est pas la bonne ou elle est lue à l'envers ; mètres : le moyeu lu est ailleurs
+LOW = 0.92  # confiance : seuil regardé après coup
 OUT = dict(statut="status", lu="yaw_deg", confiance="confidence", est="hub_east_m", nord="hub_north_m")
 ENGINE = None
 
@@ -147,11 +150,30 @@ def compare(d):
     return out
 
 
+def share(k, n, z=1.96):
+    """Intervalle à 95 % d'une proportion (Wilson)."""
+    m, w = (k + z * z / 2) / (n + z * z), z / (n + z * z) * np.sqrt(k * (n - k) / n + z * z / 4)
+    return [round(float(m - w), 4), round(float(m + w), 4)]
+
+
+def france():
+    d = pd.read_csv(FRANCE).merge(pd.read_csv(EYES), on="id", how="left")
+    ok = {w: d[w + "_statut"] == "ok" for w in ("livre", "corrige", "vertical")}
+    wrong, planned = d.jugement.notna() & (d.jugement != "juste"), d.groupe.isin(["désaccord", "tirée au sort"])
+    out = dict(photos=len(d), regardees=int(d.jugement.notna().sum()))
+    for way, k in ok.items():
+        n, bad = int(k.sum()), int((k & wrong).sum())
+        out[way] = dict(acceptees=n, fausses=bad, a_l_envers=int((k & (d.jugement == "à l'envers")).sum()), pas_une_machine=int((k & (d.jugement == "pas une machine")).sum()), part_fausse=round(bad / n, 4), intervalle_95=share(bad, n))
+    low = ok["livre"] & (d.livre_confiance < LOW)
+    return out | dict(echantillon_prevu=dict(regardees=int(planned.sum()), fausses=int((planned & wrong).sum())), confiance_sous_0_92=dict(lectures=int(low.sum()), fausses=int((low & wrong).sum())),
+                      critere_17=2 * out["corrige"]["fausses"] <= out["livre"]["fausses"], critere_18=2 * out["vertical"]["fausses"] <= out["livre"]["fausses"])
+
+
 def bilan():
     a, s = pd.read_csv(AERIAL), pd.read_csv(SPACE)
     leaning = np.hypot(s.penche_est, s.penche_nord)
     return dict(photos_d_avion=compare(a), par_pays={k: compare(g) for k, g in a.groupby("source")}, satellite=compare(s),
-                satellite_mats_penches_de_plus_de_40_m=compare(s[leaning > 40]))
+                satellite_mats_penches_de_plus_de_40_m=compare(s[leaning > 40]), france=france())
 
 
 if __name__ == "__main__":

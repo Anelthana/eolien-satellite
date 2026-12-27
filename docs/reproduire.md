@@ -258,6 +258,8 @@ python scripts/66_weather_alone.py bilan    # l'outil contre la météo seule, f
 python scripts/67_yearly_photos.py bilan    # photos d'avion annuelles, Pays-Bas et Flandre
 python scripts/68_yield_loss.py             # ce que coûte un défaut sur un an
 python scripts/69_yearly_laser.py bilan     # les écarts lus sur ces photos, contrôlés au laser
+python scripts/70_neighbours.py             # comparer une machine à ses voisines, au lieu du parc entier
+python scripts/71_single_machine.py bilan   # une machine seule dans son image
 ```
 
 Avec les images, téléchargées toutes seules : environ une demi-heure pour les treize premiers parcs de CBERS-4A, autant pour les dix-huit cases suivantes. `turbines.parquet` vient de `scripts/53_open_satellite.py machines`.
@@ -276,6 +278,25 @@ Photos annuelles : environ une heure sur 4 cœurs, puis une demi-heure pour le l
 python scripts/67_yearly_photos.py lire --turbines turbines.parquet --work annuel --processus 12
 python scripts/67_yearly_photos.py voisines --turbines turbines.parquet
 python scripts/69_yearly_laser.py lire --turbines turbines.parquet --work annuel_laser
+```
+
+Machines seules dans leur image, après les photos annuelles : une demi-heure en tout.
+
+```bash
+python scripts/71_single_machine.py avion
+python scripts/71_single_machine.py satellite
+python scripts/71_single_machine.py france       # 1 000 machines tirées au sort, photo actuelle de l'IGN
+```
+
+Les lectures de France ont été jugées à l'œil, une par une : `results/seule_oeil.csv`. Une photo refaite par l'IGN peut changer le résultat.
+
+Deux images Pléiades face aux capteurs de La Haute Borne : quelques minutes. `scada.parquet` vient de `scripts/33_north_by_wakes.py` ; le vent d'ERA5 est dans les données d'exemple d'[OpenOA](https://github.com/NREL/OpenOA).
+
+```bash
+python scripts/72_pleiades_sensors.py lire --work pleiades
+python scripts/72_pleiades_sensors.py prises     # quel jour ? d'après le catalogue DINAMIS et l'inclinaison des mâts
+python scripts/72_pleiades_sensors.py nord --scada scada.parquet
+python scripts/72_pleiades_sensors.py juger --scada scada.parquet --era5 era5_wind_la_haute_borne.csv
 ```
 
 ## 11. Juger une version de plus

@@ -102,6 +102,17 @@ def nord(scada):
     json.dump(R, open(OUT + "nord.json", "w"), indent=1, ensure_ascii=False)
 
 
+def by_neighbours(S, north, i, when):
+    """Nord apparent d'une machine arrêtée, d'après ses voisines qui tournent, quatre jours avant et après ; vent de plus de 6 m/s. Regardé après coup, sans image."""
+    out = []
+    for j in POS:
+        if j != i:
+            q = S[j].loc[when - pd.Timedelta("4D"):when + pd.Timedelta("4D")].join(S[i].Ya_avg.rename("arretee"), how="inner")
+            q = q[(q.Ws_avg > 6) & (q.P_avg > 120)]
+            out.append(float(np.median(cd(q.arretee, q.Ya_avg - north["PLEIADES.2013", j]["decalage"]))))
+    return out
+
+
 def juger(scada, era5):
     S = {k: g.set_index("t").sort_index() for k, g in pd.read_parquet(scada).groupby("Wind_turbine_name")}
     E = pd.read_csv(era5, parse_dates=["datetime"]).drop_duplicates("datetime").set_index("datetime")[["u_100", "v_100"]].resample("10min").interpolate(limit=6)
@@ -113,31 +124,44 @@ def juger(scada, era5):
     for r in pd.read_csv(OUT + "lectures.csv").dropna(subset=["azimut_lu"]).itertuples():
         t, g = when[r.image], S[r.turbine]
         q = g.loc[[t.floor("10min"), t.ceil("10min")]]
-        a, b = q.Ya_avg.values
-        turn = float(cd(b, a))
-        nac = a + turn * ((t - t.floor("10min")) / pd.Timedelta("10min"))
+        turn = float(cd(*q.Ya_avg.values[::-1]))
+        nac = q.Ya_avg.values[0] + turn * ((t - t.floor("10min")) / pd.Timedelta("10min"))
         e = E.loc[t.round("10min")]
         off = north[r.image, r.turbine]["decalage"]
+        low, high = min(cd(q.Ya_min, nac)), max(cd(q.Ya_max, nac))  # arc balayé par la nacelle pendant ces vingt minutes
         row = dict(image=r.image, utc=str(t)[:19], turbine=r.turbine, statut=r.statut, lu=r.azimut_lu, demi_intervalle_90=r.demi_intervalle_90, nacelle_brute=round(float(nac % 360), 1), nord=off,
                    nacelle=round(float((nac - off) % 360), 1), ecart=round(float(cd(r.azimut_lu, nac - off)), 1), ecart_brut=round(float(cd(r.azimut_lu, nac)), 1), rotation_10min=round(turn, 1),
-                   balayage=round(float(((q.Ya_max - q.Ya_min) % 360).max()), 1), vent_ms=round(float(q.Ws_avg.mean()), 1), puissance_kw=round(float(q.P_avg.mean())),
+                   balayage_bas=round(float(low), 1), balayage_haut=round(float(high), 1), vent_ms=round(float(q.Ws_avg.mean()), 1), puissance_kw=round(float(q.P_avg.mean())),
                    ecart_meteo=round(float(cd(np.degrees(np.arctan2(-e.u_100, -e.v_100)), nac - off)), 1))
         if (r.image, r.turbine) in old:
             row["ecart_calage_publie"] = round(float(cd(r.azimut_lu, nac - old[r.image, r.turbine]["decalage"])), 1)
-        if r.image == "PLEIADES.2013" and r.turbine == BEFORE[1]:
+        if (r.image, r.turbine) == ("PLEIADES.2013", BEFORE[1]):
             row["ecart_calage_avant_arret"] = round(float(cd(r.azimut_lu, nac - north[BEFORE[0], r.turbine]["decalage"])), 1)
+            seen = by_neighbours(S, north, r.turbine, t)
+            row["nord_d_apres_les_voisines"] = round(float(np.median(seen)), 1)
+            row["ecart_nord_des_voisines"] = round(float(cd(r.azimut_lu, nac - np.median(seen))), 1)
+            print("nord apparent de", r.turbine, "à l'arrêt, d'après ses trois voisines :", np.round(seen, 1))
         R.append(row)
     d = pd.DataFrame(R)
-    e = d.ecart.abs()
-    alt = d.ecart_calage_publie.fillna(d.ecart).abs()
-    ok = lambda x: bool(len(x) >= 5 and x.median() <= 5 and x.max() <= 15)
-    out = dict(lectures=len(d), mediane=round(float(e.median()), 1), moyenne=round(float(e.mean()), 1), max=float(e.max()), dans_la_marge=int((e <= d.demi_intervalle_90).sum()), biais=round(float(d.ecart.median()), 1),
-               en_rotation=d.turbine[d.rotation_10min.abs() > 15].tolist(), mediane_calage_publie=round(float(alt.median()), 1), max_calage_publie=float(alt.max()), mediane_brute=round(float(d.ecart_brut.abs().median()), 1),
-               mediane_meteo=round(float(d.ecart_meteo.abs().median()), 1), max_meteo=float(d.ecart_meteo.abs().max()),
-               par_image={k: dict(mediane=round(float(g.ecart.abs().median()), 1), max=float(g.ecart.abs().max())) for k, g in d.groupby("image")}, critere_20=ok(e), critere_20_calage_publie=ok(alt))
-    print(d.to_string(index=False), "\n", json.dumps(out, indent=1, ensure_ascii=False))
     d.to_csv(OUT + "ecarts.csv", index=False)
+    out = resume(pd.read_csv(OUT + "ecarts.csv"))
+    print(d.to_string(index=False), "\n", json.dumps(out, indent=1, ensure_ascii=False))
     json.dump(out, open(OUT + "bilan.json", "w"), indent=1, ensure_ascii=False)
+
+
+def resume(d):
+    """Le bilan, sans les capteurs : depuis la table des écarts."""
+    def short(x):
+        return dict(mediane=round(float(x.abs().median()), 1), max=float(x.abs().max()))
+
+    def held(x):
+        return bool(len(x) >= 5 and x.abs().median() <= 5 and x.abs().max() <= 15)
+    later = d.ecart_nord_des_voisines.fillna(d.ecart)
+    return dict(lectures=len(d), **short(d.ecart), moyenne=round(float(d.ecart.abs().mean()), 1), biais=round(float(d.ecart.median()), 1), dans_la_marge=int((d.ecart.abs() <= d.demi_intervalle_90).sum()),
+                en_rotation=[f"{r.image} {r.turbine}" for r in d[d.rotation_10min.abs() > 15].itertuples()], dans_l_arc_balaye=int(d.ecart.between(d.balayage_bas, d.balayage_haut).sum()),
+                par_image={k: short(g.ecart) for k, g in d.groupby("image")}, sans_recaler_le_nord=short(d.ecart_brut), meteo_seule=short(d.ecart_meteo), critere_20=held(d.ecart),
+                calage_deja_publie=short(d.ecart_calage_publie.fillna(d.ecart)) | dict(critere_20=held(d.ecart_calage_publie.fillna(d.ecart))),
+                apres_coup_nord_des_voisines=short(later) | dict(critere_20=held(later)))
 
 
 if __name__ == "__main__":

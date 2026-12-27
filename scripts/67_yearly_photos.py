@@ -13,6 +13,7 @@ import argparse
 import concurrent.futures as cf
 import importlib.util
 import io
+import itertools
 import json
 import multiprocessing
 import time
@@ -150,7 +151,8 @@ def lire(a):
 def write(kept, out, farms):
     d = pd.concat(out, ignore_index=True)
     at = pd.concat([g.reset_index(drop=True).rename_axis("m").reset_index().assign(parc=n) for n, g in farms.items()]).set_index(["parc", "m"])
-    d = d.join(at[["id", "lon", "lat"]].round(6), on=["parc", "m"]).round(dict(lu=1, marge=1, presence=2, ecart_outil=1, accord=2, est=1, nord=1, penche_est=1, penche_nord=1))
+    size = dict(lu=1, marge=1, presence=2, ecart_outil=1, accord=2, est=1, nord=1, penche_est=1, penche_nord=1)
+    d = d.join(at[["id", "lon", "lat"]].round(6), on=["parc", "m"]).astype(dict.fromkeys(size, float) | dict(m=int)).round(size)  # une série vide change le type des colonnes, qui ne s'arrondissent plus
     pd.DataFrame(kept).to_csv(FARMS, index=False)
     d[["parc", "source", "photo", "m", "id", "lon", "lat", "statut", "lu", "marge", "presence", "ecart_outil", "accord", "est", "nord", "penche_est", "penche_nord", "raisons"]].sort_values(["parc", "source", "photo", "m"]).to_csv(READINGS, index=False)
 
@@ -248,8 +250,24 @@ def regler():
     return known(tables, Changes(tables), 15)
 
 
+def twice(d):
+    """Photos reprises telles quelles l'année suivante, à certains endroits : {(pays, case, série)}. La moitié des machines au moins, et trois au moins, y sont lues à moins de 1,5° et 1,5 m."""
+    out, ok = set(), d[d.statut == "ok"]
+    for (s, p), g in ok.groupby(["source", "parc"]):
+        lu, est, nord = (g.pivot(index="m", columns="photo", values=c) for c in ("lu", "est", "nord"))
+        for a, b in itertools.combinations(lu.columns, 2):
+            k = lu[a].notna() & lu[b].notna()
+            same = (np.abs(diff(lu[a][k].to_numpy(), lu[b][k].to_numpy())) < 1.5) & (np.hypot(est[a][k] - est[b][k], nord[a][k] - nord[b][k]) < 1.5)
+            if k.sum() >= 3 and same.mean() >= 0.5:
+                out.add((s, p, b))
+    return out
+
+
 def dated(d):
-    """Lectures prêtes pour les calculs des essais CBERS : une clé de date par série, dans l'ordre des vols (aux Pays-Bas, la série à 8 cm est prise avant l'été), et la machine pour seule lecture."""
+    """Lectures prêtes pour les calculs des essais CBERS : une clé de date par série, dans l'ordre des vols (aux Pays-Bas, la série à 8 cm est prise avant l'été), et la machine pour seule lecture.
+    Une photo reprise l'année suivante ne compte qu'une fois."""
+    again = twice(d)
+    d = d[[q not in again for q in zip(d.source, d.parc, d.photo)]]
     year = np.where(d.source == "nl", d.photo.str[:4], "20" + d.photo.str[6:8])
     return d.assign(t=year + np.where(d.photo.str.endswith("HR"), "a", "b"), parc=d.parc + "_" + d.source, rotor=d.lu, ombre=d.lu, sol_visible=~d.raisons.fillna("").str.contains("sol invisible"))
 
@@ -364,7 +382,7 @@ def bilan(added=True):
     parts = {k: c.farm_report(g)[0] for k, g in d.groupby("parc")}
     seen = {k: v for k, v in parts.items() if v["dates_lisibles"] >= 10}
     size, again = [int((c.readable(d[d.parc == k])).shape[0]) for k in seen], [v["repetition"] for v in seen.values() if "repetition" in v]
-    out = dict(cases=len(parts), machines=len(d.drop_duplicates(["parc", "m"])), lectures=len(d), acceptees=int((d.statut == "ok").sum()), absentes=int((d.statut == "no_turbine").sum()))
+    out = dict(cases=len(parts), machines=len(d.drop_duplicates(["parc", "m"])), photos_reprises=len(twice(pd.read_csv(READINGS))), lectures=len(d), acceptees=int((d.statut == "ok").sum()), absentes=int((d.statut == "no_turbine").sum()))
     out["critere_11"] = dict(cases=len(seen), lectures=sum(size), a_moins_de_20=round(float(np.average([v["a_moins_de_20"] for v in seen.values()], weights=size)), 2), a_l_envers=round(float(np.average([v["a_l_envers"] for v in seen.values()], weights=size)), 3),
                              cases_pour_la_repetition=len(again), repetition_mediane=round(float(np.median(again)), 1), d_une_date_a_l_autre=round(float(np.median([v["d_une_date_a_l_autre"] for v in seen.values()])), 1))
     out["part_qui_se_repete"] = c.repeated([np.array([e["moitie"] for e in v["ecarts"].values()]).T for v in seen.values() if "ecarts" in v], np.random.default_rng(0))

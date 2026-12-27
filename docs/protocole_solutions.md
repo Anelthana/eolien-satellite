@@ -197,7 +197,7 @@ Sans critère : la machine n° 20 du même parc (50,92631 ; 6,28133), +15° dans
 
 # Résultats
 
-Mesurés le 27 décembre 2026, après l'envoi du protocole. @@TOTAL@@ Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 décembre 2026, après l'envoi du protocole. Sur vingt critères, treize sont manqués (1, 3, 5, 7, 10, 11, 13 à 18 et 20), six sont tenus, dont un sans valeur (2) et un qui n'a pas tenu la seconde fois (8), et un n'a pas pu être mesuré (19). Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -217,8 +217,12 @@ Mesurés le 27 décembre 2026, après l'envoi du protocole. @@TOTAL@@ Ce qu'on e
 | 14. Un changement net d'écart | au moins une machine | deux sauts nets sur 606 machines, mais une voisine saute avec elles | **manqué** |
 | 15. Le laser confirme les écarts durables | pente au-dessus de 0, intervalle compris | 0,31 (−0,05 à 0,63), 205 machines, 28 parcs | **manqué de peu** |
 | 16. Comparer aux voisines | 5 points de mieux à 10° | 7 points de moins (−16 à +2) | **manqué** : idée abandonnée |
+| 17. Machine seule : la correction évite des lectures fausses | deux fois moins | 4 fausses sur 514 avec l'outil livré, les 4 mêmes avec la correction | **manqué** |
+| 18. Machine seule : dire que la photo est prise à la verticale | deux fois moins | les 4 mêmes | **manqué** |
+| 19. Machine d'Allemagne, sur des photos neuves | 3 dates, moins de 5 % de hasard | serveur injoignable | pas mesuré |
+| 20. Images satellite à 0,5 m, face aux capteurs | 5° de médiane, 15° au pire | 6 lectures : 8,4° de médiane, 17,8° au pire | **manqué** |
 
-Fichiers : `results/grossier_*.csv` et `grossier_bilan.json` (`scripts/64_coarse_shadow.py`), `results/cbers_*` (`scripts/63_cbers.py`), `results/triple_lectures.csv` et `moment_bilan.json` (`scripts/62_same_moment.py`), `results/sans_exploitant_bilan.json` (`scripts/65_without_operator.py`), `results/annuel_*` (`scripts/67_yearly_photos.py` et `69_yearly_laser.py`), `results/voisines_bilan.json` (`scripts/70_neighbours.py`), `results/seule_*` (`scripts/71_single_machine.py`).
+Fichiers : `results/grossier_*.csv` et `grossier_bilan.json` (`scripts/64_coarse_shadow.py`), `results/cbers_*` (`scripts/63_cbers.py`), `results/triple_lectures.csv` et `moment_bilan.json` (`scripts/62_same_moment.py`), `results/sans_exploitant_bilan.json` (`scripts/65_without_operator.py`), `results/annuel_*` (`scripts/67_yearly_photos.py` et `69_yearly_laser.py`), `results/voisines_bilan.json` (`scripts/70_neighbours.py`), `results/seule_*` (`scripts/71_single_machine.py`), `results/pleiades_haute_borne_*` (`scripts/72_pleiades_sensors.py`).
 
 ## Essais 1 et 2 : VENµS et Sentinel-2
 
@@ -382,15 +386,57 @@ C'est le même résultat que sur CBERS-4A (65 et 91 %), sur un autre continent e
     - Mesurée à l'œil par l'IA, à l'aveugle (elle et ses deux plus proches voisines, 27 vignettes mélangées et tournées au hasard) : **+20° en moyenne**, 8 dates sur 9 du même côté. L'outil donne aussi +20°, et s'écarte de l'œil de 2,3° en médiane. **Ce n'est donc pas une erreur de lecture.**
     - Mais son écart change beaucoup d'une photo à l'autre, de −8 à +54°. Un simple défaut de réglage serait plus régulier. Défaut, vent local, ou photos prises à des moments différents : rien ne tranche ici. D'où l'essai 10.
 
+## Essai 9 : une machine seule dans son image
+
+| Images | Machines | Outil livré : acceptées, fausses | Correction | Photo dite verticale |
+|---|---|---|---|---|
+| Photos d'avion de l'essai 8 | 1 200 | 1 177, aucune | 1 178, aucune | 1 176, aucune |
+| Satellite Maxar | 239 | 234, aucune | 229, aucune | |
+| **France, machines tirées au sort** | 587 | 514, **4** | 516, 4 | 512, 4 |
+
+Les deux premières lignes sont trop faciles : ces machines avaient été bien lues avec leur parc. En France, l'échantillon prévu (65 lectures) n'en contenait qu'une de fausse, trop peu pour juger. **Les 516 lectures acceptées ont donc été regardées une par une, à l'œil, par l'IA** (`results/seule_oeil.csv`) : 4 sont fausses, soit 0,8 % (0,3 à 2,0 %), et ce sont les mêmes avec les trois façons de lire.
+- Trois machines sont lues **à l'envers** : 48,00609 ; −2,78032, puis 49,50732 ; 5,67775, puis 49,60358 ; 2,11856 (celle-ci est presque certaine, pas plus). L'heure de la photo n'était pas donnée, donc l'ombre n'a pas servi.
+- Une lecture est un **croisement de traces de tracteur**, à 39 m du pied, sur une photo où aucune machine n'est visible (49,57947 ; 2,63560).
+
+Ni la correction ni le conseil n'en évitent une seule : critères 17 et 18 manqués. Avec les seules 65 vignettes prévues, ils n'auraient pas pu être jugés. L'erreur trouvée par l'autre session est donc rare, et son remède ne règle pas les autres.
+
+**Piste vue après coup** : trois de ces quatre lectures ont une confiance sous 0,92, comme 18 lectures sur 514 seulement. Exiger 0,92 pour une machine seule sans l'heure en éviterait trois et perdrait 3 % des bonnes. À vérifier sur d'autres machines avant d'en faire une règle.
+
+Pas regardé : les 71 machines que l'outil a refusées ou n'a pas vues.
+
 ## Essai 10 : la machine suspecte d'Allemagne
 
 **Pas mesuré.** Le responsable a ouvert l'accès aux photos de Rhénanie-du-Nord-Westphalie, mais leur serveur coupe la connexion à la machine de calcul avant tout échange (trois essais, deux adresses). La règle reste figée : à refaire depuis un autre réseau.
+
+## Essai 11 : deux images Pléiades à 0,5 m face aux capteurs
+
+Capteurs ouverts à 23 h 19 UTC, après le commit `9eb5988`, sans rien changer aux lectures, au jour ni au calage.
+
+| Image | Machine | Lu | Nacelle recalée | Écart | Direction de la nacelle pendant ces 20 minutes |
+|---|---|---|---|---|---|
+| 9 juillet 2013 | R80790 | 58,9° | 76,7° | **−17,8°** | immobile, machine à l'arrêt |
+| | R80721 | 42,5° | 51,5° | −9,0° | de 36 à 57° |
+| | R80736 | 45,7° | 55,6° | −9,9° | de 45 à 68° |
+| 24 juin 2014 | R80790 | 58,3° | 66,1° | −7,8° | immobile |
+| | R80721 | 72,6° | 70,4° | 2,2° | de 47 à 90° |
+| | R80736 | 79,1° | 75,9° | 3,2° | de 28 à 85° |
+
+**Critère 20 manqué** : les six lectures sont acceptées, mais l'écart médian est de 8,4° et le pire de 17,8°. Avec le calage déjà publié, c'est pareil (8,2° et 17,8°). Quatre écarts sur six tiennent dans la marge annoncée (± 9,5°). La météo seule ferait 9,8° : six lectures ne montrent pas que l'outil fait mieux.
+
+**Regardé après coup :**
+- *Le pire écart vient du capteur.* R80790 était à l'arrêt. D'après ses trois voisines, et sans image, le nord de sa nacelle était alors décalé de −10° (−8 à −13°), au lieu de −30,5° quand elle tourne. Avec ce nord-là, l'écart tombe à 2,8°. Le critère resterait quand même manqué, de peu : 5,5° de médiane, 9,9° au pire.
+- *Le vent était faible, de 4 à 7 m/s, et les nacelles bougeaient.* Quatre sur six ont balayé de 21 à 57° pendant les vingt minutes qui encadrent l'image : leur direction à la seconde de la prise n'est pas connue. Les quatre lectures tombent dans l'arc balayé.
+- *Un écart reste sans explication* : −7,8° pour R80790 en 2014, nacelle immobile et nord bien calé.
+- La vraie heure de prise change les lectures de 0,2° au plus. À cette heure-là, le soleil calculé est à moins de 2° de celui mesuré sur l'ombre.
+
+Le catalogue signale cinq autres jours de prise Pléiades sur ce parc pendant que les capteurs tournaient, avec peu de nuages : 15 mars, 16 et 17 juillet 2013, 11 juin 2015, 6 septembre 2016. Elles sont dans l'archive « Pléiades World Heritage » du CNES ; ses conditions d'accès restent à vérifier.
 
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.
 - **Essai 8, une série relue.** Une panne du serveur sur une série de photos sur 1 680 aurait tout fait perdre à la fin de la lecture. Les 1 679 autres ont été sauvées depuis la mémoire du programme, et la série manquante a été relue avec la même fonction. Le script résiste maintenant aux pannes.
 - **Essai 8, comptes.** Une case à la frontière est lue dans les deux pays : 120 parcs pour 119 cases, 1 988 machines pour 2 000 lignes. Le laser couvre 77 des 107 parcs néerlandais.
+- **Essai 9, tout regarder.** Le protocole prévoyait 65 vignettes ; les 516 ont été regardées. Au premier passage, une machine à l'envers m'avait échappé : elle a été trouvée en tournant chaque vignette, nez vers le haut.
 - **Essai 10** : le protocole dit « 1 438 machines vues au moins sept fois ». C'était avant de retirer les photos reprises : il en reste 1 428, et la n° 9 est toujours la seule dans son cas.
 
 - **Le choix des douze parcs CBERS reposait sur un compte inexact.** Des jours étaient comptés deux fois là où deux cases de l'archive se recouvrent, et le contour d'une case était pris sur une seule scène. Avec le bon compte, six seulement des douze parcs ont 20 jours de prise (c00 à c05). Les douze avaient été fixés avant toute lecture : ils sont tous jugés.

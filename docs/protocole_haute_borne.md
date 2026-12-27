@@ -52,4 +52,5 @@ sur dix minutes, mais dans l'arc balayé. Photos aériennes de 2014 (heure tiré
 −11,4° et 13,1°, trois des quatre machines pivotant de 32 à 52° à ce moment-là.
 
 Non exploité : les scènes SPOT de 2018 à 2020 et la photo aérienne de 2018 sont lisibles (16 lectures), mais les mesures
-s'arrêtent le 12 janvier 2018 malgré un fichier nommé « 2017-2020 ». Les vues Pléiades de 2013 et 2014 n'ont pas de date connue.
+s'arrêtent le 12 janvier 2018 malgré un fichier nommé « 2017-2020 ». Les vues Pléiades de 2013 et 2014 n'avaient pas
+de date connue. Elle a été retrouvée depuis, et ces vues ont été lues : [essai 11](protocole_solutions.md).

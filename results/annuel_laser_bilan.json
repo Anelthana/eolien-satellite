@@ -1,0 +1,66 @@
+{
+ "machines_lues": 875,
+ "machines_mesurees": 612,
+ "avec_un_parc_d_accord": 364,
+ "jours": [
+  "2019-11-30",
+  "2022-03-25"
+ ],
+ "pente": {
+  "machines": 205,
+  "parcs": 28,
+  "pente": 0.31,
+  "intervalle_95": [
+   -0.05,
+   0.63
+  ],
+  "correlation": 0.16,
+  "pente_attendue": 0.37
+ },
+ "pente_avec_la_voisine": {
+  "machines": 204,
+  "parcs": 27,
+  "pente": -0.1,
+  "intervalle_95": [
+   -0.46,
+   0.2
+  ],
+  "correlation": -0.05
+ },
+ "ecarts_de_7_ou_plus": {
+  "machines": 9,
+  "meme_cote": 6,
+  "photo": 7.9,
+  "laser": 2.4
+ },
+ "machines_du_critere_13": [
+  {
+   "case": "009_097_nl",
+   "machine": 4,
+   "photo": -10.8,
+   "toutes_les_autres_conditions": false,
+   "laser": []
+  },
+  {
+   "case": "061_129_nl",
+   "machine": 13,
+   "photo": 13.9,
+   "toutes_les_autres_conditions": false,
+   "laser": []
+  },
+  {
+   "case": "061_129_nl",
+   "machine": 14,
+   "photo": 10.0,
+   "toutes_les_autres_conditions": false,
+   "laser": []
+  },
+  {
+   "case": "068_135_nl",
+   "machine": 1,
+   "photo": 11.2,
+   "toutes_les_autres_conditions": false,
+   "laser": []
+  }
+ ]
+}

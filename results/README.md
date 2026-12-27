@@ -23,7 +23,10 @@ Aucune image ici : des lectures (une ligne par machine et par photo) et des bila
 | `grossier_*` | Sentinel-2 et VENµS | 64 | idem |
 | `sans_exploitant_bilan.json` | relief, sillages, garde-fous de `eolien offsets` | 65 | idem |
 | `annuel_*` | photos d'avion refaites chaque année, et contrôle au laser | 67, 69 | idem |
+| `voisines_bilan.json` | comparer une machine à ses voisines du même jour, au lieu du parc entier | 70 | idem |
 | `perte_annuelle.json` | ce que coûte un défaut sur un an | 68 | idem |
+| `seule_*` | une machine seule dans son image, sans angle de visée ; `seule_oeil.csv` : 516 lectures de France jugées à l'œil par l'IA | 71 | idem |
+| `pleiades_haute_borne_*` | deux images Pléiades à 0,5 m face aux capteurs de La Haute Borne | 72 | idem |
 | `donnees_*`, `satellogic_vues.csv` | inventaire des données gratuites | 60, 53 | [donnees](../docs/donnees.md) |
 
 **Fichiers d'origine, 24 décembre 2026.** Ils ne se refont qu'au commit `ab8704e` (version 1.2.0) :

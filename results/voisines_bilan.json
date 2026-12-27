@@ -1,0 +1,297 @@
+{
+ "reglage_cbers": {
+  "parcs": 17,
+  "le_meme_jour": {
+   "ecart_type": 11.9,
+   "part_commune": {
+    "moins de 0.35 km": 0.39,
+    "0.35 à 0.75 km": 0.32,
+    "0.75 à 1.5 km": 0.2,
+    "1.5 à 2.5 km": 0.11
+   }
+  },
+  "commande_livree": {
+   "d_une_date_a_l_autre": 11.4,
+   "defauts_vus": {
+    "5": 0.18,
+    "10": 0.59,
+    "15": 0.88
+   }
+  },
+  "virage_retire": {
+   "d_une_date_a_l_autre": 11.4,
+   "defauts_vus": {
+    "5": 0.24,
+    "10": 0.7,
+    "15": 0.95
+   }
+  },
+  "voisines": {
+   "d_une_date_a_l_autre": 10.4,
+   "defauts_vus": {
+    "5": 0.25,
+    "10": 0.79,
+    "15": 0.97
+   }
+  },
+  "machines": 281,
+  "gain_des_voisines": {
+   "commande_livree": {
+    "5": {
+     "gain": 0.07,
+     "intervalle_95": [
+      -0.02,
+      0.19
+     ]
+    },
+    "10": {
+     "gain": 0.2,
+     "intervalle_95": [
+      0.08,
+      0.43
+     ]
+    },
+    "15": {
+     "gain": 0.09,
+     "intervalle_95": [
+      0.02,
+      0.29
+     ]
+    }
+   },
+   "virage_retire": {
+    "5": {
+     "gain": 0.01,
+     "intervalle_95": [
+      -0.11,
+      0.14
+     ]
+    },
+    "10": {
+     "gain": 0.09,
+     "intervalle_95": [
+      -0.02,
+      0.22
+     ]
+    },
+    "15": {
+     "gain": 0.02,
+     "intervalle_95": [
+      -0.02,
+      0.07
+     ]
+    }
+   }
+  },
+  "regle_stricte": {
+   "machines_jugees": 381,
+   "signalees": [
+    {
+     "machine": "atacama n° 9",
+     "dates": 15,
+     "ecart": -15.3,
+     "hasard": 5.9e-05
+    }
+   ],
+   "defauts_signales": {
+    "5": 0.01,
+    "10": 0.12,
+    "15": 0.62
+   }
+  },
+  "apres_coup": {
+   "d_une_date_a_l_autre": 10.4,
+   "defauts_vus": {
+    "5": 0.25,
+    "10": 0.79,
+    "15": 0.97
+   },
+   "gain_sur_la_commande_livree": {
+    "5": {
+     "gain": 0.07,
+     "intervalle_95": [
+      -0.02,
+      0.18
+     ]
+    },
+    "10": {
+     "gain": 0.2,
+     "intervalle_95": [
+      0.07,
+      0.42
+     ]
+    },
+    "15": {
+     "gain": 0.09,
+     "intervalle_95": [
+      0.02,
+      0.29
+     ]
+    }
+   },
+   "regle_stricte": {
+    "machines_jugees": 381,
+    "signalees": [
+     {
+      "machine": "atacama n° 9",
+      "dates": 15,
+      "ecart": -15.3,
+      "hasard": 5.7e-05
+     }
+    ],
+    "defauts_signales": {
+     "5": 0.01,
+     "10": 0.12,
+     "15": 0.62
+    }
+   }
+  }
+ },
+ "examen_photos_annuelles": {
+  "parcs": 119,
+  "le_meme_jour": {
+   "ecart_type": 10.7,
+   "part_commune": {
+    "moins de 0.35 km": 0.24,
+    "0.35 à 0.75 km": 0.07,
+    "0.75 à 1.5 km": -0.08,
+    "1.5 à 2.5 km": -0.12
+   }
+  },
+  "commande_livree": {
+   "d_une_date_a_l_autre": 10.5,
+   "defauts_vus": {
+    "5": 0.23,
+    "10": 0.77,
+    "15": 0.98
+   }
+  },
+  "virage_retire": {
+   "d_une_date_a_l_autre": 10.5,
+   "defauts_vus": {
+    "5": 0.23,
+    "10": 0.77,
+    "15": 0.98
+   }
+  },
+  "voisines": {
+   "d_une_date_a_l_autre": 252.4,
+   "defauts_vus": {
+    "5": 0.2,
+    "10": 0.7,
+    "15": 0.96
+   }
+  },
+  "machines": 606,
+  "gain_des_voisines": {
+   "commande_livree": {
+    "5": {
+     "gain": -0.03,
+     "intervalle_95": [
+      -0.14,
+      0.04
+     ]
+    },
+    "10": {
+     "gain": -0.07,
+     "intervalle_95": [
+      -0.16,
+      0.02
+     ]
+    },
+    "15": {
+     "gain": -0.02,
+     "intervalle_95": [
+      -0.04,
+      0.0
+     ]
+    }
+   },
+   "virage_retire": {
+    "5": {
+     "gain": -0.03,
+     "intervalle_95": [
+      -0.13,
+      0.04
+     ]
+    },
+    "10": {
+     "gain": -0.08,
+     "intervalle_95": [
+      -0.17,
+      0.01
+     ]
+    },
+    "15": {
+     "gain": -0.02,
+     "intervalle_95": [
+      -0.04,
+      0.0
+     ]
+    }
+   }
+  },
+  "regle_stricte": {
+   "machines_jugees": 1842,
+   "signalees": [],
+   "defauts_signales": {
+    "5": 0.0,
+    "10": 0.0,
+    "15": 0.0
+   }
+  },
+  "apres_coup": {
+   "d_une_date_a_l_autre": 10.6,
+   "defauts_vus": {
+    "5": 0.22,
+    "10": 0.75,
+    "15": 0.97
+   },
+   "gain_sur_la_commande_livree": {
+    "5": {
+     "gain": -0.01,
+     "intervalle_95": [
+      -0.12,
+      0.04
+     ]
+    },
+    "10": {
+     "gain": -0.02,
+     "intervalle_95": [
+      -0.11,
+      0.04
+     ]
+    },
+    "15": {
+     "gain": -0.01,
+     "intervalle_95": [
+      -0.03,
+      0.01
+     ]
+    }
+   },
+   "regle_stricte": {
+    "machines_jugees": 1842,
+    "signalees": [
+     {
+      "machine": "033_086_vl n° 11",
+      "dates": 6,
+      "ecart": -21.7,
+      "hasard": 2.2e-05
+     },
+     {
+      "machine": "054_081_nl n° 9",
+      "dates": 8,
+      "ecart": 19.4,
+      "hasard": 2.9e-05
+     }
+    ],
+    "defauts_signales": {
+     "5": 0.01,
+     "10": 0.05,
+     "15": 0.31
+    }
+   }
+  }
+ }
+}

@@ -6,8 +6,8 @@ Recherche du 27 décembre 2026, sur les deux premiers blocages de [`blocages.md`
 
 | Question | Réponse | Ce qui manque encore |
 |---|---|---|
-| **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec un satellite gratuit à 2 m. Deux garde-fous, trouvés ici, divisent ses alertes par deux. Un défaut de 5° reste le plus souvent caché | un défaut prouvé : deux machines sont suspectes, aucune n'est confirmée. En Europe, des images à ouvrir |
-| **2. Prouver la précision sur satellite fin** | **Oui pour l'essentiel** : deux images de la même machine, prises à moins de 5 minutes, sont lues à 2,2° près en médiane (214 paires), jamais à l'envers | une erreur commune aux deux images ne se verrait pas |
+| **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec des images gratuites : un satellite à 2 m en Amérique du Sud, des photos d'avion annuelles aux Pays-Bas et en Flandre. Même résultat sur les deux continents. Un défaut de 5° reste le plus souvent caché | un défaut **prouvé** : trois machines sont suspectes sur environ 2 200, aucune n'est confirmée |
+| **2. Prouver la précision sur satellite fin** | **Oui pour l'essentiel** : deux images de la même machine, prises à moins de 5 minutes, sont lues à 2,2° près en médiane (214 paires), jamais à l'envers | une erreur commune aux deux images ne se verrait pas. Le seul essai possible contre des capteurs est manqué : 8,4° sur six lectures, mais la vérité elle-même y était floue |
 
 # Point 1 : trouver une machine mal alignée
 
@@ -17,17 +17,19 @@ Une seule image ne dit rien : sans défaut, une machine s'écarte déjà de ses 
 
 ## Ce que la commande livrée retrouve
 
-Essai sur de vraies images de 18 parcs (517 machines), à 2 m. On ajoute un défaut connu à une machine à la fois, puis on lance `eolien offsets`, écrite bien avant ces images (`results/sans_exploitant_bilan.json`) :
+Essai sur de vraies images de 138 parcs. On ajoute un défaut connu à une machine à la fois, puis on lance `eolien offsets`, écrite bien avant ces images (`results/sans_exploitant_bilan.json`, `results/annuel_bilan.json`) :
 
-| Dates utiles par machine | Machines | Défaut de 5° signalé | de 10° | de 15° |
-|---|---|---|---|---|
-| 3 à 9 | 100 | 10 % | 37 % | 68 % |
-| **10 à 19** | 198 | 29 % | **65 %** | **91 %** |
-| 20 ou plus | 83 | 24 % | 67 % | 96 % |
+| Images | Dates utiles par machine | Machines | Défaut de 5° signalé | de 10° | de 15° |
+|---|---|---|---|---|---|
+| Satellite à 2 m, Amérique du Sud (18 parcs) | 3 à 9 | 100 | 10 % | 37 % | 68 % |
+| | **10 à 19** | 198 | 29 % | **65 %** | **91 %** |
+| | 20 ou plus | 83 | 24 % | 67 % | 96 % |
+| Photos d'avion, Pays-Bas et Flandre (120 parcs) | 3 à 9 | 1 236 | 9 % | 35 % | 66 % |
+| | **10 à 19** | 606 | 19 % | **64 %** | **95 %** |
 
 - **Date utile** : machine acceptée, et parc bien d'accord ce jour-là. Les 83 machines qui en ont 20 ou plus sont toutes dans le désert d'Atacama, où le vent est souvent faible à l'heure du satellite : elles ne font donc guère mieux.
-- **Sans défaut ajouté**, la commande signale 32 machines sur 381. La moitié sont dans un seul parc, au Pérou, où c'est le vent qui tourne (solution 3). Deux des autres sont décrites plus bas.
-- **Pourquoi 5° restent cachés** : sans défaut connu, une machine s'écarte déjà durablement de son parc de 3,9° (1,9 à 5,7 à 95 %, 140 machines), et de 3,6° dans une seconde série de parcs (185 machines). Ajouter des dates n'y change pas grand-chose.
+- **Sans défaut ajouté**, la commande signale 32 machines sur 381 en Amérique du Sud. La moitié sont dans un seul parc, au Pérou, où c'est le vent qui tourne (solution 3). En Europe, où le terrain est plat, elle n'en signale que 42 sur 1 842.
+- **Pourquoi 5° restent cachés** : sans défaut connu, une machine d'Amérique du Sud s'écarte déjà durablement de son parc de 3,9° (1,9 à 5,7 à 95 %, 140 machines), et de 3,6° dans une seconde série de parcs (185 machines). Ajouter des dates n'y change pas grand-chose. En terrain plat, cet écart est plus petit (3,6° au plus, 1 012 machines) : c'est le manque de dates qui limite.
 - **Un gros défaut est aussi celui qui coûte** : voir le tableau suivant.
 - **Réserve** : cet essai a été ajouté au protocole après coup. La règle de la commande, elle, n'a pas été touchée.
 
@@ -68,18 +70,25 @@ Un satellite brésilien et chinois, libre et sans compte. L'outil livré le lit,
 
 **Ce sont des défauts probables, pas des défauts prouvés** : voir la solution 3. Cette règle stricte a été écrite après avoir vu les lectures ; celle de `eolien offsets`, qui trouve les deux mêmes machines, non.
 
-### 2. Des photos refaites chaque année : la meilleure voie en Europe, pas encore essayée
+### 2. Des photos d'avion refaites chaque année : ça marche en Europe, sans défaut prouvé pour l'instant
 
-L'outil livré lit déjà ces images. Les sites sont fermés à la machine de calcul : c'est la première chose à ouvrir.
+Essayé aux Pays-Bas et en Flandre, sur 1 988 machines et 30 séries de photos (`scripts/67_yearly_photos.py`). L'outil livré les lit sans aucun réglage.
 
-| Où | Images | Dates par machine | Éoliennes du pays |
-|---|---|---|---|
-| **France** | [IGN](https://cartes.gouv.fr/) : satellite SPOT à 1,5 m, une image par an ; photos d'avion à 0,2 m tous les 3 ou 4 ans | environ 7 lectures acceptées sur SPOT en 12 ans (estimation), plus 3 ou 4 photos d'avion | 11 005 |
-| **Pays-Bas** | [photos d'avion annuelles](https://data.overheid.nl/en/dataset/54436-luchtfoto-beeldmateriaal-2024-25cm-rgb-open-data), 25 cm ou mieux | une par an, depuis 2016 semble-t-il | 4 355 |
-| **Flandre** | [photos d'avion annuelles](https://www.vlaanderen.be/datavindplaats/catalogus/orthofotomozaiek-middenschalig-winteropnamen), 25 cm puis 15 cm, jour de vol fourni | une par an, au moins depuis 2015 | 1 200 |
-| **États-Unis** | [NAIP](https://naip-usdaonline.hub.arcgis.com/), 0,6 m, tous les 2 ou 3 ans, heure exacte | 5 à 7 ; en Indiana, 3 de plus sur 1 676 machines ([photos de l'État](https://registry.opendata.aws/in-imagery/), comptées) | 77 689 |
+- **Lecture** : 85 % des directions sont à moins de 20° de celle du parc (critère : 80 %, tenu).
+- **Écart durable** : retrouvé à 3,2° près d'une moitié des dates à l'autre. **Critère manqué de peu** : 3° demandés.
+- **Aucun défaut établi.** Quatre machines examinées, aucune ne remplit toutes les conditions écrites d'avance. Sur 606 machines à 10 dates ou plus, aucune n'a d'écart durable de 15° : un défaut permanent aussi gros y touche moins d'une machine sur cent. **Il faut donc regarder beaucoup de machines pour en trouver une.**
+- **Contrôle par un second appareil** : l'écart durable lu en photo se retrouve à moitié au laser, dans le bon sens (pente de 0,31), mais l'intervalle touche zéro (−0,05 à 0,63 ; 205 machines). **Critère manqué de peu** : c'est un indice, pas une preuve.
+- **Une troisième suspecte**, en Allemagne juste après la frontière (50,93105 ; 6,27254). Elle est tournée de +20° par rapport à ses deux voisines, en moyenne sur 9 photos. Vérifié à l'œil par l'IA, à l'aveugle : ce n'est pas une erreur de lecture. Mais son écart varie de −8 à +54°, ce qui ne ressemble pas à un simple défaut de réglage.
 
-Attendu, d'après le premier tableau : avec une dizaine de dates, un défaut de 15° serait signalé dans 68 à 91 % des cas, un défaut de 10° dans 37 à 65 %. Ces photos sont plus fines que CBERS-4A, mais c'est surtout le vent, pas la finesse, qui limite.
+| Où | Images | Dates par machine | Éoliennes du pays | État |
+|---|---|---|---|---|
+| **Pays-Bas** | [photos d'avion annuelles](https://data.overheid.nl/en/dataset/54436-luchtfoto-beeldmateriaal-2024-25cm-rgb-open-data), 25 cm ou mieux | jusqu'à 15 séries, de 2016 à 2026 | 4 355 | **essayé** |
+| **Flandre** | [photos d'avion annuelles](https://www.vlaanderen.be/datavindplaats/catalogus/orthofotomozaiek-middenschalig-winteropnamen), 25 cm puis 15 cm | 15 séries, de 2012 à 2026 | 1 200 | **essayé** |
+| **France** | [IGN](https://cartes.gouv.fr/) : satellite SPOT à 1,5 m, une image par an ; photos d'avion à 0,2 m tous les 3 ou 4 ans | environ 7 lectures acceptées sur SPOT en 12 ans (estimation), plus 3 ou 4 photos d'avion | 11 005 | ouvert, à faire |
+| **États-Unis** | [NAIP](https://naip-usdaonline.hub.arcgis.com/), 0,6 m, tous les 2 ou 3 ans, heure exacte | 5 à 7 ; en Indiana, 3 de plus sur 1 676 machines ([photos de l'État](https://registry.opendata.aws/in-imagery/), comptées) | 77 689 | ouvert, à faire |
+| **Rhénanie-du-Nord, Allemagne** | [photos d'avion depuis 1970](https://ckan.open.nrw.de/dataset/83e1e09a-d42e-4fe8-95c7-0ea2b6822957), 10 cm depuis 2014 | à compter | à compter | le serveur ne répond pas à la machine de calcul |
+
+Attendu aux États-Unis, d'après le premier tableau : avec 5 à 9 dates, un défaut de 15° serait signalé deux fois sur trois.
 Estimation SPOT : trois années par tranche, acceptées à 39, 50, 60 et 80 % ([`blocages.md`](blocages.md)).
 
 ### 3. Se passer d'un exploitant : écarter les fausses pistes, puis chercher un changement
@@ -107,10 +116,14 @@ La recherche voit mal : avec 20 dates ou plus, elle trouve un saut de 20° une f
 | virage du vent retiré, quand il est net | 19 | 62 % | 92 % |
 | et rotor et ombre d'accord, lus séparément | **15** | 61 % | 90 % |
 
-Moitié moins d'alertes, presque autant de défauts retrouvés. **Réglé après coup, sur ces mêmes parcs : à rejuger ailleurs.** Ce n'est pas dans l'outil livré : il faut une nouvelle version, donc l'accord du responsable.
+Moitié moins d'alertes, presque autant de défauts retrouvés, mais réglé après coup sur ces mêmes parcs. **Rejugé en Europe, sur 120 parcs jamais lus : le premier garde-fou ne nuit pas** (40 alertes au lieu de 42, un point perdu sur les défauts de 10 et 15°). Il sert surtout en terrain accidenté. Le second n'a pas pu être rejugé : l'heure de ces photos n'est pas publiée, donc l'ombre n'est pas lue.
+Ce n'est pas dans l'outil livré : il faut une nouvelle version, donc l'accord du responsable.
 
-**Pour trancher sur les deux suspectes** : Google Earth Pro, gratuit, garde d'anciennes images plus fines. Une personne peut y regarder, à l'écran, si la machine est tournée autrement que ses voisines. Si oui, ce n'est pas une erreur de lecture. Si l'écart n'existe pas avant une certaine date, le réglage a changé : c'est la preuve cherchée.
+**Comparer chaque machine à ses voisines du même jour, plutôt qu'au parc : essayé, abandonné.** Prometteur en Amérique du Sud (20 points de mieux sur un défaut de 10°), sans aucun gain en Europe (`scripts/70_neighbours.py`).
+
+**Pour trancher sur les deux suspectes d'Amérique du Sud** : Google Earth Pro, gratuit, garde d'anciennes images plus fines. Une personne peut y regarder, à l'écran, si la machine est tournée autrement que ses voisines. Si oui, ce n'est pas une erreur de lecture. Si l'écart n'existe pas avant une certaine date, le réglage a changé : c'est la preuve cherchée.
 Rien ne dit que de bonnes images y existent à ces deux endroits.
+**Pour celle d'Allemagne** : le Land publie ses photos d'avion depuis 1970, prises par un autre service. La règle de jugement est déjà écrite (essai 10 du protocole). Leur serveur ne répond pas à la machine de calcul : à refaire depuis un autre réseau.
 
 **Le seul désalignement public connu ne nous sert pas** : à [SMARTEOLE](https://zenodo.org/records/7342466), en France, une machine a été tournée exprès, par périodes. Sur la seule image repérée pendant ces essais, le 25 avril 2020, elle suivait son parc.
 
@@ -129,7 +142,7 @@ Aucune publication trouvée sur la lecture de l'orientation avec ces deux satell
 
 ## La solution : deux images presque au même instant
 
-Il n'existe pas de mesure au sol au moment d'une image fine gratuite. On s'en passe : quand deux satellites photographient la même machine à quelques secondes ou minutes, elle n'a presque pas bougé. La différence entre les deux lectures est l'erreur de l'outil.
+Une mesure au sol au moment d'une image fine gratuite est rarissime (un seul parc trouvé, voir plus bas). On s'en passe : quand deux satellites photographient la même machine à quelques secondes ou minutes, elle n'a presque pas bougé. La différence entre les deux lectures est l'erreur de l'outil.
 
 1 309 lectures de vraies images, avec l'outil livré, sans rien changer (`scripts/62_same_moment.py`, `results/moment_bilan.json`) :
 
@@ -147,23 +160,33 @@ L'outil voit même une machine tourner : quatre fois, en 25 secondes, le rotor e
 ## Ce que ça ne prouve pas
 
 - **Une erreur commune aux deux images.** Le rotor et l'ombre, lus séparément, diffèrent de 3,1 à 4,6° : une telle erreur serait donc petite, mais elle n'est pas exclue.
-- **Les autres satellites** : rien sur Pléiades, WorldView à 0,5 m par temps brumeux, ou les petites machines. Vingt et une paires Maxar, c'est peu.
+- **Les autres satellites** : six lectures seulement sur Pléiades, rien sur WorldView à 0,5 m par temps brumeux ni sur les petites machines. Vingt et une paires Maxar, c'est peu.
 - **Les machines refusées** : seules les paires acceptées deux fois sont comptées (706 sur 896).
 - **Pas de critère écrit d'avance** : l'idée est venue pendant la recherche. L'outil, lui, n'a pas été retouché.
+
+## Contre des capteurs : manqué
+
+L'IGN publie deux mosaïques Pléiades, de 2013 et 2014, sans date. Le [catalogue DINAMIS](https://catalogue-dinamis.data-terra.org/) donne l'heure et l'angle de visée de chaque prise : en les comparant à l'inclinaison des mâts, on retrouve la bonne à la seconde. À La Haute Borne, des capteurs notaient alors la direction des nacelles toutes les dix minutes (`scripts/72_pleiades_sensors.py`).
+
+- **Les règles étaient publiées avant d'ouvrir les capteurs, et le résultat est mauvais** : 8,4° de médiane.
+- **La vérité y était floue**, ce qu'on ne pouvait pas savoir d'avance : quatre nacelles sur six balayaient 21 à 57° pendant les vingt minutes autour de l'image, par vent faible. Les quatre lectures tombent dans l'arc balayé. Le pire écart vient d'une machine arrêtée, dont le capteur était décalé de 20°.
+- **Il reste un écart de 7,8° sans explication**, sur une nacelle immobile.
+- **Ce que ça change** : l'essai ne confirme pas la précision de 2,2°, et ne la contredit pas non plus. Il faudrait davantage d'images, par vent plus fort.
 
 ## Les autres voies
 
 | Voie | Verdict |
 |---|---|
 | Comparer trois mesures entre elles (rotor, ombre, voisines) sans vérité | essayé : se trompe de 1,3° face au laser, plus que le degré permis. Pas utilisé |
-| Capteurs de nacelle et image datée | possible en France, avec les images de l'IGN. Sites à ouvrir |
+| Capteurs de nacelle et image datée | **essayé, manqué** : deux images Pléiades à 0,5 m sur La Haute Borne, six lectures, 8,4° de médiane et 17,8° au pire, pour 5° et 15° demandés. L'image de 2014 est bonne (3,2°), celle de 2013 non (9,9°) |
 | Acheter une image à une date où des capteurs mesuraient | trois images repérées ([`etude.md`](etude.md)). Utile seulement si un jury exige une mesure au sol |
 | Images [Planet](https://planet.com/markets/education-and-research/) quotidiennes à 3 m | compte universitaire obligatoire ; trop grossier pour ce point, à essayer pour le point 1 |
 
 # La suite
 
-**Rien ici ne dépend d'un exploitant.** Trois choses dépendent du responsable :
+**Rien ici ne dépend d'un exploitant.** Deux choses dépendent du responsable :
 
-1. **Accepter une nouvelle version** de `eolien offsets`, avec les deux garde-fous, une fois rejugée sur des parcs jamais lus. Environ 3 000 autres machines d'Amérique du Sud ont assez de dates pour cela, sans rien ouvrir.
-2. **Regarder les deux suspectes** dans Google Earth Pro.
-3. **Ouvrir les sites d'images** à la machine de calcul : `data.geopf.fr` (France), `service.pdok.nl` (Pays-Bas), `geo.api.vlaanderen.be` (Flandre), `planetarycomputer.microsoft.com` et `naipeuwest.blob.core.windows.net` (États-Unis). Même outil, même commande.
+1. **Accepter une nouvelle version** de `eolien offsets`, avec le virage du vent retiré : utile en terrain accidenté, sans effet ailleurs.
+2. **Regarder les deux suspectes** d'Amérique du Sud dans Google Earth Pro.
+
+Le reste peut se faire sans attendre : le reste de CBERS-4A (environ 3 000 machines), la France et les États-Unis. Plus on regarde de machines, plus on a de chances d'en trouver une dont le défaut se prouve. Le défaut à chercher est rare : moins d'une machine sur cent à 15°.

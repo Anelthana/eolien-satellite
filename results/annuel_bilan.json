@@ -1,0 +1,803 @@
+{
+ "cases": 120,
+ "machines": 2000,
+ "photos_reprises": 6,
+ "lectures": 27119,
+ "acceptees": 20234,
+ "absentes": 3149,
+ "critere_11": {
+  "cases": 86,
+  "lectures": 16241,
+  "a_moins_de_20": 0.85,
+  "a_l_envers": 0.032,
+  "cases_pour_la_repetition": 83,
+  "repetition_mediane": 3.2,
+  "d_une_date_a_l_autre": 8.1
+ },
+ "part_qui_se_repete": {
+  "machines": 1012,
+  "part": 1.9,
+  "intervalle_95": [
+   -2.2,
+   3.6
+  ]
+ },
+ "critere_12": {
+  "commande_livree": {
+   "machines_jugees": 1842,
+   "alertes": [
+    {
+     "parc": "009_097_nl",
+     "machine": 4,
+     "dates": 11,
+     "ecart": -10.8
+    },
+    {
+     "parc": "018_095_nl",
+     "machine": 6,
+     "dates": 6,
+     "ecart": -14.5
+    },
+    {
+     "parc": "018_095_nl",
+     "machine": 7,
+     "dates": 6,
+     "ecart": -14.1
+    },
+    {
+     "parc": "018_095_nl",
+     "machine": 15,
+     "dates": 7,
+     "ecart": 19.6
+    },
+    {
+     "parc": "028_131_nl",
+     "machine": 1,
+     "dates": 13,
+     "ecart": 7.1
+    },
+    {
+     "parc": "030_134_nl",
+     "machine": 0,
+     "dates": 11,
+     "ecart": -8.0
+    },
+    {
+     "parc": "033_086_vl",
+     "machine": 8,
+     "dates": 6,
+     "ecart": 12.9
+    },
+    {
+     "parc": "033_134_nl",
+     "machine": 5,
+     "dates": 8,
+     "ecart": 9.4
+    },
+    {
+     "parc": "033_134_nl",
+     "machine": 10,
+     "dates": 12,
+     "ecart": -7.3
+    },
+    {
+     "parc": "033_134_nl",
+     "machine": 14,
+     "dates": 11,
+     "ecart": -8.5
+    },
+    {
+     "parc": "034_085_vl",
+     "machine": 12,
+     "dates": 3,
+     "ecart": 19.6
+    },
+    {
+     "parc": "034_085_vl",
+     "machine": 16,
+     "dates": 5,
+     "ecart": 15.6
+    },
+    {
+     "parc": "036_089_vl",
+     "machine": 4,
+     "dates": 3,
+     "ecart": 23.1
+    },
+    {
+     "parc": "036_089_vl",
+     "machine": 9,
+     "dates": 5,
+     "ecart": 11.9
+    },
+    {
+     "parc": "041_125_nl",
+     "machine": 1,
+     "dates": 11,
+     "ecart": -9.4
+    },
+    {
+     "parc": "041_131_nl",
+     "machine": 1,
+     "dates": 13,
+     "ecart": -7.0
+    },
+    {
+     "parc": "041_131_nl",
+     "machine": 7,
+     "dates": 13,
+     "ecart": 7.9
+    },
+    {
+     "parc": "042_131_nl",
+     "machine": 0,
+     "dates": 11,
+     "ecart": 6.5
+    },
+    {
+     "parc": "042_131_nl",
+     "machine": 4,
+     "dates": 11,
+     "ecart": -7.8
+    },
+    {
+     "parc": "042_131_nl",
+     "machine": 5,
+     "dates": 11,
+     "ecart": -6.7
+    },
+    {
+     "parc": "045_125_nl",
+     "machine": 8,
+     "dates": 4,
+     "ecart": 19.6
+    },
+    {
+     "parc": "052_099_nl",
+     "machine": 7,
+     "dates": 13,
+     "ecart": -8.6
+    },
+    {
+     "parc": "052_099_nl",
+     "machine": 8,
+     "dates": 13,
+     "ecart": 7.6
+    },
+    {
+     "parc": "052_099_nl",
+     "machine": 11,
+     "dates": 5,
+     "ecart": 13.4
+    },
+    {
+     "parc": "052_099_nl",
+     "machine": 13,
+     "dates": 5,
+     "ecart": 13.3
+    },
+    {
+     "parc": "054_081_nl",
+     "machine": 9,
+     "dates": 8,
+     "ecart": 19.8
+    },
+    {
+     "parc": "054_081_nl",
+     "machine": 20,
+     "dates": 9,
+     "ecart": 15.5
+    },
+    {
+     "parc": "061_129_nl",
+     "machine": 2,
+     "dates": 12,
+     "ecart": -7.9
+    },
+    {
+     "parc": "061_129_nl",
+     "machine": 13,
+     "dates": 13,
+     "ecart": 13.9
+    },
+    {
+     "parc": "061_129_nl",
+     "machine": 14,
+     "dates": 13,
+     "ecart": 10.0
+    },
+    {
+     "parc": "063_113_nl",
+     "machine": 6,
+     "dates": 5,
+     "ecart": -20.2
+    },
+    {
+     "parc": "063_113_nl",
+     "machine": 8,
+     "dates": 5,
+     "ecart": 14.7
+    },
+    {
+     "parc": "064_147_nl",
+     "machine": 24,
+     "dates": 14,
+     "ecart": -7.2
+    },
+    {
+     "parc": "065_147_nl",
+     "machine": 4,
+     "dates": 12,
+     "ecart": -8.8
+    },
+    {
+     "parc": "065_147_nl",
+     "machine": 50,
+     "dates": 7,
+     "ecart": -11.6
+    },
+    {
+     "parc": "066_149_nl",
+     "machine": 0,
+     "dates": 3,
+     "ecart": 14.6
+    },
+    {
+     "parc": "066_149_nl",
+     "machine": 2,
+     "dates": 4,
+     "ecart": -11.6
+    },
+    {
+     "parc": "066_152_nl",
+     "machine": 6,
+     "dates": 5,
+     "ecart": 16.8
+    },
+    {
+     "parc": "066_152_nl",
+     "machine": 11,
+     "dates": 5,
+     "ecart": -8.7
+    },
+    {
+     "parc": "066_152_nl",
+     "machine": 12,
+     "dates": 4,
+     "ecart": 10.6
+    },
+    {
+     "parc": "067_130_nl",
+     "machine": 5,
+     "dates": 11,
+     "ecart": 11.3
+    },
+    {
+     "parc": "068_135_nl",
+     "machine": 1,
+     "dates": 10,
+     "ecart": 11.2
+    }
+   ],
+   "defauts_ajoutes": {
+    "3 à 9 dates": {
+     "machines": 1236,
+     "vus": {
+      "5": 0.09,
+      "10": 0.35,
+      "15": 0.66
+     }
+    },
+    "10 à 19 dates": {
+     "machines": 606,
+     "vus": {
+      "5": 0.19,
+      "10": 0.64,
+      "15": 0.95
+     }
+    }
+   }
+  },
+  "virage_retire": {
+   "machines_jugees": 1842,
+   "alertes": [
+    {
+     "parc": "009_097_nl",
+     "machine": 4,
+     "dates": 11,
+     "ecart": -10.8
+    },
+    {
+     "parc": "018_095_nl",
+     "machine": 6,
+     "dates": 6,
+     "ecart": -14.5
+    },
+    {
+     "parc": "018_095_nl",
+     "machine": 7,
+     "dates": 6,
+     "ecart": -14.1
+    },
+    {
+     "parc": "018_095_nl",
+     "machine": 15,
+     "dates": 7,
+     "ecart": 19.6
+    },
+    {
+     "parc": "028_131_nl",
+     "machine": 1,
+     "dates": 13,
+     "ecart": 7.1
+    },
+    {
+     "parc": "030_134_nl",
+     "machine": 0,
+     "dates": 11,
+     "ecart": -8.0
+    },
+    {
+     "parc": "033_134_nl",
+     "machine": 5,
+     "dates": 8,
+     "ecart": 9.4
+    },
+    {
+     "parc": "033_134_nl",
+     "machine": 10,
+     "dates": 12,
+     "ecart": -7.3
+    },
+    {
+     "parc": "033_134_nl",
+     "machine": 14,
+     "dates": 11,
+     "ecart": -8.5
+    },
+    {
+     "parc": "034_085_vl",
+     "machine": 12,
+     "dates": 3,
+     "ecart": 19.6
+    },
+    {
+     "parc": "034_085_vl",
+     "machine": 16,
+     "dates": 5,
+     "ecart": 15.6
+    },
+    {
+     "parc": "036_089_vl",
+     "machine": 4,
+     "dates": 3,
+     "ecart": 23.1
+    },
+    {
+     "parc": "036_089_vl",
+     "machine": 9,
+     "dates": 5,
+     "ecart": 11.9
+    },
+    {
+     "parc": "041_125_nl",
+     "machine": 1,
+     "dates": 11,
+     "ecart": -9.4
+    },
+    {
+     "parc": "041_131_nl",
+     "machine": 1,
+     "dates": 13,
+     "ecart": -7.0
+    },
+    {
+     "parc": "041_131_nl",
+     "machine": 7,
+     "dates": 13,
+     "ecart": 7.9
+    },
+    {
+     "parc": "042_131_nl",
+     "machine": 0,
+     "dates": 11,
+     "ecart": 6.5
+    },
+    {
+     "parc": "042_131_nl",
+     "machine": 4,
+     "dates": 11,
+     "ecart": -7.8
+    },
+    {
+     "parc": "042_131_nl",
+     "machine": 5,
+     "dates": 11,
+     "ecart": -6.7
+    },
+    {
+     "parc": "045_125_nl",
+     "machine": 8,
+     "dates": 4,
+     "ecart": 19.6
+    },
+    {
+     "parc": "052_099_nl",
+     "machine": 7,
+     "dates": 13,
+     "ecart": -8.6
+    },
+    {
+     "parc": "052_099_nl",
+     "machine": 8,
+     "dates": 13,
+     "ecart": 7.6
+    },
+    {
+     "parc": "052_099_nl",
+     "machine": 11,
+     "dates": 5,
+     "ecart": 13.4
+    },
+    {
+     "parc": "052_099_nl",
+     "machine": 13,
+     "dates": 5,
+     "ecart": 13.3
+    },
+    {
+     "parc": "054_081_nl",
+     "machine": 9,
+     "dates": 8,
+     "ecart": 19.8
+    },
+    {
+     "parc": "054_081_nl",
+     "machine": 20,
+     "dates": 9,
+     "ecart": 15.5
+    },
+    {
+     "parc": "061_129_nl",
+     "machine": 2,
+     "dates": 12,
+     "ecart": -7.9
+    },
+    {
+     "parc": "061_129_nl",
+     "machine": 13,
+     "dates": 13,
+     "ecart": 13.9
+    },
+    {
+     "parc": "061_129_nl",
+     "machine": 14,
+     "dates": 13,
+     "ecart": 10.0
+    },
+    {
+     "parc": "063_113_nl",
+     "machine": 6,
+     "dates": 5,
+     "ecart": -20.2
+    },
+    {
+     "parc": "063_113_nl",
+     "machine": 8,
+     "dates": 5,
+     "ecart": 14.7
+    },
+    {
+     "parc": "064_147_nl",
+     "machine": 24,
+     "dates": 14,
+     "ecart": -7.2
+    },
+    {
+     "parc": "065_147_nl",
+     "machine": 4,
+     "dates": 12,
+     "ecart": -8.8
+    },
+    {
+     "parc": "065_147_nl",
+     "machine": 50,
+     "dates": 7,
+     "ecart": -11.6
+    },
+    {
+     "parc": "066_149_nl",
+     "machine": 0,
+     "dates": 3,
+     "ecart": 14.6
+    },
+    {
+     "parc": "066_149_nl",
+     "machine": 2,
+     "dates": 4,
+     "ecart": -11.6
+    },
+    {
+     "parc": "066_152_nl",
+     "machine": 6,
+     "dates": 5,
+     "ecart": 16.8
+    },
+    {
+     "parc": "066_152_nl",
+     "machine": 11,
+     "dates": 5,
+     "ecart": -8.7
+    },
+    {
+     "parc": "066_152_nl",
+     "machine": 12,
+     "dates": 4,
+     "ecart": 10.6
+    },
+    {
+     "parc": "068_135_nl",
+     "machine": 1,
+     "dates": 10,
+     "ecart": 11.2
+    }
+   ],
+   "virages": [
+    {
+     "parc": "000_091_vl",
+     "machines": 18,
+     "d_un_bout_a_l_autre": 9.4
+    },
+    {
+     "parc": "021_102_nl",
+     "machines": 16,
+     "d_un_bout_a_l_autre": 7.3
+    },
+    {
+     "parc": "026_094_vl",
+     "machines": 9,
+     "d_un_bout_a_l_autre": 5.6
+    },
+    {
+     "parc": "030_133_nl",
+     "machines": 11,
+     "d_un_bout_a_l_autre": 12.0
+    },
+    {
+     "parc": "033_086_vl",
+     "machines": 11,
+     "d_un_bout_a_l_autre": 13.5
+    },
+    {
+     "parc": "033_133_nl",
+     "machines": 11,
+     "d_un_bout_a_l_autre": 11.7
+    },
+    {
+     "parc": "036_139_nl",
+     "machines": 31,
+     "d_un_bout_a_l_autre": 15.3
+    },
+    {
+     "parc": "040_140_nl",
+     "machines": 9,
+     "d_un_bout_a_l_autre": 9.0
+    },
+    {
+     "parc": "041_146_nl",
+     "machines": 10,
+     "d_un_bout_a_l_autre": 6.7
+    },
+    {
+     "parc": "058_110_nl",
+     "machines": 8,
+     "d_un_bout_a_l_autre": 15.8
+    },
+    {
+     "parc": "067_130_nl",
+     "machines": 21,
+     "d_un_bout_a_l_autre": 7.7
+    }
+   ],
+   "defauts_ajoutes": {
+    "3 à 9 dates": {
+     "machines": 1236,
+     "vus": {
+      "5": 0.08,
+      "10": 0.33,
+      "15": 0.65
+     }
+    },
+    "10 à 19 dates": {
+     "machines": 606,
+     "vus": {
+      "5": 0.18,
+      "10": 0.63,
+      "15": 0.94
+     }
+    }
+   }
+  }
+ },
+ "critere_13": [
+  {
+   "parc": "009_097_nl",
+   "machine": 4,
+   "case": "009_097_nl",
+   "id": "e9d8e1bb-11c4-3cf3-9bea-965c2e642db8",
+   "lon": 3.687773,
+   "lat": 51.478722,
+   "dates": 11,
+   "ecart": -10.8,
+   "plus_que_ses_voisines": 5.1,
+   "meme_cote": 10,
+   "sans_sillage": {
+    "dates": 3,
+    "ecart": -5.8
+   },
+   "vent_d_est": {
+    "dates": 9,
+    "ecart": -7.0
+   },
+   "vent_d_ouest": {
+    "dates": 2,
+    "ecart": -4.6
+   },
+   "tenu": false
+  },
+  {
+   "parc": "061_129_nl",
+   "machine": 13,
+   "case": "061_129_nl",
+   "id": "47c5cf45-8d45-3872-b774-e8a4d7918d95",
+   "lon": 6.743387,
+   "lat": 52.639389,
+   "dates": 13,
+   "ecart": 13.9,
+   "plus_que_ses_voisines": 3.9,
+   "meme_cote": 12,
+   "sans_sillage": {
+    "dates": 9,
+    "ecart": 10.0
+   },
+   "vent_d_est": {
+    "dates": 10,
+    "ecart": 11.2
+   },
+   "vent_d_ouest": {
+    "dates": 3,
+    "ecart": 10.5
+   },
+   "tenu": false
+  },
+  {
+   "parc": "061_129_nl",
+   "machine": 14,
+   "case": "061_129_nl",
+   "id": "a36b3dca-edbc-3442-a159-20ebb7105349",
+   "lon": 6.745376,
+   "lat": 52.641567,
+   "dates": 13,
+   "ecart": 10.0,
+   "plus_que_ses_voisines": -3.9,
+   "meme_cote": 11,
+   "sans_sillage": {
+    "dates": 10,
+    "ecart": 10.8
+   },
+   "vent_d_est": {
+    "dates": 10,
+    "ecart": 10.8
+   },
+   "vent_d_ouest": {
+    "dates": 3,
+    "ecart": 3.7
+   },
+   "tenu": false
+  },
+  {
+   "parc": "068_135_nl",
+   "machine": 1,
+   "case": "068_135_nl",
+   "id": "91389d29-3eed-339d-b6f7-ae585c860e48",
+   "lon": 7.131102,
+   "lat": 52.865898,
+   "dates": 10,
+   "ecart": 11.2,
+   "plus_que_ses_voisines": 9.5,
+   "meme_cote": 9,
+   "sans_sillage": {
+    "dates": 2,
+    "ecart": 2.6
+   },
+   "vent_d_est": {
+    "dates": 8,
+    "ecart": 7.1
+   },
+   "vent_d_ouest": {
+    "dates": 2,
+    "ecart": 12.2
+   },
+   "tenu": false
+  }
+ ],
+ "critere_14": {
+  "machines_testees": 606,
+  "sous_le_seuil": 2,
+  "changements": [
+   {
+    "parc": "069_142_nl",
+    "machine": 5,
+    "case": "069_142_nl",
+    "id": "525f228a-23df-3914-ba8a-2ba5c93c6293",
+    "lon": 7.207816,
+    "lat": 53.104694,
+    "dates": 13,
+    "a_partir_de": "2024b",
+    "saut": 20.6,
+    "hasard": 2.5e-06,
+    "voisines": [
+     22.6,
+     4.7
+    ],
+    "sans_sillage": null,
+    "tenu": false
+   },
+   {
+    "parc": "038_119_nl",
+    "machine": 13,
+    "case": "038_119_nl",
+    "id": "5c2f828d-70bb-3782-a79e-1eb0214af70a",
+    "lon": 5.399446,
+    "lat": 52.278763,
+    "dates": 13,
+    "a_partir_de": "2021a",
+    "saut": 24.1,
+    "hasard": 7.2e-05,
+    "voisines": [
+     8.8,
+     -0.2
+    ],
+    "sans_sillage": null,
+    "tenu": false
+   }
+  ],
+  "sauts_ajoutes": {
+   "machines": 606,
+   "part_sous": {
+    "0.1": 0.104,
+    "0.01": 0.017,
+    "0.001": 0.005
+   },
+   "sauts_vus": {
+    "10": 0.03,
+    "15": 0.15,
+    "20": 0.34
+   }
+  }
+ },
+ "propre_a_la_machine": {
+  "machines": 600,
+  "cases": 54,
+  "voisine_a_km": 0.34,
+  "ecart_type_durable": 2.0,
+  "part_commune_avec_la_voisine": 0.47,
+  "intervalle_95": [
+   -0.09,
+   1.07
+  ]
+ },
+ "test_regle_sur_cbers": {
+  "machines": 281,
+  "part_sous": {
+   "0.1": 0.114,
+   "0.01": 0.021,
+   "0.001": 0.007
+  },
+  "sauts_vus": {
+   "10": 0.03,
+   "15": 0.16,
+   "20": 0.4
+  }
+ }
+}

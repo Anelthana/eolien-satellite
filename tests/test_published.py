@@ -102,6 +102,68 @@ def test_without_operator():
     assert len(every["virage_retire_rotor_et_ombre_d_accord"]["alertes"]) < len(every["commande_livree"]["alertes"]) / 2
 
 
+def test_yearly_photos():
+    """Photos d'avion refaites chaque année, Pays-Bas et Flandre : critères 11 à 14, depuis une ligne par lecture. Les défauts et les sauts ajoutés, trop longs, ne sont pas refaits ici."""
+    pytest.importorskip("pandas")
+    new, old = json.loads(json.dumps(script("67_yearly_photos").bilan(added=False))), published("annuel_bilan.json")
+    old.pop("test_regle_sur_cbers"), old["critere_14"].pop("sauts_ajoutes")
+    for v in (*new["critere_12"].values(), *old["critere_12"].values()):
+        v.pop("defauts_ajoutes", None)
+    assert new == old
+
+
+def test_yearly_laser(monkeypatch):
+    """Les écarts lus sur ces photos, contrôlés au laser des Pays-Bas : critère 15."""
+    pytest.importorskip("pandas")
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    assert json.loads(json.dumps(script("69_yearly_laser").bilan())) == published("annuel_laser_bilan.json")
+
+
+def test_neighbours():
+    """Comparer aux voisines : un vent qui tourne régulièrement est retiré en entier, une machine décalée est retrouvée, et les chiffres publiés se refont (sans leurs intervalles, tirés au sort)."""
+    pytest.importorskip("pandas")
+    n = script("70_neighbours")
+    xy = np.random.default_rng(3).uniform(0, 4, (12, 2))
+    gaps = np.repeat((xy @ [3.0, -2.0])[:, None], 6, 1) - 2
+    assert np.abs(n.alone(xy, gaps)).max() < 1e-6
+    gaps[4] += 12
+    assert n.alone(xy, gaps)[4] == pytest.approx(12)
+    assert np.isnan(n.alone(xy[:4], gaps[:4])).all()  # trop peu de machines ce jour-là
+    new, old = json.loads(json.dumps(n.bilan(draws=20))), published("voisines_bilan.json")
+    for part in (*new.values(), *old.values()):
+        for by in (*part["gain_des_voisines"].values(), part["apres_coup"]["gain_sur_la_commande_livree"]):
+            for v in by.values():
+                v.pop("intervalle_95")
+    assert new == old
+
+
+def test_single_machine():
+    """Une machine seule dans son image : ce que valent l'outil livré, la correction essayée et le conseil « photo prise à la verticale »."""
+    pytest.importorskip("pandas")
+    assert json.loads(json.dumps(script("71_single_machine").bilan())) == published("seule_bilan.json")
+
+
+def test_pleiades_against_sensors():
+    """Deux images Pléiades face aux capteurs de La Haute Borne : le bilan se refait depuis les écarts publiés, et la prise retenue est bien la plus proche de l'image."""
+    d, prises, old = pd.read_csv(ROOT / "results/pleiades_haute_borne_ecarts.csv"), pd.read_csv(ROOT / "results/pleiades_haute_borne_prises.csv"), published("pleiades_haute_borne_bilan.json")
+    assert json.loads(json.dumps(script("72_pleiades_sensors").resume(d))) == old and not old["critere_20"]
+    lu = pd.read_csv(ROOT / "results/pleiades_haute_borne_lectures.csv").dropna(subset=["azimut_lu"])
+    assert d.lu.tolist() == lu.azimut_lu.tolist() and d.turbine.tolist() == lu.turbine.tolist()
+    for image, q in d.groupby("image"):
+        p = prises[prises.utc.str[:4] == image[-4:]]
+        kept = p[p.retenue].squeeze()
+        assert kept.ecart_a_l_image_m == p.ecart_a_l_image_m.min() < 3 and (q.utc == kept.utc[:19].replace("T", " ")).all()
+
+
+def test_yield_loss():
+    """Ce que coûte un défaut : la perte grandit avec l'angle et l'exposant, et reste plus petite sur un an que sous la pleine puissance."""
+    old = published("perte_annuelle.json")
+    assert json.loads(json.dumps(script("68_yield_loss").bilan())) == old
+    for site in old.values():
+        assert all(0 < q["annee"] < q["puissance"] for v in site["perte"].values() for q in v.values())
+        assert site["perte"]["5°"]["p = 1.4"]["annee"] < site["perte"]["10°"]["p = 1.4"]["annee"] < site["perte"]["10°"]["p = 3"]["annee"]
+
+
 def test_weather_alone():
     """L'outil face à la météo seule, contre le laser : même vérité, mêmes machines."""
     pytest.importorskip("pandas")
