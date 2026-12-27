@@ -16,7 +16,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 - **Version 1.5.1 livrée** et fusionnée dans `main` ([demande n° 8](https://github.com/Anelthana/eolien/pull/8)) : les réseaux de la 1.5.0, avec de nouvelles marges.
 - **Marges d'erreur refaites** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq. Le 78 % venait surtout du bruit de l'annotation à l'œil.
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
-- **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 82 sources) : à lire avant de dire qu'il manque des données. Son premier compte de vues satellite, trois fois trop haut, est corrigé.
+- **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 82 sources) : à lire avant de dire qu'il manque des données. Son compte de vues satellite a été corrigé deux fois : 1 179 vues.
 - **Fonctionnement** : quatre petits réseaux, deux pour la machine, deux pour son ombre. Les deux lectures sont réunies ; si elles se contredisent, la machine part « à vérifier ».
 
 | Ce qui est mesuré avec les réseaux de la 1.5.0 et de la 1.5.1 | Résultat |
@@ -41,7 +41,7 @@ Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, 
    - Marges de `--close-up` et de `models/monde/` : toujours pas refaites.
    - Piste : l'écart entre la machine et son ombre, propre à chaque lecture, prédit sans doute mieux l'erreur que la netteté. La part « apprentissage » du cinquième essai permet maintenant de l'essayer.
 2. **Apprendre sur ce que l'inventaire a trouvé** (`docs/donnees.md`), sans rien acheter :
-   - du vrai satellite fin : `data/satellite_vues.csv`, 1 052 vues de 610 machines (Maxar, OpenAerialMap, Vantor), à annoter. Usage non commercial, donc des réseaux à part. Écarter celles marquées `deja_examinee` ;
+   - du vrai satellite fin : `data/satellite_vues.csv`, 1 179 vues de 696 machines (Maxar, OpenAerialMap, Vantor), à annoter. Usage non commercial, donc des réseaux à part. Écarter celles marquées `deja_examinee` ;
    - de vraies orientations : `data/laser_points_orientations.csv`, 982 machines d'Espagne et des Canaries, dont 734 avec la photo du même instant. Écarter celles dont `ecart_passages` dépasse 10°. Les photos se refont avec `scripts/59_laser_points.py`.
    Le juge est prêt : la **réserve** de 1 447 machines, jamais ouverte. Elle ne sert qu'une fois : la garder pour une version candidate, règle écrite avant.
 3. **Accepter davantage de machines.** Au cinquième essai, 53 refus sur 458 avec l'heure, dont 30 lectures justes à 10° près. Surtout les petites machines et les versants (Canaries, Japon).
@@ -137,4 +137,5 @@ eolien run scene.tif --positions parc.csv --models runs/poids140 --out runs/r140
 
 **Données extérieures**
 - Le site espagnol du laser (CNIG) est protégé contre les robots : ne pas contourner. Le miroir ouvert de Flai donne les mêmes fichiers (`docs/donnees.md`).
+- **Les dates de construction de Global Renewables Watch sont fausses** : sans lien avec la machine. Ses positions sont justes (`docs/donnees.md`).
 - Les images fMoW ne doivent pas être redistribuées. Les réseaux appris dessus sont utilisables, avec la mention « non commercial » (voir les décisions).

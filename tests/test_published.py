@@ -81,10 +81,10 @@ def test_laser_points_exam(tmp_path, monkeypatch):
 
 
 def test_satellite_views():
-    """Liste des vues satellite : un passage par machine, une machine déjà construite ce jour-là, et celles de nos examens signalées pour ne pas apprendre dessus."""
+    """Liste des vues satellite : un passage par machine, images de 2018 ou après, et celles de nos examens signalées pour ne pas apprendre dessus."""
     pd = pytest.importorskip("pandas")
     V = pd.read_csv(ROOT / "data/satellite_vues.csv", dtype={"passage": str})
-    assert not V.duplicated(["machine", "passage"]).any() and V.finesse.between(0, 0.75).all() and (V.date.str[:7] > V.construite).all()
+    assert not V.duplicated(["machine", "passage"]).any() and V.finesse.between(0, 0.75).all() and (V.date.str[:4] >= "2018").all()
     assert set(V.licence) <= {"CC BY 4.0", "CC BY-NC 4.0"} and V.image.str.startswith("https://").all()
     assert (V.heure == "jour seulement").eq(V.source == "OpenAerialMap").all()  # ce site écrit une heure ronde inventée
     annotees = pd.concat([pd.read_csv(ROOT / f"data/real_labels_{n}.csv") for n in ("satellite", "oblique")]).catalog.astype(str)

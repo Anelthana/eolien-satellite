@@ -10,8 +10,8 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
   cinq critères tenus sur cinq.
 - **De vraies orientations sans photo : plus de 120 000 éoliennes survolées au moins une fois**, dont 73 845 aux États-Unis et 3 535 au Canada. Survolée ne veut pas dire mesurable : machine pas encore construite, ou trop peu de points.
   Au sondage, environ six sur dix le sont en Europe et 103 sur 155 au Canada ; États-Unis pas sondés. L'instant du passage est connu à la seconde dans la plupart des relevés récents. Il manque l'image du même moment.
-- **Du vrai satellite fin : trouvé, pour un usage non commercial.** 1 052 vues de 610 éoliennes déjà construites, à 75 cm ou mieux, dont 804 avec l'heure exacte : [`data/satellite_vues.csv`](../data/satellite_vues.csv).
-  Contrôle à l'œil, fait par l'IA : machine visible sur 88 des 96 vues tirées au sort, presque toutes les autres étant sous les nuages. Le responsable a confirmé que le projet ne vend rien : elles sont utilisables.
+- **Du vrai satellite fin : trouvé, pour un usage non commercial.** 1 179 vues de 696 éoliennes, à 75 cm ou mieux, dont 863 avec l'heure exacte : [`data/satellite_vues.csv`](../data/satellite_vues.csv).
+  Contrôle à l'œil, fait par l'IA : machine visible sur 123 des 136 vues tirées au sort, presque toutes les autres étant sous les nuages. Le responsable a confirmé que le projet ne vend rien : elles sont utilisables.
 - **Toujours introuvable gratuitement : une image satellite à 50 cm prise au moment où un capteur ou un laser mesurait la machine**, et une machine dont le défaut d'alignement est connu.
   Vérifié en croisant les images satellite gratuites et tous ces relevés laser : la plus proche d'un passage daté en est à 128 jours. Il faut acheter une image ou convaincre un exploitant.
 
@@ -24,11 +24,11 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
 | Apprendre sur de vraies orientations | mêmes relevés, part « apprentissage » : 2 154 machines | prêt : [`data/laser_points_orientations.csv`](../data/laser_points_orientations.csv), 1 053 orientations de 982 machines d'Espagne et des Canaries, dont 734 avec la photo du même instant (`meme_instant`). En écarter 14 qui tournaient pendant le vol (`ecart_passages` de plus de 10°). Les photos se refont en une demi-heure (`scripts/59_laser_points.py`). Flandre et Luxembourg : pas encore mesurés |
 | En avoir davantage, avec photo | Espagne, relevé 2015-2021 : 22 100 machines | d'après 48 tirages seulement, environ 14 000 mesurables, dont un tiers avec la photo du même instant : à trier comme au cinquième essai. 1 à 3 points par m² |
 | La même machine à plusieurs dates | Estonie, relevés 2017-2023 : 233 machines, chacune dans 3 à 10 relevés | relevés jamais utilisés ; utiles pour éprouver `eolien offsets`. 139 de ces machines ont servi au quatrième essai, 94 sont neuves |
-| Apprendre sur du vrai satellite fin | Maxar Open Data, OpenAerialMap, Vantor : [`data/satellite_vues.csv`](../data/satellite_vues.csv) | liste prête, orientations à annoter. Écarter les 123 machines qui ont déjà servi à nos examens (`deja_examinee`). OpenAerialMap ne donne que le jour : l'heure se déduit de l'ombre du mât |
+| Apprendre sur du vrai satellite fin | Maxar Open Data, OpenAerialMap, Vantor : [`data/satellite_vues.csv`](../data/satellite_vues.csv) | liste prête, orientations à annoter. Écarter les 128 machines qui ont déjà servi à nos examens (`deja_examinee`). OpenAerialMap ne donne que le jour : l'heure se déduit de l'ombre du mât |
 | Lire les images à 1,5 m | ORTHO-SAT SPOT de l'IGN ; vignettes SPOT d'Airbus | la première déjà utilisée ; la seconde à ouvrir |
 | Petites machines | Canaries (rayon médian de 15 m), Californie | dans le cinquième essai et dans la part « apprentissage » |
 | Vues obliques datées | Danemark, Skråfoto : cinq angles, heure à la seconde, 6 700 machines | demande une clé gratuite, au nom du responsable |
-| Ne pas chercher une machine pas encore construite | Global Renewables Watch : trimestre de construction, 375 000 machines, licence MIT | essayé sur les vues satellite : machine visible sur 88 vues sur 96 quand il la dit construite, 9 sur 48 quand il ne la connaît pas ou que l'image est plus ancienne que lui. À brancher sur `eolien run` |
+| Ne pas chercher une machine qui n'existe pas | Global Renewables Watch : 375 000 machines vues par satellite jusqu'à mi-2024, licence MIT | ses positions servent, **ses dates de construction non** (voir « Pièges rencontrés »). Machine visible sur 123 vues sur 136 quand il la connaît et que l'image est de 2018 ou après, 3 sur 40 quand l'image est plus ancienne |
 | Mieux contrôler le sens par le vent | HRRR (3 km, États-Unis), CERRA (5,5 km, Europe, jusqu'en juin 2021) au lieu d'ERA5 (31 km) | à essayer |
 | Hauteur et rotor exacts | registres allemand, danois, suédois, américain ; laser | utile pour l'ombre |
 | Prouver la précision sur satellite à 50 cm | rien de gratuit | trois images payantes identifiées (`docs/etude.md`) |
@@ -54,7 +54,9 @@ centaines de Mo. **Il faut un compte au nom du responsable.**
 ## Pièges rencontrés
 
 - **Une image dont le cadre couvre un lieu ne le montre pas toujours.** La première version de cet inventaire annonçait 3 800 vues satellite de 1 300 éoliennes, avec l'heure. C'était faux : le cadre dépassait l'image, le même passage était
-  déposé plusieurs fois, beaucoup de machines n'étaient pas construites, et OpenAerialMap écrit une heure ronde sans rapport avec la prise. Le script contrôle maintenant ces quatre points ; il reste 1 052 vues.
+  déposé plusieurs fois, beaucoup de machines n'étaient pas construites, et OpenAerialMap écrit une heure ronde sans rapport avec la prise. Le script contrôle maintenant ces quatre points ; il reste 1 179 vues.
+- **Les dates de construction de Global Renewables Watch sont fausses** (fichier `wind_all_2024q2_v1.gpkg`). Deux machines voisines y ont le même trimestre dans 18 % des cas, autant que deux machines prises au hasard. À Hill of Towie, dont les mesures
+  publiques commencent en 2016, 11 machines sur 20 y sont construites après 2017. Les positions, elles, sont justes. Une version précédente de notre liste de vues satellite se fiait à ces dates : elle écartait 127 vues pour rien.
 - **La photo peut contenir la réponse.** Au Luxembourg, les points des pales portent la couleur de la pale à sa vraie place. Toujours retirer les points hauts avant de refaire la photo.
 - **« Couleur » ne veut pas dire « même instant ».** Au Danemark, la photo est d'un autre moment. À vérifier sur l'ombre des mâts à chaque nouveau relevé.
 - **Certains relevés n'ont pas la date** : des heures GPS inférieures à 10 millions ne donnent que le moment de la semaine (Saxe et Lettonie en partie, Shizuoka 2021).
@@ -76,7 +78,7 @@ python scripts/60_data_catalogue.py satellite --work catalogue
 ## Pas vérifié
 
 - « Page trouvée » dans le catalogue : la source a été vue dans une recherche, pas ouverte ni essayée. C'est le cas de presque toutes les photos aériennes nationales, dont les sites sont fermés à notre machine de calcul.
-- Dates de construction : Global Renewables Watch s'arrête en juin 2024 et ne connaît pas les petites machines. Une partie des vues écartées de `data/satellite_vues.csv` est donc bonne.
+- Vues satellite : Global Renewables Watch s'arrête en juin 2024 et ne connaît pas les petites machines. Une partie des vues écartées de `data/satellite_vues.csv` est donc bonne. À l'inverse, environ une vue de la liste sur dix ne montre pas la machine.
 - Nombre d'éoliennes d'une photo nationale : celui du pays dans OpenStreetMap, pas une couverture vérifiée.
 - Dans le miroir de Flai, la Slovaquie et deux archives lituaniennes ne sont pas comptées : leur plan n'est pas publié sous la forme que lit le script.
 - À ouvrir depuis un ordinateur ordinaire, car annoncés avec photo et laser du même vol : Pays-Bas (AHN6), Portugal, Catalogne, Nouvelle-Galles du Sud. Ensemble, environ 9 000 éoliennes.

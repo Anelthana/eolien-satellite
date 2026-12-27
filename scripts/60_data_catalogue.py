@@ -7,7 +7,7 @@ Il faut turbines.parquet, les positions du monde entier (53_open_satellite.py ma
   canada      même chose pour le dépôt laser du Canada -> results/donnees_laser_canada.csv
   satellite   images fines et gratuites : catastrophes suivies par Maxar puis Vantor, OpenAerialMap. Un passage du satellite ne compte qu'une fois par machine, et
               seulement si l'image montre vraiment quelque chose à cet endroit -> results/donnees_satellite.csv
-              Les vues satellite d'une machine déjà construite ce jour-là, d'après Global Renewables Watch -> data/satellite_vues.csv
+              Les vues satellite de 2018 ou après, sur une machine que Global Renewables Watch connaît aussi -> data/satellite_vues.csv
 """
 
 import argparse
@@ -200,16 +200,15 @@ def voisin(lon, lat, X, Y):
     return cKDTree(espace(lon, lat)).query(espace(X, Y))
 
 
-def construites(V, work):
-    """Dernier mois du trimestre de construction, ou rien si Global Renewables Watch ne connaît pas la machine. « 2017-12 » veut dire : déjà là fin 2017."""
+def connues(V, work):
+    """Machines vues aussi par Global Renewables Watch, mi-2024. Ses dates de construction sont inutilisables : deux voisines n'ont la même que par hasard,
+    et 11 des 20 machines de Hill of Towie, dont les mesures publiques commencent en 2016, y sont construites après 2017."""
     f = work / GRW.rsplit("/", 1)[1]
     if not f.exists():
         f.write_bytes(L.us().get(GRW).content)
     with sqlite3.connect(f"file:{f}?mode=ro", uri=True) as c:
-        G = pd.read_sql("select construction_year an, construction_quarter trimestre, geom from wind_all_2024q2", c)
-    X = np.frombuffer(b"".join(g[-16:] for g in G.geom), "<f8").reshape(-1, 2)
-    d, i = voisin(*Transformer.from_crs(3857, 4326, always_xy=True).transform(*X.T), V.lon, V.lat)
-    return [f"{a:.0f}-{3 * q:02.0f}" if e < 150 else "" for e, a, q in zip(d, G.an.to_numpy()[i], G.trimestre.to_numpy()[i])]
+        X = np.frombuffer(b"".join(g[-16:] for (g,) in c.execute("select geom from wind_all_2024q2")), "<f8").reshape(-1, 2)
+    return voisin(*Transformer.from_crs(3857, 4326, always_xy=True).transform(*X.T), V.lon, V.lat)[0] < 150
 
 
 def montre(u, X):
@@ -293,19 +292,20 @@ def listes(V, work):
     V["heure"] = np.where(V.source == "OpenAerialMap", "jour seulement", "à la seconde")  # OpenAerialMap écrit une heure ronde, sans rapport avec le passage
     V["licence"] = V.licence.str.replace("CC-BY", "CC BY").str.replace("-4.0", " 4.0")
     V["date"] = V.date.str[:19].where(V.source != "OpenAerialMap", V.date.str[:10])
-    V["construite"] = construites(V, work)
+    V["connue"] = connues(V, work)
     X = pd.concat([pd.read_csv(f, usecols=["lon", "lat"]) for f in EXAMENS])
     V["deja_examinee"] = (voisin(X.lon, X.lat, V.lon, V.lat)[0] < 300).astype(int)
     V.to_parquet(work / "vues_satellite.parquet", index=False)
-    U = V[(V.construite != "") & (V.date.str[:7] > V.construite) & ~V.lot.str.match("uav|aircraft")].round({"lon": 6, "lat": 6}).sort_values(["source", "date", "machine"])
-    U[["machine", "lon", "lat", "source", "passage", "date", "heure", "finesse", "licence", "construite", "deja_examinee", "image"]].to_csv("data/satellite_vues.csv", index=False)
+    # avant 2018, 3 vues sur 40 regardées montraient une machine ; ensuite, 123 sur 136
+    U = V[V.connue & (V.date.str[:4] >= "2018") & ~V.lot.str.match("uav|aircraft")].round({"lon": 6, "lat": 6}).sort_values(["source", "date", "machine"])
+    U[["machine", "lon", "lat", "source", "passage", "date", "heure", "finesse", "licence", "deja_examinee", "image"]].to_csv("data/satellite_vues.csv", index=False)
     g = ["source", "lot", "licence", "heure"]
     R = V.groupby(g).agg(vues=("machine", "size"), finesse=("finesse", "median"), debut=("date", "min"), fin=("date", "max"))
-    R = R.join(U.groupby(g).machine.agg(vues_construite="size", eoliennes="nunique")).fillna(0).astype({"vues_construite": int, "eoliennes": int})
-    R = R.round(2).sort_values(["vues_construite", "vues"], ascending=False)[["vues", "vues_construite", "eoliennes", "finesse", "debut", "fin"]]
+    R = R.join(U.groupby(g).machine.agg(vues_utiles="size", eoliennes="nunique")).fillna(0).astype({"vues_utiles": int, "eoliennes": int})
+    R = R.round(2).sort_values(["vues_utiles", "vues"], ascending=False)[["vues", "vues_utiles", "eoliennes", "finesse", "debut", "fin"]]
     R.assign(debut=R.debut.str[:10], fin=R.fin.str[:10]).to_csv(E.RESULTS / "donnees_satellite.csv")
     print(R.head(30).to_string(), U.groupby(["heure", "licence"]).machine.agg(["size", "nunique"]).to_string(), sep="\n")
-    print(f"{len(V)} passages, {V.machine.nunique()} machines ; déjà construites : {len(U)} passages, {U.machine.nunique()} machines, dont {U[U.deja_examinee == 1].machine.nunique()} déjà examinées")
+    print(f"{len(V)} passages, {V.machine.nunique()} machines ; utiles : {len(U)} passages, {U.machine.nunique()} machines, dont {U[U.deja_examinee == 1].machine.nunique()} déjà examinées")
 
 
 if __name__ == "__main__":

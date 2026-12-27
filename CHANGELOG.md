@@ -13,7 +13,7 @@ Mêmes réseaux que la 1.5.0 : **seule la marge d'erreur change**. Azimuts, stat
 - Les réseaux `models/monde` n'y acceptent pas davantage de machines que ceux du paquet.
 
 ### Documentation
-- `docs/donnees.md` : inventaire des données gratuites, 82 sources avec licences et accès. `data/satellite_vues.csv` : 1 052 vues satellite fines, orientations à annoter. Les images à usage non commercial sont désormais utilisables pour le projet ; des réseaux appris dessus resteraient à part, comme `models/monde/`.
+- `docs/donnees.md` : inventaire des données gratuites, 82 sources avec licences et accès. `data/satellite_vues.csv` : 1 179 vues satellite fines, orientations à annoter. Les images à usage non commercial sont désormais utilisables pour le projet ; des réseaux appris dessus resteraient à part, comme `models/monde/`.
 
 ### Corrigé
 - Documentation : les 71 % attribués à la marge de la 1.4.0 sur les photos du monde étaient calculés avec les marges de la 1.3.1. C'est 77 %.
