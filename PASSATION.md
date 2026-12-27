@@ -9,9 +9,8 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 ## En cours
 
-Rien.
-
-**En attente du responsable** : le diagnostic `docs/blocages.md` est prêt, sur la branche `claude/vigilant-curie-a34xwr`, pas encore dans `main`. Il a demandé d'identifier les problèmes sans donner de solution : ne pas en lancer une avant son accord.
+**Chercher les solutions aux points 1 et 2 de `docs/blocages.md`** (trouver une machine mal alignée ; prouver la précision sur satellite fin). Branche `claude/vigilant-curie-a34xwr`, demande du responsable le 27 décembre 2026.
+Recherche et essais de faisabilité seulement : ni les réseaux ni les lectures livrées ne changent. Le diagnostic `docs/blocages.md` est sur la même branche, pas encore dans `main`.
 
 ## État actuel
 
