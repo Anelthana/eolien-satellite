@@ -90,3 +90,28 @@ def test_margins_on_maxar():
     assert len(T) == 98 and fit(T) == 4.0 and round(covered(T, 0).mean(), 2) == 0.82
     held_out = np.concatenate([covered(q, fit(T[T.prise != p])) for p, q in T.groupby("prise")])
     assert round(held_out.mean(), 2) == 0.89
+
+
+def test_margins_are_the_judged_ones(tmp_path):
+    """Marges livrées : celles que donne la moitié « réglage », jugées sur l'autre moitié et contre le laser."""
+    m, folder = script("58_margins"), ROOT / "src/eolien/weights"
+    tuned, old, meta = published("marges_reglage.json"), published("marges_jugement.json"), json.loads((folder / "calibration.json").read_text())
+    D, share = m.cases()
+    fine, wide, _ = m.tune(D[D.part == "reglage"].reset_index(drop=True), share)
+    assert meta["with_shadow"]["half_width_90"] == [wide, fine] == [tuned["moins_nettes"], tuned["nettes"]]
+    m.DRAWS = 5  # les intervalles se tirent au sort ; seules les valeurs sont comparées
+    new = m.juger(Namespace(models=folder, out=tmp_path / "jugement.json"))
+    assert new["criteres"] == old["criteres"] and all(new["criteres"].values())
+    assert new["monde"]["annotation_dans_la_marge"] == old["monde"]["annotation_dans_la_marge"]
+    for k, v in old["monde"]["sans_le_bruit_de_l_oeil"].items():
+        for when, groups in v["axe_vrai_dans_la_marge"].items():
+            got = new["monde"]["sans_le_bruit_de_l_oeil"][k]["axe_vrai_dans_la_marge"][when]
+            assert [q[0] for q in got.values()] == pytest.approx([q[0] for q in groups.values()], abs=2e-3)
+    for k, v in old["estonie"].items():
+        assert all(new["estonie"][k][when]["sous_la_marge"] == v[when]["sous_la_marge"] for when in ("avant", "apres"))
+
+
+def test_margins_change_nothing_else():
+    """Anciennes et nouvelles marges, mêmes scènes : directions, statuts et motifs identiques."""
+    seen, other = script("58_margins").verifier(Namespace(models=ROOT / "src/eolien/weights"), scenes=4)
+    assert len(seen) == 36 and not other and any(a != b for a, b in seen)

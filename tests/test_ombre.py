@@ -191,12 +191,15 @@ def test_machine_lue_loin_de_sa_position():
 
 @pytest.mark.parametrize("folder", ["src/eolien/weights", "models/monde"])
 def test_marges_livrees(folder):
-    """La marge décroît avec la confiance, et n'est jamais plus fine que l'erreur commune aux deux lectures ; le gros plan a la sienne."""
+    """La marge décroît avec la confiance et n'atteint jamais 15°, seuil de l'alerte « écart au parc » ; le gros plan a la sienne."""
     meta = json.loads((ROOT / folder / "calibration.json").read_text())
     usual, small = _intervals(meta)
-    w = usual[False](np.linspace(0.7, 1, 50))
-    assert (np.diff(w) <= 0).all() and w.min() > meta["with_shadow"]["common_error"]
+    for kind in (True, False):
+        w = usual[kind](np.linspace(0.7, 1, 500))
+        assert (np.diff(w) <= 0).all() and 4 < w.min() and w.max() < Settings.deviation_alert
     assert small[True](0.95) == small[False](0.999) == 14.4
+    if folder == "src/eolien/weights":  # une lecture seule n'est jamais annoncée plus fine que deux lectures qui concordent
+        assert min(meta["half_width_90"]) >= min(meta["with_shadow"]["half_width_90"])
 
 
 @pytest.mark.skipif(not HAS_SHADOW, reason="modèles d'ombre absents")

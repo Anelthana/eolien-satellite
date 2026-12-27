@@ -86,4 +86,47 @@ Sont donnés aussi, sans critère : la part des annotations dans la marge (la me
 ```bash
 python scripts/58_margins.py regler --out results/marges_reglage.json      # diagnostic et marges, moitié réglage seulement
 python scripts/58_margins.py juger --out results/marges_jugement.json      # moitié contrôle et Estonie
+python scripts/58_margins.py verifier                                      # rien d'autre que la marge ne change
 ```
+
+## Résultat : les cinq critères sont tenus, le gain est modeste
+
+Mesuré une seule fois, le 27 décembre 2026, après la publication de ce qui précède (commit `7d893dd`). Entre parenthèses, l'intervalle à 95 %.
+
+| Critère | Demandé | Avant | Après | |
+|---|---|---|---|---|
+| 1. Monde, moitié contrôle : vrai axe dans la marge, bruit de l'œil retiré | 87 % | 90 % (83 à 94) | **92 %** (85 à 96) | tenu |
+| 2. Idem, lectures nettes | 83 % | 90 % (82 à 95) | **95 %** (91 à 98) | tenu |
+| 2. Idem, autres lectures | 83 % | 90 % (74 à 97) | **86 %** (69 à 96) | tenu, à la limite |
+| 3. Estonie, laser, avec l'heure (189 lectures) | 90 % | 95 % (92 à 97) | **96 %** (94 à 99) | tenu |
+| 4. Estonie, laser, sans l'heure (198 lectures) | 90 % | 89 % (84 à 93) | **95 %** (91 à 98) | tenu |
+| 5. Directions, statuts, motifs : 50 scènes simulées, 450 machines | identiques | | **0 différence** | tenu |
+
+Sans critère, la mesure publiée jusqu'ici, annotation à l'œil prise au mot :
+
+| L'annotation est dans la marge | Avant | Après |
+|---|---|---|
+| moitié contrôle, 93 cas tirés au sort | 83 % | 87 % |
+| les 89 cas du chiffre de 78 %, deux moitiés mêlées, dont une a servi au réglage | 78 % | 84 % |
+
+**Ce que cela montre :**
+
+- **Le 78 % venait surtout de l'œil**, avec l'hypothèse retenue sur la forme des erreurs. Bruit retiré, les anciennes marges contenaient déjà le vrai axe dans 90 % des cas, dans les deux moitiés.
+- **Là où le laser donnait un peu moins de 90 %, on est au-dessus** : sans l'heure de la photo, 95 % au lieu de 89 %.
+
+**Ce que cela ne montre pas :**
+
+- **Le défaut de répartition ne se confirme pas nettement.** Dans la moitié contrôle, les anciennes marges tiennent aussi bien pour les lectures nettes que pour les autres (90 %).
+- **Passer de 12,9 à 11° pour les lectures moins nettes n'y est pas confirmé non plus** : 86 % au lieu de 90. Le hasard suffit à l'expliquer (41 photos), et les deux moitiés réunies donnent 92 % (86 à 96). Garder 12,9° serait plus
+  prudent, mais ce choix viendrait après avoir vu le résultat : il revient au responsable.
+- **Les nouvelles marges sont plus larges que nécessaire en Estonie avec l'heure.** Le score qui pénalise largeur et ratés y est un peu moins bon : 45,0 au lieu de 43,9 (sans l'heure : 67,7 au lieu de 65,3).
+- **Trois lectures de la moitié contrôle s'écartent de 55 à 89° de l'annotation**, toutes dans la classe la moins nette. Une marge de 11° ne protège pas de ces erreurs franches, l'ancienne non plus.
+- **Avec une loi normale**, on trouve 81 % avant et 83 % après. Elle décrit mal ces trois grands écarts.
+
+**Correction après la mesure.** Le calcul avec la loi normale, donné sans critère, échouait sur un des grands écarts : une densité trop petite pour la machine. Il a été refait en logarithmes. Aucun critère, aucune marge et aucun
+chiffre de la loi principale n'en dépend : ils sont identiques avant et après.
+
+**Une erreur publiée, trouvée en chemin.** Le « 71 % avec la 1.4.0 » du README et du protocole des images libres était calculé avec les marges de la 1.3.1, restées dans le fichier de lectures. Avec celles que la 1.4.0 livrait
+vraiment, c'est 77 %. La 1.5.0 n'avait donc pas amélioré ce chiffre.
+
+Chiffres : `results/marges_reglage.json`, `results/marges_jugement.json`. `tests/test_published.py` les recalcule à chaque modification du dépôt.

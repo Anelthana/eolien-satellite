@@ -72,7 +72,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 - **Les petites éoliennes (pales de moins de 16 m) demandent l'heure de la photo.** Sans elle, l'outil peut accepter une lecture à l'envers : 21 désaccords de sens pour 400 lectures dans un grand parc californien, contre 14 pour 454 avec l'heure, qui lui permet de contrôler l'ombre. Le gain de la 1.5.0 sur ces machines n'est mesuré qu'en Californie, région où elle a aussi appris. Donnez toujours `--acquired` ([détail](docs/etude.md#un-parc-jamais-vu-de-toutes-tailles--tehachapi)).
 - **Les nuages** : une machine sous un nuage épais est signalée « à vérifier », pas absente. Un voile partiel peut encore tromper le programme.
 - **L'ombre compte** : sans heure de prise, ou avec un soleil bas, de la neige ou de la forêt, moins de machines sont acceptées.
-- **La marge d'erreur annoncée à 90 % est parfois trop étroite.** Elle contient l'azimut dans 95 % des cas en Estonie avec l'heure, mais 78 % sur les photos du monde jugées à l'œil (71 % avec la 1.4.0). Réglée sur la version précédente, elle n'a pas été refaite. Sur un autre capteur, contrôlez-la.
+- **La marge d'erreur annoncée à 90 % est à peu près juste, avec un doute sur les lectures les moins nettes.** Refaite en décembre 2026 : 9,5 à 11,4°. Contre le laser, en Estonie, elle contient l'azimut dans 96 % des cas avec l'heure, 95 % sans. Sur des photos du monde jamais utilisées pour la régler, 92 % (85 à 96) une fois retiré le bruit de l'annotation à l'œil, 87 % sans le retirer, et 86 % (69 à 96) pour les lectures les moins nettes ([détail](docs/protocole_marges.md)). Sur un autre capteur, contrôlez-la.
 - **`eolien find`** ne retrouve que 77 % des machines (mesuré en 1.3.0).
 - **Une seule image ne révèle pas un défaut d'alignement** : il en faut une vingtaine pour voir 5° d'écart sur une machine.
 
@@ -83,7 +83,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 | [Mode d'emploi](docs/exploitation.md) | toutes les options, les champs de sortie, les bonnes pratiques |
 | [Étude](docs/etude.md) | approches comparées (dont JEPA), résultats détaillés, coûts |
 | [Refaire les mesures](docs/reproduire.md) | données, apprentissage et essais, commande par commande |
-| [Essai mondial](docs/protocole_monde.md), [essai France](docs/protocole_vent.md), [gros plan](docs/protocole_gros_plan.md), [images libres](docs/protocole_libre.md) | règles fixées d'avance et résultats complets |
+| [Essai mondial](docs/protocole_monde.md), [essai France](docs/protocole_vent.md), [gros plan](docs/protocole_gros_plan.md), [images libres](docs/protocole_libre.md), [marge d'erreur](docs/protocole_marges.md) | règles fixées d'avance et résultats complets |
 | [Journal des versions](CHANGELOG.md) | ce qui a changé |
 
 Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annotations dans `data/`, les mesures dans `results/`.
@@ -101,7 +101,7 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | [Satellogic EarthView](https://registry.opendata.aws/satellogic-earthview/), © Satellogic, images satellite | apprentissage, essais | CC-BY-4.0 |
 | [SpaceEye-T](https://registry.opendata.aws/st-open-data), images satellite | contrôle | CC-BY-4.0 |
 | **IGN – ORTHO-SAT Pléiades et SPOT**, [Géoplateforme](https://cartes.gouv.fr/) | apprentissage, essais | Licence Ouverte |
-| [Functional Map of the World](https://github.com/fMoW/dataset), images Maxar | essai mondial, réseaux de `models/monde/` | images : usage non commercial |
+| [Functional Map of the World](https://github.com/fMoW/dataset), images Maxar | essai mondial, réglage des marges d'erreur, réseaux de `models/monde/` | images : usage non commercial |
 | [Maxar Open Data](https://www.maxar.com/open-data) | essais, réglage des marges d'erreur | CC-BY-NC-4.0 |
 | Overture Maps, © contributeurs OpenStreetMap | positions des éoliennes | ODbL |
 | [Environment Agency](https://environment.data.gov.uk/survey), photos et laser aériens | contrôle | Open Government Licence v3 |

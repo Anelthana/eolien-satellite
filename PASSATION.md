@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 27 décembre 2026, version 1.5.0, `main` au commit `134a4f4`.
+Mis à jour le 27 décembre 2026, version 1.5.0, `main` au commit `05865c8`.
 
 ## Objectif
 
@@ -11,12 +11,14 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Priorité 1 : rendre la marge d'erreur fiable (validée par le responsable) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026 |
-| Ensuite, demandé par le responsable : inventaire approfondi de toutes les données gratuites utilisables (images, positions, orientations vraies) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026, commence après la priorité 1 |
+| Demandé par le responsable : inventaire approfondi de toutes les données gratuites utilisables (images, positions, orientations vraies) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026 |
+
+**En attente du responsable** : la demande de fusion des nouvelles marges d'erreur, même branche. Ni fusionnée, ni numéro de version changé.
 
 ## État actuel
 
-- **Version 1.5.0 livrée** et fusionnée dans `main`. Aucune demande de fusion ouverte. Tests verts sur GitHub.
+- **Version 1.5.0 livrée** et fusionnée dans `main`.
+- **Marges d'erreur refaites, pas encore fusionnées** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq, gain modeste. Le 78 % venait surtout du bruit de l'annotation à l'œil.
 - **Fonctionnement** : quatre petits réseaux, deux pour la machine, deux pour son ombre. Les deux lectures sont réunies ; si elles se contredisent, la machine part « à vérifier ».
 
 | Ce qui est mesuré avec la 1.5.0 | Résultat |
@@ -27,6 +29,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 | France, satellite à 1,5 m | 898 acceptées sur 1 869 (48 %) |
 | Capteurs des machines, satellite à 1,5 m | 18 lectures seulement ; 2,6° et 3,5° selon le parc |
 | 877 endroits sans éolienne | 0 machine inventée ; 133 « à vérifier » |
+| Marge à 90 %, nouvelles valeurs | laser estonien 96 % avec l'heure, 95 % sans ; monde, moitié contrôle : 92 % (85 à 96), bruit de l'œil retiré |
 
 Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, `docs/etude.md`.
 
@@ -34,11 +37,12 @@ Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, 
 
 ## Reste à faire, par priorité
 
-1. **Rendre la marge d'erreur fiable.** *Validé par le responsable, en cours.* Annoncée à 90 %, elle est juste dans 95 % des cas en Estonie, mais 78 % sur les photos du monde.
-   - Réglages : `src/eolien/weights/calibration.json`, faits sur les anciens réseaux (1.4.0 et avant).
-   - Données déjà ici : `results/libre_lectures.csv` (colonnes `apres_lu`, `apres_marge`, `azimut`, `etat`, `tire`), `results/libre_laser_estonie.csv`, `results/marges_maxar.csv` (lectures 1.4.0).
-   - À séparer : l'erreur de l'outil et celle de l'annotation à l'œil (4° d'écart médian entre deux regards sur ces photos).
-   - Ne pas régler et juger sur les mêmes images.
+1. **Marge d'erreur : ce qui reste après la refonte.**
+   - *Décision du responsable* : fusionner, et sous quel numéro. Deux « 1.5.0 » auraient sinon des marges différentes.
+   - Lectures les moins nettes : 86 % dans la marge au lieu de 90 sur la moitié contrôle, 41 photos seulement. Garder 12,9° au lieu de 11 serait plus prudent, mais ce serait un choix fait après coup.
+   - Marges de `--close-up` et de `models/monde/` : non vérifiées avec la 1.5.0.
+   - Piste : l'écart entre la machine et son ombre, propre à chaque lecture, prédit sans doute mieux l'erreur que la netteté. Il n'est pas dans les fichiers publiés : il faudrait relire les photos en le gardant.
+   - La moitié contrôle a maintenant servi : un prochain réglage devra se juger sur d'autres photos.
 2. **Lire un parc entier d'un coup**, pour les images à 1,5 m où la moitié des machines sont refusées. C'est un pari. Danger : masquer la machine mal orientée, celle qu'on cherche. Lire d'abord
    « Règles de conception à ne pas défaire » dans `docs/exploitation.md`.
 3. **Prouver la précision sur satellite fin (50 cm).** *Bloqué : demande au responsable.* Trois images existent aux dates où les capteurs mesuraient : Kelmarsh (5 juin 2016), La Haute Borne (3 août 2015 et 24 août 2016).
@@ -114,6 +118,8 @@ eolien run scene.tif --positions parc.csv --models runs/poids140 --out runs/r140
 - La branche `claude/great-archimedes-dhsb6m` est ancienne et entièrement contenue dans `main`.
 
 **Mesures**
+- **Une annotation à l'œil n'est pas la vérité** : deux regards sur la même photo diffèrent de 3 à 4° en médiane. Tout pourcentage « dans la marge » jugé à l'œil doit être corrigé de ce bruit (`scripts/58_margins.py`).
+- Dans `results/libre_lectures.csv`, `avant_marge` contient les marges de la 1.3.1 et `apres_marge` celles d'avant décembre 2026, pas celles livrées aujourd'hui.
 - **Changer un réseau** oblige à mettre à jour ses empreintes dans `docs/protocole_libre.md` : `tests/test_published.py` les compare. Il faut aussi remplacer le `.pt` correspondant dans `models/`.
 - **Tester les endroits vides à chaque nouveau réseau** (`scripts/45_close_up_exam.py vides`). Cet oubli a failli faire livrer un modèle qui doutait trois fois trop.
 - Les photos du monde, la Californie et l'Estonie ont déjà servi à plusieurs examens. Plus on y choisit de versions, plus leurs chiffres deviennent flatteurs.

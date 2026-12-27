@@ -5,11 +5,11 @@
  ],
  "half_width_90": [
   11.4,
-  7.1,
-  5.4
+  9.5,
+  9.5
  ],
  "n": 432,
- "source": "432 images satellite annotées (real_labels_satellite 73, real_labels_oblique 45, ign_test1 116, ign_test2 198) ; erreur d'axe (modulo 180)",
+ "source": "432 images satellite annotées (real_labels_satellite 73, real_labels_oblique 45, ign_test1 116, ign_test2 198) ; erreur d'axe (modulo 180) ; jamais plus fine que deux lectures concordantes",
  "monitor": {
   "sans_eolienne": [
    0,
@@ -32,24 +32,16 @@
    0.35
   ]
  },
- "coverage_leave_one_acquisition_out": 0.907,
  "with_shadow": {
   "conf_edges": [
-   0.9925,
-   0.9958,
-   0.9969,
-   0.9979
+   0.9925
   ],
   "half_width_90": [
-   12.9,
-   7.6,
-   7.2,
-   6.6,
-   5.7
+   11.0,
+   9.5
   ],
-  "n": 1365,
-  "source": "écart entre machine et ombre sur 1365 lectures concordantes de 200 scènes de réglage, divisé par racine de 2 ; plus 4° d'erreur commune aux deux lectures, ajoutés en quadrature : réglés sur 98 lectures Maxar annotées",
-  "common_error": 4.0
+  "n": 132,
+  "source": "132 photos du monde annotées (120 lieux), bruit de l'œil retiré : docs/protocole_marges.md"
  },
  "close_up": {
   "conf_edges": [],

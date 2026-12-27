@@ -186,6 +186,10 @@ eolien run $R --manifest scenes/val/lot.csv --out sorties/val_m --workers 4
 eolien run $R --manifest data/monde/sc_val/lot.csv --out sorties/monde_val_m --workers 4
 python scripts/39_fit_shadow_intervals.py $R --lectures sorties/val_m sorties/monde_val_m
 
+# marges livrées depuis décembre 2026, qui remplacent les intervalles ci-dessus pour les réseaux du paquet ; sans image, règle dans docs/protocole_marges.md
+python scripts/58_margins.py regler --out results/marges_reglage.json --ecrire
+python scripts/58_margins.py juger --out results/marges_jugement.json
+
 # banc d'essai « vent » : règle dans docs/protocole_vent.md
 $D scenes --work data/dates --split test --out scenes/test
 eolien run --manifest scenes/test/lot.csv --out sorties/test --workers 4

@@ -3,6 +3,7 @@
   regler  moitié « réglage » des lieux : ce que l'œil et l'outil apportent chacun à l'écart, puis les marges qui en découlent
           (--ecrire les met dans le calibration.json de --models)
   juger   marges d'avant et d'après, sur la moitié « contrôle » et contre le laser estonien, avec les critères du protocole
+  verifier  mêmes scènes simulées avec les deux jeux de marges : rien d'autre ne doit changer
 
 Écart entre l'outil et un regard = erreur de l'outil - erreur de ce regard. Plusieurs regards sur une même photo donnent le bruit de l'œil ; ce qui
 reste, même d'un regard à l'autre, est compté à l'outil. Une erreur que l'œil refait à chaque regard lui est donc comptée aussi : c'est une borne prudente.
@@ -10,6 +11,8 @@ reste, même d'un regard à l'autre, est compté à l'outil. Une erreur que l'œ
 import argparse
 import hashlib
 import json
+import tempfile
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -95,11 +98,14 @@ def law(x, scale, nu):
 
 def likelihood(D, nu):
     """Log-vraisemblance de chaque photo (n, échelles de l'outil, échelles de l'œil)."""
-    tool, out = np.exp(law(U, TOOL, nu)), np.empty((len(D), len(TOOL), len(EYE)))
+    tool, out = law(U, TOOL, nu), np.empty((len(D), len(TOOL), len(EYE)))
     for i, (lu, looks) in enumerate(zip(D.lu, D.regards)):
         q = sum(law((axis(lu, r) - U + 90) % 180 - 90, EYE, nu) for r in looks)
-        top = q.max(0)
-        out[i] = np.log(tool.T @ np.exp(q - top)) + top
+        with np.errstate(divide="ignore"):
+            out[i] = np.log(np.exp(tool).T @ np.exp(q - q.max(0))) + q.max(0)
+        for k in np.flatnonzero((out[i] < q.max(0) - 600).any(1)):  # loi normale : un très grand écart a une densité trop petite pour la machine
+            both = q + tool[:, [k]]
+            out[i, k] = np.log(np.exp(both - both.max(0)).sum(0)) + both.max(0)
     return out
 
 
@@ -224,11 +230,36 @@ def juger(a, part="controle"):
     return res
 
 
+def verifier(a, scenes=50):
+    """Directions, statuts, motifs... : tout doit être identique d'un jeu de marges à l'autre, sauf la marge."""
+    from eolien.engine import Engine
+    from eolien.pipeline import Settings, process_scene
+    from eolien.selftest import make_scene
+
+    engine, sun, view = Engine(a.models), dict(sun_azimuth=150, sun_elevation=45), dict(off_nadir=18, view_azimuth=202)
+    tables = [engine.meta | dict(conf_edges=OLD["seule"][0], half_width_90=OLD["seule"][1], with_shadow=dict(zip(("conf_edges", "half_width_90"), OLD["double"]))), engine.meta]
+    uses = [sun | view, view, sun, sun | view | dict(close_up=1.7), sun | view | dict(wind_from=100, wind_speed=8)]
+    looks, seen, other = [(0.5, 1), (1, 1), (1.5, 1), (0.5, 0.4), (0.8, 0.4)], [], []  # pixel en mètres, taille des machines
+    with tempfile.TemporaryDirectory() as d:
+        for k in range(scenes):
+            (res, size), use, got = looks[k // 5 % 5], uses[k % 5], []
+            truth = make_scene(Path(d) / "s.tif", seed=k, res=res, size=size, odd=(2, 6) if k % 2 else ())
+            for engine.meta in tables:
+                got.append(process_scene(Path(d) / "s.tif", [dict(id=i, lon=x, lat=y) for i, x, y, _ in truth], engine, Settings(hub_height=80, **use))[0])
+            for old, new in zip(*got):
+                seen.append((old.pop("half_width_90_deg"), new.pop("half_width_90_deg")))
+                other += [(k, f, old[f], new[f]) for f in old if old[f] != new[f]]
+    print(dict(scenes=scenes, machines=len(seen), autres_differences=len(other), marges=Counter(seen).most_common()), *other[:5])
+    return seen, other
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__)
-    ap.add_argument("etape", choices=["regler", "juger"])
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("etape", choices=["regler", "juger", "verifier"])
+    ap.add_argument("--out", type=Path)
     ap.add_argument("--models", type=Path, default=MODELS)
     ap.add_argument("--ecrire", action="store_true")
     a = ap.parse_args()
+    if a.etape != "verifier" and a.out is None:
+        ap.error("--out est obligatoire pour cette étape")
     globals()[a.etape](a)

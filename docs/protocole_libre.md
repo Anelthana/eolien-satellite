@@ -82,7 +82,7 @@ Examen du 27 décembre 2026. **Cette candidate n'a pas été livrée** : un sept
 
 - Les 2 erreurs tirées au sort dans le monde sont les mêmes pour les deux versions. Avec 120 cas tirés, un écart de 0,1 point ne veut rien dire.
 - **Près de 4 cas sur 10 ne se jugent pas à l'œil** (134 sur 348). Si toutes ces lectures étaient fausses, le taux monterait à 27 % pour les deux versions.
-- **L'intervalle « à 90 % » contient l'annotation dans 79 % des cas** tirés au sort (1.4.0 : 71 %). L'œil se trompe lui-même de quelques degrés, mais cela n'explique peut-être pas tout.
+- **L'intervalle « à 90 % » contient l'annotation dans 79 % des cas** tirés au sort (1.4.0 : 71 %, voir la correction en fin de page). L'œil se trompe lui-même de quelques degrés, mais cela n'explique peut-être pas tout.
 - Tehachapi : les écarts de plus de 90° avec l'heure passent de 7 sur 303 à 11 sur 502, la même part. Entre 18 et 30 m de pale, l'écart médian reste de 9°.
 - Estonie sans l'heure : 198 acceptées au lieu de 192, mais 4 écarts de plus de 30° au lieu de 3.
 - France : sur toutes les scènes, vent faible compris, la machine et son ombre diffèrent de plus de 30° dans 5,9 % des lectures acceptées au lieu de 5,3 %. Des 23 lectures à plus de 45° du vent,
@@ -168,7 +168,7 @@ Examen du 27 décembre 2026. Elle devient la **1.5.0**.
 - **Estonie sans l'heure** : 198 acceptées, 2,05°, 4 écarts de plus de 30° dont 3 de sens, comme la première candidate.
 - **SpaceEye-T** : 322 lectures acceptées sur 374, aucune à plus de 45° de la direction du parc.
 - **Monde** : 99 lectures gagnées sur la 1.4.0 (57 justes, 3 fausses, 39 illisibles), 25 perdues. Si toutes les lectures illisibles étaient fausses, le taux monterait à 28 %. L'intervalle « à 90 % » contient
-  l'annotation dans 78 % des cas tirés au sort (1.4.0 : 71 %).
+  l'annotation dans 78 % des cas tirés au sort (1.4.0 : 71 %, voir la correction en fin de page).
 
 **Annotation.** Sur 1 989 photos acceptées par les deux candidates, les lectures diffèrent de 4° au plus : les annotations déjà faites servent donc telles quelles, dont 119 des 120 cas tirés au sort. Restaient 14 cas nouveaux, dont 11
 acceptés par la 1.5.0. Ils ont été regardés une seule fois, mélangés à 13 cas déjà annotés : sur les 11 jugés lisibles, l'écart à la première annotation est de 8° au plus. **Réserve** : l'IA avait vu la liste des 14 lectures avant de regarder les planches,
@@ -179,3 +179,6 @@ python scripts/57_open_exam.py --out bilan.json      # refait les chiffres du mo
 ```
 
 Lectures et annotations : `results/libre_lectures.csv`, `libre_vides.csv` ; dans les autres fichiers `results/libre_*`, la 1.5.0 est notée `v150` et la première candidate `candidate`.
+
+**Correction du 27 décembre 2026.** Les 71 % attribués à la 1.4.0 étaient calculés avec les marges de la 1.3.1, restées dans la colonne `avant_marge` de `results/libre_lectures.csv`. Avec celles que la 1.4.0 livrait vraiment : 77 %.
+Ces marges ont été reprises depuis, et la part de l'œil mesurée : [protocole_marges.md](protocole_marges.md).
