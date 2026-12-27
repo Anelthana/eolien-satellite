@@ -8,6 +8,7 @@ l'IGN, il a préféré un croisement de traces de tracteur, à 84 m de la machin
 
     python scripts/71_single_machine.py avion       # photos de l'essai 8 (results/annuel_lectures.csv) -> results/seule_avion.csv
     python scripts/71_single_machine.py satellite   # vues Maxar datées de data/satellite_vues.csv, lues à distance -> results/seule_satellite.csv
+    python scripts/71_single_machine.py france      # machines de data/ign_turbines.csv tirées au sort, sans tri, photo actuelle de l'IGN -> results/seule_france.csv
     python scripts/71_single_machine.py bilan       # sans image -> results/seule_bilan.json
 """
 import argparse
@@ -24,7 +25,8 @@ import pandas as pd
 from eolien.fusion import diff
 
 ROOT = Path(__file__).resolve().parents[1]
-AERIAL, SPACE, REPORT = (ROOT / "results" / f for f in ("seule_avion.csv", "seule_satellite.csv", "seule_bilan.json"))
+AERIAL, SPACE, FRANCE, REPORT = (ROOT / "results" / f for f in ("seule_avion.csv", "seule_satellite.csv", "seule_france.csv", "seule_bilan.json"))
+IGN = ("https://data.geopf.fr/wms-r/wms", 2154, "HR.ORTHOIMAGERY.ORTHOPHOTOS")
 CLEAR, AHEAD = 0.5, 0.3  # moyeu vu autour du pied : vraisemblance exigée, et avance sur le meilleur rival
 AGREED, SAME = 0.8, 20.0  # la lecture faite avec le parc sert de référence si le parc est d'accord avec lui-même, et la machine avec lui
 WRONG = 30.0  # degrés : au-delà, ce n'est pas une imprécision, la machine lue n'est pas la bonne ou elle est lue à l'envers ; mètres : le moyeu lu est ailleurs
@@ -77,7 +79,7 @@ def aerial(job):
     from rasterio.transform import from_origin
     folder, q = job
     y = sibling("67_yearly_photos")
-    url, epsg, _ = y.SOURCES[q["source"]]
+    url, epsg, _ = IGN if q["source"] == "fr" else y.SOURCES[q["source"]]
     x, z = Transformer.from_crs(4326, epsg, always_xy=True).transform(q["lon"], q["lat"])
     x0, y1, n = np.floor(x - y.HALF), np.ceil(z + y.HALF), round(2 * y.HALF / y.GSD)
     a = y.picture(url, q["photo"], epsg, x0, y1, 2 * y.HALF)
@@ -110,6 +112,10 @@ def lire(a):
         d = d[(d.statut == "ok") & (d.accord >= AGREED) & (d.ecart_outil.abs() <= SAME)].sample(frac=1, random_state=0).drop_duplicates("id").head(a.machines)
         a.work.mkdir(parents=True, exist_ok=True)
         how, jobs, to, by = aerial, [(a.work, q) for q in d[["parc", "source", "photo", "id", "lon", "lat", "lu", "est", "nord", "penche_est", "penche_nord"]].to_dict("records")], AERIAL, ["parc", "photo", "id"]
+    elif a.etape == "france":
+        d = pd.read_csv(ROOT / "data/ign_turbines.csv").sample(a.machines, random_state=0).assign(source="fr", photo=IGN[2])
+        a.work.mkdir(parents=True, exist_ok=True)
+        how, jobs, to, by = aerial, [(a.work, q) for q in d[["source", "photo", "id", "lon", "lat"]].to_dict("records")], FRANCE, ["id"]
     else:
         d = pd.read_csv(ROOT / "data/satellite_vues.csv")
         d = d[d.source.str.startswith("Maxar")]
@@ -150,7 +156,7 @@ def bilan():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["avion", "satellite", "bilan"])
+    ap.add_argument("etape", choices=["avion", "satellite", "france", "bilan"])
     ap.add_argument("--machines", type=int, default=1200)
     ap.add_argument("--work", type=Path, default=Path("seule"))
     ap.add_argument("--processus", type=int, default=4)

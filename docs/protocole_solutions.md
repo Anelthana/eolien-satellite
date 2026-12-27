@@ -151,6 +151,12 @@ Chaque machine est donc comparée à sa plus proche voisine : l'écart durable d
 17. **Corriger sans nuire.** Sur les photos d'avion, la correction divise au moins par deux le nombre de lectures fausses, sans perdre plus de 2 points de lectures acceptées. Sur satellite, où le moyeu est vraiment loin du pied, elle n'ajoute pas plus de 1 point de lectures fausses.
 18. **Le conseil suffit.** Sur les photos d'avion, dire à l'outil livré que la photo est prise à la verticale divise aussi par deux le nombre de lectures fausses.
 
+**Troisième mesure, ajoutée à 23 h 01 UTC**, après les deux premières et avant celle-ci. Les deux premières n'ont donné aucune lecture fausse (0 sur 1 177 photos d'avion, 0 sur 234 images satellite), mais ces machines avaient été choisies parce que leur parc était bien lu. C'est peut-être trop facile. Donc, sans ce tri :
+- 1 000 machines tirées au sort dans `data/ign_turbines.csv`, chacune donnée seule, sur la photo actuelle de l'IGN, sans heure. Celles qui sont hors de France n'ont pas de photo ;
+- pas de lecture de référence : une lecture acceptée est fausse si l'œil voit que la machine n'est pas là où l'outil la met, ou regarde à plus de 30° de là ;
+- regardées à l'œil : toutes celles où les trois façons de lire ne s'accordent pas (accepté ou non, 30°, ou 30 m), et 60 autres tirées au sort ;
+- les critères 17 et 18 sont rejugés là-dessus, s'il y a au moins quatre lectures fausses.
+
 ## Essai 10 : la machine suspecte d'Allemagne, sur d'autres photos
 
 Écrit à 22 h 53 UTC, avant d'ouvrir une seule de ces images. L'essai 8 n'a prouvé aucun défaut, mais une machine s'y détache : la n° 9 de la case 054_081 (50,93105 ; 6,27254), en Allemagne, juste après la frontière. Neuf photos de 2016 à 2025, et neuf fois elle est tournée de 10 à 50° dans le même sens par rapport à ses cinq plus proches voisines. Parmi 1 438 machines vues au moins sept fois, c'est la seule dans ce cas. Elle n'avait pas assez de dates pour le critère 13, et elle a été choisie après coup : il faut donc d'autres images.
@@ -171,7 +177,7 @@ Sans critère : la machine n° 20 du même parc (50,92631 ; 6,28133), +15° dans
 
 # Résultats
 
-Mesurés le 27 décembre 2026, après l'envoi du protocole. **Sur dix critères, cinq sont manqués. Des cinq autres, un est sans valeur et un n'a pas tenu la seconde fois.** Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 décembre 2026, après l'envoi du protocole. @@TOTAL@@ Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -185,8 +191,14 @@ Mesurés le 27 décembre 2026, après l'envoi du protocole. **Sur dix critères,
 | 8. Relief calculé et écart lu vont ensemble | hasard sous 1 % | essai 6 : corrélation 0,22, hasard 0,1 % ; essai 7 : 0,13, hasard 6,7 % | tenu, puis **manqué** |
 | 9. Machines suspectes : ni relief, ni sillage | relief sous le quart de l'écart ; 10° sans sillage | les deux suspectes : relief 0,0° ; sans sillage, −15,3° et +12,2° | tenu |
 | 10. Un changement net d'écart | au moins une machine | aucune sur 157, puis aucune sur 185 | **manqué**, deux fois |
+| 11. Photos annuelles : lectures à moins de 20° du parc ; écart persistant répété | 8 sur 10 ; 3° | 85 % de 16 241 lectures, 86 parcs ; 3,2°, 83 parcs | première moitié tenue, seconde **manquée de peu** |
+| 12. Virage du vent retiré : pas plus d'alertes, presque autant de défauts | 5 points perdus au plus | 40 alertes au lieu de 42 ; 1 point perdu à 10° comme à 15° | tenu, mais sert peu en terrain plat |
+| 13. Un défaut établi | au moins une machine | quatre machines examinées, aucune ne remplit tout | **manqué** |
+| 14. Un changement net d'écart | au moins une machine | deux sauts nets sur 606 machines, mais une voisine saute avec elles | **manqué** |
+| 15. Le laser confirme les écarts durables | pente au-dessus de 0, intervalle compris | 0,31 (−0,05 à 0,63), 205 machines, 28 parcs | **manqué de peu** |
+| 16. Comparer aux voisines | 5 points de mieux à 10° | 7 points de moins (−16 à +2) | **manqué** : idée abandonnée |
 
-Fichiers : `results/grossier_*.csv` et `grossier_bilan.json` (`scripts/64_coarse_shadow.py`), `results/cbers_*` (`scripts/63_cbers.py`), `results/triple_lectures.csv` et `moment_bilan.json` (`scripts/62_same_moment.py`), `results/sans_exploitant_bilan.json` (`scripts/65_without_operator.py`).
+Fichiers : `results/grossier_*.csv` et `grossier_bilan.json` (`scripts/64_coarse_shadow.py`), `results/cbers_*` (`scripts/63_cbers.py`), `results/triple_lectures.csv` et `moment_bilan.json` (`scripts/62_same_moment.py`), `results/sans_exploitant_bilan.json` (`scripts/65_without_operator.py`), `results/annuel_*` (`scripts/67_yearly_photos.py` et `69_yearly_laser.py`), `results/voisines_bilan.json` (`scripts/70_neighbours.py`), `results/seule_*` (`scripts/71_single_machine.py`).
 
 ## Essais 1 et 2 : VENµS et Sentinel-2
 
@@ -311,7 +323,55 @@ En regardant l'essai 7, un parc du Pérou (d00, d01 et d02, 38 machines sur 6 km
 
 Le seuil de 20 % a été pris d'emblée, sans en essayer d'autre. Mais l'idée vient de ces parcs, et elle est jugée sur eux : à refaire sur des parcs jamais lus. L'outil livré n'est pas modifié.
 
+## Essai 8 : les photos d'avion refaites chaque année
+
+294 cases ont au moins 8 machines, 202 ont une photo de départ, **120 parcs** sont retenus : 107 aux Pays-Bas, 13 en Flandre. 1 988 machines, 27 194 vues sur 30 séries de photos, 20 295 lectures acceptées. Là où une machine est debout et dans la photo, l'outil en accepte 87 % aux Pays-Bas et 81 % en Flandre ; les plus anciennes sont moins bien lues (59 % en Flandre en 2012, 78 % aux Pays-Bas en 2016).
+
+**Critère 12, la commande livrée tient en Europe.** Sur 1 842 machines à 3 dates utiles ou plus (`results/annuel_bilan.json`) :
+
+| `eolien offsets` | Machines signalées | Défaut ajouté de 5° retrouvé, avec 10 à 19 dates (606 machines) | 10° | 15° | avec 3 à 9 dates (1 236 machines) |
+|---|---|---|---|---|---|
+| telle que livrée | 42 | 19 % | **64 %** | **95 %** | 9, 35 et 66 % |
+| virage du vent retiré | 40 | 18 % | 63 % | 94 % | 8, 33 et 65 % |
+
+C'est le même résultat que sur CBERS-4A (65 et 91 %), sur un autre continent et avec d'autres images. Le virage du vent est net dans 11 parcs, de 6 à 16° d'un bout à l'autre.
+
+**Critère 13, les quatre machines examinées.** Aucune n'arrive au contrôle à l'œil.
+
+| Machine | Position | Écart durable | Dates | Ce qui manque |
+|---|---|---|---|---|
+| 068_135 n° 1 | 52,86590 ; 7,13110 | +11,2° | 10 | 9,5° de plus que ses voisines, pour 10 demandés ; deux dates seulement par vent d'ouest, deux sans machine en amont |
+| 061_129 n° 13 | 52,63939 ; 6,74339 | +13,9° | 13 | sa voisine, la n° 14, est décalée aussi |
+| 061_129 n° 14 | 52,64157 ; 6,74538 | +10,0° | 13 | idem |
+| 009_097 n° 4 | 51,47872 ; 3,68777 | −10,8° | 11 | 5,1° de plus que ses voisines |
+
+**Sur 606 machines à 10 dates utiles ou plus, aucune n'a d'écart durable de 15°** ; le plus grand vaut 13,9°. Un défaut permanent de 15° est donc rare dans ces parcs : moins d'une machine sur cent.
+
+**Critère 14.** 069_142 n° 5 saute de 20,6° en 2024, mais une voisine saute de 22,6°. 038_119 n° 13 saute de 24,1° en 2021, une voisine de 8,8°. Le test voit mal : 3 % des sauts ajoutés de 10°, 15 % de ceux de 15°, 34 % de ceux de 20°.
+
+**Critère 15.** Laser du 30 novembre 2019 au 25 mars 2022 : 875 machines lues, 612 mesurées, 364 avec un parc d'accord. Avec le hasard des photos, on attendait une pente de 0,37 ; on trouve 0,31. Le sens est donc le bon, mais 205 machines ne suffisent pas à exclure zéro. Neuf machines ont 7° ou plus en photo : six sont du même côté au laser, et l'écart y est plus petit (2,4° au lieu de 7,9°). Le laser n'a vu aucune des quatre machines du critère 13.
+
+**Critère 16.** À nombre égal d'alertes, comparer aux voisines retrouve 70 % des défauts de 10°, la commande livrée 77 %.
+
+**Contrôle : la machine, ou le vent local ?** Indécis. La part commune avec la plus proche voisine vaut 47 %, mais l'intervalle va de −9 à 107 %.
+
+### Regardé après coup
+
+- **Le calcul des voisines avait un défaut.** Quand toutes les machines sauf une sont sur une même droite, la pente du vent en travers est inconnue, et 27 écarts sur 14 668 deviennent absurdes. Jamais vu sur les parcs CBERS. Corrigé, le calcul ne gagne toujours rien : 2 points de moins à 10° (−11 à +4). Ici, deux voisines à moins de 350 m ne partagent le même jour que 24 % de leur écart, contre 39 % sur CBERS.
+- **Une machine se détache quand même : 054_081 n° 9** (50,93105 ; 6,27254), en Allemagne, juste après la frontière. La commande livrée la signale : +19,8° sur 8 dates utiles, toutes du même côté. Trop peu de dates pour le critère 13.
+    - Mesurée à l'œil par l'IA, à l'aveugle (elle et ses deux plus proches voisines, 27 vignettes mélangées et tournées au hasard) : **+20° en moyenne**, 8 dates sur 9 du même côté. L'outil donne aussi +20°, et s'écarte de l'œil de 2,3° en médiane. **Ce n'est donc pas une erreur de lecture.**
+    - Mais son écart change beaucoup d'une photo à l'autre, de −8 à +54°. Un simple défaut de réglage serait plus régulier. Défaut, vent local, ou photos prises à des moments différents : rien ne tranche ici. D'où l'essai 10.
+
+## Essai 10 : la machine suspecte d'Allemagne
+
+**Pas mesuré.** Le responsable a ouvert l'accès aux photos de Rhénanie-du-Nord-Westphalie, mais leur serveur coupe la connexion à la machine de calcul avant tout échange (trois essais, deux adresses). La règle reste figée : à refaire depuis un autre réseau.
+
 ## Écarts au protocole
+
+- **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.
+- **Essai 8, une série relue.** Une panne du serveur sur une série de photos sur 1 680 aurait tout fait perdre à la fin de la lecture. Les 1 679 autres ont été sauvées depuis la mémoire du programme, et la série manquante a été relue avec la même fonction. Le script résiste maintenant aux pannes.
+- **Essai 8, comptes.** Une case à la frontière est lue dans les deux pays : 120 parcs pour 119 cases, 1 988 machines pour 2 000 lignes. Le laser couvre 77 des 107 parcs néerlandais.
+- **Essai 10** : le protocole dit « 1 438 machines vues au moins sept fois ». C'était avant de retirer les photos reprises : il en reste 1 428, et la n° 9 est toujours la seule dans son cas.
 
 - **Le choix des douze parcs CBERS reposait sur un compte inexact.** Des jours étaient comptés deux fois là où deux cases de l'archive se recouvrent, et le contour d'une case était pris sur une seule scène. Avec le bon compte, six seulement des douze parcs ont 20 jours de prise (c00 à c05). Les douze avaient été fixés avant toute lecture : ils sont tous jugés.
 - **Les lectures CBERS ont été faites deux fois** : d'abord par une chaîne d'étude, puis par le script du dépôt, avec le contour exact de chaque scène et quelques dates de plus. Sur 5 819 vues communes, 99,3 % ont le même statut, et 95 % des directions diffèrent de moins de 0,5°. Les chiffres publiés sont ceux de la seconde fois. La première donnait 81 % au critère 4 et 3,4° au critère 5.
