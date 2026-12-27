@@ -273,6 +273,30 @@ Une correction en cours de route : la mesure du laser s'arrêtait sur une erreur
 
 Détail : `results/laser_estonie_bilan.json`, `results/laser_estonie.csv`, `results/laser_estonie_passages.csv`, `scripts/51_laser_estonia.py`. Données : Maa- ja Ruumiamet (Estonie), 2026.
 
+### Des machines jamais vues : Espagne, Canaries, Flandre, Luxembourg, Japon
+
+Cinquième essai de `docs/protocole_laser.md`, règle publiée avant lecture. Des relevés laser publics portent, sur chaque point, l'heure à la seconde et la couleur d'une photo prise pendant le vol : le même fichier donne l'image et la vraie
+orientation. Aucune photo aérienne de ces pays n'a servi à l'apprentissage, et aucune machine de l'essai non plus. Elles ont été tirées au sort par cases de 10 km avant toute lecture, sans trier les photos.
+
+Ensemble principal (458 couples, 458 machines, photo et laser à 10 minutes au plus), photo à 50 cm par pixel :
+
+| Version 1.5.0, nouvelles marges | Acceptées | Écart médian | 90 % des écarts | Plus de 30° | Inversions | Sous la marge à 90 % annoncée |
+|---|---|---|---|---|---|---|
+| avec l'heure et l'ombre | 405 (88 %) | **2,5°** (2,1 à 3,0) | 7,5° | 3 (0,7 % ; 0,0 à 1,7) | 0 | 94 % (92 à 96) |
+| machine seule, sans l'heure | 396 (86 %) | 2,7° (2,3 à 3,2) | 8,3° | 10 (2,5 % ; 1,1 à 4,0) | 7 | 93 % (90 à 95) |
+| réseaux « monde », avec l'heure | 406 (89 %) | 2,8° | 7,9° | 4 | 0 | non jugée |
+
+- **Les cinq critères fixés d'avance sont tenus.** La précision mesurée en Estonie se retrouve ailleurs, et les nouvelles marges tiennent sur des photos qui n'ont pas servi à les régler.
+- **Avec l'heure, aucune erreur franche avérée** : dans les trois désaccords de plus de 30°, regardés à l'aveugle, la photo donne raison à l'outil contre le laser.
+- **Sans l'heure, quatre vraies erreurs**, dont trois lectures à l'envers. Avec l'heure, l'outil demande une vérification dans ces quatre cas.
+- **Les réseaux « monde » n'apportent rien ici** : autant de machines acceptées avec l'heure, moins sans.
+- **La 1.5.0 fait un peu mieux que la 1.4.0, sans plus** : 10 machines acceptées de plus sur 458, à la limite de ce que le hasard donne. Pour les pales de moins de 18 m, 41 au lieu de 39 sur 48. Le grand gain vu en Californie (169 machines au lieu de 53) ne se retrouve donc pas : la 1.4.0 lisait déjà bien ces petites machines-là.
+
+**Limites** : photos d'avion ramenées à 50 cm, et non images satellite. L'Espagne pèse 85 % des couples. Peu de petites machines (24 couples de moins de 15 m de pale). Contrôle à l'œil fait par une IA (Claude).
+
+Détail par pays et par taille : [protocole_laser.md](protocole_laser.md#résultat--les-cinq-critères-sont-tenus). Données : IGN-CNIG (Espagne), Digitaal Vlaanderen, Luxembourg, préfecture de Shizuoka, par le [miroir de Flai](https://github.com/flai-ai/open-lidar-data)
+et [Virtual Shizuoka](https://registry.opendata.aws/virtual-shizuoka/).
+
 ### Autres mesures publiques examinées
 
 Recherche de décembre 2026. Il faut à la fois la position de nacelle, un lieu connu et une image datée assez fine.
@@ -304,11 +328,12 @@ Copernicus les réserve aux services européens, autorités publiques et projets
 | Pays | Ce qui est libre | Pour nous |
 |---|---|---|
 | **Estonie** | photos (10 à 40 cm) et laser de l'État, dans le même avion, presque chaque année | oui : quatrième essai, résultats plus haut |
-| **Espagne** (22 411 éoliennes dans OpenStreetMap) | laser national 2022-2025 et photo à 25 cm ; le cahier des charges impose une prise simultanée | oui, mais le laser se télécharge derrière une protection contre les robots, que nous ne contournons pas : à prendre à la main. Les photos sont en accès direct |
+| **Espagne** (22 476 éoliennes dans OpenStreetMap) | laser national 2022-2025 et photo à 25 cm ; le cahier des charges impose une prise simultanée | oui : cinquième essai. Le site de l'État est protégé contre les robots, ce que nous ne contournons pas ; le [miroir de Flai](https://github.com/flai-ai/open-lidar-data) donne les mêmes fichiers librement, photo comprise |
+| **Flandre et Luxembourg** (885 et 78 éoliennes) | laser 2013-2015 et 2019, en couleurs, même miroir | oui : cinquième essai |
 | **Catalogne** (840 éoliennes) | laser 2021-2023 et photo simultanée à 15 cm, licence CC BY 4.0 | oui, mais le serveur de données ne répond pas depuis notre machine de calcul |
 | Royaume-Uni (ACE, Bristol) | position de nacelle d'une machine de 4,2 MW, de juillet à novembre 2026, mise à jour chaque mois | à garder : aucune image libre datée trouvée pour l'instant |
 | Nouvelle-Zélande (659 éoliennes) | photos à 10-30 cm ; laser côtier pris avec des photos, publication annoncée pour 2026 | à vérifier : aucune date commune établie |
-| Japon (2 717 éoliennes) | laser de plusieurs préfectures, CC BY 4.0 | à vérifier : photos du même vol non trouvées |
+| **Japon** (2 723 éoliennes) | laser et photos de la préfecture de Shizuoka, CC BY 4.0 | oui : 53 machines dans le cinquième essai ; ailleurs, l'heure ou la photo manque |
 | Afrique du Sud | photos nationales à 25 cm | non : aucun laser public trouvé |
 | Uruguay | photos nationales 2017-2018 | non : modèle d'altitude à 2,5 m, trop grossier pour voir un rotor |
 | Brésil, Inde, Chine, Turquie, Argentine | mesures de parcs, sans position de nacelle ou sans lieu utilisable | rien trouvé |
@@ -329,12 +354,12 @@ Copernicus les réserve aux services européens, autorités publiques et projets
 - **Résultat du nouvel apprentissage** : six critères tenus sur six. 3,9 points de machines acceptées en plus dans le monde, à justesse égale, et beaucoup plus de petites machines lues. Livré dans la 1.5.0 ([protocole](protocole_libre.md)).
 - **Intérêt** : apprendre sur du vrai satellite sans restriction d'usage, l'ombre servant d'étiquette, et juger l'outil sur deux satellites jamais vus.
 
-Écartés : [Airbus Wind Turbines](https://huggingface.co/datasets/isp-uv-es/satin-airbus-wind-turbines-taco) (usage non commercial), TinyWT (10 m, trop grossier), Umbra (radar). Inventaire : `scripts/53_open_satellite.py`, `results/satellogic_vues.csv`.
+Écartés : TinyWT (10 m, trop grossier), Umbra (radar). [Airbus Wind Turbines](https://huggingface.co/datasets/isp-uv-es/satin-airbus-wind-turbines-taco), réservé à un usage non commercial, est redevenu utilisable le 27 décembre 2026 ([règle](donnees.md#les-droits)). Inventaire : `scripts/53_open_satellite.py`, `results/satellogic_vues.csv`.
 
 **Autre jeu annoncé** : WINSO (novembre 2026) réunit 10 962 images de 50 à 70 cm des États-Unis, du Japon et de Taïwan, éoliennes comprises, annoncées comme redistribuables. Aucun lien de téléchargement trouvé.
 Elles serviraient à juger l'outil à l'œil sur du vrai satellite, pas à mesurer sa précision : elles n'ont pas de mesure physique associée.
 
-Restent à croiser, photo et laser : Pologne (serveur muet depuis notre machine), Finlande, Danemark, Suisse, Allemagne, Lettonie, Flandre.
+Croisés depuis, en décembre 2026 : la Pologne, la Finlande, la Suisse, la Saxe et la Lettonie ont un laser daté, sans photo du même instant ; au Danemark, la photo est d'un autre moment. Inventaire complet, avec les licences : [donnees.md](donnees.md).
 
 ## Lire l'ombre : du second avis à la seconde lecture
 
@@ -442,19 +467,19 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 ## Limites
 
-- **Peu de vérité terrain sur satellite** : deux parcs français et 15 lectures de capteurs, presque toujours machines à l'arrêt ou vent faible. Les mesures laser (Estonie surtout) portent sur des photos d'avion. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
+- **Peu de vérité terrain sur satellite** : deux parcs français et 18 lectures de capteurs, presque toujours machines à l'arrêt ou vent faible. Les mesures laser (Estonie, Espagne surtout) portent sur des photos d'avion. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
 - **Une erreur franche reste possible** : zéro sur 256 lectures jugées est compatible avec un taux réel de 1 %. Un mât dont le rotor n'est pas encore monté, pales au sol, peut être lu comme une éolienne complète.
 - **Petites machines à mât en treillis, images floues** : la moitié des machines ne sont pas acceptées en Inde, et le contrôle à l'œil y est moins sûr aussi.
 - **Sans heure de prise, pas d'ombre** : la machine est lue seule, avec moins de lectures acceptées et plus d'erreurs. Soleil trop bas, neige, forêt ou relief : même effet.
 - **Capteurs vérifiés** : WorldView-2 et 3, GeoEye-1, SPOT, et un peu QuickBird (80 images). Pléiades n'a été vérifié qu'avec la version précédente. Les autres restent à vérifier.
 - **Positions supposées connues**, à une trentaine de mètres près. La recherche sans liste est à l'essai.
 - **L'azimut du rotor n'est pas le désalignement au vent.** Une machine en marche s'écarte de ses voisines d'une dizaine de degrés sans défaut. Pour voir un défaut de 5°, il faut une vingtaine de dates pour une machine suivie seule, et 40 à 60 quand on surveille tout un parc sans fausse alerte (`eolien offsets`).
-- **Réseaux « monde »** : une partie de leurs images d'apprentissage ne peut être copiée que pour un usage non commercial [18]. À réserver à cet usage tant qu'un juriste n'a pas confirmé le reste.
+- **Réseaux « monde »** : une partie de leurs images d'apprentissage ne peut être copiée que pour un usage non commercial [18]. À réserver à cet usage.
 
 ## Suite proposée
 
-1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). L'Estonie a tranché pour des photos d'avion à 50 cm (2,1° en médiane) ; il manque la même preuve sur satellite.
-2. **Regagner les 9 points de machines acceptées sans images à usage non commercial** : refaire l'apprentissage « monde » (section 6 de [reproduire.md](reproduire.md)) sur des images fines, ouvertes ou achetées. Il faut l'heure de prise, qui donne l'ombre et donc les étiquettes.
+1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). L'Estonie, l'Espagne et le Japon ont tranché pour des photos d'avion à 50 cm (2 à 3° en médiane) ; il manque la même preuve sur satellite.
+2. **Apprendre sur du vrai satellite fin.** Fait en partie avec la 1.5.0, sur des images à 1 m. Il reste 3 800 vues datées à 75 cm ou mieux, gratuites pour un usage non commercial, ce que le projet accepte ([donnees.md](donnees.md)). Les réseaux obtenus porteraient la mention « non commercial ».
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
 
 ## Travaux voisins

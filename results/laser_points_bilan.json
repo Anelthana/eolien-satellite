@@ -1,0 +1,4803 @@
+{
+ "couples": 716,
+ "principal": 458,
+ "passages_en_desaccord": 2,
+ "jour_ambigu": 5,
+ "laser_contre_laser": {
+  "couples": 46,
+  "mediane": 3.05,
+  "p90": 25.5,
+  "plus_de_10": 14
+ },
+ "seule": {
+  "principal": {
+   "couples": 458,
+   "machines": 458,
+   "carres": 134,
+   "acceptees": 396,
+   "nettes": 242,
+   "plus_de_30": 10,
+   "inversions": 7,
+   "mesures": {
+    "acceptees": 0.8646,
+    "mediane": 2.7,
+    "p90": 8.3,
+    "plus_de_30": 0.0253,
+    "inversions": 0.0177,
+    "sous_marge": 0.9293,
+    "sous_marge_nettes": 0.938,
+    "sous_marge_autres": 0.9156,
+    "sous_ancienne": 0.8737,
+    "sous_ancienne_nettes": 0.8471,
+    "sous_ancienne_autres": 0.9156,
+    "marge": 10.2389,
+    "ancienne": 8.2056
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.8149,
+     0.9108
+    ],
+    "mediane": [
+     2.3,
+     3.2
+    ],
+    "p90": [
+     7.6,
+     9.6
+    ],
+    "plus_de_30": [
+     0.0105,
+     0.0403
+    ],
+    "inversions": [
+     0.0051,
+     0.0326
+    ],
+    "sous_marge": [
+     0.9045,
+     0.9524
+    ],
+    "sous_marge_nettes": [
+     0.9073,
+     0.9673
+    ],
+    "sous_marge_autres": [
+     0.8756,
+     0.9539
+    ],
+    "sous_ancienne": [
+     0.8415,
+     0.9046
+    ],
+    "sous_ancienne_nettes": [
+     0.8037,
+     0.8925
+    ],
+    "sous_ancienne_autres": [
+     0.8756,
+     0.9539
+    ],
+    "marge": [
+     10.1013,
+     10.378
+    ],
+    "ancienne": [
+     7.7949,
+     8.6031
+    ]
+   }
+  },
+  "hors_principal": {
+   "couples": 258,
+   "machines": 246,
+   "carres": 112,
+   "acceptees": 223,
+   "nettes": 151,
+   "plus_de_30": 33,
+   "inversions": 21,
+   "mesures": {
+    "acceptees": 0.8643,
+    "mediane": 3.0,
+    "p90": 71.38,
+    "plus_de_30": 0.148,
+    "inversions": 0.0942,
+    "sous_marge": 0.8027,
+    "sous_marge_nettes": 0.8278,
+    "sous_marge_autres": 0.75,
+    "sous_ancienne": 0.7399,
+    "sous_ancienne_nettes": 0.7351,
+    "sous_ancienne_autres": 0.75,
+    "marge": 10.1135,
+    "ancienne": 7.8404
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.7794,
+     0.9336
+    ],
+    "mediane": [
+     2.3,
+     4.0
+    ],
+    "p90": [
+     18.138,
+     139.0
+    ],
+    "plus_de_30": [
+     0.0855,
+     0.2074
+    ],
+    "inversions": [
+     0.0487,
+     0.1462
+    ],
+    "sous_marge": [
+     0.7452,
+     0.8658
+    ],
+    "sous_marge_nettes": [
+     0.7692,
+     0.8849
+    ],
+    "sous_marge_autres": [
+     0.6463,
+     0.8608
+    ],
+    "sous_ancienne": [
+     0.6739,
+     0.8083
+    ],
+    "sous_ancienne_nettes": [
+     0.656,
+     0.8067
+    ],
+    "sous_ancienne_autres": [
+     0.6463,
+     0.8608
+    ],
+    "marge": [
+     9.9701,
+     10.2608
+    ],
+    "ancienne": [
+     7.4035,
+     8.2641
+    ]
+   }
+  },
+  "par_source": {
+   "canaries": {
+    "couples": 26,
+    "machines": 26,
+    "carres": 10,
+    "acceptees": 18,
+    "nettes": 6,
+    "plus_de_30": 1,
+    "inversions": 1,
+    "mesures": {
+     "acceptees": 0.6923,
+     "mediane": 3.9,
+     "p90": 8.84,
+     "plus_de_30": 0.0556,
+     "inversions": 0.0556,
+     "sous_marge": 0.9444,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 0.9167,
+     "sous_ancienne": 0.9444,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 0.9167,
+     "marge": 10.7667,
+     "ancienne": 9.8722
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.4,
+      1.0
+     ],
+     "mediane": [
+      1.9,
+      5.5
+     ],
+     "p90": [
+      4.96,
+      175.7
+     ],
+     "plus_de_30": [
+      0.0,
+      0.2
+     ],
+     "inversions": [
+      0.0,
+      0.2
+     ],
+     "sous_marge": [
+      0.8,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.7333,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.8,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.7333,
+      1.0
+     ],
+     "marge": [
+      10.4841,
+      11.1765
+     ],
+     "ancienne": [
+      9.0947,
+      10.8267
+     ]
+    }
+   },
+   "espagne": {
+    "couples": 390,
+    "machines": 390,
+    "carres": 103,
+    "acceptees": 344,
+    "nettes": 211,
+    "plus_de_30": 8,
+    "inversions": 6,
+    "mesures": {
+     "acceptees": 0.8821,
+     "mediane": 2.7,
+     "p90": 7.9,
+     "plus_de_30": 0.0233,
+     "inversions": 0.0174,
+     "sous_marge": 0.9419,
+     "sous_marge_nettes": 0.9573,
+     "sous_marge_autres": 0.9173,
+     "sous_ancienne": 0.8837,
+     "sous_ancienne_nettes": 0.8626,
+     "sous_ancienne_autres": 0.9173,
+     "marge": 10.2346,
+     "ancienne": 8.2189
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8292,
+      0.9296
+     ],
+     "mediane": [
+      2.2,
+      3.2
+     ],
+     "p90": [
+      7.1948,
+      9.0
+     ],
+     "plus_de_30": [
+      0.0084,
+      0.0391
+     ],
+     "inversions": [
+      0.0042,
+      0.0335
+     ],
+     "sous_marge": [
+      0.9212,
+      0.9641
+     ],
+     "sous_marge_nettes": [
+      0.9336,
+      0.9803
+     ],
+     "sous_marge_autres": [
+      0.8724,
+      0.9597
+     ],
+     "sous_ancienne": [
+      0.8537,
+      0.9126
+     ],
+     "sous_ancienne_nettes": [
+      0.8192,
+      0.906
+     ],
+     "sous_ancienne_autres": [
+      0.8724,
+      0.9597
+     ],
+     "marge": [
+      10.0918,
+      10.3722
+     ],
+     "ancienne": [
+      7.8174,
+      8.6596
+     ]
+    }
+   },
+   "flandre": {
+    "couples": 13,
+    "machines": 13,
+    "carres": 11,
+    "acceptees": 9,
+    "nettes": 7,
+    "plus_de_30": 1,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.6923,
+     "mediane": 1.8,
+     "p90": 14.1,
+     "plus_de_30": 0.1111,
+     "inversions": 0.0,
+     "sous_marge": 0.8889,
+     "sous_marge_nettes": 0.8571,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 0.7778,
+     "sous_ancienne_nettes": 0.7143,
+     "sous_ancienne_autres": 1.0,
+     "marge": 9.9222,
+     "ancienne": 7.1111
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.4286,
+      0.9231
+     ],
+     "mediane": [
+      0.6,
+      6.9
+     ],
+     "p90": [
+      2.5642,
+      36.9
+     ],
+     "plus_de_30": [
+      0.0,
+      0.3175
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.6825,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      0.5,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.5,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      0.25,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      9.5,
+      10.5556
+     ],
+     "ancienne": [
+      5.74,
+      9.196
+     ]
+    }
+   },
+   "japon": {
+    "couples": 21,
+    "machines": 21,
+    "carres": 4,
+    "acceptees": 20,
+    "nettes": 15,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.9524,
+     "mediane": 4.25,
+     "p90": 17.87,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.75,
+     "sous_marge_nettes": 0.7333,
+     "sous_marge_autres": 0.8,
+     "sous_ancienne": 0.7,
+     "sous_ancienne_nettes": 0.6667,
+     "sous_ancienne_autres": 0.8,
+     "marge": 9.975,
+     "ancienne": 7.07
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8333,
+      1.0
+     ],
+     "mediane": [
+      2.0,
+      5.1
+     ],
+     "p90": [
+      12.88,
+      28.7
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.683,
+      0.8333
+     ],
+     "sous_marge_nettes": [
+      0.6818,
+      0.8571
+     ],
+     "sous_marge_autres": [
+      0.8,
+      0.8
+     ],
+     "sous_ancienne": [
+      0.5263,
+      0.8333
+     ],
+     "sous_ancienne_nettes": [
+      0.5263,
+      0.8571
+     ],
+     "sous_ancienne_autres": [
+      0.8,
+      0.8
+     ],
+     "marge": [
+      9.5,
+      10.45
+     ],
+     "ancienne": [
+      5.6429,
+      8.4
+     ]
+    }
+   },
+   "luxembourg": {
+    "couples": 8,
+    "machines": 8,
+    "carres": 6,
+    "acceptees": 5,
+    "nettes": 3,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.625,
+     "mediane": 2.6,
+     "p90": 12.16,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.8,
+     "sous_marge_nettes": 0.6667,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 0.8,
+     "sous_ancienne_nettes": 0.6667,
+     "sous_ancienne_autres": 1.0,
+     "marge": 10.26,
+     "ancienne": 7.8
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.2222,
+      1.0
+     ],
+     "mediane": [
+      0.3,
+      2.8
+     ],
+     "p90": [
+      1.21,
+      18.4
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.5714,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      0.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.5714,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      0.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      9.5,
+      11.02
+     ],
+     "ancienne": [
+      5.4,
+      10.2
+     ]
+    }
+   }
+  },
+  "par_rayon": {
+   "[0, 15)": {
+    "couples": 24,
+    "machines": 24,
+    "carres": 10,
+    "acceptees": 17,
+    "nettes": 4,
+    "plus_de_30": 1,
+    "inversions": 1,
+    "mesures": {
+     "acceptees": 0.7083,
+     "mediane": 4.4,
+     "p90": 9.12,
+     "plus_de_30": 0.0588,
+     "inversions": 0.0588,
+     "sous_marge": 0.9412,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 0.9231,
+     "sous_ancienne": 0.9412,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 0.9231,
+     "marge": 10.9529,
+     "ancienne": 10.3882
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.4444,
+      1.0
+     ],
+     "mediane": [
+      3.5,
+      5.8
+     ],
+     "p90": [
+      5.9045,
+      175.7
+     ],
+     "plus_de_30": [
+      0.0,
+      0.1875
+     ],
+     "inversions": [
+      0.0,
+      0.1875
+     ],
+     "sous_marge": [
+      0.8125,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.7692,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.8125,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.7692,
+      1.0
+     ],
+     "marge": [
+      10.64,
+      11.2733
+     ],
+     "ancienne": [
+      9.68,
+      11.1133
+     ]
+    }
+   },
+   "[15, 30)": {
+    "couples": 207,
+    "machines": 207,
+    "carres": 55,
+    "acceptees": 176,
+    "nettes": 96,
+    "plus_de_30": 4,
+    "inversions": 4,
+    "mesures": {
+     "acceptees": 0.8502,
+     "mediane": 2.7,
+     "p90": 8.4,
+     "plus_de_30": 0.0227,
+     "inversions": 0.0227,
+     "sous_marge": 0.9375,
+     "sous_marge_nettes": 0.9688,
+     "sous_marge_autres": 0.9,
+     "sous_ancienne": 0.8864,
+     "sous_ancienne_nettes": 0.875,
+     "sous_ancienne_autres": 0.9,
+     "marge": 10.3636,
+     "ancienne": 8.6295
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.7733,
+      0.9328
+     ],
+     "mediane": [
+      2.1475,
+      3.4
+     ],
+     "p90": [
+      6.9643,
+      13.7
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0534
+     ],
+     "inversions": [
+      0.0,
+      0.0534
+     ],
+     "sous_marge": [
+      0.8933,
+      0.9783
+     ],
+     "sous_marge_nettes": [
+      0.9121,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.8272,
+      0.9669
+     ],
+     "sous_ancienne": [
+      0.8385,
+      0.933
+     ],
+     "sous_ancienne_nettes": [
+      0.8,
+      0.9366
+     ],
+     "sous_ancienne_autres": [
+      0.8272,
+      0.9669
+     ],
+     "marge": [
+      10.1859,
+      10.5659
+     ],
+     "ancienne": [
+      8.1171,
+      9.2264
+     ]
+    }
+   },
+   "[30, 99)": {
+    "couples": 227,
+    "machines": 227,
+    "carres": 93,
+    "acceptees": 203,
+    "nettes": 142,
+    "plus_de_30": 5,
+    "inversions": 2,
+    "mesures": {
+     "acceptees": 0.8943,
+     "mediane": 2.5,
+     "p90": 8.16,
+     "plus_de_30": 0.0246,
+     "inversions": 0.0099,
+     "sous_marge": 0.9212,
+     "sous_marge_nettes": 0.9155,
+     "sous_marge_autres": 0.9344,
+     "sous_ancienne": 0.8571,
+     "sous_ancienne_nettes": 0.8239,
+     "sous_ancienne_autres": 0.9344,
+     "marge": 10.0709,
+     "ancienne": 7.6552
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.847,
+      0.9355
+     ],
+     "mediane": [
+      1.8,
+      3.2
+     ],
+     "p90": [
+      6.5895,
+      10.7657
+     ],
+     "plus_de_30": [
+      0.0089,
+      0.0451
+     ],
+     "inversions": [
+      0.0,
+      0.0251
+     ],
+     "sous_marge": [
+      0.8878,
+      0.957
+     ],
+     "sous_marge_nettes": [
+      0.8769,
+      0.9564
+     ],
+     "sous_marge_autres": [
+      0.864,
+      0.9847
+     ],
+     "sous_ancienne": [
+      0.8109,
+      0.9028
+     ],
+     "sous_ancienne_nettes": [
+      0.7646,
+      0.8804
+     ],
+     "sous_ancienne_autres": [
+      0.864,
+      0.9847
+     ],
+     "marge": [
+      9.9222,
+      10.2229
+     ],
+     "ancienne": [
+      7.2319,
+      8.1246
+     ]
+    }
+   }
+  },
+  "refus": {
+   "couples": 62,
+   "justes_a_10": 30,
+   "plus_de_30": 24
+  },
+  "pales_de_moins_de_18_m": {
+   "couples": 48,
+   "acceptees": 37,
+   "mediane": 4.1
+  },
+  "controle_a_l_oeil": {
+   "outil": 5,
+   "laser": 4,
+   "aucun": 1
+  }
+ },
+ "complet": {
+  "principal": {
+   "couples": 458,
+   "machines": 458,
+   "carres": 134,
+   "acceptees": 405,
+   "nettes": 263,
+   "plus_de_30": 3,
+   "inversions": 0,
+   "mesures": {
+    "acceptees": 0.8843,
+    "mediane": 2.5,
+    "p90": 7.52,
+    "plus_de_30": 0.0074,
+    "inversions": 0.0,
+    "sous_marge": 0.9407,
+    "sous_marge_nettes": 0.9506,
+    "sous_marge_autres": 0.9225,
+    "sous_ancienne": 0.9259,
+    "sous_ancienne_nettes": 0.9278,
+    "sous_ancienne_autres": 0.9225,
+    "marge": 10.0575,
+    "ancienne": 8.7689
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.8475,
+     0.9209
+    ],
+    "mediane": [
+     2.1,
+     3.0
+    ],
+    "p90": [
+     6.2,
+     9.4315
+    ],
+    "plus_de_30": [
+     0.0,
+     0.0173
+    ],
+    "inversions": [
+     0.0,
+     0.0
+    ],
+    "sous_marge": [
+     0.9167,
+     0.9622
+    ],
+    "sous_marge_nettes": [
+     0.9232,
+     0.9715
+    ],
+    "sous_marge_autres": [
+     0.875,
+     0.9659
+    ],
+    "sous_ancienne": [
+     0.8981,
+     0.9503
+    ],
+    "sous_ancienne_nettes": [
+     0.897,
+     0.9557
+    ],
+    "sous_ancienne_autres": [
+     0.875,
+     0.9659
+    ],
+    "marge": [
+     9.9362,
+     10.1652
+    ],
+    "ancienne": [
+     8.2637,
+     9.1956
+    ]
+   }
+  },
+  "hors_principal": {
+   "couples": 258,
+   "machines": 246,
+   "carres": 112,
+   "acceptees": 213,
+   "nettes": 142,
+   "plus_de_30": 27,
+   "inversions": 16,
+   "mesures": {
+    "acceptees": 0.8256,
+    "mediane": 3.1,
+    "p90": 42.2,
+    "plus_de_30": 0.1268,
+    "inversions": 0.0751,
+    "sous_marge": 0.8075,
+    "sous_marge_nettes": 0.8662,
+    "sous_marge_autres": 0.6901,
+    "sous_ancienne": 0.7793,
+    "sous_ancienne_nettes": 0.8099,
+    "sous_ancienne_autres": 0.7183,
+    "marge": 10.0394,
+    "ancienne": 8.6169
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.7592,
+     0.8863
+    ],
+    "mediane": [
+     2.6,
+     3.9525
+    ],
+    "p90": [
+     11.6895,
+     119.1525
+    ],
+    "plus_de_30": [
+     0.0671,
+     0.1947
+    ],
+    "inversions": [
+     0.0351,
+     0.121
+    ],
+    "sous_marge": [
+     0.7371,
+     0.8732
+    ],
+    "sous_marge_nettes": [
+     0.7987,
+     0.9257
+    ],
+    "sous_marge_autres": [
+     0.5525,
+     0.8
+    ],
+    "sous_ancienne": [
+     0.7,
+     0.8489
+    ],
+    "sous_ancienne_nettes": [
+     0.7298,
+     0.8812
+    ],
+    "sous_ancienne_autres": [
+     0.5845,
+     0.8333
+    ],
+    "marge": [
+     9.9134,
+     10.173
+    ],
+    "ancienne": [
+     8.1304,
+     9.1169
+    ]
+   }
+  },
+  "par_source": {
+   "canaries": {
+    "couples": 26,
+    "machines": 26,
+    "carres": 10,
+    "acceptees": 17,
+    "nettes": 5,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.6538,
+     "mediane": 2.8,
+     "p90": 6.5,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 1.0,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 1.0,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 1.0,
+     "marge": 10.6294,
+     "ancienne": 10.8647
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.4545,
+      0.8889
+     ],
+     "mediane": [
+      1.7737,
+      4.4
+     ],
+     "p90": [
+      3.409,
+      8.6
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      10.1842,
+      11.0494
+     ],
+     "ancienne": [
+      9.291,
+      12.2233
+     ]
+    }
+   },
+   "espagne": {
+    "couples": 390,
+    "machines": 390,
+    "carres": 103,
+    "acceptees": 360,
+    "nettes": 245,
+    "plus_de_30": 2,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.9231,
+     "mediane": 2.45,
+     "p90": 6.9,
+     "plus_de_30": 0.0056,
+     "inversions": 0.0,
+     "sous_marge": 0.95,
+     "sous_marge_nettes": 0.9551,
+     "sous_marge_autres": 0.9391,
+     "sous_ancienne": 0.9361,
+     "sous_ancienne_nettes": 0.9347,
+     "sous_ancienne_autres": 0.9391,
+     "marge": 10.0014,
+     "ancienne": 8.6239
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8897,
+      0.9538
+     ],
+     "mediane": [
+      2.0,
+      2.9
+     ],
+     "p90": [
+      6.0,
+      8.1
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0132
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.9303,
+      0.9697
+     ],
+     "sous_marge_nettes": [
+      0.9308,
+      0.9778
+     ],
+     "sous_marge_autres": [
+      0.8958,
+      0.9783
+     ],
+     "sous_ancienne": [
+      0.9107,
+      0.9592
+     ],
+     "sous_ancienne_nettes": [
+      0.9031,
+      0.9632
+     ],
+     "sous_ancienne_autres": [
+      0.8958,
+      0.9783
+     ],
+     "marge": [
+      9.8791,
+      10.1396
+     ],
+     "ancienne": [
+      8.1371,
+      9.177
+     ]
+    }
+   },
+   "flandre": {
+    "couples": 13,
+    "machines": 13,
+    "carres": 11,
+    "acceptees": 11,
+    "nettes": 7,
+    "plus_de_30": 1,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.8462,
+     "mediane": 2.9,
+     "p90": 11.5,
+     "plus_de_30": 0.0909,
+     "inversions": 0.0,
+     "sous_marge": 0.8182,
+     "sous_marge_nettes": 0.8571,
+     "sous_marge_autres": 0.75,
+     "sous_ancienne": 0.7273,
+     "sous_ancienne_nettes": 0.7143,
+     "sous_ancienne_autres": 0.75,
+     "marge": 10.1182,
+     "ancienne": 8.1636
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.6667,
+      1.0
+     ],
+     "mediane": [
+      0.6,
+      9.3
+     ],
+     "p90": [
+      3.3,
+      36.9
+     ],
+     "plus_de_30": [
+      0.0,
+      0.3
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.6,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      0.5264,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.3333,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.4444,
+      0.9286
+     ],
+     "sous_ancienne_nettes": [
+      0.2857,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.3333,
+      1.0
+     ],
+     "marge": [
+      9.69,
+      10.7052
+     ],
+     "ancienne": [
+      6.4757,
+      10.39
+     ]
+    }
+   },
+   "japon": {
+    "couples": 21,
+    "machines": 21,
+    "carres": 4,
+    "acceptees": 13,
+    "nettes": 5,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.619,
+     "mediane": 3.6,
+     "p90": 15.84,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.7692,
+     "sous_marge_nettes": 0.8,
+     "sous_marge_autres": 0.75,
+     "sous_ancienne": 0.7692,
+     "sous_ancienne_nettes": 0.8,
+     "sous_ancienne_autres": 0.75,
+     "marge": 10.5462,
+     "ancienne": 10.2077
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.4167,
+      0.7826
+     ],
+     "mediane": [
+      3.1,
+      5.2
+     ],
+     "p90": [
+      12.46,
+      17.4
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.6667,
+      0.8
+     ],
+     "sous_marge_nettes": [
+      0.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.6667,
+      0.8
+     ],
+     "sous_ancienne_nettes": [
+      0.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.0,
+      1.0
+     ],
+     "marge": [
+      10.0,
+      10.94
+     ],
+     "ancienne": [
+      9.0333,
+      10.84
+     ]
+    }
+   },
+   "luxembourg": {
+    "couples": 8,
+    "machines": 8,
+    "carres": 6,
+    "acceptees": 4,
+    "nettes": 1,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.5,
+     "mediane": 1.9,
+     "p90": 13.8,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.75,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 0.6667,
+     "sous_ancienne": 0.75,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 0.6667,
+     "marge": 10.925,
+     "ancienne": 9.9
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.2222,
+      0.8571
+     ],
+     "mediane": [
+      0.3,
+      18.6
+     ],
+     "p90": [
+      1.2,
+      18.6
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.25,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.25,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.0,
+      1.0
+     ],
+     "marge": [
+      9.975,
+      11.4
+     ],
+     "ancienne": [
+      6.9,
+      11.4
+     ]
+    }
+   }
+  },
+  "par_rayon": {
+   "[0, 15)": {
+    "couples": 24,
+    "machines": 24,
+    "carres": 10,
+    "acceptees": 17,
+    "nettes": 5,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.7083,
+     "mediane": 2.0,
+     "p90": 4.56,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 1.0,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 1.0,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 1.0,
+     "marge": 10.5824,
+     "ancienne": 11.2059
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.5135,
+      0.9574
+     ],
+     "mediane": [
+      1.55,
+      3.3
+     ],
+     "p90": [
+      2.15,
+      8.6
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      10.2875,
+      10.8888
+     ],
+     "ancienne": [
+      10.2089,
+      12.2173
+     ]
+    }
+   },
+   "[15, 30)": {
+    "couples": 207,
+    "machines": 207,
+    "carres": 55,
+    "acceptees": 191,
+    "nettes": 114,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.9227,
+     "mediane": 2.5,
+     "p90": 7.4,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.9581,
+     "sous_marge_nettes": 0.9737,
+     "sous_marge_autres": 0.9351,
+     "sous_ancienne": 0.9424,
+     "sous_ancienne_nettes": 0.9474,
+     "sous_ancienne_autres": 0.9351,
+     "marge": 10.1319,
+     "ancienne": 9.1838
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.872,
+      0.9639
+     ],
+     "mediane": [
+      2.0,
+      3.0
+     ],
+     "p90": [
+      5.98,
+      9.893
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.9237,
+      0.9856
+     ],
+     "sous_marge_nettes": [
+      0.9407,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.8464,
+      0.9854
+     ],
+     "sous_ancienne": [
+      0.8985,
+      0.9745
+     ],
+     "sous_ancienne_nettes": [
+      0.8983,
+      0.9891
+     ],
+     "sous_ancienne_autres": [
+      0.8464,
+      0.9854
+     ],
+     "marge": [
+      9.9185,
+      10.351
+     ],
+     "ancienne": [
+      8.2649,
+      10.0442
+     ]
+    }
+   },
+   "[30, 99)": {
+    "couples": 227,
+    "machines": 227,
+    "carres": 93,
+    "acceptees": 197,
+    "nettes": 144,
+    "plus_de_30": 3,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.8678,
+     "mediane": 2.8,
+     "p90": 7.76,
+     "plus_de_30": 0.0152,
+     "inversions": 0.0,
+     "sous_marge": 0.9188,
+     "sous_marge_nettes": 0.9306,
+     "sous_marge_autres": 0.8868,
+     "sous_ancienne": 0.9036,
+     "sous_ancienne_nettes": 0.9097,
+     "sous_ancienne_autres": 0.8868,
+     "marge": 9.9401,
+     "ancienne": 8.1563
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8181,
+      0.9128
+     ],
+     "mediane": [
+      2.0,
+      3.3
+     ],
+     "p90": [
+      5.5,
+      11.1547
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0344
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.8842,
+      0.9479
+     ],
+     "sous_marge_nettes": [
+      0.8896,
+      0.9684
+     ],
+     "sous_marge_autres": [
+      0.7876,
+      0.9612
+     ],
+     "sous_ancienne": [
+      0.8588,
+      0.9385
+     ],
+     "sous_ancienne_nettes": [
+      0.8591,
+      0.9547
+     ],
+     "sous_ancienne_autres": [
+      0.7876,
+      0.9612
+     ],
+     "marge": [
+      9.8129,
+      10.0715
+     ],
+     "ancienne": [
+      7.7061,
+      8.6335
+     ]
+    }
+   }
+  },
+  "refus": {
+   "couples": 53,
+   "justes_a_10": 30,
+   "plus_de_30": 14
+  },
+  "pales_de_moins_de_18_m": {
+   "couples": 48,
+   "acceptees": 41,
+   "mediane": 2.3
+  },
+  "controle_a_l_oeil": {
+   "outil": 3
+  }
+ },
+ "monde": {
+  "principal": {
+   "couples": 458,
+   "machines": 458,
+   "carres": 134,
+   "acceptees": 377,
+   "nettes": 216,
+   "plus_de_30": 9,
+   "inversions": 5,
+   "mesures": {
+    "acceptees": 0.8231,
+    "mediane": 2.5,
+    "p90": 8.68,
+    "plus_de_30": 0.0239,
+    "inversions": 0.0133,
+    "sous_marge": 0.8568,
+    "sous_marge_nettes": 0.8241,
+    "sous_marge_autres": 0.9006,
+    "sous_ancienne": 0.8568,
+    "sous_ancienne_nettes": 0.8241,
+    "sous_ancienne_autres": 0.9006,
+    "marge": 8.4088,
+    "ancienne": 8.4088
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.7651,
+     0.8734
+    ],
+    "mediane": [
+     2.3,
+     3.1
+    ],
+    "p90": [
+     7.6,
+     11.2
+    ],
+    "plus_de_30": [
+     0.009,
+     0.0452
+    ],
+    "inversions": [
+     0.0028,
+     0.0275
+    ],
+    "sous_marge": [
+     0.8177,
+     0.8894
+    ],
+    "sous_marge_nettes": [
+     0.7649,
+     0.8739
+    ],
+    "sous_marge_autres": [
+     0.8527,
+     0.9449
+    ],
+    "sous_ancienne": [
+     0.8177,
+     0.8894
+    ],
+    "sous_ancienne_nettes": [
+     0.7649,
+     0.8739
+    ],
+    "sous_ancienne_autres": [
+     0.8527,
+     0.9449
+    ],
+    "marge": [
+     8.0277,
+     8.799
+    ],
+    "ancienne": [
+     8.0277,
+     8.799
+    ]
+   }
+  },
+  "hors_principal": {
+   "couples": 258,
+   "machines": 246,
+   "carres": 112,
+   "acceptees": 220,
+   "nettes": 145,
+   "plus_de_30": 31,
+   "inversions": 19,
+   "mesures": {
+    "acceptees": 0.8527,
+    "mediane": 3.1,
+    "p90": 69.42,
+    "plus_de_30": 0.1409,
+    "inversions": 0.0864,
+    "sous_marge": 0.7455,
+    "sous_marge_nettes": 0.731,
+    "sous_marge_autres": 0.7733,
+    "sous_ancienne": 0.7455,
+    "sous_ancienne_nettes": 0.731,
+    "sous_ancienne_autres": 0.7733,
+    "marge": 7.9168,
+    "ancienne": 7.9168
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.7385,
+     0.9339
+    ],
+    "mediane": [
+     2.5,
+     4.1525
+    ],
+    "p90": [
+     18.207,
+     139.062
+    ],
+    "plus_de_30": [
+     0.0871,
+     0.2027
+    ],
+    "inversions": [
+     0.0431,
+     0.1347
+    ],
+    "sous_marge": [
+     0.6855,
+     0.8109
+    ],
+    "sous_marge_nettes": [
+     0.6459,
+     0.8036
+    ],
+    "sous_marge_autres": [
+     0.6386,
+     0.8836
+    ],
+    "sous_ancienne": [
+     0.6855,
+     0.8109
+    ],
+    "sous_ancienne_nettes": [
+     0.6459,
+     0.8036
+    ],
+    "sous_ancienne_autres": [
+     0.6386,
+     0.8836
+    ],
+    "marge": [
+     7.4357,
+     8.3518
+    ],
+    "ancienne": [
+     7.4357,
+     8.3518
+    ]
+   }
+  },
+  "par_source": {
+   "canaries": {
+    "couples": 26,
+    "machines": 26,
+    "carres": 10,
+    "acceptees": 18,
+    "nettes": 3,
+    "plus_de_30": 2,
+    "inversions": 1,
+    "mesures": {
+     "acceptees": 0.6923,
+     "mediane": 4.35,
+     "p90": 28.55,
+     "plus_de_30": 0.1111,
+     "inversions": 0.0556,
+     "sous_marge": 0.8333,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 0.8,
+     "sous_ancienne": 0.8333,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 0.8,
+     "marge": 10.5889,
+     "ancienne": 10.5889
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.4821,
+      0.92
+     ],
+     "mediane": [
+      2.2,
+      7.0
+     ],
+     "p90": [
+      6.1,
+      174.2
+     ],
+     "plus_de_30": [
+      0.0,
+      0.3436
+     ],
+     "inversions": [
+      0.0,
+      0.1718
+     ],
+     "sous_marge": [
+      0.6394,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.575,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.6394,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.575,
+      1.0
+     ],
+     "marge": [
+      9.7093,
+      11.4
+     ],
+     "ancienne": [
+      9.7093,
+      11.4
+     ]
+    }
+   },
+   "espagne": {
+    "couples": 390,
+    "machines": 390,
+    "carres": 103,
+    "acceptees": 325,
+    "nettes": 186,
+    "plus_de_30": 6,
+    "inversions": 4,
+    "mesures": {
+     "acceptees": 0.8333,
+     "mediane": 2.4,
+     "p90": 8.2,
+     "plus_de_30": 0.0185,
+     "inversions": 0.0123,
+     "sous_marge": 0.8708,
+     "sous_marge_nettes": 0.8333,
+     "sous_marge_autres": 0.9209,
+     "sous_ancienne": 0.8708,
+     "sous_ancienne_nettes": 0.8333,
+     "sous_ancienne_autres": 0.9209,
+     "marge": 8.4422,
+     "ancienne": 8.4422
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.7794,
+      0.8898
+     ],
+     "mediane": [
+      2.2,
+      2.9
+     ],
+     "p90": [
+      7.248,
+      9.643
+     ],
+     "plus_de_30": [
+      0.0057,
+      0.0334
+     ],
+     "inversions": [
+      0.0028,
+      0.0233
+     ],
+     "sous_marge": [
+      0.8339,
+      0.9045
+     ],
+     "sous_marge_nettes": [
+      0.7706,
+      0.8847
+     ],
+     "sous_marge_autres": [
+      0.8836,
+      0.9578
+     ],
+     "sous_ancienne": [
+      0.8339,
+      0.9045
+     ],
+     "sous_ancienne_nettes": [
+      0.7706,
+      0.8847
+     ],
+     "sous_ancienne_autres": [
+      0.8836,
+      0.9578
+     ],
+     "marge": [
+      7.9924,
+      8.8533
+     ],
+     "ancienne": [
+      7.9924,
+      8.8533
+     ]
+    }
+   },
+   "flandre": {
+    "couples": 13,
+    "machines": 13,
+    "carres": 11,
+    "acceptees": 10,
+    "nettes": 7,
+    "plus_de_30": 1,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.7692,
+     "mediane": 3.35,
+     "p90": 17.64,
+     "plus_de_30": 0.1,
+     "inversions": 0.0,
+     "sous_marge": 0.7,
+     "sous_marge_nettes": 0.7143,
+     "sous_marge_autres": 0.6667,
+     "sous_ancienne": 0.7,
+     "sous_ancienne_nettes": 0.7143,
+     "sous_ancienne_autres": 0.6667,
+     "marge": 7.37,
+     "ancienne": 7.37
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.5358,
+      0.9311
+     ],
+     "mediane": [
+      1.0,
+      9.4512
+     ],
+     "p90": [
+      4.794,
+      36.9
+     ],
+     "plus_de_30": [
+      0.0,
+      0.3
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.4,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      0.267,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.4,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      0.267,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.0,
+      1.0
+     ],
+     "marge": [
+      5.6461,
+      9.387
+     ],
+     "ancienne": [
+      5.6461,
+      9.387
+     ]
+    }
+   },
+   "japon": {
+    "couples": 21,
+    "machines": 21,
+    "carres": 4,
+    "acceptees": 19,
+    "nettes": 17,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.9048,
+     "mediane": 3.6,
+     "p90": 18.66,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.7368,
+     "sous_marge_nettes": 0.7059,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 0.7368,
+     "sous_ancienne_nettes": 0.7059,
+     "sous_ancienne_autres": 1.0,
+     "marge": 6.3895,
+     "ancienne": 6.3895
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8333,
+      1.0
+     ],
+     "mediane": [
+      2.8,
+      5.3
+     ],
+     "p90": [
+      8.49,
+      28.8
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.5263,
+      0.8889
+     ],
+     "sous_marge_nettes": [
+      0.5263,
+      0.8571
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.5263,
+      0.8889
+     ],
+     "sous_ancienne_nettes": [
+      0.5263,
+      0.8571
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      5.4,
+      7.3
+     ],
+     "ancienne": [
+      5.4,
+      7.3
+     ]
+    }
+   },
+   "luxembourg": {
+    "couples": 8,
+    "machines": 8,
+    "carres": 6,
+    "acceptees": 5,
+    "nettes": 3,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.625,
+     "mediane": 1.0,
+     "p90": 12.88,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.8,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 0.5,
+     "sous_ancienne": 0.8,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 0.5,
+     "marge": 8.14,
+     "ancienne": 8.14
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.2,
+      1.0
+     ],
+     "mediane": [
+      0.6,
+      9.75
+     ],
+     "p90": [
+      0.92,
+      19.4
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.5,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.5,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.0,
+      1.0
+     ],
+     "marge": [
+      5.4,
+      10.325
+     ],
+     "ancienne": [
+      5.4,
+      10.325
+     ]
+    }
+   }
+  },
+  "par_rayon": {
+   "[0, 15)": {
+    "couples": 24,
+    "machines": 24,
+    "carres": 10,
+    "acceptees": 16,
+    "nettes": 2,
+    "plus_de_30": 2,
+    "inversions": 1,
+    "mesures": {
+     "acceptees": 0.6667,
+     "mediane": 5.5,
+     "p90": 39.25,
+     "plus_de_30": 0.125,
+     "inversions": 0.0625,
+     "sous_marge": 0.8125,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 0.7857,
+     "sous_ancienne": 0.8125,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 0.7857,
+     "marge": 10.8625,
+     "ancienne": 10.8625
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.4361,
+      0.9474
+     ],
+     "mediane": [
+      3.2,
+      8.6
+     ],
+     "p90": [
+      7.7455,
+      174.2
+     ],
+     "plus_de_30": [
+      0.0,
+      0.3696
+     ],
+     "inversions": [
+      0.0,
+      0.1848
+     ],
+     "sous_marge": [
+      0.6,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.5385,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.6,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.5385,
+      1.0
+     ],
+     "marge": [
+      10.0488,
+      11.4
+     ],
+     "ancienne": [
+      10.0488,
+      11.4
+     ]
+    }
+   },
+   "[15, 30)": {
+    "couples": 207,
+    "machines": 207,
+    "carres": 55,
+    "acceptees": 168,
+    "nettes": 80,
+    "plus_de_30": 2,
+    "inversions": 2,
+    "mesures": {
+     "acceptees": 0.8116,
+     "mediane": 2.5,
+     "p90": 8.4,
+     "plus_de_30": 0.0119,
+     "inversions": 0.0119,
+     "sous_marge": 0.875,
+     "sous_marge_nettes": 0.8375,
+     "sous_marge_autres": 0.9091,
+     "sous_ancienne": 0.875,
+     "sous_ancienne_nettes": 0.8375,
+     "sous_ancienne_autres": 0.9091,
+     "marge": 9.0286,
+     "ancienne": 9.0286
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.718,
+      0.9079
+     ],
+     "mediane": [
+      2.2,
+      3.2
+     ],
+     "p90": [
+      6.8,
+      12.005
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0306
+     ],
+     "inversions": [
+      0.0,
+      0.0306
+     ],
+     "sous_marge": [
+      0.821,
+      0.9282
+     ],
+     "sous_marge_nettes": [
+      0.7386,
+      0.9214
+     ],
+     "sous_marge_autres": [
+      0.8571,
+      0.96
+     ],
+     "sous_ancienne": [
+      0.821,
+      0.9282
+     ],
+     "sous_ancienne_nettes": [
+      0.7386,
+      0.9214
+     ],
+     "sous_ancienne_autres": [
+      0.8571,
+      0.96
+     ],
+     "marge": [
+      8.4283,
+      9.6698
+     ],
+     "ancienne": [
+      8.4283,
+      9.6698
+     ]
+    }
+   },
+   "[30, 99)": {
+    "couples": 227,
+    "machines": 227,
+    "carres": 93,
+    "acceptees": 193,
+    "nettes": 134,
+    "plus_de_30": 5,
+    "inversions": 2,
+    "mesures": {
+     "acceptees": 0.8502,
+     "mediane": 2.4,
+     "p90": 8.22,
+     "plus_de_30": 0.0259,
+     "inversions": 0.0104,
+     "sous_marge": 0.8446,
+     "sous_marge_nettes": 0.8134,
+     "sous_marge_autres": 0.9153,
+     "sous_ancienne": 0.8446,
+     "sous_ancienne_nettes": 0.8134,
+     "sous_ancienne_autres": 0.9153,
+     "marge": 7.6658,
+     "ancienne": 7.6658
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.7985,
+      0.9019
+     ],
+     "mediane": [
+      2.0,
+      3.1
+     ],
+     "p90": [
+      7.0238,
+      12.5985
+     ],
+     "plus_de_30": [
+      0.0052,
+      0.0487
+     ],
+     "inversions": [
+      0.0,
+      0.0257
+     ],
+     "sous_marge": [
+      0.7898,
+      0.8912
+     ],
+     "sous_marge_nettes": [
+      0.7464,
+      0.8712
+     ],
+     "sous_marge_autres": [
+      0.8261,
+      0.979
+     ],
+     "sous_ancienne": [
+      0.7898,
+      0.8912
+     ],
+     "sous_ancienne_nettes": [
+      0.7464,
+      0.8712
+     ],
+     "sous_ancienne_autres": [
+      0.8261,
+      0.979
+     ],
+     "marge": [
+      7.2498,
+      8.0819
+     ],
+     "ancienne": [
+      7.2498,
+      8.0819
+     ]
+    }
+   }
+  },
+  "refus": {
+   "couples": 81,
+   "justes_a_10": 42,
+   "plus_de_30": 30
+  },
+  "pales_de_moins_de_18_m": {
+   "couples": 48,
+   "acceptees": 33,
+   "mediane": 3.5
+  }
+ },
+ "ombre": {
+  "principal": {
+   "couples": 458,
+   "machines": 458,
+   "carres": 134,
+   "acceptees": 400,
+   "nettes": 266,
+   "plus_de_30": 3,
+   "inversions": 0,
+   "mesures": {
+    "acceptees": 0.8734,
+    "mediane": 2.4,
+    "p90": 7.6,
+    "plus_de_30": 0.0075,
+    "inversions": 0.0,
+    "sous_marge": 0.9325,
+    "sous_marge_nettes": 0.9474,
+    "sous_marge_autres": 0.903,
+    "sous_ancienne": 0.9225,
+    "sous_ancienne_nettes": 0.9286,
+    "sous_ancienne_autres": 0.9104,
+    "marge": 10.0325,
+    "ancienne": 8.6713
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.8333,
+     0.9115
+    ],
+    "mediane": [
+     2.1,
+     2.9262
+    ],
+    "p90": [
+     5.929,
+     9.1115
+    ],
+    "plus_de_30": [
+     0.0,
+     0.018
+    ],
+    "inversions": [
+     0.0,
+     0.0
+    ],
+    "sous_marge": [
+     0.9085,
+     0.9562
+    ],
+    "sous_marge_nettes": [
+     0.9211,
+     0.9709
+    ],
+    "sous_marge_autres": [
+     0.8415,
+     0.9479
+    ],
+    "sous_ancienne": [
+     0.9006,
+     0.9468
+    ],
+    "sous_ancienne_nettes": [
+     0.9005,
+     0.9563
+    ],
+    "sous_ancienne_autres": [
+     0.8542,
+     0.9515
+    ],
+    "marge": [
+     9.9117,
+     10.154
+    ],
+    "ancienne": [
+     8.1807,
+     9.1509
+    ]
+   }
+  },
+  "hors_principal": {
+   "couples": 258,
+   "machines": 246,
+   "carres": 112,
+   "acceptees": 213,
+   "nettes": 142,
+   "plus_de_30": 27,
+   "inversions": 16,
+   "mesures": {
+    "acceptees": 0.8256,
+    "mediane": 3.2,
+    "p90": 42.68,
+    "plus_de_30": 0.1268,
+    "inversions": 0.0751,
+    "sous_marge": 0.8075,
+    "sous_marge_nettes": 0.8662,
+    "sous_marge_autres": 0.6901,
+    "sous_ancienne": 0.7793,
+    "sous_ancienne_nettes": 0.8099,
+    "sous_ancienne_autres": 0.7183,
+    "marge": 10.0394,
+    "ancienne": 8.6225
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.7548,
+     0.888
+    ],
+    "mediane": [
+     2.6,
+     3.9
+    ],
+    "p90": [
+     12.9708,
+     119.2
+    ],
+    "plus_de_30": [
+     0.0699,
+     0.2028
+    ],
+    "inversions": [
+     0.0359,
+     0.1208
+    ],
+    "sous_marge": [
+     0.7326,
+     0.8708
+    ],
+    "sous_marge_nettes": [
+     0.8,
+     0.9272
+    ],
+    "sous_marge_autres": [
+     0.5609,
+     0.8105
+    ],
+    "sous_ancienne": [
+     0.7036,
+     0.845
+    ],
+    "sous_ancienne_nettes": [
+     0.7329,
+     0.8869
+    ],
+    "sous_ancienne_autres": [
+     0.581,
+     0.8407
+    ],
+    "marge": [
+     9.9231,
+     10.1862
+    ],
+    "ancienne": [
+     8.1752,
+     9.1576
+    ]
+   }
+  },
+  "par_source": {
+   "canaries": {
+    "couples": 26,
+    "machines": 26,
+    "carres": 10,
+    "acceptees": 18,
+    "nettes": 6,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.6923,
+     "mediane": 2.7,
+     "p90": 5.68,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 1.0,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 1.0,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 1.0,
+     "marge": 10.5889,
+     "ancienne": 10.5667
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.5,
+      0.926
+     ],
+     "mediane": [
+      1.9,
+      3.95
+     ],
+     "p90": [
+      3.1,
+      8.7
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      10.1803,
+      10.9882
+     ],
+     "ancienne": [
+      9.0751,
+      11.7881
+     ]
+    }
+   },
+   "espagne": {
+    "couples": 390,
+    "machines": 390,
+    "carres": 103,
+    "acceptees": 354,
+    "nettes": 247,
+    "plus_de_30": 2,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.9077,
+     "mediane": 2.35,
+     "p90": 6.81,
+     "plus_de_30": 0.0056,
+     "inversions": 0.0,
+     "sous_marge": 0.9435,
+     "sous_marge_nettes": 0.9514,
+     "sous_marge_autres": 0.9252,
+     "sous_ancienne": 0.9322,
+     "sous_ancienne_nettes": 0.9312,
+     "sous_ancienne_autres": 0.9346,
+     "marge": 9.9726,
+     "ancienne": 8.5251
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8709,
+      0.939
+     ],
+     "mediane": [
+      2.0,
+      2.9
+     ],
+     "p90": [
+      5.8095,
+      8.4262
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0151
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.9181,
+      0.9658
+     ],
+     "sous_marge_nettes": [
+      0.926,
+      0.9717
+     ],
+     "sous_marge_autres": [
+      0.864,
+      0.9692
+     ],
+     "sous_ancienne": [
+      0.9087,
+      0.9556
+     ],
+     "sous_ancienne_nettes": [
+      0.9011,
+      0.9592
+     ],
+     "sous_ancienne_autres": [
+      0.8783,
+      0.971
+     ],
+     "marge": [
+      9.8426,
+      10.112
+     ],
+     "ancienne": [
+      7.9411,
+      9.0532
+     ]
+    }
+   },
+   "flandre": {
+    "couples": 13,
+    "machines": 13,
+    "carres": 11,
+    "acceptees": 11,
+    "nettes": 7,
+    "plus_de_30": 1,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.8462,
+     "mediane": 2.9,
+     "p90": 11.5,
+     "plus_de_30": 0.0909,
+     "inversions": 0.0,
+     "sous_marge": 0.7273,
+     "sous_marge_nettes": 0.7143,
+     "sous_marge_autres": 0.75,
+     "sous_ancienne": 0.7273,
+     "sous_ancienne_nettes": 0.7143,
+     "sous_ancienne_autres": 0.75,
+     "marge": 10.1182,
+     "ancienne": 8.1636
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.6667,
+      1.0
+     ],
+     "mediane": [
+      0.6,
+      9.9
+     ],
+     "p90": [
+      3.3,
+      36.9
+     ],
+     "plus_de_30": [
+      0.0,
+      0.2727
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.4444,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      0.3333,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.4444,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      0.3333,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.0,
+      1.0
+     ],
+     "marge": [
+      9.65,
+      10.731
+     ],
+     "ancienne": [
+      6.435,
+      10.3974
+     ]
+    }
+   },
+   "japon": {
+    "couples": 21,
+    "machines": 21,
+    "carres": 4,
+    "acceptees": 13,
+    "nettes": 4,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.619,
+     "mediane": 4.1,
+     "p90": 15.04,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.7692,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 0.6667,
+     "sous_ancienne": 0.7692,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 0.6667,
+     "marge": 10.6923,
+     "ancienne": 10.5385
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.4167,
+      0.7826
+     ],
+     "mediane": [
+      3.1,
+      5.1
+     ],
+     "p90": [
+      12.58,
+      17.5
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.6667,
+      0.8
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.0,
+      0.75
+     ],
+     "sous_ancienne": [
+      0.6667,
+      0.8
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.0,
+      0.75
+     ],
+     "marge": [
+      10.0,
+      10.94
+     ],
+     "ancienne": [
+      9.0333,
+      11.14
+     ]
+    }
+   },
+   "luxembourg": {
+    "couples": 8,
+    "machines": 8,
+    "carres": 6,
+    "acceptees": 4,
+    "nettes": 2,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.5,
+     "mediane": 2.1,
+     "p90": 14.15,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.75,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 0.5,
+     "sous_ancienne": 0.75,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 0.5,
+     "marge": 10.45,
+     "ancienne": 8.4
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.2,
+      0.8571
+     ],
+     "mediane": [
+      0.3,
+      19.1
+     ],
+     "p90": [
+      1.47,
+      19.1
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.3333,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.3333,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.0,
+      1.0
+     ],
+     "marge": [
+      9.5,
+      11.4
+     ],
+     "ancienne": [
+      5.4,
+      11.4
+     ]
+    }
+   }
+  },
+  "par_rayon": {
+   "[0, 15)": {
+    "couples": 24,
+    "machines": 24,
+    "carres": 10,
+    "acceptees": 17,
+    "nettes": 6,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.7083,
+     "mediane": 2.3,
+     "p90": 4.6,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 1.0,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 1.0,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 1.0,
+     "marge": 10.5176,
+     "ancienne": 10.7824
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.5128,
+      1.0
+     ],
+     "mediane": [
+      1.75,
+      3.4
+     ],
+     "p90": [
+      2.8,
+      8.7
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      10.2526,
+      10.8035
+     ],
+     "ancienne": [
+      9.8554,
+      11.7505
+     ]
+    }
+   },
+   "[15, 30)": {
+    "couples": 207,
+    "machines": 207,
+    "carres": 55,
+    "acceptees": 188,
+    "nettes": 111,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.9082,
+     "mediane": 2.4,
+     "p90": 7.6,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.9415,
+     "sous_marge_nettes": 0.964,
+     "sous_marge_autres": 0.9091,
+     "sous_ancienne": 0.9309,
+     "sous_ancienne_nettes": 0.9369,
+     "sous_ancienne_autres": 0.9221,
+     "marge": 10.1378,
+     "ancienne": 9.2085
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8588,
+      0.9584
+     ],
+     "mediane": [
+      2.0,
+      3.1262
+     ],
+     "p90": [
+      5.7,
+      11.7315
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.8963,
+      0.9744
+     ],
+     "sous_marge_nettes": [
+      0.9267,
+      0.9915
+     ],
+     "sous_marge_autres": [
+      0.8101,
+      0.9724
+     ],
+     "sous_ancienne": [
+      0.8893,
+      0.9654
+     ],
+     "sous_ancienne_nettes": [
+      0.8952,
+      0.9751
+     ],
+     "sous_ancienne_autres": [
+      0.8404,
+      0.9748
+     ],
+     "marge": [
+      9.9071,
+      10.3494
+     ],
+     "ancienne": [
+      8.2439,
+      10.048
+     ]
+    }
+   },
+   "[30, 99)": {
+    "couples": 227,
+    "machines": 227,
+    "carres": 93,
+    "acceptees": 195,
+    "nettes": 149,
+    "plus_de_30": 3,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.859,
+     "mediane": 2.4,
+     "p90": 7.68,
+     "plus_de_30": 0.0154,
+     "inversions": 0.0,
+     "sous_marge": 0.9179,
+     "sous_marge_nettes": 0.9329,
+     "sous_marge_autres": 0.8696,
+     "sous_ancienne": 0.9077,
+     "sous_ancienne_nettes": 0.9195,
+     "sous_ancienne_autres": 0.8696,
+     "marge": 9.8887,
+     "ancienne": 7.9692
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8051,
+      0.9076
+     ],
+     "mediane": [
+      1.95,
+      3.1
+     ],
+     "p90": [
+      5.5047,
+      10.1
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0341
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.8835,
+      0.9534
+     ],
+     "sous_marge_nettes": [
+      0.8978,
+      0.9649
+     ],
+     "sous_marge_autres": [
+      0.7656,
+      0.953
+     ],
+     "sous_ancienne": [
+      0.8689,
+      0.9482
+     ],
+     "sous_ancienne_nettes": [
+      0.8797,
+      0.9577
+     ],
+     "sous_ancienne_autres": [
+      0.7656,
+      0.953
+     ],
+     "marge": [
+      9.7653,
+      10.0107
+     ],
+     "ancienne": [
+      7.5927,
+      8.4074
+     ]
+    }
+   }
+  },
+  "refus": {
+   "couples": 58,
+   "justes_a_10": 35,
+   "plus_de_30": 14
+  },
+  "pales_de_moins_de_18_m": {
+   "couples": 48,
+   "acceptees": 41,
+   "mediane": 2.6
+  }
+ },
+ "monde_complet": {
+  "principal": {
+   "couples": 458,
+   "machines": 458,
+   "carres": 134,
+   "acceptees": 406,
+   "nettes": 277,
+   "plus_de_30": 4,
+   "inversions": 0,
+   "mesures": {
+    "acceptees": 0.8865,
+    "mediane": 2.8,
+    "p90": 7.9,
+    "plus_de_30": 0.0099,
+    "inversions": 0.0,
+    "sous_marge": 0.9261,
+    "sous_marge_nettes": 0.9206,
+    "sous_marge_autres": 0.938,
+    "sous_ancienne": 0.9212,
+    "sous_ancienne_nettes": 0.9134,
+    "sous_ancienne_autres": 0.938,
+    "marge": 9.1254,
+    "ancienne": 8.6475
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.8454,
+     0.9226
+    ],
+    "mediane": [
+     2.5,
+     3.05
+    ],
+    "p90": [
+     6.7,
+     8.8
+    ],
+    "plus_de_30": [
+     0.0024,
+     0.0202
+    ],
+    "inversions": [
+     0.0,
+     0.0
+    ],
+    "sous_marge": [
+     0.9029,
+     0.9492
+    ],
+    "sous_marge_nettes": [
+     0.8871,
+     0.9509
+    ],
+    "sous_marge_autres": [
+     0.8932,
+     0.9751
+    ],
+    "sous_ancienne": [
+     0.8945,
+     0.9453
+    ],
+    "sous_ancienne_nettes": [
+     0.8774,
+     0.9474
+    ],
+    "sous_ancienne_autres": [
+     0.8932,
+     0.9751
+    ],
+    "marge": [
+     8.5904,
+     9.7275
+    ],
+    "ancienne": [
+     8.1933,
+     9.1349
+    ]
+   }
+  },
+  "hors_principal": {
+   "couples": 258,
+   "machines": 246,
+   "carres": 112,
+   "acceptees": 214,
+   "nettes": 143,
+   "plus_de_30": 27,
+   "inversions": 15,
+   "mesures": {
+    "acceptees": 0.8295,
+    "mediane": 3.1,
+    "p90": 46.01,
+    "plus_de_30": 0.1262,
+    "inversions": 0.0701,
+    "sous_marge": 0.7804,
+    "sous_marge_nettes": 0.8042,
+    "sous_marge_autres": 0.7324,
+    "sous_ancienne": 0.7757,
+    "sous_ancienne_nettes": 0.7972,
+    "sous_ancienne_autres": 0.7324,
+    "marge": 8.9621,
+    "ancienne": 8.578
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.7476,
+     0.8937
+    ],
+    "mediane": [
+     2.55,
+     3.7
+    ],
+    "p90": [
+     11.7,
+     102.4
+    ],
+    "plus_de_30": [
+     0.0667,
+     0.1942
+    ],
+    "inversions": [
+     0.0302,
+     0.1102
+    ],
+    "sous_marge": [
+     0.7103,
+     0.8506
+    ],
+    "sous_marge_nettes": [
+     0.725,
+     0.8755
+    ],
+    "sous_marge_autres": [
+     0.5926,
+     0.8829
+    ],
+    "sous_ancienne": [
+     0.704,
+     0.8431
+    ],
+    "sous_ancienne_nettes": [
+     0.7187,
+     0.8682
+    ],
+    "sous_ancienne_autres": [
+     0.5926,
+     0.8829
+    ],
+    "marge": [
+     8.3405,
+     9.627
+    ],
+    "ancienne": [
+     8.0407,
+     9.1407
+    ]
+   }
+  },
+  "par_source": {
+   "canaries": {
+    "couples": 26,
+    "machines": 26,
+    "carres": 10,
+    "acceptees": 17,
+    "nettes": 4,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.6538,
+     "mediane": 3.5,
+     "p90": 8.14,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 1.0,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 1.0,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 1.0,
+     "marge": 12.4588,
+     "ancienne": 11.4235
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.4851,
+      0.892
+     ],
+     "mediane": [
+      0.9,
+      5.4
+     ],
+     "p90": [
+      4.8843,
+      8.6
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      10.9485,
+      14.0787
+     ],
+     "ancienne": [
+      10.1524,
+      12.7393
+     ]
+    }
+   },
+   "espagne": {
+    "couples": 390,
+    "machines": 390,
+    "carres": 103,
+    "acceptees": 360,
+    "nettes": 261,
+    "plus_de_30": 2,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.9231,
+     "mediane": 2.8,
+     "p90": 7.61,
+     "plus_de_30": 0.0056,
+     "inversions": 0.0,
+     "sous_marge": 0.9333,
+     "sous_marge_nettes": 0.9272,
+     "sous_marge_autres": 0.9495,
+     "sous_ancienne": 0.9278,
+     "sous_ancienne_nettes": 0.9195,
+     "sous_ancienne_autres": 0.9495,
+     "marge": 8.8861,
+     "ancienne": 8.4336
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.883,
+      0.9573
+     ],
+     "mediane": [
+      2.4,
+      3.0
+     ],
+     "p90": [
+      5.9,
+      8.5
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0145
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.9051,
+      0.9586
+     ],
+     "sous_marge_nettes": [
+      0.8931,
+      0.958
+     ],
+     "sous_marge_autres": [
+      0.8976,
+      0.9877
+     ],
+     "sous_ancienne": [
+      0.8975,
+      0.9545
+     ],
+     "sous_ancienne_nettes": [
+      0.8809,
+      0.9524
+     ],
+     "sous_ancienne_autres": [
+      0.8976,
+      0.9877
+     ],
+     "marge": [
+      8.3019,
+      9.5589
+     ],
+     "ancienne": [
+      7.937,
+      8.9953
+     ]
+    }
+   },
+   "flandre": {
+    "couples": 13,
+    "machines": 13,
+    "carres": 11,
+    "acceptees": 12,
+    "nettes": 8,
+    "plus_de_30": 1,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.9231,
+     "mediane": 2.5,
+     "p90": 15.02,
+     "plus_de_30": 0.0833,
+     "inversions": 0.0,
+     "sous_marge": 0.75,
+     "sous_marge_nettes": 0.75,
+     "sous_marge_autres": 0.75,
+     "sous_ancienne": 0.75,
+     "sous_ancienne_nettes": 0.75,
+     "sous_ancienne_autres": 0.75,
+     "marge": 8.1833,
+     "ancienne": 7.9333
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.7857,
+      1.0
+     ],
+     "mediane": [
+      1.0,
+      10.7
+     ],
+     "p90": [
+      5.337,
+      36.9
+     ],
+     "plus_de_30": [
+      0.0,
+      0.2727
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.4545,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      0.3333,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.4545,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      0.3333,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.0,
+      1.0
+     ],
+     "marge": [
+      6.3599,
+      10.6182
+     ],
+     "ancienne": [
+      6.2761,
+      10.0364
+     ]
+    }
+   },
+   "japon": {
+    "couples": 21,
+    "machines": 21,
+    "carres": 4,
+    "acceptees": 12,
+    "nettes": 3,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.5714,
+     "mediane": 4.5,
+     "p90": 16.32,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.8333,
+     "sous_marge_nettes": 0.6667,
+     "sous_marge_autres": 0.8889,
+     "sous_ancienne": 0.8333,
+     "sous_ancienne_nettes": 0.6667,
+     "sous_ancienne_autres": 0.8889,
+     "marge": 11.825,
+     "ancienne": 11.075
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.375,
+      0.7826
+     ],
+     "mediane": [
+      3.5,
+      5.4
+     ],
+     "p90": [
+      12.9,
+      19.4
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.75,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      0.5,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.75,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.75,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      0.5,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.75,
+      1.0
+     ],
+     "marge": [
+      10.75,
+      12.4
+     ],
+     "ancienne": [
+      10.0,
+      11.9
+     ]
+    }
+   },
+   "luxembourg": {
+    "couples": 8,
+    "machines": 8,
+    "carres": 6,
+    "acceptees": 5,
+    "nettes": 1,
+    "plus_de_30": 1,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.625,
+     "mediane": 0.6,
+     "p90": 29.86,
+     "plus_de_30": 0.2,
+     "inversions": 0.0,
+     "sous_marge": 0.8,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 0.75,
+     "sous_ancienne": 0.8,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 0.75,
+     "marge": 10.8,
+     "ancienne": 10.5
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.4136,
+      0.8571
+     ],
+     "mediane": [
+      0.0,
+      47.7
+     ],
+     "p90": [
+      0.48,
+      47.7
+     ],
+     "plus_de_30": [
+      0.0,
+      0.6667
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.3333,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.25,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.3333,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.25,
+      1.0
+     ],
+     "marge": [
+      7.7213,
+      13.4
+     ],
+     "ancienne": [
+      7.5188,
+      12.4
+     ]
+    }
+   }
+  },
+  "par_rayon": {
+   "[0, 15)": {
+    "couples": 24,
+    "machines": 24,
+    "carres": 10,
+    "acceptees": 18,
+    "nettes": 4,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.75,
+     "mediane": 2.95,
+     "p90": 7.48,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 1.0,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 1.0,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 1.0,
+     "marge": 12.7778,
+     "ancienne": 11.6111
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.5416,
+      1.0
+     ],
+     "mediane": [
+      2.1,
+      4.9
+     ],
+     "p90": [
+      4.3685,
+      9.7
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      11.7163,
+      13.9385
+     ],
+     "ancienne": [
+      10.7288,
+      12.5299
+     ]
+    }
+   },
+   "[15, 30)": {
+    "couples": 207,
+    "machines": 207,
+    "carres": 55,
+    "acceptees": 187,
+    "nettes": 120,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.9034,
+     "mediane": 2.8,
+     "p90": 7.74,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.9519,
+     "sous_marge_nettes": 0.9583,
+     "sous_marge_autres": 0.9403,
+     "sous_ancienne": 0.9465,
+     "sous_ancienne_nettes": 0.95,
+     "sous_ancienne_autres": 0.9403,
+     "marge": 9.6401,
+     "ancienne": 9.0856
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8354,
+      0.9594
+     ],
+     "mediane": [
+      2.4,
+      3.1525
+     ],
+     "p90": [
+      6.1,
+      9.8
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.9142,
+      0.9817
+     ],
+     "sous_marge_nettes": [
+      0.9185,
+      0.9932
+     ],
+     "sous_marge_autres": [
+      0.8651,
+      0.9886
+     ],
+     "sous_ancienne": [
+      0.9107,
+      0.977
+     ],
+     "sous_ancienne_nettes": [
+      0.9081,
+      0.9851
+     ],
+     "sous_ancienne_autres": [
+      0.8651,
+      0.9886
+     ],
+     "marge": [
+      8.764,
+      10.6061
+     ],
+     "ancienne": [
+      8.3371,
+      9.8316
+     ]
+    }
+   },
+   "[30, 99)": {
+    "couples": 227,
+    "machines": 227,
+    "carres": 93,
+    "acceptees": 201,
+    "nettes": 153,
+    "plus_de_30": 4,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.8855,
+     "mediane": 2.9,
+     "p90": 8.3,
+     "plus_de_30": 0.0199,
+     "inversions": 0.0,
+     "sous_marge": 0.8955,
+     "sous_marge_nettes": 0.8889,
+     "sous_marge_autres": 0.9167,
+     "sous_ancienne": 0.8905,
+     "sous_ancienne_nettes": 0.8824,
+     "sous_ancienne_autres": 0.9167,
+     "marge": 8.3194,
+     "ancienne": 7.9746
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8337,
+      0.9295
+     ],
+     "mediane": [
+      2.4,
+      3.3
+     ],
+     "p90": [
+      6.3095,
+      10.9573
+     ],
+     "plus_de_30": [
+      0.0049,
+      0.0398
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.8505,
+      0.9329
+     ],
+     "sous_marge_nettes": [
+      0.8378,
+      0.9304
+     ],
+     "sous_marge_autres": [
+      0.8108,
+      0.9828
+     ],
+     "sous_ancienne": [
+      0.8432,
+      0.9302
+     ],
+     "sous_ancienne_nettes": [
+      0.8294,
+      0.9293
+     ],
+     "sous_ancienne_autres": [
+      0.8108,
+      0.9828
+     ],
+     "marge": [
+      7.7988,
+      8.945
+     ],
+     "ancienne": [
+      7.5024,
+      8.5226
+     ]
+    }
+   }
+  },
+  "refus": {
+   "couples": 52,
+   "justes_a_10": 28,
+   "plus_de_30": 15
+  },
+  "pales_de_moins_de_18_m": {
+   "couples": 48,
+   "acceptees": 41,
+   "mediane": 2.8
+  }
+ },
+ "v140": {
+  "principal": {
+   "couples": 458,
+   "machines": 458,
+   "carres": 134,
+   "acceptees": 395,
+   "nettes": 224,
+   "plus_de_30": 3,
+   "inversions": 0,
+   "mesures": {
+    "acceptees": 0.8624,
+    "mediane": 2.7,
+    "p90": 7.9,
+    "plus_de_30": 0.0076,
+    "inversions": 0.0,
+    "sous_marge": 0.9266,
+    "sous_marge_nettes": 0.9286,
+    "sous_marge_autres": 0.924,
+    "sous_ancienne": 0.9266,
+    "sous_ancienne_nettes": 0.9286,
+    "sous_ancienne_autres": 0.924,
+    "marge": 9.3291,
+    "ancienne": 9.3291
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.8081,
+     0.9113
+    ],
+    "mediane": [
+     2.2,
+     3.1
+    ],
+    "p90": [
+     6.7,
+     8.9257
+    ],
+    "plus_de_30": [
+     0.0,
+     0.0175
+    ],
+    "inversions": [
+     0.0,
+     0.0
+    ],
+    "sous_marge": [
+     0.8999,
+     0.9505
+    ],
+    "sous_marge_nettes": [
+     0.8949,
+     0.9606
+    ],
+    "sous_marge_autres": [
+     0.8795,
+     0.9611
+    ],
+    "sous_ancienne": [
+     0.8999,
+     0.9505
+    ],
+    "sous_ancienne_nettes": [
+     0.8949,
+     0.9606
+    ],
+    "sous_ancienne_autres": [
+     0.8795,
+     0.9611
+    ],
+    "marge": [
+     8.8148,
+     9.7866
+    ],
+    "ancienne": [
+     8.8148,
+     9.7866
+    ]
+   }
+  },
+  "hors_principal": {
+   "couples": 258,
+   "machines": 246,
+   "carres": 112,
+   "acceptees": 210,
+   "nettes": 118,
+   "plus_de_30": 25,
+   "inversions": 15,
+   "mesures": {
+    "acceptees": 0.814,
+    "mediane": 3.25,
+    "p90": 43.73,
+    "plus_de_30": 0.119,
+    "inversions": 0.0714,
+    "sous_marge": 0.7762,
+    "sous_marge_nettes": 0.7881,
+    "sous_marge_autres": 0.7609,
+    "sous_ancienne": 0.7762,
+    "sous_ancienne_nettes": 0.7881,
+    "sous_ancienne_autres": 0.7609,
+    "marge": 9.2448,
+    "ancienne": 9.2448
+   },
+   "intervalle_95": {
+    "acceptees": [
+     0.7358,
+     0.8883
+    ],
+    "mediane": [
+     2.6,
+     3.9762
+    ],
+    "p90": [
+     12.4295,
+     117.078
+    ],
+    "plus_de_30": [
+     0.0653,
+     0.1789
+    ],
+    "inversions": [
+     0.0359,
+     0.1128
+    ],
+    "sous_marge": [
+     0.7047,
+     0.8453
+    ],
+    "sous_marge_nettes": [
+     0.6949,
+     0.878
+    ],
+    "sous_marge_autres": [
+     0.6547,
+     0.8703
+    ],
+    "sous_ancienne": [
+     0.7047,
+     0.8453
+    ],
+    "sous_ancienne_nettes": [
+     0.6949,
+     0.878
+    ],
+    "sous_ancienne_autres": [
+     0.6547,
+     0.8703
+    ],
+    "marge": [
+     8.6921,
+     9.8322
+    ],
+    "ancienne": [
+     8.6921,
+     9.8322
+    ]
+   }
+  },
+  "par_source": {
+   "canaries": {
+    "couples": 26,
+    "machines": 26,
+    "carres": 10,
+    "acceptees": 16,
+    "nettes": 1,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.6154,
+     "mediane": 3.1,
+     "p90": 8.05,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 1.0,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 1.0,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 1.0,
+     "marge": 12.2875,
+     "ancienne": 12.2875
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.3929,
+      0.8847
+     ],
+     "mediane": [
+      1.9,
+      5.7
+     ],
+     "p90": [
+      4.238,
+      10.4
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      11.8739,
+      12.7636
+     ],
+     "ancienne": [
+      11.8739,
+      12.7636
+     ]
+    }
+   },
+   "espagne": {
+    "couples": 390,
+    "machines": 390,
+    "carres": 103,
+    "acceptees": 352,
+    "nettes": 212,
+    "plus_de_30": 2,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.9026,
+     "mediane": 2.6,
+     "p90": 7.69,
+     "plus_de_30": 0.0057,
+     "inversions": 0.0,
+     "sous_marge": 0.9347,
+     "sous_marge_nettes": 0.934,
+     "sous_marge_autres": 0.9357,
+     "sous_ancienne": 0.9347,
+     "sous_ancienne_nettes": 0.934,
+     "sous_ancienne_autres": 0.9357,
+     "marge": 9.179,
+     "ancienne": 9.179
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8561,
+      0.9403
+     ],
+     "mediane": [
+      2.1738,
+      3.0
+     ],
+     "p90": [
+      6.0248,
+      8.1
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0145
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.9096,
+      0.9594
+     ],
+     "sous_marge_nettes": [
+      0.9032,
+      0.9622
+     ],
+     "sous_marge_autres": [
+      0.8909,
+      0.9738
+     ],
+     "sous_ancienne": [
+      0.9096,
+      0.9594
+     ],
+     "sous_ancienne_nettes": [
+      0.9032,
+      0.9622
+     ],
+     "sous_ancienne_autres": [
+      0.8909,
+      0.9738
+     ],
+     "marge": [
+      8.6598,
+      9.7028
+     ],
+     "ancienne": [
+      8.6598,
+      9.7028
+     ]
+    }
+   },
+   "flandre": {
+    "couples": 13,
+    "machines": 13,
+    "carres": 11,
+    "acceptees": 11,
+    "nettes": 8,
+    "plus_de_30": 1,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.8462,
+     "mediane": 2.9,
+     "p90": 16.1,
+     "plus_de_30": 0.0909,
+     "inversions": 0.0,
+     "sous_marge": 0.7273,
+     "sous_marge_nettes": 0.75,
+     "sous_marge_autres": 0.6667,
+     "sous_ancienne": 0.7273,
+     "sous_ancienne_nettes": 0.75,
+     "sous_ancienne_autres": 0.6667,
+     "marge": 7.4636,
+     "ancienne": 7.4636
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.6667,
+      1.0
+     ],
+     "mediane": [
+      1.2,
+      11.2
+     ],
+     "p90": [
+      3.9627,
+      36.9
+     ],
+     "plus_de_30": [
+      0.0,
+      0.3
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.4079,
+      0.9286
+     ],
+     "sous_marge_nettes": [
+      0.4,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      0.4079,
+      0.9286
+     ],
+     "sous_ancienne_nettes": [
+      0.4,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.0,
+      1.0
+     ],
+     "marge": [
+      6.0198,
+      9.548
+     ],
+     "ancienne": [
+      6.0198,
+      9.548
+     ]
+    }
+   },
+   "japon": {
+    "couples": 21,
+    "machines": 21,
+    "carres": 4,
+    "acceptees": 12,
+    "nettes": 1,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.5714,
+     "mediane": 4.85,
+     "p90": 14.51,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.75,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 0.7273,
+     "sous_ancienne": 0.75,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 0.7273,
+     "marge": 11.6667,
+     "ancienne": 11.6667
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.3,
+      0.8261
+     ],
+     "mediane": [
+      3.95,
+      5.0
+     ],
+     "p90": [
+      12.62,
+      19.1
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.6667,
+      0.8
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.6667,
+      0.75
+     ],
+     "sous_ancienne": [
+      0.6667,
+      0.8
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.6667,
+      0.75
+     ],
+     "marge": [
+      11.14,
+      12.4
+     ],
+     "ancienne": [
+      11.14,
+      12.4
+     ]
+    }
+   },
+   "luxembourg": {
+    "couples": 8,
+    "machines": 8,
+    "carres": 6,
+    "acceptees": 4,
+    "nettes": 2,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.5,
+     "mediane": 0.5,
+     "p90": 2.81,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 1.0,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 1.0,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 1.0,
+     "marge": 8.825,
+     "ancienne": 8.825
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.2222,
+      0.9321
+     ],
+     "mediane": [
+      0.4,
+      3.8
+     ],
+     "p90": [
+      0.48,
+      3.8
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      5.9667,
+      11.4
+     ],
+     "ancienne": [
+      5.9667,
+      11.4
+     ]
+    }
+   }
+  },
+  "par_rayon": {
+   "[0, 15)": {
+    "couples": 24,
+    "machines": 24,
+    "carres": 10,
+    "acceptees": 15,
+    "nettes": 1,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.625,
+     "mediane": 2.7,
+     "p90": 8.18,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 1.0,
+     "sous_marge_nettes": 1.0,
+     "sous_marge_autres": 1.0,
+     "sous_ancienne": 1.0,
+     "sous_ancienne_nettes": 1.0,
+     "sous_ancienne_autres": 1.0,
+     "marge": 12.4467,
+     "ancienne": 12.4467
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.3333,
+      0.9286
+     ],
+     "mediane": [
+      0.8,
+      4.9
+     ],
+     "p90": [
+      3.0,
+      10.4
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_marge_autres": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_nettes": [
+      1.0,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      1.0,
+      1.0
+     ],
+     "marge": [
+      12.0079,
+      12.9
+     ],
+     "ancienne": [
+      12.0079,
+      12.9
+     ]
+    }
+   },
+   "[15, 30)": {
+    "couples": 207,
+    "machines": 207,
+    "carres": 55,
+    "acceptees": 183,
+    "nettes": 82,
+    "plus_de_30": 0,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.8841,
+     "mediane": 2.6,
+     "p90": 7.56,
+     "plus_de_30": 0.0,
+     "inversions": 0.0,
+     "sous_marge": 0.9454,
+     "sous_marge_nettes": 0.9634,
+     "sous_marge_autres": 0.9307,
+     "sous_ancienne": 0.9454,
+     "sous_ancienne_nettes": 0.9634,
+     "sous_ancienne_autres": 0.9307,
+     "marge": 10.1454,
+     "ancienne": 10.1454
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8116,
+      0.9485
+     ],
+     "mediane": [
+      1.9,
+      3.0
+     ],
+     "p90": [
+      5.7843,
+      8.4945
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.9004,
+      0.9828
+     ],
+     "sous_marge_nettes": [
+      0.9162,
+      1.0
+     ],
+     "sous_marge_autres": [
+      0.8678,
+      0.9773
+     ],
+     "sous_ancienne": [
+      0.9004,
+      0.9828
+     ],
+     "sous_ancienne_nettes": [
+      0.9162,
+      1.0
+     ],
+     "sous_ancienne_autres": [
+      0.8678,
+      0.9773
+     ],
+     "marge": [
+      9.3855,
+      10.8366
+     ],
+     "ancienne": [
+      9.3855,
+      10.8366
+     ]
+    }
+   },
+   "[30, 99)": {
+    "couples": 227,
+    "machines": 227,
+    "carres": 93,
+    "acceptees": 197,
+    "nettes": 141,
+    "plus_de_30": 3,
+    "inversions": 0,
+    "mesures": {
+     "acceptees": 0.8678,
+     "mediane": 2.8,
+     "p90": 8.04,
+     "plus_de_30": 0.0152,
+     "inversions": 0.0,
+     "sous_marge": 0.9036,
+     "sous_marge_nettes": 0.9078,
+     "sous_marge_autres": 0.8929,
+     "sous_ancienne": 0.9036,
+     "sous_ancienne_nettes": 0.9078,
+     "sous_ancienne_autres": 0.8929,
+     "marge": 8.3335,
+     "ancienne": 8.3335
+    },
+    "intervalle_95": {
+     "acceptees": [
+      0.8103,
+      0.9236
+     ],
+     "mediane": [
+      2.15,
+      3.4
+     ],
+     "p90": [
+      6.4895,
+      11.9253
+     ],
+     "plus_de_30": [
+      0.0,
+      0.0337
+     ],
+     "inversions": [
+      0.0,
+      0.0
+     ],
+     "sous_marge": [
+      0.8632,
+      0.9394
+     ],
+     "sous_marge_nettes": [
+      0.8617,
+      0.947
+     ],
+     "sous_marge_autres": [
+      0.8054,
+      0.9667
+     ],
+     "sous_ancienne": [
+      0.8632,
+      0.9394
+     ],
+     "sous_ancienne_nettes": [
+      0.8617,
+      0.947
+     ],
+     "sous_ancienne_autres": [
+      0.8054,
+      0.9667
+     ],
+     "marge": [
+      7.921,
+      8.7782
+     ],
+     "ancienne": [
+      7.921,
+      8.7782
+     ]
+    }
+   }
+  },
+  "refus": {
+   "couples": 63,
+   "justes_a_10": 36,
+   "plus_de_30": 15
+  },
+  "pales_de_moins_de_18_m": {
+   "couples": 48,
+   "acceptees": 39,
+   "mediane": 2.7
+  }
+ },
+ "criteres": {
+  "1 mediane": true,
+  "2 plus de 30°": true,
+  "3 sous la marge": true,
+  "4 par classe": true,
+  "5 acceptees": true
+ }
+}

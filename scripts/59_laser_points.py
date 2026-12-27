@@ -13,6 +13,10 @@ lire, une fois par essai, comparer, et enfin :
 python scripts/59_laser_points.py reunir --work points       # ajoute à results/laser_points.csv la source, les jours de vol et les anciennes marges
 python scripts/59_laser_points.py aveugle --work points      # gros désaccords, à regarder sans savoir quelle direction vient de l'outil
 python scripts/59_laser_points.py bilan                      # chiffres publiés, sans image -> results/laser_points_bilan.json
+
+Vraies orientations de la part « apprentissage », dans un autre dossier : points --role apprentissage, mesurer, heure, comparer et reunir avec --nom laser_apprentissage, puis :
+
+python scripts/59_laser_points.py orientations --work train --nom laser_apprentissage   # -> data/laser_points_orientations.csv
 """
 
 import argparse
@@ -27,20 +31,19 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import quote
 
-import laspy
 import numpy as np
 import pandas as pd
 from pyproj import Transformer
 
 sys.path.insert(0, str(Path(__file__).parent))
-US = importlib.import_module("48_laser_us_data")
 SEAU = "https://open-lidar-data.s3.eu-central-1.amazonaws.com/"
 # dossier, projection, nom des dalles, unité du nom et côté (m), le nom donne-t-il le bord nord (sinon le bord sud)
 SOURCES = dict(espagne=("ES/CNIG/Lidar_2022-2025", 25830, r"_(?:ARA|EXT)_(\d{3})-(\d{4})_", 1000, 1000, True),
                canaries=("ES/CNIG/Lidar_2022-2025_epsg4083", 4083, r"_CANAR_(\d{3})-(\d{4})_", 1000, 1000, True),
                flandre=("BE/EODaS/LiDAR_DHMV_II-2013-2015", 31370, r"_(\d+)_(\d+)\.copc", 1, 500, False),
                luxembourg=("LU/Gouvernement_LUX/Lidar_2019", 2169, r"_(\d+)_(\d+)_EPSG", 1, 500, True))
-MACHINES = Path("data/laser_points_machines.csv")
+MACHINES, JUGEMENTS = Path("data/laser_points_machines.csv"), Path("data/laser_points_jugements.csv")
+ORIENTATIONS = Path("data/laser_points_orientations.csv")
 NEAR, COTE, PIXEL = 100, 260, 0.5  # rayon gardé autour d'une machine, côté de la photo, taille du pixel (m)
 
 
@@ -50,10 +53,14 @@ def role(lon, lat):
     return case, ("examen", "reserve", "apprentissage", "apprentissage")[hashlib.sha256(case.encode()).digest()[0] % 4]
 
 
+def us():
+    return importlib.import_module("48_laser_us_data")
+
+
 def liste(prefixe):
     K, tok = [], {}
     while True:
-        r = US.get(SEAU, params={"list-type": 2, "prefix": prefixe, **tok}).text
+        r = us().get(SEAU, params={"list-type": 2, "prefix": prefixe, **tok}).text
         K += re.findall(r"<Key>([^<]+)</Key>", r)
         m = re.search(r"<NextContinuationToken>([^<]+)", r)
         if not m:
@@ -93,6 +100,8 @@ def inventaire(a):
 
 def lire_dalles(w, epsg, dossier):
     """Points du carré de la photo : est, nord et altitude, heure GPS, couleurs."""
+    import laspy
+
     L, d = [], COTE / 2
     for f in w.fichiers.split():
         for essai in range(4):
@@ -160,7 +169,7 @@ def couples(work, w, voisines, P):
         if len(q) < 25 or q[0, 3] < 1e7:  # trop peu de points, ou heure GPS sans la date
             continue
         q = q if len(q) <= 20000 else q[rng.choice(len(q), 20000, replace=False)]
-        np.save(work / "pts" / f"{i}_{jour}.npy", np.r_[[[sol, 0, 0, US.gps0(jour)]], q])
+        np.save(work / "pts" / f"{i}_{jour}.npy", np.r_[[[sol, 0, 0, us().gps0(jour)]], q])
         with rasterio.open(work / "ph" / f"{i}_{jour}.tif", "w", driver="GTiff", width=im.shape[2], height=im.shape[1], count=3, dtype="uint8", crs=f"EPSG:{epsg}",
                            transform=from_origin(w.x - COTE / 2, w.y + COTE / 2, PIXEL, PIXEL)) as s:
             s.write(im)
@@ -210,6 +219,15 @@ def principal(d):
     return (d.minutes <= 10) & (d.jours_proches == 1) & (d.etalement <= 10)
 
 
+def orientations(a):
+    """Vérité laser prête à l'emploi. ``meme_instant`` : règle de l'ensemble principal, la photo montre la machine comme le laser l'a mesurée. ``vol_utc`` : heure
+    à donner à l'outil (celle du passage de l'avion, à défaut celle de l'ombre)."""
+    d = pd.read_csv(importlib.import_module("49_laser_us_exam").RESULTS / f"{a.nom}.csv")
+    d["meme_instant"], d["vol_utc"] = principal(d).astype(int), d.id.map(pd.read_csv(a.work / "heures.csv").set_index("id").utc_vol)
+    d[["id", "machine", "source", "lon", "lat", "jour", "photo_utc", "vol_utc", "minutes", "laser", "etalement", "rayon", "moyeu", "meme_instant"]].sort_values("id").to_csv(ORIENTATIONS, index=False)
+    print(d.groupby("source").meme_instant.agg(["size", "sum"]).to_string())
+
+
 def aveugle(a):
     """Désaccords de plus de 30° de l'ensemble principal : la photo, et les deux directions sans dire laquelle vient de l'outil -> aveugle/ ; la clé n'est lue qu'au bilan."""
     import rasterio
@@ -244,23 +262,27 @@ def aveugle(a):
 def bilan(a):
     E = importlib.import_module("49_laser_us_exam")
     d = pd.concat([pd.read_csv(f) for n in ("laser_points", "laser_japon") if (f := E.RESULTS / f"{n}.csv").exists()], ignore_index=True)
-    main, rng = principal(d), np.random.default_rng(0)
+    main, rng, essais = principal(d), np.random.default_rng(0), [e for e in E.ESSAIS if f"statut_{e}" in d]
 
-    def mesures(g, e):
-        ok = g[g[f"statut_{e}"] == "ok"]
-        x, net = ok[f"ecart_{e}"].abs(), ok[f"marge90_{e}"] < 10  # lectures nettes : la plus petite des nouvelles marges
-        sous, avant = x <= ok[f"marge90_{e}"], x <= ok[f"ancienne_{e}"]
-        return dict(acceptees=len(ok) / max(len(g), 1), mediane=x.median(), p90=x.quantile(0.9), plus_de_30=(x > 30).mean(), inversions=(x > 90).mean(), sous_marge=sous.mean(),
-                    sous_marge_nettes=sous[net].mean(), sous_marge_autres=sous[~net].mean(), sous_ancienne=avant.mean(), sous_ancienne_nettes=avant[net].mean(),
-                    sous_ancienne_autres=avant[~net].mean(), marge=ok[f"marge90_{e}"].mean(), ancienne=ok[f"ancienne_{e}"].mean())
+    def mesures(A):
+        """A : une ligne par couple, colonnes acceptée, écart, marge et ancienne marge."""
+        x, m, avant = A[A[:, 0] == 1, 1:].T
+        net = m < 10  # lectures nettes : la plus petite des nouvelles marges
+
+        def part(v):
+            return v.mean() if len(v) else np.nan
+
+        return dict(acceptees=len(x) / max(len(A), 1), mediane=np.median(x), p90=np.quantile(x, 0.9), plus_de_30=part(x > 30), inversions=part(x > 90), sous_marge=part(x <= m),
+                    sous_marge_nettes=part(x[net] <= m[net]), sous_marge_autres=part(x[~net] <= m[~net]), sous_ancienne=part(x <= avant), sous_ancienne_nettes=part(x[net] <= avant[net]),
+                    sous_ancienne_autres=part(x[~net] <= avant[~net]), marge=part(m), ancienne=part(avant)) if len(x) else dict(acceptees=0.0)
 
     def resume(g, e):
-        ok = g[g[f"statut_{e}"] == "ok"]
-        x, P = ok[f"ecart_{e}"].abs(), [q for _, q in g.groupby("carre")]
-        r = dict(couples=len(g), machines=int(g.machine.nunique()), carres=len(P), acceptees=len(ok), nettes=int((ok[f"marge90_{e}"] < 10).sum()), plus_de_30=int((x > 30).sum()),
-                 inversions=int((x > 90).sum()))
-        T = pd.DataFrame([mesures(pd.concat([P[k] for k in rng.integers(len(P), size=len(P))]), e) for _ in range(a.tirages)])
-        r["mesures"] = {k: round(float(v), 4) for k, v in mesures(g, e).items()}
+        A = np.c_[g[f"statut_{e}"] == "ok", g[f"ecart_{e}"].abs(), g[f"marge90_{e}"], g[f"ancienne_{e}"]].astype(float)
+        x, m, _ = A[A[:, 0] == 1, 1:].T
+        P = list(g.groupby("carre").indices.values())
+        r = dict(couples=len(g), machines=int(g.machine.nunique()), carres=len(P), acceptees=len(x), nettes=int((m < 10).sum()), plus_de_30=int((x > 30).sum()), inversions=int((x > 90).sum()))
+        T = pd.DataFrame([mesures(A[np.concatenate([P[k] for k in rng.integers(len(P), size=len(P))])]) for _ in range(a.tirages)])
+        r["mesures"] = {k: round(float(v), 4) for k, v in mesures(A).items()}
         r["intervalle_95"] = {k: [round(float(v), 4) for v in T[k].quantile([0.025, 0.975])] for k in T}
         return r
 
@@ -270,19 +292,29 @@ def bilan(a):
     ecart = E.turn(q.azimut_x, q.azimut_y).abs()
     B = dict(couples=len(d), principal=int(main.sum()), passages_en_desaccord=int((d.etalement > 10).sum()), jour_ambigu=int(((d.minutes <= 10) & (d.jours_proches > 1)).sum()),
              laser_contre_laser=dict(couples=len(q), mediane=round(float(ecart.median()), 2), p90=round(float(ecart.quantile(0.9)), 2), plus_de_10=int((ecart > 10).sum())))
-    for e in E.ESSAIS:
+    for e in essais:
         B[e] = dict(principal=resume(d[main], e), hors_principal=resume(d[~main], e), par_source={k: resume(g, e) for k, g in d[main].groupby("source")},
                     par_rayon={str(k): resume(g, e) for k, g in d[main].groupby(pd.cut(d.rayon, E.RAYONS, right=False), observed=True)})
+        refus, petites = d[main & (d[f"statut_{e}"] != "ok")][f"ecart_{e}"].abs(), d[main & (d.rayon < 18) & (d[f"statut_{e}"] == "ok")][f"ecart_{e}"].abs()
+        B[e]["refus"] = dict(couples=len(refus), justes_a_10=int((refus <= 10).sum()), plus_de_30=int((refus > 30).sum()))
+        B[e]["pales_de_moins_de_18_m"] = dict(couples=int((main & (d.rayon < 18)).sum()), acceptees=len(petites), mediane=round(float(petites.median()), 2))
+    J = pd.read_csv(JUGEMENTS).set_index("id").juste
+    for e in ("complet", "seule"):  # gros désaccords regardés à l'aveugle : qui avait raison ?
+        B[e]["controle_a_l_oeil"] = d[main & (d[f"statut_{e}"] == "ok") & (d[f"ecart_{e}"].abs() > 30)].id.map(J).value_counts().to_dict()
+    avec, sans = ({e: B[e]["principal"]["mesures"] for e in essais}[k] for k in ("complet", "seule"))
+    B["criteres"] = {"1 mediane": avec["mediane"] <= 3 and sans["mediane"] <= 3, "2 plus de 30°": avec["plus_de_30"] <= 0.03 and sans["plus_de_30"] <= 0.04,
+                     "3 sous la marge": min(avec["sous_marge"], sans["sous_marge"]) >= 0.87, "4 par classe": min(avec["sous_marge_nettes"], avec["sous_marge_autres"]) >= 0.83,
+                     "5 acceptees": avec["acceptees"] >= 0.75}
     (E.RESULTS / "laser_points_bilan.json").write_text(json.dumps(B, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps({k: v for k, v in B.items() if k not in E.ESSAIS}, ensure_ascii=False))
-    for e in E.ESSAIS:
-        print(e, pd.DataFrame({k: {**{m: r[m] for m in ("couples", "acceptees", "plus_de_30", "inversions")}, **{m: r["mesures"][m] for m in ("mediane", "p90", "sous_marge", "sous_ancienne")}}
+    for e in essais:
+        print(e, B[e].get("controle_a_l_oeil", ""), pd.DataFrame({k: {**{m: r[m] for m in ("couples", "acceptees", "plus_de_30", "inversions")}, **{m: r["mesures"][m] for m in ("mediane", "p90", "sous_marge", "sous_ancienne")}}
                                for k, r in [("principal", B[e]["principal"]), *B[e]["par_source"].items(), *B[e]["par_rayon"].items()]}).T.round(2).to_string(), sep="\n")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["inventaire", "points", "reunir", "aveugle", "bilan"])
+    ap.add_argument("etape", choices=["inventaire", "points", "reunir", "aveugle", "bilan", "orientations"])
     ap.add_argument("--work", type=Path, default=Path("points"))
     ap.add_argument("--nom", default="laser_points", help="début du nom des fichiers de results/ (laser_japon : photos japonaises)")
     ap.add_argument("--tirages", type=int, default=500, help="tirages au sort de carrés de 2 km, pour les intervalles")

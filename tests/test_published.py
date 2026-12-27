@@ -55,6 +55,29 @@ def test_open_exam():
     assert new == old
 
 
+def test_laser_points_exam(tmp_path, monkeypatch):
+    """Cinquième essai laser : le bilan se refait depuis une ligne par couple, et chaque machine d'examen a bien été tirée d'avance."""
+    for d in ("results", "data"):
+        (tmp_path / d).mkdir()
+        for f in (ROOT / d).glob("laser_[jp]*.csv"):
+            (tmp_path / d / f.name).symlink_to(f)
+    monkeypatch.chdir(tmp_path)
+    points = script("59_laser_points")
+    points.bilan(Namespace(tirages=40))
+    new, old = json.loads((tmp_path / "results/laser_points_bilan.json").read_text()), published("laser_points_bilan.json")
+    assert old["criteres"] == new["criteres"] and all(old["criteres"].values())
+    essais = [e for e, v in old.items() if isinstance(v, dict) and "principal" in v]
+    assert {"seule", "complet", "monde", "ombre", "monde_complet"} <= set(essais)
+    for e in essais:
+        for k in ("principal", "hors_principal"):
+            new[e][k].pop("intervalle_95"), old[e][k].pop("intervalle_95")  # calculé par simulation
+            assert new[e][k] == old[e][k]
+        assert new[e]["refus"] == old[e]["refus"]
+    machines = pd.read_csv(ROOT / "data/laser_points_machines.csv")
+    assert set(pd.read_csv(ROOT / "results/laser_points.csv").machine) <= set(machines.id[machines.role == "examen"])
+    assert all(points.role(m.lon, m.lat) == (m.case, m.role) for m in machines.sample(200, random_state=0).itertuples())
+
+
 @pytest.mark.parametrize("candidate", ["rc2", "rc3"])
 def test_wind_bench(tmp_path, candidate):
     a = Namespace(lectures=ROOT / "results/vent_lectures.csv", sorties=["v120", candidate], jugements=ROOT / "data/vent_jugements.csv", temoins=20, wind=5.5, out=tmp_path)

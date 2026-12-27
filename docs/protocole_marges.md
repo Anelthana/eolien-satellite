@@ -129,4 +129,6 @@ chiffre de la loi principale n'en dépend : ils sont identiques avant et après.
 **Une erreur publiée, trouvée en chemin.** Le « 71 % avec la 1.4.0 » du README et du protocole des images libres était calculé avec les marges de la 1.3.1, restées dans le fichier de lectures. Avec celles que la 1.4.0 livrait
 vraiment, c'est 77 %. La 1.5.0 n'avait donc pas amélioré ce chiffre.
 
+**Confirmé ensuite sur 458 machines jamais vues**, en Espagne surtout, contre le laser, critères fixés d'avance : 94 % avec l'heure (92 à 96), 93 % sans (90 à 95), et 92 % pour les lectures moins nettes. Les anciennes marges y donnaient 93 et 87 % ([cinquième essai laser](protocole_laser.md)).
+
 Chiffres : `results/marges_reglage.json`, `results/marges_jugement.json`. `tests/test_published.py` les recalcule à chaque modification du dépôt.

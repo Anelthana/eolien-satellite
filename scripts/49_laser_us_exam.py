@@ -18,14 +18,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import minimize
-from scipy.sparse.csgraph import connected_components
-from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).parent))
 PART, MARGE, JEU = 0.6, 0.1, 4  # passage gardé ; avant et arrière jugés ; azimut stable (degrés), quand il a été vérifié
 # réseaux, puis heure donnée à l'outil. Depuis le cinquième essai, « utc_vol » est l'heure exacte du passage de l'avion, et « utc » celle que donne l'ombre
-ESSAIS = {"seule": (None, None), "complet": (None, "utc_vol"), "monde": ("models/monde", None), "ombre": (None, "utc"), "monde_complet": ("models/monde", "utc_vol")}
+ESSAIS = {"seule": (None, None), "complet": (None, "utc_vol"), "monde": ("models/monde", None), "ombre": (None, "utc"), "monde_complet": ("models/monde", "utc_vol"),
+          "v140": ("runs/poids140", "utc_vol")}  # réseaux de la 1.4.0, à sortir de git comme indiqué dans PASSATION.md
 RAYONS = [0, 15, 30, 99]
 RESULTS = Path("results")
 OLD = importlib.import_module("58_margins").OLD  # marges des versions 1.4.0 et 1.5.0
@@ -37,6 +35,9 @@ def turn(a, b):
 
 def clean(P, sol):
     """Points de la machine : au-dessus de la mi-hauteur du moyeu et reliés à lui de proche en proche. Rend aussi l'altitude du moyeu."""
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+
     c = P[np.hypot(P[:, 0], P[:, 1]) < 12]
     if len(c) < 10:
         return P[:0], 0
@@ -54,6 +55,8 @@ def clean(P, sol):
 
 def fit(P, zh):
     """Plan des pales (azimut à 180° près, inclinaison comprise), puis arrière : le côté où la nacelle dépasse le plus de ce plan."""
+    from scipy.optimize import minimize
+
     X = P if len(P) <= 1500 else P[np.random.default_rng(0).choice(len(P), 1500, replace=False)]
     dz = X[:, 2] - zh
     m = np.median(X[abs(dz) < 4][:, :2], 0)
@@ -148,6 +151,8 @@ def shadow_scores(f, lon, lat, moyeu, bx, by, times):
 
 def heure(a):
     """Heure commune aux machines voisines (1,2 km), pesées par leur hauteur."""
+    from scipy.spatial import cKDTree
+
     d, t, L, S = pd.read_csv(RESULTS / f"{a.nom}_passages.csv"), pd.read_csv(a.work / "couples.csv").drop_duplicates("id").set_index("id"), [], []
     for i, g in d.groupby("id"):
         if not (a.work / "ph" / f"{i}.tif").exists():

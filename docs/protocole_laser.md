@@ -255,3 +255,86 @@ part examen. Les azimuts laser et les heures de photo de l'ensemble ont été ca
 - Photos d'avion ramenées à 50 cm, un peu plus granuleuses qu'une vraie photo : pas du satellite.
 - L'Espagne pèse près de neuf couples sur dix de l'ensemble principal.
 - Les machines d'un même parc, le même jour, ne sont pas indépendantes. Les cases d'examen touchent parfois des cases d'apprentissage, sans partager de machine.
+
+## Résultat : les cinq critères sont tenus
+
+Lu le 27 décembre 2026, après la publication de ce qui précède (commit `5a8f362`). 716 couples lus, 458 dans l'ensemble principal (458 machines) : 390 en Espagne, 26 aux Canaries, 21 au Japon, 13 en Flandre, 8 au Luxembourg. Entre parenthèses, l'intervalle à 95 %.
+
+| Critère | Demandé | Avec l'heure | Sans l'heure | |
+|---|---|---|---|---|
+| 1. Écart médian au laser | 3° au plus | **2,5°** (2,1 à 3,0) | **2,7°** (2,3 à 3,2) | tenu |
+| 2. Écarts de plus de 30° | 3 % au plus ; 4 % sans l'heure | **0,7 %** (0,0 à 1,7), 3 cas | **2,5 %** (1,1 à 4,0), 10 cas | tenu |
+| 3. Écarts sous la nouvelle marge | au moins 87 % | **94 %** (92 à 96) | **93 %** (90 à 95) | tenu |
+| 4. Idem, lectures nettes ; les autres | au moins 83 % | 95 % ; 92 % | 94 % ; 92 % | tenu |
+| 5. Lectures acceptées | au moins 75 % | **88 %** (85 à 92), 405 | 86 % (81 à 91), 396 | tenu |
+
+**Lectures à l'envers** (plus de 90°) : 0 avec l'heure, 7 sans. Neuf écarts sur dix sont sous 7,5° avec l'heure, 8,3° sans.
+
+**Les gros désaccords, regardés à l'aveugle** (`data/laser_points_jugements.csv`) :
+
+- avec l'heure, 3 cas : la photo donne raison à l'outil les trois fois, c'est le laser qui se trompe ;
+- sans l'heure, 10 cas : l'outil a raison 5 fois, le laser 4 fois, et une photo ne permet pas de trancher (deux prises de vue s'y rejoignent). Les quatre vraies erreurs de l'outil disparaissent avec l'heure : il
+  demande alors une vérification.
+
+Le tableau garde les chiffres d'avant ce contrôle, fait par une IA (Claude). Il n'a porté que sur les désaccords : une erreur commune au laser et à l'outil ne se verrait pas.
+
+### Anciennes ou nouvelles marges
+
+| Écarts sous la marge à 90 % | Anciennes marges | Nouvelles marges |
+|---|---|---|
+| avec l'heure, toutes les lectures | 93 % | 94 % |
+| avec l'heure, nettes ; les autres | 93 % ; 92 % | 95 % ; 92 % |
+| sans l'heure, toutes les lectures | **87 %** (84 à 90) | 93 % |
+| sans l'heure, nettes ; les autres | 85 % ; 92 % | 94 % ; 92 % |
+
+Avec l'heure, les anciennes marges suffisaient, et sont même un peu plus près de 90 %. Sans l'heure, elles étaient trop étroites pour les lectures nettes. Les nouvelles tiennent partout, en étant un peu plus larges
+que nécessaire : 10,1° en moyenne au lieu de 8,8°. Le doute laissé par l'[examen des marges](protocole_marges.md) sur les lectures moins nettes (86 %, sur 41 photos) n'est pas confirmé ici : 92 %, sur 142 lectures.
+
+### Autres réseaux, autre heure
+
+| Ensemble principal, 458 couples | Acceptées | Écart médian | Plus de 30° | À l'envers |
+|---|---|---|---|---|
+| réseaux livrés, heure exacte du vol | 405 | 2,5° | 3 | 0 |
+| réseaux livrés, heure tirée de l'ombre | 400 | 2,4° | 3 | 0 |
+| réseaux livrés, sans l'heure | 396 | 2,7° | 10 | 7 |
+| `models/monde`, heure exacte | 406 | 2,8° | 4 | 0 |
+| `models/monde`, sans l'heure | 377 | 2,5° | 9 | 5 |
+| réseaux de la 1.4.0, heure exacte (ajouté après coup) | 395 | 2,7° | 3 | 0 |
+
+- **`models/monde` n'est pas proposé comme choix par défaut** : il devait accepter au moins 3 points de plus avec l'heure, il en accepte 0,2 de plus.
+- **Une heure juste à quelques minutes près suffit** : celle de l'ombre donne le même résultat que celle du vol.
+- **La 1.5.0 fait un peu mieux que la 1.4.0, sans plus** : 10 machines acceptées de plus sur 458, à la limite de ce que le hasard donne. Pour les pales de moins de 18 m, 41 au lieu de 39 sur 48. Le grand gain vu en Californie (169 machines au lieu de 53) ne se retrouve donc pas : la 1.4.0 lisait déjà bien ces petites machines-là.
+
+### Par source et par taille
+
+| | Couples | Acceptées | Écart médian | Plus de 30° | Sous la marge | Sans l'heure : acceptées | médian | plus de 30° |
+|---|---|---|---|---|---|---|---|---|
+| Espagne | 390 | 360 | 2,5° | 2 | 95 % | 344 | 2,7° | 8 |
+| Canaries | 26 | 17 | 2,8° | 0 | 100 % | 18 | 3,9° | 1 |
+| Japon | 21 | 13 | 3,6° | 0 | 77 % | 20 | 4,2° | 0 |
+| Flandre | 13 | 11 | 2,9° | 1 | 82 % | 9 | 1,8° | 1 |
+| Luxembourg | 8 | 4 | 1,9° | 0 | 75 % | 5 | 2,6° | 0 |
+| pales de moins de 15 m | 24 | 17 | 2,0° | 0 | 100 % | 17 | 4,4° | 1 |
+| 15 à 30 m | 207 | 191 | 2,5° | 0 | 96 % | 176 | 2,7° | 4 |
+| 30 m et plus | 227 | 197 | 2,8° | 3 | 92 % | 203 | 2,5° | 5 |
+
+Hors de l'Espagne, les nombres sont trop petits pour comparer les pays entre eux. **Les petites machines et les versants restent difficiles** : aux Canaries, au Japon et au Luxembourg, un tiers à la moitié des machines partent
+« à vérifier ».
+
+### Le reste
+
+- **Ce que l'outil avait déjà vu.** Aucune photo aérienne de ces pays, mais au plus 135 machines d'Espagne, de Belgique et du Japon sur les images satellite Satellogic à 1 m qui ont servi à l'apprentissage. Aucune n'est dans l'essai : la plus
+  proche est à 15 km. Neuf machines de l'essai, dont huit au Japon, figuraient sur d'autres photos dans les examens mondiaux précédents.
+- **Hors de l'ensemble principal**, 258 couples dont la photo et le laser ne sont pas du même moment : 213 lectures acceptées avec l'heure, 3,1° en médiane, 27 à plus de 30°. Les machines ont pu
+  tourner entre-temps : ces cas ne se jugent pas.
+- **Les refus sont utiles** : sur les 53 lectures refusées avec l'heure dans l'ensemble principal, 14 étaient fausses de plus de 30°, contre 3 sur les 405 acceptées. Mais 30 étaient justes à 10° près : c'est la marge de
+  progrès.
+- **Le laser contre lui-même** : deux passages à moins de 10 minutes diffèrent de 3° en médiane, et de plus de 10° dans 14 cas sur 46. L'outil n'est donc pas plus loin du laser que le laser ne l'est de
+  lui-même : une bonne part des 2,5° vient des machines qui bougent et de la mesure.
+- **Écart au protocole** : la comparaison avec les réseaux de la 1.4.0 a été ajoutée après avoir vu les résultats. Elle ne sert à aucun critère.
+
+Chiffres : `results/laser_points_bilan.json`, une ligne par couple dans `results/laser_points.csv` et `results/laser_japon.csv`. `tests/test_published.py` les recalcule. Pour tout refaire :
+
+```bash
+python scripts/59_laser_points.py bilan
+```
