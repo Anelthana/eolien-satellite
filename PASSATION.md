@@ -12,6 +12,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 | Tâche | Branche | Depuis |
 |---|---|---|
 | Demandé par le responsable : inventaire approfondi de toutes les données gratuites utilisables (images, positions, orientations vraies) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026 |
+| Demandé par le responsable, point choisi par Claude : cinquième essai laser, au Japon. Photo et laser du même vol, pays jamais lu par l'outil. But : juger la 1.5.0 et les nouvelles marges contre une mesure physique, avec des images neuves (suite des points 1 et 7) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026 |
 
 **En attente du responsable** : la demande de fusion des nouvelles marges d'erreur, même branche. Ni fusionnée, ni numéro de version changé.
 
