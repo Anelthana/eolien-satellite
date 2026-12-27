@@ -98,7 +98,7 @@ Choisi parmi huit variantes, sur des sauts ajoutés aux 157 machines de l'essai 
 
 ## Essai 8 : les photos d'avion refaites chaque année
 
-Ajouté le 27 décembre 2026 vers 21 h 30 UTC, quand le responsable a ouvert les sites d'images à la machine de calcul. **Écrit avant de lire ces parcs.** Déjà regardés pour mettre au point le téléchargement, donc hors jugement : 4 cases de 4 km, au Flevoland et à Gand (`TRIAL` dans `scripts/67_yearly_photos.py`).
+Ajouté le 27 décembre 2026 à 21 h 25 UTC, quand le responsable a ouvert les sites d'images à la machine de calcul. **Écrit avant de lire ces parcs.** Déjà regardés pour mettre au point le téléchargement, donc hors jugement : 4 cases de 4 km, au Flevoland et à Gand (`TRIAL` dans `scripts/67_yearly_photos.py`).
 
 **Pourquoi là.** Aux Pays-Bas et en Flandre, le terrain est plat : le relief ne peut pas expliquer un écart. Et les photos, à 25 cm ou mieux, laissent voir l'orientation à l'œil.
 
@@ -117,7 +117,13 @@ Ajouté le 27 décembre 2026 vers 21 h 30 UTC, quand le responsable a ouvert les
     - du même côté, avec 7° ou plus, par vent d'est comme par vent d'ouest, avec 3 dates au moins de chaque côté ;
     - l'écart se voit à l'œil : mesuré sur les photos sans savoir quelle machine est la suspecte, il vaut au moins 7°, du même côté.
 14. Au moins une machine **change** d'écart de 10° ou plus à une date, avec 5 % de fausses découvertes au plus parmi toutes les machines testées. Ses deux plus proches voisines ne changent pas (moins de 7°), et le changement tient sans les dates à machine en amont.
-    Le test de Pettitt ne peut rien voir avec 15 dates. Un autre test sera réglé sur les parcs CBERS déjà lus, puis écrit ici **avant de regarder ces lectures**.
+    Le test de Pettitt ne peut rien voir avec 15 dates. Un autre test a été réglé sur les parcs CBERS déjà lus, puis figé ici **avant de regarder ces lectures** (27 décembre 2026, 21 h 32 UTC) :
+    - les écarts sont ceux que garde `eolien offsets`, divisés par la dispersion du parc ce jour-là (4° au moins), et ramenés à 4 dispersions au plus de la médiane de la machine ;
+    - meilleur partage en un avant et un après, 4 dates au moins de chaque côté, test de Student dont la dispersion est tirée vers celle du parc (poids de 16 dates) ;
+    - le hasard est imité en tirant 400 000 suites parmi les écarts de toutes les machines, chacun compté depuis la médiane de la sienne.
+
+    Choisi parmi sept variantes. Sur les 281 machines CBERS à 10 dates, ramenées à 15 dates au plus, il voit 3 % des sauts ajoutés de 10°, 16 % de ceux de 15° et 40 % de ceux de 20°, chaque machine étant jugée au seuil de 5 % divisé par 281.
+    Il est un peu optimiste : 2,1 % des machines y passent sous une probabilité de 1 %.
 
 ## Ce que ces essais ne prouveront pas
 

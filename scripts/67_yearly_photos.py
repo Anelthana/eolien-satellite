@@ -9,7 +9,9 @@ L'outil livré lit chaque photo telle quelle, sans l'heure de prise, que ces mos
 """
 import argparse
 import concurrent.futures as cf
+import importlib.util
 import io
+import json
 import multiprocessing
 import time
 import urllib.parse
@@ -30,6 +32,7 @@ SOURCES = {
     "vl": ("https://geo.api.vlaanderen.be/OMW/wms", 31370, [f"OMWRGB{y}VL" for y in range(12, 27)]),
 }
 KEEP = dict(status="statut", yaw_deg="lu", half_width_90_deg="marge", presence="presence", deviation_deg="ecart_outil", site_support="accord", hub_east_m="est", hub_north_m="nord", reasons="raisons")
+SIDE, PRIOR, CLIP = 4, 16, 4  # test de changement : dates au moins de chaque côté, poids de la dispersion du parc, écart le plus grand compté
 ENGINE = None
 
 
@@ -63,6 +66,8 @@ def scene(job):
     west, north = np.floor(np.array(x) - HALF), np.ceil(np.array(y) + HALF)
     x0, y1, n = west.min(), north.max(), round(2 * HALF / GSD)
     full, path = 0, Path(path)
+    if all(picture(url, layer, epsg, west[i], north[i], 2 * HALF) is None for i in {0, len(west) // 2, len(west) - 1}):  # hors du pays : inutile de tout demander
+        return 0
     with rasterio.open(path, "w", driver="GTiff", width=int((west.max() - x0) / GSD) + n, height=int((y1 - north.min()) / GSD) + n, count=3, dtype="uint8", crs=f"EPSG:{epsg}",
                        transform=from_origin(x0, y1, GSD, GSD), tiled=True, compress="deflate", sparse_ok=True, bigtiff="YES") as f:
         for u, v in zip(west, north):
@@ -84,7 +89,7 @@ def read(job):
     from eolien.pipeline import Settings, process_scene
     path, _, layer, spots = job
     if not scene(job):
-        Path(path).unlink()
+        Path(path).unlink(missing_ok=True)
         return []
     rows, rep = process_scene(path, spots, ENGINE, Settings(use_metadata=False))
     Path(path).unlink()
@@ -132,10 +137,107 @@ def lire(a):
     d[["parc", "source", "photo", "m", "id", "lon", "lat", "statut", "lu", "marge", "presence", "ecart_outil", "accord", "est", "nord", "penche_est", "penche_nord", "raisons"]].sort_values(["parc", "source", "photo", "m"]).to_csv(READINGS, index=False)
 
 
+# --- le bilan ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def sibling(name):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def usable(d):
+    """Lectures que ``eolien offsets`` garde : machine acceptée, parc d'accord avec lui-même, 45° d'écart au plus."""
+    from eolien import offsets
+    return d[[offsets.usable(dict(status=s, deviation_deg=str(g), site_support=a)) is not None for s, g, a in zip(d.statut, d.ecart_outil, d.accord)]]
+
+
+def table(d):
+    """Écarts au parc d'après l'outil (machines x dates), et dispersion du parc à chaque date : au moins 4°, 10° s'il y a trop peu de machines."""
+    ids, dates = np.unique(d.m), np.unique(d.t)
+    gaps = np.full((len(ids), len(dates)), np.nan)
+    gaps[np.searchsorted(ids, d.m), np.searchsorted(dates, d.t)] = d.ecart_outil
+    left = np.abs(gaps - np.nanmedian(gaps, 1, keepdims=True))
+    return ids, dates, gaps, np.where(np.isfinite(gaps).sum(0) >= 4, np.maximum(1.4826 * np.nanmedian(left, 0), 4.0), 10.0)
+
+
+def best_split(u):
+    """Pour chaque ligne (écarts divisés par la dispersion du jour, dans l'ordre des dates) : netteté du meilleur partage en un avant et un après, et sa place.
+    C'est un test de Student dont la dispersion est tirée vers 1, celle du parc : quinze dates ne suffisent pas à l'estimer pour une seule machine."""
+    n = u.shape[1]
+    k = np.arange(SIDE, n - SIDE + 1)
+    one, two = np.cumsum(u, 1), np.sum(u * u, 1)[:, None]
+    before, after = one[:, k - 1] / k, (one[:, -1:] - one[:, k - 1]) / (n - k)
+    spread = (PRIOR + np.maximum(two - k * before**2 - (n - k) * after**2, 0)) / (PRIOR + n - 2)
+    t = np.abs(after - before) / np.sqrt(spread * (1 / k + 1 / (n - k)))
+    return t.max(1), k[t.argmax(1)]
+
+
+class Changes:
+    """Test d'un changement d'écart. Le hasard est imité en tirant des écarts parmi ceux de toutes les machines, chacun compté depuis la médiane de la sienne."""
+
+    def __init__(self, tables, seed=0):
+        rest = []
+        for _, _, gaps, spread in tables:
+            n = np.isfinite(gaps).sum(1, keepdims=True)
+            r = (gaps - np.nanmedian(gaps, 1, keepdims=True)) / spread * np.sqrt(n / np.maximum(n - 1, 1))
+            rest.append(r[(n >= 8) & np.isfinite(r)])
+        self.rest, self.rng, self.luck = np.clip(np.concatenate(rest), -CLIP, CLIP), np.random.default_rng(seed), {}
+
+    def chance(self, n, score):
+        """Part des suites de ``n`` écarts tirés au hasard dont un partage est aussi net."""
+        if n not in self.luck:
+            self.luck[n] = np.sort(np.concatenate([best_split(self.rng.choice(self.rest, (20000, n)))[0] for _ in range(20)]))
+        q = self.luck[n]
+        return (1 + len(q) - np.searchsorted(q, score - 1e-9)) / (1 + len(q))
+
+    def __call__(self, gaps, spread):
+        """(place du changement, saut en degrés, probabilité d'un partage aussi net par hasard)."""
+        u = gaps / spread
+        score, at = best_split((np.median(u) + np.clip(u - np.median(u), -CLIP, CLIP))[None])
+        k = int(at[0])
+        return k, float(np.average(gaps[k:], weights=spread[k:] ** -2) - np.average(gaps[:k], weights=spread[:k] ** -2)), self.chance(len(gaps), score[0])
+
+
+def known(tables, test, most=999, seed=0):
+    """Ce que vaut le test sur ces lectures : part des machines sous chaque probabilité, puis part des sauts ajoutés qu'il voit (seuil : 5 % divisés par le nombre de machines)."""
+    rng, some = np.random.default_rng(seed), []
+    for _, _, gaps, spread in tables:
+        for g in gaps:
+            t = np.flatnonzero(np.isfinite(g))
+            if len(t) >= 10:
+                t = np.sort(rng.choice(t, most, replace=False)) if len(t) > most else t
+                some.append((g[t], spread[t]))
+    p = np.array([test(*q)[2] for q in some])
+    out = dict(machines=len(some), part_sous={str(x): round(float((p < x).mean()), 3) for x in (0.1, 0.01, 0.001)}, sauts_vus={})
+    for size in (10, 15, 20):
+        hits = []
+        for g, s in some * 3:
+            y = g.copy()
+            y[rng.integers(SIDE, len(y) - SIDE + 1):] += size * rng.choice([-1, 1])
+            _, jump, chance = test(y, s)
+            hits.append(chance <= 0.05 / len(some) and abs(jump) >= 10)
+        out["sauts_vus"][str(size)] = round(float(np.mean(hits)), 2)
+    return out
+
+
+def regler(_):
+    """Le test de changement, essayé sur les lectures CBERS des essais 6 et 7, réduites à 15 dates au plus."""
+    w = sibling("65_without_operator")
+    c = w.sibling("63_cbers")
+    d = usable(w.whole_farms(c, pd.concat([pd.read_csv(c.READINGS), pd.read_csv(c.OTHERS)], ignore_index=True)))
+    tables = [table(g) for _, g in d.groupby("parc")]
+    return known(tables, Changes(tables), 15)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["lire"])
-    ap.add_argument("--turbines", type=Path, required=True, help="positions des éoliennes (id, lon, lat)")
+    ap.add_argument("etape", choices=["lire", "regler"])
+    ap.add_argument("--turbines", type=Path, help="positions des éoliennes (id, lon, lat)")
     ap.add_argument("--work", type=Path, default=Path("annuel"))
     ap.add_argument("--processus", type=int, default=8)
-    lire(ap.parse_args())
+    A = ap.parse_args()
+    if A.etape == "lire":
+        lire(A)
+    else:
+        print(json.dumps(regler(A), ensure_ascii=False, indent=1))
