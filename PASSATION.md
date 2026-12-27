@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| *aucune* | | |
+| Priorité 1 : rendre la marge d'erreur fiable (validée par le responsable) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026 |
 
 ## État actuel
 
@@ -33,7 +33,7 @@ Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, 
 
 ## Reste à faire, par priorité
 
-1. **Rendre la marge d'erreur fiable.** *Proposé, pas encore validé par le responsable.* Annoncée à 90 %, elle est juste dans 95 % des cas en Estonie, mais 78 % sur les photos du monde.
+1. **Rendre la marge d'erreur fiable.** *Validé par le responsable, en cours.* Annoncée à 90 %, elle est juste dans 95 % des cas en Estonie, mais 78 % sur les photos du monde.
    - Réglages : `src/eolien/weights/calibration.json`, faits sur les anciens réseaux (1.4.0 et avant).
    - Données déjà ici : `results/libre_lectures.csv` (colonnes `apres_lu`, `apres_marge`, `azimut`, `etat`, `tire`), `results/libre_laser_estonie.csv`, `results/marges_maxar.csv` (lectures 1.4.0).
    - À séparer : l'erreur de l'outil et celle de l'annotation à l'œil (4° d'écart médian entre deux regards sur ces photos).
