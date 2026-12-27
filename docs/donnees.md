@@ -17,6 +17,7 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
 - **Toujours introuvable : une machine dont le défaut d'alignement est connu.** Une seule donnée publique : une machine désalignée exprès, par périodes, en France ([SMARTEOLE](https://zenodo.org/records/7342466)). Sur la seule image repérée pendant ces essais, elle suivait son parc. Trois machines suspectes ont été trouvées autrement, sans preuve ([solutions.md](solutions.md)).
 - **Beaucoup de dates de la même machine : trouvé, en Amérique du Sud et en Europe.** Le satellite CBERS-4A (2 m, gratuit) donne au moins 10 dates nettes à environ 3 300 éoliennes. Aux Pays-Bas et en Flandre, les photos d'avion annuelles donnent au moins 10 dates utiles à 606 machines sur les 1 988 lues. France et États-Unis : sites ouverts, pas encore lus.
 - **La date d'une image Pléiades ou SPOT de l'IGN se retrouve.** Le catalogue public [DINAMIS](https://catalogue-dinamis.data-terra.org/) donne, sans compte, l'heure, le soleil et l'angle de visée de chaque prise. L'inclinaison des mâts dit laquelle a servi (`scripts/72_pleiades_sensors.py`).
+- **La plus belle archive est fermée aux particuliers.** Le CNES ouvre toutes ses images Pléiades (4 millions, 0,5 m, heure exacte) pour un usage non commercial, sans prix annoncé, mais seulement aux membres d'un organisme adhérent de DINAMIS : université, laboratoire, service public, association d'intérêt public ([conditions](https://dinamis.data-terra.org/utilisateurs-eligibles/)).
 
 ## Pour quel besoin
 
@@ -36,7 +37,7 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
 | Ne pas chercher une machine qui n'existe pas | Global Renewables Watch : 375 000 machines vues par satellite jusqu'à mi-2024, licence MIT | ses positions servent, **ses dates de construction non** (voir « Pièges rencontrés »). Machine visible sur 123 vues sur 136 quand il la connaît et que l'image est de 2018 ou après, 3 sur 40 quand l'image est plus ancienne |
 | Mieux contrôler le sens par le vent | HRRR (3 km, États-Unis), CERRA (5,5 km, Europe, jusqu'en juin 2021) au lieu d'ERA5 (31 km) | à essayer |
 | Hauteur et rotor exacts | registres allemand, danois, suédois, américain ; laser | utile pour l'ombre |
-| Prouver la précision sur satellite fin | paires d'images prises à moins de 5 minutes : Satellogic, Maxar Open Data | fait : 214 paires ([solutions.md](solutions.md)). Contre une mesure au sol : deux images gratuites, essai manqué ; trois images payantes identifiées (`docs/etude.md`) |
+| Prouver la précision sur satellite fin | paires d'images prises à moins de 5 minutes : Satellogic, Maxar Open Data | fait : 214 paires ([solutions.md](solutions.md)). Contre une mesure au sol : deux images gratuites, essai manqué ; cinq jours de plus dans les archives Pléiades du CNES, par un organisme adhérent ; trois images payantes identifiées (`docs/etude.md`) |
 
 ## Les droits
 

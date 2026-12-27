@@ -299,6 +299,15 @@ python scripts/72_pleiades_sensors.py nord --scada scada.parquet
 python scripts/72_pleiades_sensors.py juger --scada scada.parquet --era5 era5_wind_la_haute_borne.csv
 ```
 
+L'[exemple complet](exemple.md) : une minute pour les images, puis ses commandes, puis les illustrations.
+
+```bash
+python scripts/73_example.py photos --work exemple
+cd exemple/satellite && eolien run 2022-07-30.tif --positions parc.csv --acquired 2022-07-30T18:01:16Z --out lectures/ && eolien sheet lectures/2022-07-30.report.json --status ok
+cd ../avion && eolien run photos/2025.tif --positions parc.csv --out une_photo/ && eolien run --manifest lot.csv --out resultats/ --workers 4 && eolien offsets resultats/*.csv --out ecarts.csv
+cd ../.. && python scripts/73_example.py images --work exemple
+```
+
 ## 11. Juger une version de plus
 
 Les lectures de la 1.2.0 (`v120`), de la 1.3.0rc2 (`rc2`) et de la 1.3.0 (`rc3`, son nom de candidate) sont publiées, comme les annotations. Une version neuve s'y compare

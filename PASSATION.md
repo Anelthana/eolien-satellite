@@ -16,7 +16,7 @@ Rien sur la branche `claude/vigilant-curie-a34xwr`. Avant de commencer, regarder
 - **Version 1.5.1 livrée** et fusionnée dans `main` ([demande n° 8](https://github.com/Anelthana/eolien/pull/8)) : les réseaux de la 1.5.0, avec de nouvelles marges.
 - **Marges d'erreur refaites** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq. Le 78 % venait surtout du bruit de l'annotation à l'œil.
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
-- **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 87 sources) : à lire avant de dire qu'il manque des données.
+- **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 91 sources) : à lire avant de dire qu'il manque des données.
 - **Ce qui bloque, et pourquoi** : `docs/blocages.md`. En bref, le frein n'est plus le modèle : il manque des orientations ou des défauts connus au moment d'une image satellite, et assez de dates sur un même parc.
 - **Solutions aux deux premiers blocages** : `docs/solutions.md`. Onze essais, vingt critères écrits d'avance, treize manqués, tous publiés (`docs/protocole_solutions.md`).
   - *Trouver une machine mal alignée* : possible pour 10 à 15°, avec 10 à 20 dates gratuites, l'outil livré et `eolien offsets`. Mesuré sur deux continents : satellite CBERS-4A à 2 m en Amérique du Sud, photos d'avion annuelles aux Pays-Bas et en Flandre.
@@ -70,6 +70,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 5. **Rendre le dépôt public** (Settings → General → Change visibility), avec une description et des sujets. Avant : regarder quelles informations personnelles l'historique git contient, et décider quoi en faire.
 6. **Garder les images et les vérités laser** hors de la machine de calcul, effacée après chaque session : Zenodo, 50 Go gratuits, à son nom.
 7. **Demander la clé gratuite de Skråfoto** (Danemark, vues obliques à la seconde, 6 700 machines), à son nom.
+8. **S'il a un lien avec une école, une université ou un service public : demander si l'organisme adhère à [DINAMIS](https://dinamis.data-terra.org/utilisateurs-eligibles/).** Aucun prix annoncé, et cela ouvre les 4 millions d'images Pléiades du CNES (0,5 m, heure exacte) : la meilleure piste pour les deux premiers points ci-dessus. Fermé aux particuliers.
 
 **Peut se faire sans attendre**
 

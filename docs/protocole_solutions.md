@@ -429,7 +429,7 @@ Capteurs ouverts à 23 h 19 UTC, après le commit `9eb5988`, sans rien changer a
 - *Un écart reste sans explication* : −7,8° pour R80790 en 2014, nacelle immobile et nord bien calé.
 - La vraie heure de prise change les lectures de 0,2° au plus. À cette heure-là, le soleil calculé est à moins de 2° de celui mesuré sur l'ombre.
 
-Le catalogue signale cinq autres jours de prise Pléiades sur ce parc pendant que les capteurs tournaient, avec peu de nuages : 15 mars, 16 et 17 juillet 2013, 11 juin 2015, 6 septembre 2016. Elles sont dans l'archive « Pléiades World Heritage » du CNES ; ses conditions d'accès restent à vérifier.
+Le catalogue signale cinq autres jours de prise Pléiades sur ce parc pendant que les capteurs tournaient, avec peu de nuages : 15 mars, 16 et 17 juillet 2013, 11 juin 2015, 6 septembre 2016. Elles sont dans l'archive « Pléiades World Heritage » du CNES. Conditions lues le 27 décembre 2026 : usage non commercial, aucun prix annoncé, mais réservé aux membres d'un organisme adhérent de [DINAMIS](https://dinamis.data-terra.org/utilisateurs-eligibles/). Un particulier n'y a pas accès : l'essai s'arrête là.
 
 ## Écarts au protocole
 

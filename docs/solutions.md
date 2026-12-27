@@ -84,7 +84,7 @@ Essayé aux Pays-Bas et en Flandre, sur 1 988 machines et 30 séries de photos (
 |---|---|---|---|---|
 | **Pays-Bas** | [photos d'avion annuelles](https://data.overheid.nl/en/dataset/54436-luchtfoto-beeldmateriaal-2024-25cm-rgb-open-data), 25 cm ou mieux | jusqu'à 15 séries, de 2016 à 2026 | 4 355 | **essayé** |
 | **Flandre** | [photos d'avion annuelles](https://www.vlaanderen.be/datavindplaats/catalogus/orthofotomozaiek-middenschalig-winteropnamen), 25 cm puis 15 cm | 15 séries, de 2012 à 2026 | 1 200 | **essayé** |
-| **France** | [IGN](https://cartes.gouv.fr/) : satellite SPOT à 1,5 m, une image par an ; photos d'avion à 0,2 m tous les 3 ou 4 ans | environ 7 lectures acceptées sur SPOT en 12 ans (estimation), plus 3 ou 4 photos d'avion | 11 005 | ouvert, à faire |
+| **France** | [IGN](https://cartes.gouv.fr/) : satellite SPOT à 1,5 m, une image par an ; photos d'avion à 0,2 m tous les 3 ou 4 ans | environ 7 lectures acceptées sur SPOT en 12 ans (estimation), plus 3 ou 4 photos d'avion ; huit de plus dans les Pyrénées-Orientales, [une par mois en 2023](https://dinamis.data-terra.org/lexperimentation-open-data-pyrenees-orientales/) | 11 005 | ouvert, à faire |
 | **États-Unis** | [NAIP](https://naip-usdaonline.hub.arcgis.com/), 0,6 m, tous les 2 ou 3 ans, heure exacte | 5 à 7 ; en Indiana, 3 de plus sur 1 676 machines ([photos de l'État](https://registry.opendata.aws/in-imagery/), comptées) | 77 689 | ouvert, à faire |
 | **Rhénanie-du-Nord, Allemagne** | [photos d'avion depuis 1970](https://ckan.open.nrw.de/dataset/83e1e09a-d42e-4fe8-95c7-0ea2b6822957), 10 cm depuis 2014 | à compter | à compter | le serveur ne répond pas à la machine de calcul |
 
@@ -179,14 +179,16 @@ L'IGN publie deux mosaïques Pléiades, de 2013 et 2014, sans date. Le [catalogu
 |---|---|
 | Comparer trois mesures entre elles (rotor, ombre, voisines) sans vérité | essayé : se trompe de 1,3° face au laser, plus que le degré permis. Pas utilisé |
 | Capteurs de nacelle et image datée | **essayé, manqué** : deux images Pléiades à 0,5 m sur La Haute Borne, six lectures, 8,4° de médiane et 17,8° au pire, pour 5° et 15° demandés. L'image de 2014 est bonne (3,2°), celle de 2013 non (9,9°) |
+| Archives Pléiades du CNES ([PWH](https://dinamis.data-terra.org/pleiades-world-heritage-pwh/)) : 4 millions d'images à 0,5 m, avec l'heure | **la meilleure piste, mais fermée aux particuliers** : il faut qu'un organisme (université, laboratoire, service public, association d'intérêt public) adhère à DINAMIS. Cinq jours de plus à La Haute Borne avec des capteurs, et beaucoup de dates sur les parcs français |
 | Acheter une image à une date où des capteurs mesuraient | trois images repérées ([`etude.md`](etude.md)). Utile seulement si un jury exige une mesure au sol |
 | Images [Planet](https://planet.com/markets/education-and-research/) quotidiennes à 3 m | compte universitaire obligatoire ; trop grossier pour ce point, à essayer pour le point 1 |
 
 # La suite
 
-**Rien ici ne dépend d'un exploitant.** Deux choses dépendent du responsable :
+**Rien ici ne dépend d'un exploitant.** Trois choses dépendent du responsable :
 
 1. **Accepter une nouvelle version** de `eolien offsets`, avec le virage du vent retiré : utile en terrain accidenté, sans effet ailleurs.
 2. **Regarder les deux suspectes** d'Amérique du Sud dans Google Earth Pro.
+3. **S'il a un lien avec une école, une université ou un service public** : demander si l'organisme adhère à DINAMIS. Aucun prix n'est annoncé, et cela ouvre toutes les archives Pléiades.
 
 Le reste peut se faire sans attendre : le reste de CBERS-4A (environ 3 000 machines), la France et les États-Unis. Plus on regarde de machines, plus on a de chances d'en trouver une dont le défaut se prouve. Le défaut à chercher est rare : moins d'une machine sur cent à 15°.

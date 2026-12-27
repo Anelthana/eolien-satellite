@@ -3,6 +3,7 @@ annotations publiées, sans image."""
 import hashlib
 import importlib.util
 import json
+import re
 from argparse import Namespace
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from eolien import offsets
 from eolien.engine import Engine
 from eolien.selftest import selftest
 
@@ -110,6 +112,21 @@ def test_yearly_photos():
     for v in (*new["critere_12"].values(), *old["critere_12"].values()):
         v.pop("defauts_ajoutes", None)
     assert new == old
+
+
+def test_example():
+    """Le tableau de docs/exemple.md, retrouvé dans les lectures publiées de ce parc (essai 8), faites à part sur les mêmes photos."""
+    pytest.importorskip("pandas")
+    page = (ROOT / "docs/exemple.md").read_text(encoding="utf-8")
+    d = pd.read_csv(ROOT / "results/annuel_lectures.csv").query("parc == '054_081'")
+    good = d[(d.statut == "ok") & (d.accord >= offsets.MIN_SUPPORT) & (d.ecart_outil.abs() <= offsets.MAX_DEVIATION)]
+    rows, _ = offsets.judge({m: list(g.ecart_outil) for m, g in good.groupby("m")}, d.groupby("m").size().to_dict())
+    shown = re.findall(r"^\| \**(E\d\d)\** \| (\d+) \| \**([+−][\d,]+)°\** \| ± ([\d,]+)° \| ([^|]+) \|$", page, re.M)
+    assert [m for m, *_ in shown] == [f"E{r['id'] + 1:02d}" for r in rows[:4]] == ["E10", "E21", "E07", "E22"]
+    for r, (_, dates, offset, margin, verdict) in zip(rows, shown, strict=False):
+        assert (r["dates"], r["verdict"]) == (int(dates), verdict)
+        assert abs(r["offset_deg"] - float(offset.replace(",", ".").replace("−", "-"))) < 0.2 and abs(r["half_width_95_deg"] - float(margin.replace(",", "."))) < 0.1
+    assert f"{(d.statut == 'ok').sum()} directions acceptées sur {len(d)}" in page
 
 
 def test_yearly_laser(monkeypatch):
