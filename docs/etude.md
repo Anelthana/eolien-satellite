@@ -4,7 +4,7 @@
 
 **De petits réseaux spécialisés qui lisent chaque machine deux fois, sur elle-même (3,1 M de paramètres) et dans son ombre (autant), sur de l'imagerie à 0,8 m ou mieux, avec l'heure de prise.** Ils apprennent sur des images simulées, puis sur des machines réelles vues par satellite et étiquetées sans annotation.
 
-C'est l'option la plus précise de toutes celles mesurées, et la moins chère : moins d'une journée de préparation et d'entraînement, et environ 65 000 éoliennes lues par heure, sur 4 cœurs, sans GPU. JEPA et les autres modèles de fondation **gelés** n'apportent pas de gain qui justifie leur coût. **Affiné**, DINOv3 fait mieux que le petit réseau à données égales : c'est la piste à suivre pour la prochaine version (voir « Encodeur affiné »).
+C'est l'option la plus précise de toutes celles mesurées, et la moins chère : moins d'une journée de préparation et d'entraînement, et environ 65 000 éoliennes lues par heure, sur 4 cœurs, sans GPU. JEPA et les autres modèles de fondation **gelés** n'apportent pas de gain qui justifie leur coût. **Affiné**, DINOv3 fait mieux que le petit réseau sur des vignettes, mais presque plus dans la chaîne complète : il n'a pas été retenu (voir « Encodeur affiné »).
 
 Le poste dominant est l'achat d'images, pas le calcul.
 
@@ -194,7 +194,7 @@ Sur les 8 lectures neuves, la 1.3.0 est à 1,7° en médiane (1,9° avec les ré
 
 Détail : `results/scada_haute_borne_ecarts.csv`, `scripts/33_north_by_wakes.py`, `scripts/34_compare_haute_borne.py`.
 
-À retenir pour un client : **avant de comparer, vérifier le nord des nacelles et l'horloge des SCADA.** Un écart image/capteur constant sur une machine désigne d'abord un capteur mal calé.
+À retenir : **avant de comparer, vérifier le nord des nacelles et l'horloge des SCADA.** Un écart image/capteur constant sur une machine désigne d'abord un capteur mal calé.
 
 ### Une référence physique : le relevé laser d'Out Newton
 
@@ -494,9 +494,12 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 ## Suite proposée
 
-1. **Étendre la validation SCADA** à des machines en marche : acheter une scène d'archive SPOT ou Pléiades sur Hill of Towie et Penmanshiel (35 machines, mesures publiques), par vent établi (plus de 6 m/s). L'Estonie, l'Espagne et le Japon ont tranché pour des photos d'avion à 50 cm (2 à 3° en médiane) ; il manque la même preuve sur satellite.
+Rien ici ne demande d'acheter une image. Liste complète et ordre : [`PASSATION.md`](../PASSATION.md).
+
+1. **Prouver un défaut d'alignement** avec des photos refaites chaque année ou un satellite gratuit ([solutions.md](solutions.md)).
 2. **Apprendre sur du vrai satellite fin.** Fait en partie avec la 1.5.0, sur des images à 1 m. Il reste 1 179 vues datées à 75 cm ou mieux, gratuites pour un usage non commercial, ce que le projet accepte ([donnees.md](donnees.md)). Les réseaux obtenus porteraient la mention « non commercial ».
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
+4. **Comparer à des capteurs sur satellite, machines en marche** : seules des images payantes tombent aux bonnes dates (voir « Autres mesures publiques examinées »). Utile seulement si un jury l'exige.
 
 ## Travaux voisins
 
@@ -506,7 +509,7 @@ Relevé d'articles récents, décembre 2026 : aucun ne lit l'orientation d'une �
 
 - Orient Anything V2 [19] apprend l'orientation d'objets sur des images de synthèse, avec une cible qui admet plusieurs réponses quand l'objet est symétrique. C'est notre recette ; sa cible permettrait de répondre « axe sûr, sens inconnu ».
 - Un article de 2025 lit le lacet d'éoliennes sur photos de drone, avec un détecteur appris sur images de synthèse [20].
-- La marge d'erreur, trop étroite sur Maxar, relève de la prédiction conforme sous changement de domaine [21].
+- La marge d'erreur, trop étroite sur Maxar avant décembre 2026, relevait de la prédiction conforme sous changement de domaine [21].
 - Le décalage de prise entre bandes de couleur révèle le mouvement [22] : le sens de rotation des pales trancherait entre l'avant et l'arrière. Non testé à cette résolution.
 
 ## Références

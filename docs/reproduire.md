@@ -255,6 +255,9 @@ python scripts/63_cbers.py bilan            # beaucoup de dates, satellite à 2 
 python scripts/64_coarse_shadow.py bilan    # Sentinel-2 et VENµS
 python scripts/65_without_operator.py bilan # relief, sillages, changement d'écart, et la correction essayée sur « eolien offsets »
 python scripts/66_weather_alone.py bilan    # l'outil contre la météo seule, face au laser
+python scripts/67_yearly_photos.py bilan    # photos d'avion annuelles, Pays-Bas et Flandre
+python scripts/68_yield_loss.py             # ce que coûte un défaut sur un an
+python scripts/69_yearly_laser.py bilan     # les écarts lus sur ces photos, contrôlés au laser
 ```
 
 Avec les images, téléchargées toutes seules : environ une demi-heure pour les treize premiers parcs de CBERS-4A, autant pour les dix-huit cases suivantes. `turbines.parquet` vient de `scripts/53_open_satellite.py machines`.
@@ -265,6 +268,14 @@ python scripts/63_cbers.py vent
 python scripts/63_cbers.py autres --turbines turbines.parquet --work cbers --processus 4
 python scripts/65_without_operator.py relief --turbines turbines.parquet
 python scripts/66_weather_alone.py vent
+```
+
+Photos annuelles : environ une heure sur 4 cœurs, puis une demi-heure pour le laser. Il faut l'accès à `service.pdok.nl` et `geo.api.vlaanderen.be`.
+
+```bash
+python scripts/67_yearly_photos.py lire --turbines turbines.parquet --work annuel --processus 12
+python scripts/67_yearly_photos.py voisines --turbines turbines.parquet
+python scripts/69_yearly_laser.py lire --turbines turbines.parquet --work annuel_laser
 ```
 
 ## 11. Juger une version de plus

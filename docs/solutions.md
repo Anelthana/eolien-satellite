@@ -28,8 +28,20 @@ Essai sur de vraies images de 18 parcs (517 machines), à 2 m. On ajoute un déf
 - **Date utile** : machine acceptée, et parc bien d'accord ce jour-là. Les 83 machines qui en ont 20 ou plus sont toutes dans le désert d'Atacama, où le vent est souvent faible à l'heure du satellite : elles ne font donc guère mieux.
 - **Sans défaut ajouté**, la commande signale 32 machines sur 381. La moitié sont dans un seul parc, au Pérou, où c'est le vent qui tourne (solution 3). Deux des autres sont décrites plus bas.
 - **Pourquoi 5° restent cachés** : sans défaut connu, une machine s'écarte déjà durablement de son parc de 3,9° (1,9 à 5,7 à 95 %, 140 machines), et de 3,6° dans une seconde série de parcs (185 machines). Ajouter des dates n'y change pas grand-chose.
-- **Un gros défaut est aussi celui qui coûte.** La puissance baisse comme le cosinus de l'angle, avec un exposant de 1,4 à 3 selon les études ([exemple](https://wes.copernicus.org/articles/9/1547/2024/) ; chiffres lus dans un extrait de recherche, articles non ouverts). Tant que la machine n'est pas à pleine puissance, elle perd donc 1 % au plus à 5°, 2 à 5 % à 10°, 5 à 10 % à 15°.
+- **Un gros défaut est aussi celui qui coûte** : voir le tableau suivant.
 - **Réserve** : cet essai a été ajouté au protocole après coup. La règle de la commande, elle, n'a pas été touchée.
+
+## Ce que rapporte une machine réalignée
+
+La puissance baisse comme le cosinus de l'angle, élevé à un exposant qui vaut 1,3 à 5,1 selon les mesures publiées, le plus souvent 1,4 à 3 ([Tamaro et al., 2024](https://wes.copernicus.org/articles/9/1547/2024/)). Calcul pour une éolienne type de 3 MW et 100 m de diamètre, avec un vent moyen de 6 à 8 m/s (`scripts/68_yield_loss.py`) :
+
+| Défaut | Puissance perdue, sous la pleine puissance | Production perdue sur un an | Soit |
+|---|---|---|---|
+| 5° | 0,5 à 1,1 % | 0,3 à 0,8 % | 25 à 64 MWh |
+| **10°** | 2 à 4,5 % | **1,1 à 3,3 %** | 100 à 255 MWh |
+| **15°** | 5 à 10 % | **2,4 à 7,4 %** | 230 à 580 MWh |
+
+La perte sur un an est plus petite, car une machine à pleine puissance compense. **C'est une estimation, pas une mesure** : l'article rappelle que cette loi est approximative, et aucune machine réalignée n'a été suivie ici.
 
 ## Les solutions, de la meilleure à la moins bonne
 
