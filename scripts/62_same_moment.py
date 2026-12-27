@@ -7,7 +7,7 @@ de l'outil. Le rotor et l'ombre sont deux mesures séparées ; leur désaccord s
     python scripts/62_same_moment.py maxar                                                  # images à 0,3 m, CC BY-NC 4.0, lues à distance
     python scripts/62_same_moment.py bilan                                                  # sans image -> results/moment_bilan.json
 
-  turbines.parquet : positions de Global Renewables Watch (id, lon, lat), comme pour 53_open_satellite.py.
+  turbines.parquet : positions d'OpenStreetMap, par Overture Maps (id, lon, lat) : étape « machines » de 53_open_satellite.py.
   « apprise » : l'image est dans une maille qui a servi à entraîner les réseaux de la 1.5.0 (54_free_data.py). Les autres mailles étaient réservées.
 """
 import argparse
@@ -28,6 +28,7 @@ from eolien.fusion import diff
 
 ROOT = Path(__file__).resolve().parents[1]
 READINGS, REPORT = ROOT / "results/moment_lectures.csv", ROOT / "results/moment_bilan.json"
+TRIPLE = ROOT / "results/triple_lectures.csv"  # photos du cinquième essai laser (59_laser_points.py), lectures acceptées, rotor et ombre séparés
 EARTHVIEW, TILE, LONGEST = "https://satellogic-earthview.s3.us-west-2.amazonaws.com/data/", 384, 65  # pixels d'un mètre ; minutes
 BINS = [0, 1.5, 5, 15, 65]
 KEEP = dict(yaw_deg="lu", half_width_90_deg="marge", machine_yaw_deg="rotor", shadow_yaw_deg="ombre")
@@ -162,6 +163,36 @@ def spread(x):
     return 1.4826 * float(np.median(np.abs(x - np.median(x))))
 
 
+def neighbours(d, reach=6.0, least=3):
+    """Direction médiane des voisines photographiées au même moment, à 6 km au plus, la machine elle-même exclue."""
+    lon, lat, lu, out, every = d.lon.to_numpy(), d.lat.to_numpy(), d.lu.to_numpy(), np.full(len(d), np.nan), np.arange(0, 360, 1.0)
+    for g in d.groupby("vol").indices.values():
+        x, y = lon[g] * np.cos(np.radians(lat[g].mean())) * 111.2, lat[g] * 111.2
+        for i, j in enumerate(g):
+            k = np.hypot(x - x[i], y - y[i]) < reach
+            k[i] = False
+            if k.sum() >= least:
+                out[j] = every[np.abs(diff(lu[g[k]][:, None], every)).sum(0).argmin()]
+    return out
+
+
+def three_way(rotor, shadow, third):
+    """Erreur du rotor et de l'ombre, déduites de trois mesures deux à deux, si leurs erreurs sont indépendantes (« triple comparaison »)."""
+    x, y = diff(rotor, third), diff(shadow, third)
+    k = (np.abs(x) < 45) & (np.abs(y) < 45)
+    x, y = x[k] - np.median(x[k]), y[k] - np.median(y[k])
+    return dict(machines=int(k.sum()), rotor=round(float(max(np.mean(x * (x - y)), 0) ** 0.5), 1), ombre=round(float(max(np.mean(y * (y - x)), 0) ** 0.5), 1))
+
+
+def triple():
+    """La méthode sans vérité donne-t-elle, à 1° près, ce que donne le laser ? Sinon elle ne prouve rien."""
+    d = pd.read_csv(TRIPLE)
+    d["voisines"] = neighbours(d)
+    without, near = d.dropna(subset=["voisines"]), d[d.minutes <= 10]
+    a, b = (three_way(q.rotor.to_numpy(), q.ombre.to_numpy(), q[c].to_numpy()) for q, c in ((without, "voisines"), (near, "laser")))
+    return dict(sans_verite=a, avec_le_laser=b, a_un_degre_pres=all(abs(a[k] - b[k]) <= 1 for k in ("rotor", "ombre")))
+
+
 def bilan(d=None, draws=2000):
     d = pd.read_csv(READINGS) if d is None else d
     p = pairs(d)
@@ -179,6 +210,7 @@ def bilan(d=None, draws=2000):
                                ecart_median=round(float(near.lecture.abs().median()), 1))
     turn = near[(near.source == "Maxar") & (near.lecture.abs() > 5)]
     out["machines_en_train_de_tourner"] = [dict(secondes=round(r.minutes * 60), rotor=round(r.rotor, 1), ombre=round(r.ombre, 1)) for r in turn.itertuples()]
+    out["triple_comparaison"] = triple()
     return out
 
 
@@ -186,13 +218,13 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("etape", choices=["satellogic", "maxar", "bilan"])
     ap.add_argument("--work", type=Path, default=Path("moment"))
-    ap.add_argument("--turbines", type=Path, help="positions de Global Renewables Watch (id, lon, lat)")
+    ap.add_argument("--turbines", type=Path, help="positions des éoliennes (id, lon, lat)")
     ap.add_argument("--processus", type=int, default=2)
     a = ap.parse_args()
     if a.etape == "bilan":
         B = bilan()
         REPORT.write_text(json.dumps(B, indent=1, ensure_ascii=False, allow_nan=False) + "\n")
-        print(pd.DataFrame(B["lignes"]).to_string(), B["cinq_minutes"], *B["machines_en_train_de_tourner"], sep="\n")
+        print(pd.DataFrame(B["lignes"]).to_string(), B["cinq_minutes"], *B["machines_en_train_de_tourner"], B["triple_comparaison"], sep="\n")
     else:
         jobs = dict(satellogic=satellogic, maxar=maxar)[a.etape](a)
         with cf.ProcessPoolExecutor(a.processus, multiprocessing.get_context("spawn"), initializer=start) as ex:

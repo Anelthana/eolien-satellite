@@ -1,0 +1,353 @@
+{
+ "parcs": [
+  {
+   "essai": "Sentinel-2",
+   "parc": "ANANTAP",
+   "machines": 20,
+   "dates": 57,
+   "dates_ventees": 6,
+   "axe_au_vent": 14.0,
+   "bon_sens": 0.83,
+   "tenu": true,
+   "repetition": 2.0,
+   "correlation": 0.28
+  },
+  {
+   "essai": "Sentinel-2",
+   "parc": "ANJI",
+   "machines": 16,
+   "dates": 33,
+   "dates_ventees": 7,
+   "axe_au_vent": 34.0,
+   "bon_sens": 0.57,
+   "tenu": false,
+   "repetition": 12.2,
+   "correlation": 0.07
+  },
+  {
+   "essai": "Sentinel-2",
+   "parc": "ARM",
+   "machines": 22,
+   "dates": 282,
+   "dates_ventees": 167,
+   "axe_au_vent": 8.0,
+   "bon_sens": 0.87,
+   "tenu": true,
+   "repetition": 0.7,
+   "correlation": 0.83
+  },
+  {
+   "essai": "Sentinel-2",
+   "parc": "DUOLUN3",
+   "machines": 20,
+   "dates": 33,
+   "dates_ventees": 23,
+   "axe_au_vent": 21.0,
+   "bon_sens": 0.74,
+   "tenu": false,
+   "repetition": 4.3,
+   "correlation": -0.2
+  },
+  {
+   "essai": "Sentinel-2",
+   "parc": "ES-IC3XG",
+   "machines": 20,
+   "dates": 69,
+   "dates_ventees": 8,
+   "axe_au_vent": 50.0,
+   "bon_sens": 0.75,
+   "tenu": false,
+   "repetition": 2.3,
+   "correlation": 0.29
+  },
+  {
+   "essai": "Sentinel-2",
+   "parc": "FR-LQ1",
+   "machines": 20,
+   "dates": 73,
+   "dates_ventees": 20,
+   "axe_au_vent": 44.0,
+   "bon_sens": 0.85,
+   "tenu": false,
+   "repetition": 3.4,
+   "correlation": 0.51
+  },
+  {
+   "essai": "Sentinel-2",
+   "parc": "FR-LUS",
+   "machines": 11,
+   "dates": 80,
+   "dates_ventees": 34,
+   "axe_au_vent": 41.0,
+   "bon_sens": 0.74,
+   "tenu": false,
+   "repetition": 2.0,
+   "correlation": 0.2
+  },
+  {
+   "essai": "Sentinel-2",
+   "parc": "OSTERILD",
+   "machines": 20,
+   "dates": 50,
+   "dates_ventees": 30,
+   "axe_au_vent": 49.0,
+   "bon_sens": 0.43,
+   "tenu": false,
+   "repetition": 2.7,
+   "correlation": -0.06
+  },
+  {
+   "essai": "Sentinel-2, machines, avec vent",
+   "parc": "ARM",
+   "machines": 12,
+   "dates": 94,
+   "dates_ventees": 55,
+   "axe_au_vent": 12.0,
+   "bon_sens": 0.84,
+   "tenu": true,
+   "repetition": 2.0,
+   "correlation": 0.16
+  },
+  {
+   "essai": "Sentinel-2, machines, sans vent",
+   "parc": "ARM",
+   "machines": 12,
+   "dates": 94,
+   "dates_ventees": 55,
+   "axe_au_vent": 15.0,
+   "bon_sens": 0.75,
+   "tenu": false,
+   "repetition": 1.8,
+   "correlation": 0.24
+  },
+  {
+   "essai": "Sentinel-2, points vides, avec vent",
+   "parc": "ARM",
+   "machines": 12,
+   "dates": 94,
+   "dates_ventees": 55,
+   "axe_au_vent": 45.0,
+   "bon_sens": 0.58,
+   "tenu": false,
+   "repetition": 3.4,
+   "correlation": -0.19
+  },
+  {
+   "essai": "Sentinel-2, points vides, sans vent",
+   "parc": "ARM",
+   "machines": 12,
+   "dates": 94,
+   "dates_ventees": 55,
+   "axe_au_vent": 73.0,
+   "bon_sens": 0.44,
+   "tenu": false,
+   "repetition": 2.4,
+   "correlation": 0.77
+  },
+  {
+   "essai": "VENµS",
+   "parc": "ANANTAP",
+   "machines": 20,
+   "dates": 43,
+   "dates_ventees": 7,
+   "axe_au_vent": 21.0,
+   "bon_sens": 0.71,
+   "tenu": false,
+   "repetition": 0.9,
+   "correlation": 0.55
+  },
+  {
+   "essai": "VENµS",
+   "parc": "ANJI",
+   "machines": 16,
+   "dates": 42,
+   "dates_ventees": 7,
+   "axe_au_vent": 74.0,
+   "bon_sens": 0.86,
+   "tenu": false,
+   "repetition": 4.1,
+   "correlation": 0.75
+  },
+  {
+   "essai": "VENµS",
+   "parc": "ARM",
+   "machines": 22,
+   "dates": 123,
+   "dates_ventees": 69,
+   "axe_au_vent": 7.0,
+   "bon_sens": 0.94,
+   "tenu": true,
+   "repetition": 1.0,
+   "correlation": 0.82
+  },
+  {
+   "essai": "VENµS",
+   "parc": "DUOLUN3",
+   "machines": 20,
+   "dates": 81,
+   "dates_ventees": 56,
+   "axe_au_vent": 31.0,
+   "bon_sens": 0.61,
+   "tenu": false,
+   "repetition": 0.8,
+   "correlation": 0.38
+  },
+  {
+   "essai": "VENµS",
+   "parc": "ES-IC3XG",
+   "machines": 20,
+   "dates": 97,
+   "dates_ventees": 6,
+   "axe_au_vent": 45.0,
+   "bon_sens": 1.0,
+   "tenu": false,
+   "repetition": 2.3,
+   "correlation": -0.16
+  },
+  {
+   "essai": "VENµS",
+   "parc": "FR-LQ1",
+   "machines": 20,
+   "dates": 49,
+   "dates_ventees": 18,
+   "axe_au_vent": 12.0,
+   "bon_sens": 0.83,
+   "tenu": true,
+   "repetition": 1.5,
+   "correlation": 0.11
+  },
+  {
+   "essai": "VENµS",
+   "parc": "FR-LUS",
+   "machines": 11,
+   "dates": 70,
+   "dates_ventees": 30,
+   "axe_au_vent": 24.0,
+   "bon_sens": 0.77,
+   "tenu": false,
+   "repetition": 1.3,
+   "correlation": 0.04
+  },
+  {
+   "essai": "VENµS",
+   "parc": "OSTERILD",
+   "machines": 20,
+   "dates": 46,
+   "dates_ventees": 31,
+   "axe_au_vent": 46.0,
+   "bon_sens": 0.61,
+   "tenu": false,
+   "repetition": 1.0,
+   "correlation": 0.24
+  },
+  {
+   "essai": "VENµS, machines, avec vent",
+   "parc": "ARM",
+   "machines": 11,
+   "dates": 62,
+   "dates_ventees": 30,
+   "axe_au_vent": 16.0,
+   "bon_sens": 0.83,
+   "tenu": true,
+   "repetition": 1.8,
+   "correlation": -0.08
+  },
+  {
+   "essai": "VENµS, machines, sans vent",
+   "parc": "ARM",
+   "machines": 11,
+   "dates": 62,
+   "dates_ventees": 30,
+   "axe_au_vent": 14.0,
+   "bon_sens": 0.7,
+   "tenu": false,
+   "repetition": 1.6,
+   "correlation": 0.19
+  },
+  {
+   "essai": "VENµS, points vides, avec vent",
+   "parc": "ARM",
+   "machines": 11,
+   "dates": 62,
+   "dates_ventees": 30,
+   "axe_au_vent": 58.0,
+   "bon_sens": 0.63,
+   "tenu": false,
+   "repetition": 1.1,
+   "correlation": 0.2
+  },
+  {
+   "essai": "VENµS, points vides, sans vent",
+   "parc": "ARM",
+   "machines": 11,
+   "dates": 62,
+   "dates_ventees": 30,
+   "axe_au_vent": 62.0,
+   "bon_sens": 0.4,
+   "tenu": false,
+   "repetition": 1.5,
+   "correlation": -0.08
+  }
+ ],
+ "critere_1": {
+  "parcs": 7,
+  "tenus": 1
+ },
+ "critere_2": {
+  "repetition_mediane": 1.3
+ },
+ "critere_3": {
+  "machines": 127,
+  "correlation": 0.09,
+  "hasard": 0.305,
+  "ecart_type": 5.3
+ },
+ "oklahoma": {
+  "machines": 22,
+  "correlation": 0.57,
+  "hasard": 0.003,
+  "ecart_type": 2.3
+ },
+ "critere_6": {
+  "20": {
+   "fausse_alerte_max": 4.1,
+   "vus": {
+    "5": 0.62,
+    "10": 0.88,
+    "15": 1.0
+   },
+   "erreur": 3.1,
+   "pente": 0.8
+  },
+  "40": {
+   "fausse_alerte_max": 3.7,
+   "vus": {
+    "5": 0.75,
+    "10": 1.0,
+    "15": 1.0
+   },
+   "erreur": 2.2,
+   "pente": 0.83
+  },
+  "80": {
+   "fausse_alerte_max": 2.7,
+   "vus": {
+    "5": 0.88,
+    "10": 1.0,
+    "15": 1.0
+   },
+   "erreur": 2.3,
+   "pente": 0.8
+  },
+  "141": {
+   "fausse_alerte_max": 2.3,
+   "vus": {
+    "5": 1.0,
+    "10": 1.0,
+    "15": 1.0
+   },
+   "erreur": 2.1,
+   "pente": 0.81
+  }
+ }
+}

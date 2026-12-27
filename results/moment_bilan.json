@@ -248,5 +248,18 @@
    "rotor": 13.3,
    "ombre": 14.5
   }
- ]
+ ],
+ "triple_comparaison": {
+  "sans_verite": {
+   "machines": 376,
+   "rotor": 4.3,
+   "ombre": 5.9
+  },
+  "avec_le_laser": {
+   "machines": 346,
+   "rotor": 3.0,
+   "ombre": 7.2
+  },
+  "a_un_degre_pres": false
+ }
 }
