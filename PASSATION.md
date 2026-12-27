@@ -12,7 +12,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 | Tâche | Branche | Depuis |
 |---|---|---|
 | Demandé par le responsable : inventaire approfondi de toutes les données gratuites utilisables (images, positions, orientations vraies) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026 |
-| Demandé par le responsable, point choisi par Claude : cinquième essai laser, au Japon. Photo et laser du même vol, pays jamais lu par l'outil. But : juger la 1.5.0 et les nouvelles marges contre une mesure physique, avec des images neuves (suite des points 1 et 7) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026 |
+| Demandé par le responsable, point choisi par Claude : cinquième essai laser, en Espagne, aux Canaries, en Flandre, au Luxembourg et au Japon. Photo et laser du même vol, pays jamais lus par l'outil. But : juger contre une mesure physique, sur des images neuves, la 1.5.0, ses nouvelles marges et les réseaux `models/monde/` (suite des points 1, 5 et 7) | `claude/vigilant-curie-a34xwr` | 27 décembre 2026 |
 
 **En attente du responsable** : la demande de fusion des nouvelles marges d'erreur, même branche. Ni fusionnée, ni numéro de version changé.
 
@@ -62,7 +62,7 @@ Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, 
 |---|---|
 | **Règle et critères écrits et poussés avant de mesurer**, résultat publié même s'il est mauvais | Sinon les chiffres se choisissent tout seuls. Voir `docs/protocole_*.md` |
 | **Le responsable décide** de toute nouvelle version et de toute fusion | Il a adopté la 1.3.0 malgré trois critères manqués, en le sachant |
-| Aucune image à usage non commercial dans les réseaux livrés | Le projet est sous MIT. `models/monde/`, appris en partie sur fMoW, reste une option séparée |
+| **Les images à usage non commercial sont utilisables, apprentissage compris** (27 décembre 2026 ; remplace la règle inverse) | Le responsable : pas d'usage commercial, rien à vendre. Des réseaux appris dessus portent la mention « non commercial » ; le code et les autres réseaux restent sous MIT |
 | Petits réseaux, pas DINOv3 ni JEPA | Essayés : pas de gain suffisant dans la chaîne complète (`docs/protocole_dinov3.md`, `docs/etude.md`) |
 | 1.5.0 : le premier réseau (`hub`) est la moyenne de l'ancien et du nouveau | Le nouveau seul croyait voir des machines sur du terrain nu |
 | `--close-up` éteint par défaut | Un critère manqué sur quatre : le gain en Inde |
@@ -135,4 +135,4 @@ eolien run scene.tif --positions parc.csv --models runs/poids140 --out runs/r140
 
 **Données extérieures**
 - Le site espagnol du laser (CNIG) est protégé contre les robots : ne pas contourner, le téléchargement se fait à la main.
-- Les images fMoW ne doivent être ni redistribuées ni utilisées pour les réseaux livrés.
+- Les images fMoW ne doivent pas être redistribuées. Les réseaux appris dessus sont utilisables, avec la mention « non commercial » (voir les décisions).
