@@ -1,5 +1,13 @@
 # Journal des versions
 
+## À venir
+
+### Documentation
+- `docs/blocages.md` : ce que l'outil ne sait pas encore faire, et le vrai problème derrière chaque point. Chiffres refaits par `scripts/61_blockers.py`.
+
+### Corrigé
+- Documentation : « à 1,5 m, la moitié des machines sont refusées » était faux. Les images dataient de 2014 à 2017, et la plupart des machines « absentes » n'étaient pas encore construites. Sur des images de 2023 à 2025, 80 % sont acceptées (mesuré avec la 1.2.0).
+
 ## 1.5.1
 
 Mêmes réseaux que la 1.5.0 : **seule la marge d'erreur change**. Azimuts, statuts et motifs sont identiques.

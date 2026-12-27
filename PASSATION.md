@@ -9,7 +9,9 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 ## En cours
 
-**Enquête : qu'est-ce qui nous empêche de faire ce que l'outil ne sait pas encore faire ?** Branche `claude/vigilant-curie-a34xwr`. Demande du responsable : identifier le problème seulement, sans proposer encore de solution. Aucun code ni réseau n'est modifié.
+Rien.
+
+**En attente du responsable** : le diagnostic `docs/blocages.md` est prêt, sur la branche `claude/vigilant-curie-a34xwr`, pas encore dans `main`. Il a demandé d'identifier les problèmes sans donner de solution : ne pas en lancer une avant son accord.
 
 ## État actuel
 
@@ -17,6 +19,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 - **Marges d'erreur refaites** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq. Le 78 % venait surtout du bruit de l'annotation à l'œil.
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
 - **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 82 sources) : à lire avant de dire qu'il manque des données. Son compte de vues satellite a été corrigé deux fois : 1 179 vues.
+- **Ce qui bloque, et pourquoi** : `docs/blocages.md`. En bref, le frein n'est plus le modèle : il manque des orientations ou des défauts connus au moment d'une image satellite, et assez de dates sur un même parc.
 - **Fonctionnement** : quatre petits réseaux, deux pour la machine, deux pour son ombre. Les deux lectures sont réunies ; si elles se contredisent, la machine part « à vérifier ».
 
 | Ce qui est mesuré avec les réseaux de la 1.5.0 et de la 1.5.1 | Résultat |
@@ -26,7 +29,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 | Espagne, Canaries, Flandre, Luxembourg, Japon, photos d'avion contre laser, avec l'heure | 405 acceptées sur 458 ; 2,5° ; 3 écarts de plus de 30°, où la photo donne raison à l'outil |
 | Idem, sans l'heure | 396 acceptées ; 2,7° ; 10 écarts de plus de 30°, dont 4 vraies erreurs |
 | Californie, laser, beaucoup de petites machines | 454 acceptées sur 586 ; 7,3° ; 14 lectures à l'envers |
-| France, satellite à 1,5 m | 898 acceptées sur 1 869 (48 %) |
+| France, satellite à 1,5 m, images de 2014 à 2017 | 898 acceptées sur 1 869 positions, dont beaucoup sans machine encore construite. Sur des images de 2023 à 2025 : 80 % (1.2.0) |
 | Capteurs des machines, satellite à 1,5 m | 18 lectures seulement ; 2,6° et 3,5° selon le parc |
 | 877 endroits sans éolienne | 0 machine inventée ; 133 « à vérifier » |
 | Marge à 90 %, nouvelles valeurs | laser estonien 96 % avec l'heure, 95 % sans ; cinquième essai 94 et 93 % ; monde, moitié contrôle : 92 % (85 à 96), bruit de l'œil retiré |
@@ -45,7 +48,7 @@ Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, 
    - de vraies orientations : `data/laser_points_orientations.csv`, 982 machines d'Espagne et des Canaries, dont 734 avec la photo du même instant. Écarter celles dont `ecart_passages` dépasse 10°. Les photos se refont avec `scripts/59_laser_points.py`.
    Le juge est prêt : la **réserve** de 1 447 machines, jamais ouverte. Elle ne sert qu'une fois : la garder pour une version candidate, règle écrite avant.
 3. **Accepter davantage de machines.** Au cinquième essai, 53 refus sur 458 avec l'heure, dont 30 lectures justes à 10° près. Surtout les petites machines et les versants (Canaries, Japon).
-4. **Lire un parc entier d'un coup**, pour les images à 1,5 m où la moitié des machines sont refusées. C'est un pari. Danger : masquer la machine mal orientée, celle qu'on cherche. Lire d'abord
+4. **Lire un parc entier d'un coup**, pour les images à 1,5 m. **Moins utile qu'annoncé** : la « moitié de machines refusées » était surtout faite de machines pas encore construites (`docs/blocages.md`). C'est un pari. Danger : masquer la machine mal orientée, celle qu'on cherche. Lire d'abord
    « Règles de conception à ne pas défaire » dans `docs/exploitation.md`.
 5. **Prouver la précision sur satellite fin (50 cm).** *Bloqué : demande au responsable.* L'inventaire le confirme : aucune image gratuite n'a été prise au moment d'une mesure. Trois images payantes existent aux dates où les capteurs
    mesuraient : Kelmarsh (5 juin 2016), La Haute Borne (3 août 2015 et 24 août 2016). Autre voie : un exploitant qui partage ses mesures. Voir « Autres mesures publiques examinées » dans `docs/etude.md`.

@@ -69,7 +69,7 @@ Images IGN – ORTHO-SAT, France, parcs jamais appris. Le détail des deux tests
 | Machines détectées et lues à moins de 30° (119) | 88 % | **97 %** |
 | Machine vue à tort sur un lieu vide, 0,5 m (327) | 13,8 % | **2,1 %** |
 | Idem, 1,5 m (718) | 6,0 % | **1,1 %** |
-| Lectures acceptées à 1,5 m (1 004) | 34 % | **59 %** |
+| Lectures acceptées à 1,5 m (1 004 positions, dont des machines pas encore construites) | 34 % | **59 %** |
 
 - Le test principal (États-Unis, Turquie, Vietnam) a été ouvert une première fois après gel de la 1.0 par un commit, puis relu une fois par version. L'angle de visée n'y était pas utilisé.
 - Le jeu oblique (Jamaïque, Cuba, République dominicaine) a été annoté à l'aveugle, mais après avoir vu le modèle y échouer. C'est lui qui a révélé l'importance de l'angle de visée : à 39°, le moyeu est à 60-80 m du pied du mât.
@@ -455,7 +455,7 @@ Sous 3 m/s environ, une éolienne ne suit plus le vent : seules les deux premiè
 | 2,0 m | 5,1° | 71 % | 73 % | 91 % | 4 % |
 | 3,0 m | 8,9° | 55 % | 70 % | 75 % | 0 % |
 
-**Payer du 30 cm n'apporte rien de mesurable par rapport à 50-80 cm.** À 1,5 m, la méthode marche encore, avec plus de rejets : un quart ici, 41 % sur de vraies images SPOT. À partir de 2 m, le modèle se trompe parfois avec assurance : à éviter. C'est une borne optimiste, car la dégradation ne reproduit pas l'optique d'un autre capteur.
+**Payer du 30 cm n'apporte rien de mesurable par rapport à 50-80 cm.** À 1,5 m, la méthode marche encore, avec plus de rejets : un quart ici, un cinquième sur de vraies images SPOT de 2023 à 2025 (1.2.0). Les 41 % annoncés auparavant, toutes années confondues, comptaient des machines pas encore construites ([blocages.md](blocages.md)). À partir de 2 m, le modèle se trompe parfois avec assurance : à éviter. C'est une borne optimiste, car la dégradation ne reproduit pas l'optique d'un autre capteur.
 
 ## Coûts
 
@@ -471,7 +471,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 - **Peu de vérité terrain sur satellite** : deux parcs français et 18 lectures de capteurs, presque toujours machines à l'arrêt ou vent faible. Les mesures laser (Estonie, Espagne surtout) portent sur des photos d'avion. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
 - **Une erreur franche reste possible** : zéro sur 256 lectures jugées est compatible avec un taux réel de 1 %. Un mât dont le rotor n'est pas encore monté, pales au sol, peut être lu comme une éolienne complète.
-- **Petites machines à mât en treillis, images floues** : la moitié des machines ne sont pas acceptées en Inde, et le contrôle à l'œil y est moins sûr aussi.
+- **Petites machines à mât en treillis, images floues** : 28 % des machines ne sont pas acceptées en Inde (1.5.0), et le contrôle à l'œil y est moins sûr aussi.
 - **Sans heure de prise, pas d'ombre** : la machine est lue seule, avec moins de lectures acceptées et plus d'erreurs. Soleil trop bas, neige, forêt ou relief : même effet.
 - **Capteurs vérifiés** : WorldView-2 et 3, GeoEye-1, SPOT, et un peu QuickBird (80 images). Pléiades n'a été vérifié qu'avec la version précédente. Les autres restent à vérifier.
 - **Positions supposées connues**, à une trentaine de mètres près. La recherche sans liste est à l'essai.

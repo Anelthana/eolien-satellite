@@ -1,0 +1,179 @@
+{
+ "ecart_naturel": {
+  "au_laser": {
+   "machines": 1349,
+   "plus_de_45_deg": 39,
+   "ecart_type": 12.7,
+   "mediane": 7.5
+  },
+  "memes_machines": {
+   "au_laser": {
+    "machines": 584,
+    "plus_de_45_deg": 17,
+    "ecart_type": 12.3,
+    "mediane": 7.3
+   },
+   "par_l_outil": {
+    "machines": 584,
+    "plus_de_45_deg": 18,
+    "ecart_type": 13.2,
+    "mediane": 8.2
+   }
+  },
+  "dates_pour_voir_5_deg": {
+   "lecture_parfaite": 48,
+   "outil": 55
+  }
+ },
+ "en_marche": {
+  "ecart_au_parc": {
+   "machines": 805,
+   "plus_de_45_deg": 6,
+   "ecart_type": 9.2,
+   "mediane": 5.3
+  },
+  "selon_le_vent": {
+   "5.5 à 7 m/s": {
+    "machines": 464,
+    "plus_de_45_deg": 0,
+    "ecart_type": 10.3,
+    "mediane": 6.3
+   },
+   "7 à 9 m/s": {
+    "machines": 266,
+    "plus_de_45_deg": 0,
+    "ecart_type": 8.1,
+    "mediane": 4.6
+   },
+   "9 m/s et plus": {
+    "machines": 69,
+    "plus_de_45_deg": 0,
+    "ecart_type": 5.0,
+    "mediane": 3.4
+   }
+  },
+  "machines_revues": 239,
+  "d_une_date_a_l_autre": 9.1,
+  "part_qui_se_repete": 2.6,
+  "intervalle_95": [
+   -0.9,
+   3.9
+  ],
+  "parc_contre_era5": {
+   "parcs_dates": 103,
+   "mediane": 7.4,
+   "neuf_sur_dix": 20.2
+  }
+ },
+ "dates": {
+  "necessaires": {
+   "5 deg": {
+    "une_machine": 26,
+    "parc_de_50": 57
+   },
+   "10 deg": {
+    "une_machine": 7,
+    "parc_de_50": 15
+   }
+  },
+  "offertes": {
+   "satellite_fin": {
+    "machines": 696,
+    "mediane": 1,
+    "maximum": 4,
+    "machines_avec_assez_de_dates": 0
+   },
+   "archive_mondiale": {
+    "machines": 1235,
+    "mediane": 1,
+    "maximum": 9,
+    "machines_avec_assez_de_dates": 0
+   },
+   "spot_france": {
+    "machines": 2135,
+    "mediane": 4,
+    "maximum": 4,
+    "machines_avec_assez_de_dates": 0
+   },
+   "satellogic_1m": {
+    "machines": 815,
+    "mediane": 1,
+    "maximum": 60,
+    "machines_avec_assez_de_dates": 16
+   }
+  }
+ },
+ "refus": {
+  "ensemble": {
+   "machines": 1596,
+   "refusees": 277,
+   "sans_lecture": 48,
+   "justes_a_10_deg": 110,
+   "fausses_de_plus_de_30_deg": 91
+  },
+  "pales_de_moins_de_15_m": {
+   "machines": 246,
+   "refusees": 104,
+   "sans_lecture": 45,
+   "justes_a_10_deg": 26,
+   "fausses_de_plus_de_30_deg": 26
+  },
+  "autres": {
+   "machines": 1350,
+   "refusees": 173,
+   "sans_lecture": 3,
+   "justes_a_10_deg": 84,
+   "fausses_de_plus_de_30_deg": 65
+  },
+  "californie": {
+   "machines": 610,
+   "refusees": 149,
+   "sans_lecture": 47,
+   "justes_a_10_deg": 45,
+   "fausses_de_plus_de_30_deg": 47
+  },
+  "cinquieme_essai": {
+   "machines": 672,
+   "refusees": 81,
+   "sans_lecture": 1,
+   "justes_a_10_deg": 38,
+   "fausses_de_plus_de_30_deg": 31
+  },
+  "estonie": {
+   "machines": 314,
+   "refusees": 47,
+   "sans_lecture": 0,
+   "justes_a_10_deg": 27,
+   "fausses_de_plus_de_30_deg": 13
+  }
+ },
+ "images_1m50": {
+  "par_annee": {
+   "2014-2016": {
+    "positions": 205,
+    "acceptees": 0.39,
+    "absentes": 0.56
+   },
+   "2017-2019": {
+    "positions": 260,
+    "acceptees": 0.5,
+    "absentes": 0.4
+   },
+   "2020-2022": {
+    "positions": 250,
+    "acceptees": 0.6,
+    "absentes": 0.28
+   },
+   "2023-2025": {
+    "positions": 289,
+    "acceptees": 0.8,
+    "absentes": 0.1
+   }
+  },
+  "machine_deja_lue": {
+   "positions": 403,
+   "acceptees": 0.95,
+   "absentes": 0.0
+  }
+ }
+}

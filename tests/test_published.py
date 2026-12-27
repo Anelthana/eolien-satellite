@@ -55,6 +55,13 @@ def test_open_exam():
     assert new == old
 
 
+def test_blockers():
+    """Ce qui bloque : les chiffres de docs/blocages.md se refont depuis les fichiers publiés."""
+    new, old = script("61_blockers").bilan(), published("blocages.json")
+    assert new["en_marche"].pop("intervalle_95") == pytest.approx(old["en_marche"].pop("intervalle_95"), abs=0.5)  # tirage au sort
+    assert new == old
+
+
 def test_laser_points_exam(tmp_path, monkeypatch):
     """Cinquième essai laser : le bilan se refait depuis une ligne par couple, et chaque machine d'examen a bien été tirée d'avance."""
     for d in ("results", "data"):

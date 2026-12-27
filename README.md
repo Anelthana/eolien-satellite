@@ -20,7 +20,7 @@ Chaque éolienne est lue deux fois, **sur elle-même et dans son ombre**. Si les
 | **Laser, Estonie**, photos aériennes ramenées à 0,5 m | 189 lectures acceptées sur 226 ; écart médian de **2,7°** ; 2 désaccords de plus de 30° |
 | **Laser, Espagne, Canaries, Flandre, Luxembourg et Japon**, machines jamais vues, photos aériennes ramenées à 0,5 m | 405 lectures acceptées sur 458 ; écart médian de **2,5°** ; 3 désaccords de plus de 30°, où la photo donne raison à l'outil |
 | **Laser, Californie**, 586 machines, dont beaucoup de petites | 454 acceptées ; écart médian de 7,3°, rotation entre la photo et le laser comprise ; 14 désaccords de sens |
-| **France**, machines en marche, images satellite de 1,5 m | 898 lectures acceptées sur 1 869 ; aucune erreur franche connue |
+| **France**, machines en marche, images satellite de 1,5 m | 898 lectures acceptées sur 1 869 positions, dont beaucoup sans machine encore construite à la date de l'image ([détail](docs/blocages.md)) ; aucune erreur franche connue |
 | **Lieux sans éolienne**, 877 points | aucune machine inventée ; 15 % partent « à vérifier » au lieu de « aucune éolienne » |
 | **Capteurs des machines**, 18 lectures dans deux parcs français | écart médian de 2,6° et de 3,5° |
 
@@ -85,6 +85,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 | [Étude](docs/etude.md) | approches comparées (dont JEPA), résultats détaillés, coûts |
 | [Refaire les mesures](docs/reproduire.md) | données, apprentissage et essais, commande par commande |
 | [Données](docs/donnees.md) | où trouver des images, des positions et de vraies orientations, gratuitement, et ce qui manque |
+| [Ce qui bloque](docs/blocages.md) | ce que l'outil ne sait pas encore faire, et pourquoi |
 | [Essai mondial](docs/protocole_monde.md), [essai France](docs/protocole_vent.md), [gros plan](docs/protocole_gros_plan.md), [images libres](docs/protocole_libre.md), [laser](docs/protocole_laser.md), [marge d'erreur](docs/protocole_marges.md) | règles fixées d'avance et résultats complets |
 | [Journal des versions](CHANGELOG.md) | ce qui a changé |
 
