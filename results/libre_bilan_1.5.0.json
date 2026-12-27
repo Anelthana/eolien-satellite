@@ -1,0 +1,67 @@
+{
+ "photos": 2344,
+ "lieux": 1101,
+ "gain_points": 3.16,
+ "erreurs": {
+  "avant": {
+   "acceptees": 1929,
+   "suspects": {
+    "juges": 65,
+    "faux": 2,
+    "dont_sans_machine": 0,
+    "illisibles": 31
+   },
+   "tirage": {
+    "juges": 115,
+    "faux": 2,
+    "dont_sans_machine": 0,
+    "illisibles": 28
+   },
+   "taux": 0.0233,
+   "intervalle_95": [
+    0.0059,
+    0.071
+   ],
+   "taux_pessimiste": 0.2692,
+   "lieux_en_erreur": 4,
+   "ecart_median_a_l_annotation": 4.5
+  },
+  "apres": {
+   "acceptees": 2003,
+   "suspects": {
+    "juges": 52,
+    "faux": 2,
+    "dont_sans_machine": 0,
+    "illisibles": 25
+   },
+   "tirage": {
+    "juges": 119,
+    "faux": 2,
+    "dont_sans_machine": 0,
+    "illisibles": 30
+   },
+   "taux": 0.0229,
+   "intervalle_95": [
+    0.0058,
+    0.0699
+   ],
+   "taux_pessimiste": 0.2754,
+   "lieux_en_erreur": 4,
+   "ecart_median_a_l_annotation": 4.0
+  }
+ },
+ "gagnee": {
+  "n": 99,
+  "justes": 57,
+  "fausses": 3,
+  "illisibles": 39
+ },
+ "perdue": {
+  "n": 25,
+  "justes": 10,
+  "fausses": 1,
+  "illisibles": 14
+ },
+ "intervalle_90_contient_avant": 0.713,
+ "intervalle_90_contient_apres": 0.775
+}

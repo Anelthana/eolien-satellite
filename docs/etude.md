@@ -8,9 +8,11 @@ C'est l'option la plus précise de toutes celles mesurées, et la moins chère :
 
 Le poste dominant est l'achat d'images, pas le calcul.
 
-## Résultats de la version livrée et de la précédente
+## Résultats de la version livrée et des précédentes
 
-La **1.3.0** est la version livrée ; elle a été mesurée sous le nom de 1.3.0rc3. Elle réunit les deux lectures au lieu de se servir de l'ombre comme simple contrôle (1.2.0), et mesure l'inclinaison des mâts sur l'image. Elle existe avec deux jeux de réseaux : ceux du paquet, appris sur des images à licence ouverte, et les réseaux « monde » (`models/monde/`, version 1.3.0rc2), appris aussi sur une archive à usage non commercial [18]. Règles et critères ont été publiés avant de lire les tests.
+La **1.5.0** est la version livrée. Mêmes réseaux et mêmes règles que la 1.4.0, avec un apprentissage de plus, sur des images satellite et aériennes libres de droits. Son examen, contre la 1.4.0 sur les mêmes fichiers, est dans [`protocole_libre.md`](protocole_libre.md) : 3,2 points de machines acceptées en plus dans le monde, à justesse égale. Les essais ci-dessous, sauf mention contraire, ont été faits avec les versions indiquées et n'ont pas été refaits.
+
+La **1.3.0** a été mesurée sous le nom de 1.3.0rc3 ; les 1.3.1 et 1.4.0 ont gardé ses réseaux. Elle réunit les deux lectures au lieu de se servir de l'ombre comme simple contrôle (1.2.0), et mesure l'inclinaison des mâts sur l'image. Elle existe avec deux jeux de réseaux : ceux du paquet d'alors, appris sur des images à licence ouverte, et les réseaux « monde » (`models/monde/`, version 1.3.0rc2), appris aussi sur une archive à usage non commercial [18]. Règles et critères ont été publiés avant de lire les tests.
 
 | Test | | 1.2.0 | 1.3.0 | réseaux « monde » |
 |---|---|---|---|---|
@@ -324,7 +326,7 @@ Copernicus les réserve aux services européens, autorités publiques et projets
 
 - **Satellogic, premier regard** : sur 600 vues tirées au sort (une par machine d'abord), 451 montrent une éolienne à l'outil et 374 sont acceptées. Sur les douze autres regardées à l'œil, aucune éolienne n'est visible : mer vide, ville, montagne, sans doute des machines construites depuis ou très petites. L'ombre et la machine s'écartent de 3,7° en médiane, et de plus de 30° dans 24 cas sur 351. Ce n'est pas une mesure de précision : aucune vérité physique n'accompagne ces images.
 - **SpaceEye-T** : emprises et aperçu d'une scène vérifiés, les 75 machines y sont, une partie sous un voile de nuages. Lu ensuite à 5 dates, à 0,5 m : 324 lectures acceptées sur 374 positions, aucune à plus de 45° de la direction commune du parc ([détail et réserves](protocole_libre.md)).
-- **Résultat du nouvel apprentissage** : six critères tenus sur six. 3,9 points de machines acceptées en plus dans le monde, à justesse égale, et beaucoup plus de petites machines lues. Réseaux candidats dans `models/libre/`, pas encore livrés ([protocole](protocole_libre.md)).
+- **Résultat du nouvel apprentissage** : six critères tenus sur six. 3,9 points de machines acceptées en plus dans le monde, à justesse égale, et beaucoup plus de petites machines lues. Livré dans la 1.5.0 ([protocole](protocole_libre.md)).
 - **Intérêt** : apprendre sur du vrai satellite sans restriction d'usage, l'ombre servant d'étiquette, et juger l'outil sur deux satellites jamais vus.
 
 Écartés : [Airbus Wind Turbines](https://huggingface.co/datasets/isp-uv-es/satin-airbus-wind-turbines-taco) (usage non commercial), TinyWT (10 m, trop grossier), Umbra (radar). Inventaire : `scripts/53_open_satellite.py`, `results/satellogic_vues.csv`.

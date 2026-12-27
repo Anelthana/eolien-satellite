@@ -7,6 +7,7 @@ from argparse import Namespace
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from eolien.engine import Engine
@@ -47,6 +48,13 @@ def test_close_up_exam(tmp_path):
     assert new == old
 
 
+def test_open_exam():
+    new, old = script("57_open_exam").bilan(pd.read_csv(ROOT / "results/libre_lectures.csv")), published("libre_bilan_1.5.0.json")
+    for v in ("avant", "apres"):
+        assert new["erreurs"][v].pop("intervalle_95") == pytest.approx(old["erreurs"][v].pop("intervalle_95"), abs=2e-3)
+    assert new == old
+
+
 @pytest.mark.parametrize("candidate", ["rc2", "rc3"])
 def test_wind_bench(tmp_path, candidate):
     a = Namespace(lectures=ROOT / "results/vent_lectures.csv", sorties=["v120", candidate], jugements=ROOT / "data/vent_jugements.csv", temoins=20, wind=5.5, out=tmp_path)
@@ -58,8 +66,7 @@ def test_wind_bench(tmp_path, candidate):
     assert json.loads((tmp_path / "taux.json").read_text()) == old["taux"]
 
 
-@pytest.mark.parametrize("folder,protocol", [("src/eolien/weights", "protocole_vent.md"), ("models/monde", "protocole_monde.md"),
-                                             ("models/libre", "protocole_libre.md")])
+@pytest.mark.parametrize("folder,protocol", [("src/eolien/weights", "protocole_libre.md"), ("models/monde", "protocole_monde.md")])
 def test_networks_are_the_examined_ones(folder, protocol):
     text = (ROOT / "docs" / protocol).read_text()
     for name in ("hub", "yaw", "shadow_hub", "shadow_yaw"):

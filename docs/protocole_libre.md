@@ -58,9 +58,9 @@ Tous tenus : la candidate est proposée comme prochaine version. Un seul manque 
 | France, 3 120 positions : acceptées | 1 465 | 1 481 |
 | France : lieux « sans éolienne » | 1 525 | 1 451 |
 
-## Résultat : les six critères sont tenus
+## Résultat de la première candidate : les six critères sont tenus
 
-Examen du 27 décembre 2026. La candidate est **proposée comme prochaine version** ; elle ne la devient que sur décision du responsable du projet. D'ici là, la 1.4.0 ne change pas.
+Examen du 27 décembre 2026. **Cette candidate n'a pas été livrée** : un septième contrôle, sur les lieux vides, lui a trouvé un défaut. La version corrigée, devenue la 1.5.0, a ses propres résultats à la fin de cette page.
 
 | Critère | Demandé | 1.4.0 | Candidate | |
 |---|---|---|---|---|
@@ -109,11 +109,11 @@ python scripts/56_spaceeye.py images --positions eoliennes.csv --out spaceeye
 Cas et annotations : `data/libre_jugements.csv` (`avant` : 1.4.0 ; `apres` : candidate). Chiffres : `results/libre_bilan.json`, `libre_laser_estonie.csv`, `libre_laser_us.csv`,
 `libre_capteurs.csv`, `libre_spaceeye.csv`. Les images fMoW ne sont pas redistribuées.
 
-Réseaux examinés, dans `models/libre/` (empreintes SHA-256) :
+Réseaux de la version corrigée, livrés dans `src/eolien/weights/` (empreintes SHA-256). Seul `hub.onnx` diffère de la première candidate (7c2b5977bb8ef5da, commit `b044ca3`) :
 
 | Fichier | Empreinte |
 |---|---|
-| `hub.onnx` | `7c2b5977bb8ef5dac69ceac3373efba437387de194c146e954417daff1eb42f2` |
+| `hub.onnx` | `48f5e63b227ca145bfe62b34b2882d53296dd8b254d3eae80efb854b703a5684` |
 | `yaw.onnx` | `5df1c4334e65dab366fa904e8069af999c995b53a00ef6663893311bf3ed0260` |
 | `shadow_hub.onnx` | `ab433e61cdd9347bd3617280ac000c1c43bb43f74f35f434e97a3de28e884fab` |
 | `shadow_yaw.onnx` | `d940eb596864440fdf5ee4f44f758972621ad25fd79da52a86af1b26a32e3d90` |
@@ -144,3 +144,38 @@ Chaîne complète, 962 positions de réglage : 704 acceptées (candidate 711, 1.
 
 Tous tenus : la version corrigée devient la 1.5.0. Un seul manque : elle n'est pas livrée. **Réserve** : le protocole prévoyait une seule candidate ; celle-ci est la deuxième à passer cet examen.
 Le défaut a été trouvé sur ses photos, mais la correction n'a été ni choisie ni réglée sur elles.
+
+## Résultat de la version corrigée : les sept critères sont tenus
+
+Examen du 27 décembre 2026. Elle devient la **1.5.0**.
+
+| Critère | Demandé | 1.4.0 | Première candidate | **1.5.0** |
+|---|---|---|---|---|
+| 1. Monde : erreurs franches parmi les lectures acceptées | pas plus que la 1.4.0 | 2,3 % (0,6 à 7,1) | 2,2 % | **2,3 %** (0,6 à 7,0), à égalité |
+| 2a. Monde : acceptées sur 2 344 photos | 3 points de plus | 1 929 | 2 021 | **2 003**, soit 3,2 points de plus |
+| 2b. Tehachapi sans l'heure, pales de moins de 18 m : à plus de 90° | part divisée par deux | 16 sur 88 | 13 sur 138 | 18 sur 119, **manqué** ; 2a suffit |
+| 3. Estonie, avec l'heure : acceptées ; écart médian ; à plus de 30° | 180 ; 3,0° ; 2 | 185 ; 2,7° ; 1 | 190 ; 2,75° ; 2 | **189 ; 2,7° ; 2**, à la limite |
+| 4. Satellogic : acceptées ; machine et ombre à plus de 30° | autant ; pas plus | 1 210 ; 5,0 % | 1 270 ; 4,2 % | **1 279 ; 4,5 %** |
+| 5. France : acceptées | 880 | 891 | 901 | **898** |
+| 6. Capteurs, écart médian : La Haute Borne ; SMARTEOLE | 1° de plus au maximum | 3,3° ; 3,5° | 2,6° ; 3,5° | **2,6° ; 3,5°** |
+| 7. Lieux vides (877) : pas déclarés vides ; machines inventées acceptées | 5 points de plus au maximum ; 1 | 98 (11,2 %) ; 0 | 323 (36,8 %) ; 1 | **136 (15,5 %) ; 0** |
+
+- **Ce que la correction coûte** : à Tehachapi avec l'heure, 454 machines acceptées sur 586 (première candidate 502, 1.4.0 303), écart médian de 7,3° (6,3° ; 10,1°), 14 écarts de plus de 90° (11 ; 7).
+  Pales de moins de 18 m : 169 acceptées (214 ; 53), 4,8° (3,5° ; 9,7°), 10 écarts de plus de 90° (4 sur 53 pour la 1.4.0). Le premier réseau, plus prudent, laisse de côté des petites machines.
+- **Ce qu'elle rapporte en France** : 248 positions « à vérifier » au lieu de 334 (1.4.0 : 228). Les 22 lectures acceptées à plus de 45° du vent sont toutes justes d'après les annotations de `data/vent_jugements.csv`.
+  Machine et ombre à plus de 30° : 5,8 % des lectures acceptées (1.4.0 : 5,3 %).
+- **Machines simulées de 18 m de rotor** (270, à 40 cm par pixel, avec l'heure), regardées après l'examen : 140 acceptées dont 3 à l'envers, contre 77 dont 15 pour la 1.4.0.
+- **Estonie sans l'heure** : 198 acceptées, 2,05°, 4 écarts de plus de 30° dont 3 de sens, comme la première candidate.
+- **SpaceEye-T** : 322 lectures acceptées sur 374, aucune à plus de 45° de la direction du parc.
+- **Monde** : 99 lectures gagnées sur la 1.4.0 (57 justes, 3 fausses, 39 illisibles), 25 perdues. Si toutes les lectures illisibles étaient fausses, le taux monterait à 28 %. L'intervalle « à 90 % » contient
+  l'annotation dans 78 % des cas tirés au sort (1.4.0 : 71 %).
+
+**Annotation.** Sur 1 989 photos acceptées par les deux candidates, les lectures diffèrent de 4° au plus : les annotations déjà faites servent donc telles quelles, dont 119 des 120 cas tirés au sort. Restaient 14 cas nouveaux, dont 11
+acceptés par la 1.5.0. Ils ont été regardés une seule fois, mélangés à 13 cas déjà annotés : sur les 11 jugés lisibles, l'écart à la première annotation est de 8° au plus. **Réserve** : l'IA avait vu la liste des 14 lectures avant de regarder les planches,
+mélangées et sans nom. 10 de ces 14 cas sont illisibles.
+
+```bash
+python scripts/57_open_exam.py --out bilan.json      # refait les chiffres du monde, sans image
+```
+
+Lectures et annotations : `results/libre_lectures.csv`, `libre_vides.csv` ; dans les autres fichiers `results/libre_*`, la 1.5.0 est notée `v150` et la première candidate `candidate`.
