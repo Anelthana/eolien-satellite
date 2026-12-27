@@ -128,13 +128,28 @@ Ajouté le 27 décembre 2026 à 21 h 25 UTC, quand le responsable a ouvert les s
     Écart au laser : direction de la machine moins la médiane des autres machines de sa case vues à moins de 15 minutes. Il en faut au moins quatre, dont 80 % à moins de 20° de cette médiane ; un écart de plus de 45° est écarté. C'est la règle de `eolien offsets`.
     - Sur les machines qui ont au moins 10 dates utiles en photo, l'écart au laser suit l'écart durable que donne `eolien offsets` : pente positive, intervalle à 95 % (parcs tirés au sort) entièrement au-dessus de 0, sur 100 machines au moins.
     - Chaque machine qui remplit les conditions du critère 13 est décalée du même côté au laser, de 7° ou plus. Si le laser ne la voit pas, c'est écrit.
-16. **Comparer aux voisines retrouve mieux les défauts.** Ajouté à 22 h 03 UTC, avant de regarder les lectures. Sur les parcs CBERS déjà lus, deux machines à moins de 350 m partagent, le même jour, 39 % de la variance de leur écart au parc : c'est le vent du moment, pas leur réglage.
+16. **Comparer aux voisines retrouve mieux les défauts.** Ajouté à 22 h 02 UTC, avant de regarder les lectures. Sur les parcs CBERS déjà lus, deux machines à moins de 350 m partagent, le même jour, 39 % de la variance de leur écart au parc : c'est le vent du moment, pas leur réglage.
     Règle essayée (`scripts/70_neighbours.py`) : l'écart de chaque machine est prédit d'après celui des autres machines lues ce jour-là, les plus proches comptant le plus, puis ce qui est prédit est retiré. Les réglages viennent de ces parcs et sont figés ici.
     Les méthodes sont comparées à nombre égal d'alertes : le seuil de chacune signale 5 % des machines sans défaut ajouté. Sur les 281 machines CBERS à 10 dates, un défaut ajouté de 10° est vu dans 59 % des cas par la commande livrée, 70 % avec le virage du vent retiré, 79 % contre les voisines ; un défaut de 15°, dans 88, 95 et 97 % des cas.
     - Demandé sur les photos annuelles, machines à 10 dates utiles ou plus : au moins 5 points de mieux que la commande livrée pour un défaut de 10°, avec un intervalle à 95 % (parcs tirés au sort) au-dessus de 0, et rien de perdu à 15°.
 
 **Contrôle sans critère, ajouté à 21 h 58 UTC, avant de regarder les lectures : la machine, ou le vent local ?** Un vent qui change d'un endroit à l'autre du parc donne aussi un écart durable, que le laser verrait aussi. Mais il toucherait de la même façon deux voisines, alors qu'un défaut n'en touche qu'une.
 Chaque machine est donc comparée à sa plus proche voisine : l'écart durable de l'une aux dates paires contre celui de l'autre aux dates impaires, puis l'écart durable de l'une contre l'écart au laser de l'autre. Près de zéro, l'écart est propre à la machine. Essayé sur des données fabriquées : 9 % en commun quand l'écart est propre à la machine, 87 % quand il vient du vent.
+
+## Essai 9 : une machine seule dans son image
+
+Écrit à 22 h 25 UTC, avant toute mesure. Ni le point 1 ni le point 2 : une erreur franche trouvée par l'autre session le 27 décembre, sur une photo de l'IGN (`0.576241, 49.80217`). La machine est seule dans l'image, bien visible, et l'outil livré lit à sa place un croisement de traces de tracteur, à 84 m, avec une confiance de 0,85.
+
+**Cause trouvée.** Sans angle de visée, l'outil cherche de quel côté penchent les mâts. À trois machines ou plus, le parc vote. À une ou deux, l'outil prend le moyeu le plus vraisemblable jusqu'à 112 m du pied : 0,88 pour les traces, 0,68 pour la vraie machine. Dire que la photo est prise à la verticale (`--off-nadir 0 --view-azimuth 0`) suffit à lire la bonne.
+
+**Mesure** (`scripts/71_single_machine.py`) : des machines lues avec leur parc, d'accord avec lui, sont relues seules. Une lecture acceptée est « fausse » si elle s'écarte de plus de 30° de la première. Ce n'est pas une vérité, seulement une machine contre elle-même.
+- Photos d'avion de l'essai 8, sans l'heure : une photo tirée au sort par machine, 1 200 machines au plus.
+- Satellite fin, visée oblique, avec l'heure : les 79 images Maxar de `data/satellite_vues.csv` où au moins quatre machines sont connues.
+
+**Correction essayée**, hors de l'outil livré : à une ou deux machines, regarder d'abord autour du pied ; s'y tenir si un moyeu y est net (vraisemblance de 0,5 et 0,3 de plus que le suivant), sinon chercher plus loin comme avant. Seuils pris d'emblée, essayés sur la seule photo de l'IGN.
+
+17. **Corriger sans nuire.** Sur les photos d'avion, la correction divise au moins par deux le nombre de lectures fausses, sans perdre plus de 2 points de lectures acceptées. Sur satellite, où le moyeu est vraiment loin du pied, elle n'ajoute pas plus de 1 point de lectures fausses.
+18. **Le conseil suffit.** Sur les photos d'avion, dire à l'outil livré que la photo est prise à la verticale divise aussi par deux le nombre de lectures fausses.
 
 ## Ce que ces essais ne prouveront pas
 
