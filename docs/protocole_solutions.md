@@ -124,6 +124,10 @@ Ajouté le 27 décembre 2026 à 21 h 25 UTC, quand le responsable a ouvert les s
 
     Choisi parmi sept variantes. Sur les 281 machines CBERS à 10 dates, ramenées à 15 dates au plus, il voit 3 % des sauts ajoutés de 10°, 16 % de ceux de 15° et 40 % de ceux de 20°, chaque machine étant jugée au seuil de 5 % divisé par 281.
     Il est un peu optimiste : 2,1 % des machines y passent sous une probabilité de 1 %.
+15. **Un second appareil confirme.** Ajouté à 21 h 45 UTC, avant de lire un seul point laser de ces parcs et avant de regarder les lectures des photos. Le relevé laser des Pays-Bas, AHN4 (2020 à 2022), donne la direction du rotor d'environ une machine sur trois, sans photo et sans l'outil.
+    Écart au laser : direction de la machine moins la médiane des autres machines de sa case vues à moins de 15 minutes. Il en faut au moins quatre, dont 80 % à moins de 20° de cette médiane ; un écart de plus de 45° est écarté. C'est la règle de `eolien offsets`.
+    - Sur les machines qui ont au moins 10 dates utiles en photo, l'écart au laser suit l'écart durable que donne `eolien offsets` : pente positive, intervalle à 95 % (parcs tirés au sort) entièrement au-dessus de 0, sur 100 machines au moins.
+    - Chaque machine qui remplit les conditions du critère 13 est décalée du même côté au laser, de 7° ou plus. Si le laser ne la voit pas, c'est écrit.
 
 ## Ce que ces essais ne prouveront pas
 

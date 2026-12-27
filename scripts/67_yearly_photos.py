@@ -2,7 +2,9 @@
 
 L'outil livré lit chaque photo telle quelle, sans l'heure de prise, que ces mosaïques ne donnent pas : la machine seule est lue, pas son ombre.
 
-    python scripts/67_yearly_photos.py lire --turbines turbines.parquet   # choisit les parcs, télécharge et lit -> results/annuel_parcs.csv et annuel_lectures.csv
+    python scripts/67_yearly_photos.py lire --turbines turbines.parquet       # choisit les parcs, télécharge et lit -> results/annuel_parcs.csv et annuel_lectures.csv
+    python scripts/67_yearly_photos.py voisines --turbines turbines.parquet   # machines à moins de 1 500 m -> results/annuel_voisines.csv
+    python scripts/67_yearly_photos.py bilan                                  # sans image -> results/annuel_bilan.json
 
   Pays-Bas : Beeldmateriaal Nederland, par PDOK, CC BY 4.0. Flandre : Digitaal Vlaanderen, licence de données ouvertes gratuite, source à citer. Photos non redistribuées ici.
   turbines.parquet : positions d'OpenStreetMap, par Overture Maps (id, lon, lat) : étape « machines » de 53_open_satellite.py.
@@ -21,8 +23,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from eolien.fusion import diff
+
 ROOT = Path(__file__).resolve().parents[1]
-FARMS, READINGS = (ROOT / "results" / f for f in ("annuel_parcs.csv", "annuel_lectures.csv"))
+FARMS, READINGS, NEAR, REPORT = (ROOT / "results" / f for f in ("annuel_parcs.csv", "annuel_lectures.csv", "annuel_voisines.csv", "annuel_bilan.json"))
 GSD, HALF, CELL, LEAST = 0.25, 160, 4000, 8  # finesse demandée, demi-côté lu autour de chaque machine, côté d'une case (m) ; machines par parc
 TRIAL = {(10, 88), (43, 123), (43, 124), (10, 87)}  # cases de mise au point, hors jugement (colonne et ligne de la grille néerlandaise)
 FIRST = dict(nl="2017_ortho25", vl="OMWRGB16VL")  # un parc est lu si l'outil y voit déjà ``LEAST`` machines cette année-là
@@ -221,7 +225,7 @@ def known(tables, test, most=999, seed=0):
     return out
 
 
-def regler(_):
+def regler():
     """Le test de changement, essayé sur les lectures CBERS des essais 6 et 7, réduites à 15 dates au plus."""
     w = sibling("65_without_operator")
     c = w.sibling("63_cbers")
@@ -230,14 +234,121 @@ def regler(_):
     return known(tables, Changes(tables), 15)
 
 
+def dated(d):
+    """Lectures prêtes pour les calculs des essais CBERS : une clé de date par série, dans l'ordre des vols (aux Pays-Bas, la série à 8 cm est prise avant l'été), et la machine pour seule lecture."""
+    year = np.where(d.source == "nl", d.photo.str[:4], "20" + d.photo.str[6:8])
+    return d.assign(t=year + np.where(d.photo.str.endswith("HR"), "a", "b"), parc=d.parc + "_" + d.source, rotor=d.lu, ombre=d.lu, sol_visible=~d.raisons.fillna("").str.contains("sol invisible"))
+
+
+def voisines(a):
+    """Machines à moins de 1 500 m de chaque machine lue, dans la liste complète -> results/annuel_voisines.csv"""
+    w, t, rows = sibling("65_without_operator"), pd.read_parquet(a.turbines), []
+    for q in pd.read_csv(READINGS).drop_duplicates(["parc", "m"]).itertuples():
+        x, y = (t.lon.to_numpy() - q.lon) * 111320 * np.cos(np.radians(q.lat)), (t.lat.to_numpy() - q.lat) * 110570
+        far = np.hypot(x, y)
+        rows += [dict(id=q.id, distance=round(far[k]), vers=round(float(np.degrees(np.arctan2(x[k], y[k])) % 360))) for k in np.flatnonzero((far > 60) & (far < w.WAKE_M))]
+    pd.DataFrame(rows).to_csv(NEAR, index=False)
+
+
+def middle(gaps, some):
+    return dict(dates=int(some.sum()), ecart=round(float(np.median(gaps[some])), 1) if some.any() else None)
+
+
+def look_closer(w, name, d, near):
+    """Chaque machine signalée par « eolien offsets », virage du vent retiré, à 10 dates ou plus et 10° ou plus : les conditions du critère 13, une par une, sauf celle de l'œil."""
+    ids, dates, gaps, _ = table(d)
+    first = d.drop_duplicates("m").set_index("m").loc[ids]
+    xy = np.c_[first.lon * np.cos(np.radians(first.lat.mean())), first.lat] * 111
+    found, bend = w.verdicts(np.stack([gaps] * 3), xy, True, False)
+    farm, out = d.groupby("t").farm.first().loc[dates].to_numpy(), []
+    for i, r in found.items():
+        if not (r["alerte"] and r["dates"] >= 10 and abs(r["offset_deg"]) >= 10):
+            continue
+        g, side = gaps[i] - bend[i], np.sign(r["offset_deg"])
+        seen = np.isfinite(g)
+        beside = [k for k in np.argsort(np.hypot(*(xy - xy[i]).T)) if k != i and k in found][:2]
+        to = near[near.id == first.id.iloc[i]].vers.to_numpy()
+        wake = (np.abs(diff(farm[:, None], to[None])) <= w.WAKE_DEG).any(1) if len(to) else np.zeros(len(farm), bool)
+        free, east, west = (middle(g, seen & k) for k in (~wake, farm < 180, farm >= 180))
+        alone = float(min(side * (r["offset_deg"] - found[k]["offset_deg"]) for k in beside))
+        out.append(dict(parc=name, machine=int(first.numero.iloc[i]), case=first.case.iloc[i], id=str(first.id.iloc[i]), lon=float(first.lon.iloc[i]), lat=float(first.lat.iloc[i]), dates=r["dates"], ecart=round(r["offset_deg"], 1),
+                        plus_que_ses_voisines=round(alone, 1), meme_cote=int((np.sign(g[seen]) == side).sum()), sans_sillage=free, vent_d_est=east, vent_d_ouest=west,
+                        tenu=bool(alone >= 10 and (np.sign(g[seen]) == side).mean() >= 0.85 and free["dates"] >= 3 and side * free["ecart"] >= 10 and all(v["dates"] >= 3 and side * v["ecart"] >= 7 for v in (east, west)))))
+    return out
+
+
+def changed(w, farms, near, test):
+    """Critère 14 : machines dont l'écart change à une date. Seuil : 5 % de fausses découvertes parmi toutes les machines testées. La plus nette est toujours décrite."""
+    tests = []
+    for name, d in farms.items():
+        ids, dates, gaps, spread = table(d)
+        first = d.drop_duplicates("m").set_index("m").loc[ids]
+        x, y, farm = first.lon * np.cos(np.radians(first.lat.mean())), first.lat, d.groupby("t").farm.first().loc[dates].to_numpy()
+        for i in range(len(ids)):
+            k = np.flatnonzero(np.isfinite(gaps[i]))
+            if len(k) >= 10:
+                at, jump, p = test(gaps[i, k], spread[k])
+                tests.append(dict(p=p, jump=jump, day=k[at], i=i, k=k, name=name, first=first, dates=dates, gaps=gaps, farm=farm, order=np.argsort(np.hypot(x - x.iloc[i], y - y.iloc[i]).to_numpy())))
+
+    def step(g, day, some=slice(None)):
+        keep = np.zeros(len(g), bool)
+        keep[some] = True
+        a, b = (g[keep & np.isfinite(g) & q] for q in (np.arange(len(g)) < day, np.arange(len(g)) >= day))
+        return round(float(np.median(b) - np.median(a)), 1) if min(len(a), len(b)) >= 3 else None
+    tests.sort(key=lambda q: q["p"])
+    good = [n for n, q in enumerate(tests, 1) if q["p"] <= 0.05 * n / len(tests)]
+    out = []
+    for n, q in enumerate(tests, 1):
+        if n > max(good, default=1):
+            break
+        side, first = np.sign(q["jump"]), q["first"]
+        to = near[near.id == first.id.iloc[q["i"]]].vers.to_numpy()
+        wake = (np.abs(diff(q["farm"][:, None], to[None])) <= w.WAKE_DEG).any(1) if len(to) else np.zeros(len(q["farm"]), bool)
+        beside = [v for v in (step(q["gaps"][k], q["day"]) for k in q["order"] if k != q["i"]) if v is not None][:2]
+        free = step(q["gaps"][q["i"]], q["day"], ~wake)
+        out.append(dict(parc=q["name"], machine=int(first.numero.iloc[q["i"]]), case=first.case.iloc[q["i"]], id=str(first.id.iloc[q["i"]]), lon=float(first.lon.iloc[q["i"]]), lat=float(first.lat.iloc[q["i"]]), dates=len(q["k"]), a_partir_de=str(q["dates"][q["day"]]),
+                        saut=round(q["jump"], 1), hasard=float(f"{q['p']:.2g}"), voisines=beside, sans_sillage=free,
+                        tenu=bool(n <= max(good, default=0) and abs(q["jump"]) >= 10 and len(beside) == 2 and max(map(abs, beside)) < 7 and free is not None and side * free >= 7)))
+    return dict(machines_testees=len(tests), sous_le_seuil=max(good, default=0), changements=out)
+
+
+def bilan(added=True):
+    """``added`` : avec les défauts et les sauts ajoutés, le plus long du calcul."""
+    w = sibling("65_without_operator")
+    c, near, d = w.sibling("63_cbers"), pd.read_csv(NEAR), dated(pd.read_csv(READINGS))
+    parts = {k: c.farm_report(g)[0] for k, g in d.groupby("parc")}
+    seen = {k: v for k, v in parts.items() if v["dates_lisibles"] >= 10}
+    size, again = [int((c.readable(d[d.parc == k])).shape[0]) for k in seen], [v["repetition"] for v in seen.values() if "repetition" in v]
+    out = dict(cases=len(parts), machines=len(d.drop_duplicates(["parc", "m"])), lectures=len(d), acceptees=int((d.statut == "ok").sum()), absentes=int((d.statut == "no_turbine").sum()))
+    out["critere_11"] = dict(cases=len(seen), lectures=sum(size), a_moins_de_20=round(float(np.average([v["a_moins_de_20"] for v in seen.values()], weights=size)), 2), a_l_envers=round(float(np.average([v["a_l_envers"] for v in seen.values()], weights=size)), 3),
+                             cases_pour_la_repetition=len(again), repetition_mediane=round(float(np.median(again)), 1), d_une_date_a_l_autre=round(float(np.median([v["d_une_date_a_l_autre"] for v in seen.values()])), 1))
+    out["part_qui_se_repete"] = c.repeated([np.array([e["moitie"] for e in v["ecarts"].values()]).T for v in seen.values() if "ecarts" in v], np.random.default_rng(0))
+    every = pd.concat([w.whole_farms(c, g) for _, g in d.groupby("source")])
+    out["parcs"] = every.parc.nunique()
+    out["critere_12"] = {name: w.command(every, turning, False, added) for name, turning in (("commande_livree", False), ("virage_retire", True))}
+    ok = usable(every)
+    ok = ok.assign(farm=((ok.lu - ok.ecart_outil) % 360).groupby([ok.parc, ok.t]).transform("median"))
+    farms = {k: g for k, g in ok.groupby("parc") if g.m.nunique() >= 4}
+    tables = [table(g) for g in farms.values()]
+    test = Changes(tables)
+    out["critere_13"] = sum((look_closer(w, k, g, near) for k, g in farms.items()), [])
+    out["critere_14"] = changed(w, farms, near, test)
+    if added:
+        out["critere_14"]["sauts_ajoutes"] = known(tables, test)
+        out["test_regle_sur_cbers"] = regler()
+    return out
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["lire", "regler"])
+    ap.add_argument("etape", choices=["lire", "voisines", "bilan"])
     ap.add_argument("--turbines", type=Path, help="positions des éoliennes (id, lon, lat)")
     ap.add_argument("--work", type=Path, default=Path("annuel"))
     ap.add_argument("--processus", type=int, default=8)
     A = ap.parse_args()
-    if A.etape == "lire":
-        lire(A)
+    if A.etape == "bilan":
+        B = bilan()
+        REPORT.write_text(json.dumps(B, indent=1, ensure_ascii=False, allow_nan=False) + "\n")
+        print(json.dumps(B, indent=1, ensure_ascii=False))
     else:
-        print(json.dumps(regler(A), ensure_ascii=False, indent=1))
+        dict(lire=lire, voisines=voisines)[A.etape](A)

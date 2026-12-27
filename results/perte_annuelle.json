@@ -1,0 +1,221 @@
+{
+ "vent moyen 6 m/s": {
+  "production_mwh": 6580.0,
+  "perte": {
+   "5°": {
+    "p = 1.4": {
+     "puissance": 0.5,
+     "annee": 0.4,
+     "mwh": 25
+    },
+    "p = 2": {
+     "puissance": 0.8,
+     "annee": 0.5,
+     "mwh": 36
+    },
+    "p = 3": {
+     "puissance": 1.1,
+     "annee": 0.8,
+     "mwh": 54
+    }
+   },
+   "10°": {
+    "p = 1.4": {
+     "puissance": 2.1,
+     "annee": 1.5,
+     "mwh": 101
+    },
+    "p = 2": {
+     "puissance": 3.0,
+     "annee": 2.2,
+     "mwh": 144
+    },
+    "p = 3": {
+     "puissance": 4.5,
+     "annee": 3.3,
+     "mwh": 216
+    }
+   },
+   "15°": {
+    "p = 1.4": {
+     "puissance": 4.7,
+     "annee": 3.5,
+     "mwh": 228
+    },
+    "p = 2": {
+     "puissance": 6.7,
+     "annee": 4.9,
+     "mwh": 325
+    },
+    "p = 3": {
+     "puissance": 9.9,
+     "annee": 7.4,
+     "mwh": 484
+    }
+   },
+   "20°": {
+    "p = 1.4": {
+     "puissance": 8.3,
+     "annee": 6.2,
+     "mwh": 406
+    },
+    "p = 2": {
+     "puissance": 11.7,
+     "annee": 8.8,
+     "mwh": 576
+    },
+    "p = 3": {
+     "puissance": 17.0,
+     "annee": 13.0,
+     "mwh": 854
+    }
+   }
+  }
+ },
+ "vent moyen 7 m/s": {
+  "production_mwh": 8950.0,
+  "perte": {
+   "5°": {
+    "p = 1.4": {
+     "puissance": 0.5,
+     "annee": 0.3,
+     "mwh": 28
+    },
+    "p = 2": {
+     "puissance": 0.8,
+     "annee": 0.5,
+     "mwh": 41
+    },
+    "p = 3": {
+     "puissance": 1.1,
+     "annee": 0.7,
+     "mwh": 61
+    }
+   },
+   "10°": {
+    "p = 1.4": {
+     "puissance": 2.1,
+     "annee": 1.3,
+     "mwh": 115
+    },
+    "p = 2": {
+     "puissance": 3.0,
+     "annee": 1.8,
+     "mwh": 164
+    },
+    "p = 3": {
+     "puissance": 4.5,
+     "annee": 2.7,
+     "mwh": 246
+    }
+   },
+   "15°": {
+    "p = 1.4": {
+     "puissance": 4.7,
+     "annee": 2.9,
+     "mwh": 259
+    },
+    "p = 2": {
+     "puissance": 6.7,
+     "annee": 4.1,
+     "mwh": 370
+    },
+    "p = 3": {
+     "puissance": 9.9,
+     "annee": 6.2,
+     "mwh": 553
+    }
+   },
+   "20°": {
+    "p = 1.4": {
+     "puissance": 8.3,
+     "annee": 5.2,
+     "mwh": 464
+    },
+    "p = 2": {
+     "puissance": 11.7,
+     "annee": 7.4,
+     "mwh": 660
+    },
+    "p = 3": {
+     "puissance": 17.0,
+     "annee": 11.0,
+     "mwh": 984
+    }
+   }
+  }
+ },
+ "vent moyen 8 m/s": {
+  "production_mwh": 11130.0,
+  "perte": {
+   "5°": {
+    "p = 1.4": {
+     "puissance": 0.5,
+     "annee": 0.3,
+     "mwh": 29
+    },
+    "p = 2": {
+     "puissance": 0.8,
+     "annee": 0.4,
+     "mwh": 42
+    },
+    "p = 3": {
+     "puissance": 1.1,
+     "annee": 0.6,
+     "mwh": 64
+    }
+   },
+   "10°": {
+    "p = 1.4": {
+     "puissance": 2.1,
+     "annee": 1.1,
+     "mwh": 119
+    },
+    "p = 2": {
+     "puissance": 3.0,
+     "annee": 1.5,
+     "mwh": 170
+    },
+    "p = 3": {
+     "puissance": 4.5,
+     "annee": 2.3,
+     "mwh": 255
+    }
+   },
+   "15°": {
+    "p = 1.4": {
+     "puissance": 4.7,
+     "annee": 2.4,
+     "mwh": 269
+    },
+    "p = 2": {
+     "puissance": 6.7,
+     "annee": 3.5,
+     "mwh": 385
+    },
+    "p = 3": {
+     "puissance": 9.9,
+     "annee": 5.2,
+     "mwh": 577
+    }
+   },
+   "20°": {
+    "p = 1.4": {
+     "puissance": 8.3,
+     "annee": 4.3,
+     "mwh": 483
+    },
+    "p = 2": {
+     "puissance": 11.7,
+     "annee": 6.2,
+     "mwh": 690
+    },
+    "p = 3": {
+     "puissance": 17.0,
+     "annee": 9.3,
+     "mwh": 1033
+    }
+   }
+  }
+ }
+}
