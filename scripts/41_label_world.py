@@ -258,7 +258,7 @@ def mine(job):
     import rasterio
 
     from eolien import search
-    folder, records, models = job
+    folder, records, models, most = job
     cv2.setNumThreads(1)
     engine, out = Engine(models, threads=1), []
     for r in records:
@@ -282,7 +282,10 @@ def mine(job):
                 """Loin de tout moyeu, ou de toute ombre, des machines connues : ``move`` par mètre de hauteur."""
                 return all(np.hypot(*(p - F - h * move).T).min(initial=1e9) > 100 for h in (40, 80, 120))  # noqa: B023
             chance = [corner + size * rng.random(2) for _ in range(8)]
-            for p, v in [*zip(hubs, seen, strict=True), *[(q, 0.0) for q in chance if clear(q, lean)][:1]] if sky else []:
+            n = len(out)
+            for p, v in [*sorted(zip(hubs, seen, strict=True), key=lambda q: -q[1]), *[(q, 0.0) for q in chance if clear(q, lean)][:1]] if sky else []:
+                if v and len(out) - n >= most:  # les plus trompeurs d'abord ; sinon une seule image remplirait la mémoire
+                    continue
                 im = sc.chip(*p, SIDE * PIX / 2 + 2) if clear(p, lean) and search.covered(sc, p, 60.0) and not shaded(sc, engine, p, lean, sky) else None
                 if im is not None:
                     im = cv2.resize(im, None, fx=sc.g / PIX, fy=sc.g / PIX, interpolation=cv2.INTER_AREA if sc.g < PIX else cv2.INTER_CUBIC)
@@ -291,7 +294,10 @@ def mine(job):
             if sky:
                 (az, el), t = sky, np.radians(sky[0])
                 away = -np.array([np.sin(t), np.cos(t)]) / np.tan(np.radians(el))
-                for p, v in [*zip(spots, k, strict=True), *[(q, 0.0) for q in chance if clear(q, away)][:1]]:
+                n = len(out)
+                for p, v in [*sorted(zip(spots, k, strict=True), key=lambda q: -q[1]), *[(q, 0.0) for q in chance if clear(q, away)][:1]]:
+                    if v and len(out) - n >= most:
+                        continue
                     half, foot = shadow.reach(el, shadow.HEIGHT), p - shadow.HEIGHT * away
                     im = sc.chip(*p, half) if clear(p, away) and search.covered(sc, p, 60.0) else None
                     if im is not None and v < 0.8:  # au-delà, presque toujours la vraie ombre d'une machine qui manque aux listes
@@ -304,7 +310,7 @@ def vides(a):
     L = pd.read_csv(a.lot)
     L = L.assign(lieu=L.scene.str.extract(r"(\d+)_\d+_rgb")[0].fillna(L.scene)).sample(frac=1, random_state=0).groupby("lieu").head(1).drop(columns="lieu").to_dict("records")
     with mp.get_context("spawn").Pool(a.workers) as p:
-        R = sum(p.imap_unordered(mine, [(str(Path(a.lot).parent), L[k:k + 12], a.models) for k in range(0, len(L), 12)]), [])
+        R = sum(p.imap_unordered(mine, [(str(Path(a.lot).parent), L[k:k + 4], a.models, a.par_image) for k in range(0, len(L), 4)]), [])
     for k, name in ((0, "machine"), (1, "ombre")):
         q = [x for x in R if x[k] is not None]
         np.save(f"{a.out}_{name}.npy", np.stack([x[k] for x in q]))
@@ -323,6 +329,7 @@ if __name__ == "__main__":
     ap.add_argument("--lectures", help="sortie de l'étape précédente, sans extension")
     ap.add_argument("--zoom", type=float, default=1.0, help="« lire » et « empaqueter » : gros plan, pour les petites machines ; vignettes agrandies d'autant")
     ap.add_argument("--petites", action="store_true", help="« empaqueter » : seulement les moyeux à moins de 60 m, lus en gros plan")
+    ap.add_argument("--par-image", type=int, default=20, help="« vides » : contre-exemples gardés par image, de chaque sorte")
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
