@@ -323,8 +323,7 @@ def bilan(added=True):
     out["critere_11"] = dict(cases=len(seen), lectures=sum(size), a_moins_de_20=round(float(np.average([v["a_moins_de_20"] for v in seen.values()], weights=size)), 2), a_l_envers=round(float(np.average([v["a_l_envers"] for v in seen.values()], weights=size)), 3),
                              cases_pour_la_repetition=len(again), repetition_mediane=round(float(np.median(again)), 1), d_une_date_a_l_autre=round(float(np.median([v["d_une_date_a_l_autre"] for v in seen.values()])), 1))
     out["part_qui_se_repete"] = c.repeated([np.array([e["moitie"] for e in v["ecarts"].values()]).T for v in seen.values() if "ecarts" in v], np.random.default_rng(0))
-    every = pd.concat([w.whole_farms(c, g) for _, g in d.groupby("source")])
-    out["parcs"] = every.parc.nunique()
+    every = d.assign(case=d.parc, numero=d.m)  # une case = un parc : dans une mosaïque, deux cases voisines peuvent venir de deux vols
     out["critere_12"] = {name: w.command(every, turning, False, added) for name, turning in (("commande_livree", False), ("virage_retire", True))}
     ok = usable(every)
     ok = ok.assign(farm=((ok.lu - ok.ecart_outil) % 360).groupby([ok.parc, ok.t]).transform("median"))

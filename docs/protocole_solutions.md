@@ -103,7 +103,7 @@ Ajouté le 27 décembre 2026 à 21 h 25 UTC, quand le responsable a ouvert les s
 **Pourquoi là.** Aux Pays-Bas et en Flandre, le terrain est plat : le relief ne peut pas expliquer un écart. Et les photos, à 25 cm ou mieux, laissent voir l'orientation à l'œil.
 
 - **Photos** : Pays-Bas, 15 séries de 2016 à 2026 (neuf à 25 cm, six à 8 cm) ; Flandre, une série chaque hiver de 2012 à 2026. Toutes sont demandées à 25 cm.
-- **Parcs** : cases de 4 km (grille néerlandaise) avec au moins 8 machines dans OpenStreetMap, dont au moins 8 que l'outil voit déjà sur la photo de 2017 (Pays-Bas) ou de 2016 (Flandre). Tous sont lus.
+- **Parcs** : cases de 4 km (grille néerlandaise) avec au moins 8 machines dans OpenStreetMap, dont au moins 8 que l'outil voit déjà sur la photo de 2017 (Pays-Bas) ou de 2016 (Flandre). Tous sont lus. Une case compte pour un parc : deux cases voisines ne sont pas réunies, car elles peuvent venir de deux vols (précisé à 21 h 51 UTC, avant de regarder les lectures).
 - **Lecture** : l'outil livré, réglages d'origine. L'heure des photos n'est pas publiée : l'ombre n'est donc pas lue.
 - **Défaut de ces photos** : ce sont des mosaïques. Deux machines d'un même parc peuvent avoir été photographiées à des minutes, voire des jours d'écart. Seule protection : la règle de la commande, qui écarte les dates où le parc n'est pas d'accord avec lui-même.
 
