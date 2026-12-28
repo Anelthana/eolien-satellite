@@ -244,6 +244,8 @@ Lecture : l'outil livré (1.6.0), photos demandées à 25 cm, sans l'heure, qui 
 
 Publiés aussi : le nombre de machines que le hasard ferait retenir (à chaque date, les écarts sont redistribués entre les machines du parc), et la part retrouvée de défauts ajoutés de 5, 10 et 15°.
 
+26. **Une machine signalée comme disparue l'est vraiment.** Ajouté le 28 décembre 2026 à 7 h UTC, après les résultats de la [France](protocole_france.md) et avant de voir un seul chiffre sur ces deux régions. La règle de l'étude sur la France est appliquée sans changement (`vanished`, dans `scripts/74_france.py`). À l'œil et à l'aveugle, au moins la moitié des machines signalées sont confirmées : visibles sur une photo d'avant, elles manquent, ou n'ont plus de pales, pendant l'absence. Une machine démontée pour être remplacée compte comme vraie : l'image dit qu'elle manque, pas pourquoi.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
