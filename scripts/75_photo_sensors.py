@@ -98,7 +98,7 @@ def lire(work):
 
 
 def juger(scada):
-    S = {k: g.set_index("t").sort_index() for k, g in pd.read_parquet(scada).reset_index().rename(columns={"Date_time": "t"}).groupby("Wind_turbine_name")}
+    S = {k: g.set_index("t").sort_index() for k, g in pd.read_parquet(scada).groupby("Wind_turbine_name")}
     north = {r["turbine"]: r for r in json.loads(Path("results/pleiades_haute_borne_nord.json").read_text()) if r["scene"] == "PLEIADES.2014"}
     rows = []
     for r in pd.read_csv(OUT + "lectures.csv").itertuples():

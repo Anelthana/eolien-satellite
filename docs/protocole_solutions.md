@@ -201,6 +201,29 @@ Sans critère : la machine n° 20 du même parc (50,92631 ; 6,28133), +15° dans
 
 21. **L'outil lit juste sur photo d'avion, face aux capteurs.** Quatre lectures acceptées sur quatre, écart médian de 5° au plus, aucune à plus de 15°. Une machine qui a tourné de plus de 15° entre les deux enregistrements est signalée, pas retirée.
 
+## Essai 13 : les machines de La Haute Borne étaient-elles mal alignées en 2014 ?
+
+Écrit le 28 décembre 2026 à 3 h 56 UTC, après l'essai 12 et **avant tout calcul sur les girouettes**.
+
+**L'idée.** Le nord de chaque nacelle est calé par les sillages, donc sur la direction du *vent*. Si une machine regarde toujours un peu à côté du vent, ce calage cache son défaut. L'image, elle, donne la vraie direction de la nacelle. L'écart entre l'image et la nacelle calée est donc le défaut d'alignement, s'il y en a un. Or cet écart n'est pas centré sur zéro. Pour les nacelles restées immobiles (2° au plus entre les deux enregistrements qui encadrent l'image), les tables déjà publiées donnent :
+
+| Année | Écarts, un par machine immobile | Moyenne |
+|---|---|---|
+| 2014 | −6,7 ; −6,5 ; −7,8 | −7,0° |
+| 2015 | −5,0 ; −7,4 | −6,2° |
+| 2016 | −2,5 ; −1,3 ; −4,6 ; +0,3 | −2,0° |
+| 2017 | +0,6 ; +4,2 ; −3,0 | +0,6° |
+
+Les images disent donc : en 2014, ces machines regardaient environ 7° à gauche du vent ; en 2016 et 2017, plus ou presque plus. (R80790 en 2013, −17,8°, est à part : elle était à l'arrêt depuis trois mois.)
+
+**La preuve indépendante : la puissance selon la girouette**, sans image et sans nord. Une machine produit le plus quand elle est face au vent. Bien réglée, son maximum tombe à l'angle moyen que montre sa girouette. Mal réglée, il tombe à côté, du côté où elle devrait tourner.
+- Pour chaque paire de machines et chaque enregistrement de 10 minutes, on compare les deux puissances : ln(P1/P2) = c − k(g1 − b1)² + k(g2 − b2)², où g est l'angle de la girouette et b celui du maximum. Le vent, commun aux deux, s'élimine. c est libre pour chaque paire et chaque secteur de 5°.
+- Gardés : les deux machines entre 150 et 1 500 kW, girouettes à 20° au plus, nacelles qui n'ont pas bougé de plus de 2° pendant l'enregistrement, hors sillage (perte prévue sous 1 % pour les deux, modèle de `scripts/33_north_by_wakes.py`).
+- Défaut d'une machine = b − moyenne de g. Négatif : la nacelle regarde à gauche du vent, comme pour les images. Intervalle à 95 % par tirage des jours.
+
+22. **La puissance confirme le défaut lu sur les images.** (a) Du 9 juin au 31 octobre 2014, la moyenne des quatre machines est négative, intervalle compris, entre −3 et −15°. (b) Du 10 décembre 2015 au 12 janvier 2018, elle est plus proche de zéro d'au moins 3°, et l'intervalle de la différence ne contient pas zéro.
+    Les deux tenus : un défaut réel est établi par deux méthodes indépendantes. Un seul, ou aucun : rien n'est établi, et on le dit.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.

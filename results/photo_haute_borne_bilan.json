@@ -1,0 +1,14 @@
+{
+ "lectures": 4,
+ "acceptees": 4,
+ "mediane": 18.1,
+ "max": 33.1,
+ "biais": 8.4,
+ "sans_heure_mediane": 16.6,
+ "dans_la_marge": 0,
+ "en_rotation": [
+  "R80736",
+  "R80790"
+ ],
+ "critere_21": false
+}
