@@ -82,3 +82,15 @@ Pour trancher, une troisième mesure, sans image et sans réseau : **le laser a�
 - **Défaut établi** si le laser donne au moins 7° du même côté (moyenne des jours de vol, s'il y en a plusieurs), si le relief explique moins d'un quart de l'écart, et si le contrôle à l'œil, à l'aveugle, donne au moins 7° du même côté.
 - **Infirmé** si le laser donne moins de 3° ou l'autre côté. **Non tranché** entre les deux, ou si le laser ne mesure pas la machine.
 - Un seul vol est une seule date : une machine ordinaire peut s'y trouver par hasard à 7° de ses voisines. On publiera donc aussi la part des autres machines des trois parcs qui dépassent 7° ce jour-là, et le nombre de machines « à une condition près » que donne le hasard, photos d'avion échangées entre machines d'un même parc.
+
+## Ajout : les machines qui disparaissent des images
+
+Écrit le 28 décembre 2026 à 6 h 45 UTC, **après** avoir vu une seule histoire, celle qui en donne l'idée, et avant de compter les autres. La machine retenue par le critère 5 (48.154358 ; 1.892672) reste figée d'avril 2020 à avril 2021, puis l'outil ne la voit plus du tout en 2022 et 2023, et la relit normalement en 2024. Une machine sans rotor, ou démontée, est un défaut que l'image montre sans calcul d'angle.
+
+Une machine est **« disparue »** si, dans l'ordre des dates :
+
+- elle a été lue (« ok ») au moins 3 fois ;
+- puis l'outil répond « pas d'éolienne » sur au moins 2 dates de suite, espacées d'au moins 6 mois, sans aucune lecture entre les deux ;
+- et à chacune de ces dates, au moins 4 autres machines du parc déjà lues auparavant sont jugées, et au moins 80 % d'entre elles sont vues.
+
+Elle est **« revenue »** si elle est relue ensuite, **« partie »** sinon. Contrôle à l'œil, à l'aveugle, comme plus haut : sur les photos d'avion de la période, l'assistant dit seulement s'il voit une éolienne avec ses pales, une éolienne sans pales, un mât seul, ou rien. Il reçoit autant de photos de machines que l'outil voit bien. On publiera le nombre de machines disparues, et la part que l'œil confirme. Ce n'est pas un critère : la règle est née d'un cas déjà vu.

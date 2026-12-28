@@ -1,0 +1,148 @@
+{
+ "parcs": 589,
+ "machines": 6776,
+ "vues": 128057,
+ "prises_republiees": 126,
+ "statuts": {
+  "avion": {
+   "ok": 28837,
+   "no_turbine": 10051,
+   "review": 3157,
+   "invalid": 15
+  },
+  "pleiades": {
+   "ok": 3079,
+   "no_turbine": 524,
+   "review": 232
+  },
+  "satellite": {
+   "ok": 63801,
+   "no_turbine": 12508,
+   "review": 5817,
+   "invalid": 36
+  }
+ },
+ "dates_utiles_par_machine": {
+  "satellite": 7.3,
+  "avion": 2.8,
+  "pleiades": 0.3
+ },
+ "machines_a_10_dates": 4311,
+ "critere_1": {
+  "avion": {
+   "lectures": 19875,
+   "a_moins_de_20": 0.865,
+   "a_l_envers": 0.016
+  },
+  "pleiades": {
+   "lectures": 2395,
+   "a_moins_de_20": 0.895,
+   "a_l_envers": 0.019
+  },
+  "satellite": {
+   "lectures": 50453,
+   "a_moins_de_20": 0.89,
+   "a_l_envers": 0.011
+  }
+ },
+ "critere_2": {
+  "machines": 3442,
+  "parcs": 462,
+  "covariance": 3.1,
+  "intervalle_95": [
+   1.9,
+   4.3
+  ],
+  "correlation": 0.11,
+  "ecart_type_durable": 1.8,
+  "part_commune_avec_la_voisine": -0.0,
+  "part_commune_95": [
+   -0.36,
+   0.28
+  ]
+ },
+ "critere_3": {
+  "signalees_par_le_satellite": 82,
+  "vues_d_avion": 68,
+  "meme_cote": 0.62,
+  "part_de_l_ecart_retrouvee": 0.16
+ },
+ "critere_4": {
+  "signalees_a_10_degres": 40,
+  "conditions_remplies": {
+   "satellite": 40,
+   "avion": 9,
+   "ensemble": 8,
+   "voisines": 7,
+   "sans_sillage": 16,
+   "est_et_ouest": 4
+  },
+  "retenues": [],
+  "par_hasard": 0.05,
+  "defauts_ajoutes": {
+   "machines": 3341,
+   "retrouves": {
+    "5": 0.0,
+    "10": 0.04,
+    "15": 0.16
+   }
+  }
+ },
+ "critere_5": [
+  {
+   "parc": "738_1",
+   "machine": 3,
+   "id": "2353c328-7db9-3ff4-b677-7b5f674c50bf",
+   "lon": 1.892672,
+   "lat": 48.154358,
+   "dates_a_plus_de_30": 3,
+   "lectures": 3,
+   "de": "2020-04-12",
+   "a": "2021-04-24",
+   "direction": 133,
+   "le_parc_a_tourne_de": 122,
+   "detail": [
+    "2020-04-12 SPOT.2020 : 132 ; parc 174",
+    "2020-06-02 ORTHOPHOTOS2020 : 133 ; parc 52",
+    "2021-04-24 SPOT.2021 : 134 ; parc 71"
+   ]
+  }
+ ],
+ "critere_6": {
+  "machines_testees": 4311,
+  "sous_le_seuil": 0,
+  "changements": [
+   {
+    "parc": "1216_2",
+    "machine": 22,
+    "case": "1216_2",
+    "id": "26590263-9d71-31f4-b147-ec8a7da14eb4",
+    "lon": 2.800805,
+    "lat": 49.837204,
+    "dates": 15,
+    "a_partir_de": "2022-04-30T10:24:44Z SPOT.2022",
+    "saut": 18.3,
+    "hasard": 5e-05,
+    "voisines": [
+     9.7,
+     2.5
+    ],
+    "sans_sillage": null,
+    "tenu": false
+   }
+  ],
+  "sauts_ajoutes": {
+   "machines": 4311,
+   "part_sous": {
+    "0.1": 0.121,
+    "0.01": 0.016,
+    "0.001": 0.003
+   },
+   "sauts_vus": {
+    "10": 0.0,
+    "15": 0.02,
+    "20": 0.07
+   }
+  }
+ }
+}

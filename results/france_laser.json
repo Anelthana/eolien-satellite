@@ -1,0 +1,29 @@
+{
+ "suspectes": [
+  {
+   "parc": "1141_1",
+   "machine": 2,
+   "jours": {
+    "2023-05-29": 4.1
+   },
+   "moyenne": 4.1
+  },
+  {
+   "parc": "248_1",
+   "machine": 6,
+   "jours": {},
+   "moyenne": null
+  },
+  {
+   "parc": "855_1",
+   "machine": 0,
+   "jours": {},
+   "moyenne": null
+  }
+ ],
+ "autres": {
+  "machines": 4,
+  "a_plus_de_7": 0,
+  "ecart_median": 4.6
+ }
+}
