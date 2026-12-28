@@ -94,3 +94,14 @@ Une machine est **« disparue »** si, dans l'ordre des dates :
 - et à chacune de ces dates, au moins 4 autres machines du parc déjà lues auparavant sont jugées, et au moins 80 % d'entre elles sont vues.
 
 Elle est **« revenue »** si elle est relue ensuite, **« partie »** sinon. Contrôle à l'œil, à l'aveugle, comme plus haut : sur les photos d'avion de la période, l'assistant dit seulement s'il voit une éolienne avec ses pales, une éolienne sans pales, un mât seul, ou rien. Il reçoit autant de photos de machines que l'outil voit bien. On publiera le nombre de machines disparues, et la part que l'œil confirme. Ce n'est pas un critère : la règle est née d'un cas déjà vu.
+
+### Vérification par les accidents publics
+
+Écrit le 28 décembre 2026 à 6 h 40 UTC. Vu avant d'écrire : la liste des 13 machines que la règle ci-dessus sort, et, par une recherche sur Internet, que deux d'entre elles sont des accidents connus (Bouin, tombée pendant la tempête Carmen le 1er janvier 2018 ; La Limouzinière, incendie du 3 janvier 2019). Pas vu : l'inventaire officiel des accidents, ni ce que l'outil lit aux autres endroits de cet inventaire.
+
+L'État tient une base publique des accidents industriels (ARIA), reprise dans les études de dangers. Elle donne une vérité indépendante, avec une date. Deux mesures :
+
+1. **Des machines disparues vers les accidents** : pour chacune des 13, un accident ou un démontage public est-il connu dans la commune, entre la dernière lecture et la première absence ?
+2. **Des accidents vers l'outil** : on garde, dans l'inventaire, les événements du 1er juillet 2013 au 31 décembre 2024 où une machine est tombée, a brûlé en haut, ou a perdu une pale entière, dans une commune où l'étude suit un parc. Un événement est **« vu »** si, sur au moins une image des 18 mois suivants, une machine déjà lue auparavant est jugée absente, alors qu'au moins 80 % des autres machines du parc déjà lues (quatre au moins) sont vues. Témoin : la même question sur les images des 18 mois **avant** l'accident, dans les mêmes parcs. On publie par type d'accident, sans critère à tenir : l'outil n'a pas été fait pour cela, et une machine brûlée peut garder ses pales des mois.
+
+À l'œil, quand aucune photo d'avion ne couvre la période d'absence, on montre la plus fine des images disponibles (Pléiades, sinon SPOT).
