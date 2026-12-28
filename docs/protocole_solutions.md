@@ -817,6 +817,8 @@ Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. L
 - un accident est **vu** si une machine déjà lue manque dans le parc sur une image des 18 mois suivants (même calcul que `scripts/82_known_accidents.py`). Témoin : les 18 mois d'avant ;
 - un arrêt est **vu** si une machine concernée est lue à deux dates de la période, espacées d'au moins 30 jours, dans des directions à moins de 20° l'une de l'autre, alors que la référence a tourné de plus de 40°. La référence est la direction moyenne des machines non concernées à moins de 30 km, sur la même prise de vue : trois au moins, d'accord à 0,8. Témoin : les mêmes machines, deux dates hors de la période.
 
+**Une paire par machine pour le critère 40** : pendant l'arrêt, la paire de dates où la référence a le plus tourné ; hors de l'arrêt, celle où elle a tourné de la quantité la plus proche. Le test exact porte sur les machines où l'une des deux paires est « même direction » et pas l'autre. Quand tout un parc est arrêté, une machine tirée au sort compte pour lui. (Précisé à 17 h 36 UTC, avant d'ouvrir les documents.)
+
 **L'œil** : chaque cas vu et désigné est contrôlé à l'aveugle, vignettes tournées au sort et mélangées à autant de vignettes de machines voisines.
 
 **Un cas désigne la machine** si le document donne une position officielle à moins de 150 m, ou si toutes les éoliennes du parc sont concernées.
