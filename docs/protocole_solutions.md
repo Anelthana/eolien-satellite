@@ -330,6 +330,39 @@ Le hasard est mesuré en redistribuant, chaque jour, les écarts entre les machi
 
 **Ce que cela ne prouvera pas** : que le défaut existe encore aujourd'hui, ni combien d'électricité il a coûté. Un parc rénové entre-temps a changé de nacelles. Et personne n'aura mesuré la machine au sol.
 
+## Essai 18 : la machine de l'Illinois sur les images de Google Earth
+
+Écrit le 28 décembre 2026 à 13 h UTC, avant toute lecture. C'est la seule machine du premier lot de l'essai 17 qui remplit les conditions d'origine, sans être établie : son écart au laser est trop petit face aux machines de même hauteur.
+
+- **Images** : comme à l'essai 16, seulement regardées dans un navigateur.
+- **Machines** : elle et quatre de ses plus proches voisines, au moyeu à 80 m aussi, sous des lettres tirées au sort. Clé, à ne pas donner au lecteur : `data/google_earth_cle_illinois.csv`.
+- **Dates écartées** : source « USDA » ou « FSA », ou date à moins de trois jours d'une de nos photos. Ce sont les mêmes photos.
+- **Écart** : sa direction moins la direction médiane des voisines lues. Une date compte si trois voisines au moins sont à 20° ou moins de cette médiane, et si la machine est lue avec « oui ». Seules les lectures « oui » servent. Un écart de plus de 45° ne compte pas.
+
+32. **L'écart est retrouvé sur d'autres images** : au moins 5 dates neuves, une médiane de −8° ou plus loin de zéro, du même côté sur 80 % des dates. Il est démenti si la médiane est au-dessus de −3° avec 5 dates. Sinon, rien n'est tranché.
+
+Le lecteur se trompe parfois de 10°, et une machine d'exemple n'est établie que par l'essai 17 : ce contrôle ne remplace pas le laser. Message donné au lecteur, tel quel, dans une conversation neuve qui n'a pas lu le dépôt :
+
+```
+Ouvre Google Earth dans le navigateur : https://earth.google.com/web/
+Je veux connaître la direction de cinq éoliennes à plusieurs dates. Regarde seulement, ne télécharge rien.
+
+A : https://earth.google.com/web/@41.189793,-90.126396,240a,300d,35y,0h,0t,0r
+B : https://earth.google.com/web/@41.176491,-90.132492,240a,300d,35y,0h,0t,0r
+C : https://earth.google.com/web/@41.185791,-90.149895,240a,300d,35y,0h,0t,0r
+D : https://earth.google.com/web/@41.18539,-90.130096,240a,300d,35y,0h,0t,0r
+E : https://earth.google.com/web/@41.193192,-90.142097,240a,300d,35y,0h,0t,0r
+
+1. Affiche les images historiques (icône d'horloge, ou menu Affichage). Garde le nord en haut et la vue bien à la verticale.
+2. Pour chaque date depuis 2012, regarde les cinq éoliennes l'une après l'autre. Prends toutes les dates où les éoliennes se voient, une dizaine si possible.
+3. Zoome assez pour bien voir la nacelle, le petit bloc blanc allongé en haut du mât. Les pales sont à un bout de ce bloc. Note vers où regarde le rotor : l'angle qui va de l'arrière de la nacelle vers les pales. 0 = haut de l'écran (nord), 90 = droite (est), 180 = bas, 270 = gauche. Donne-le à 5° près.
+4. Ne prends pas le mât ni l'ombre pour la nacelle. Si tu hésites entre deux sens opposés, écris « non » dans la dernière colonne.
+5. Si on ne voit pas la machine, laisse vide. N'invente rien, et ne cherche pas à rendre les cinq réponses pareilles : c'est leurs différences qui m'intéressent.
+
+Donne-moi à la fin un seul tableau CSV, une ligne par date et par éolienne :
+date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
+```
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
