@@ -472,11 +472,12 @@ def delivered(farms, w):
     return dict(machines_jugees=judged, alertes=alerts, defauts_ajoutes={f"{k} dates ou plus" if k == 20 else f"{k} à {2 * k - 1 if k == 10 else 9} dates": dict(machines=len(v), vus=dict(zip(("5", "10", "15"), np.mean(v, 0).round(2).tolist()))) for k, v in sorted(found.items())})
 
 
-def farm_report(d):
+def farm_report(d, least=10):
+    """``least`` : dates lisibles sans lesquelles un parc n'est pas jugé. L'écart persistant, lui, demande toujours 10 dates par machine."""
     out = dict(machines=d.m.nunique(), dates=d.t.nunique(), vues=len(d), sol_visible=int(d.sol_visible.sum()), acceptees=int((d.statut == "ok").sum()))
     ok = readable(d)
     out["dates_lisibles"] = ok.t.nunique()
-    if ok.t.nunique() < 10:
+    if ok.t.nunique() < least:
         return out, None
     _, own, gap = persistent(ok)
     out |= dict(a_moins_de_20=round(float((gap.abs() < 20).mean()), 2), a_l_envers=round(float((gap.abs() > 90).mean()), 3),

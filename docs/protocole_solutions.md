@@ -237,7 +237,8 @@ La même recherche que l'essai 8, dans deux régions dont les anciennes photos d
 
 Lecture : l'outil livré (1.6.0), photos demandées à 25 cm, sans l'heure, qui n'est pas publiée. Un parc est gardé si l'outil voit au moins 8 machines sur une même série. Une photo reprise l'année suivante ne compte qu'une fois.
 
-23. **Les images se lisent.** Parcs qui ont au moins 6 dates lisibles : 8 lectures acceptées sur 10 à moins de 20° de la direction du parc, et écart persistant retrouvé à 3° près en médiane des parcs, entre dates paires et impaires.
+23. **Les images se lisent.** Parcs qui ont au moins 6 dates lisibles : 8 lectures acceptées sur 10 à moins de 20° de la direction du parc. Et, pour les machines vues à 10 dates ou plus, écart persistant retrouvé à 3° près en médiane des parcs, entre dates paires et impaires.
+    (Les 10 dates par machine ont été précisées à 4 h 42 UTC, avant toute lecture hors des 4 parcs d'essai : avec 6 dates, 3° sont hors d'atteinte par construction.)
 24. **Au moins une machine porte un défaut établi** : les conditions du critère 13, contrôle à l'œil compris. Au Mecklembourg, où chaque parc n'a que 8 à 10 photos : 7 dates utiles au lieu de 10, et 2 dates de vent d'est et de vent d'ouest au lieu de 3.
 25. **Au moins une machine change d'écart** à une date : le critère 14, inchangé, sur les machines qui ont 10 dates utiles.
 

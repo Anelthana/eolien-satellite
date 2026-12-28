@@ -24,6 +24,8 @@ Les mosaïques SPOT ne disent pas l'heure de prise. Elle est retrouvée : le cat
 
 Programme : `scripts/74_france.py`.
 
+**Précisé le 28 décembre 2026 à 4 h 40 UTC, avant de regarder le moindre résultat** : le calcul du virage du vent est désormais celui de la commande livrée avec la 1.6.0. Une machine isolée au bord du parc, qui portait à elle seule le virage, n'y entre plus : un relecteur a montré qu'elle pouvait y cacher son propre défaut.
+
 ## Trois sortes de défaut cherchées
 
 | | Ce que c'est | Comment ça se voit |

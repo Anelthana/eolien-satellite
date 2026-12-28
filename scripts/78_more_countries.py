@@ -153,7 +153,7 @@ def bilan(readings=READINGS, near=NEAR, added=True):
     y, w = yearly(), sibling("65_without_operator")
     c, near, every = w.sibling("63_cbers"), pd.read_csv(near), pd.read_csv(readings, dtype=dict(photo=str))
     d = dated(every)
-    parts = {k: c.farm_report(g)[0] for k, g in d.groupby("parc")}
+    parts = {k: c.farm_report(g, 6)[0] for k, g in d.groupby("parc")}
     seen = {k: v for k, v in parts.items() if v["dates_lisibles"] >= 6}
     size, again = [int(c.readable(d[d.parc == k]).shape[0]) for k in seen], [v["repetition"] for v in seen.values() if "repetition" in v]
     out = dict(parcs={s: int(g.parc.nunique()) for s, g in d.groupby("source")}, machines={s: len(g.drop_duplicates(["parc", "m"])) for s, g in d.groupby("source")}, photos_reprises=len(y.twice(every)), lectures=len(d),
