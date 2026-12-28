@@ -96,7 +96,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 5. ~~Demander la clé gratuite de Dataforsyningen~~ : faite le 28 décembre 2026, enregistrée dans l'environnement « eolien » (en-tête `token`). **Essai 27, Danemark : aucun défaut corrigé trouvé.** 39 machines produisent d'un coup au moins 4 % de plus que leurs voisines
    (données publiques, `scripts/97_danish_power.py`), mais les photos ne les montrent pas de travers avant (`scripts/98_danish_photos.py`). À savoir : l'écart d'une machine à ses voisines ne se répète pas d'une année à l'autre, donc une seule date ne prouve jamais un défaut. Les photos danoises suivantes, attendues en 2027,
    donneront une deuxième année après le saut : l'essai pourra être rejugé avec la même règle.
-5 bis. **Écrire à Esri** pour World Imagery, la seule carte mondiale fine qui prévoit l'analyse automatique : demander l'accord pour faire tourner l'outil et publier les directions lues (`docs/donnees.md`, « Une carte du monde complète et fine ? »).
+5 bis. **Écrire à Esri, au choix** : sans accord écrit de son service des contrats, World Imagery est inutilisable, car l'outil devrait tourner dans leurs logiciels et les directions lues ne pourraient sans doute pas être publiées. Jilin-1 est fermée aux étrangers (`docs/donnees.md`, « Une carte du monde complète et fine ? »).
 6. **S'il a un lien avec une école, une université ou un service public : demander si l'organisme adhère à [DINAMIS](https://dinamis.data-terra.org/utilisateurs-eligibles/).** Aucun prix annoncé, et cela ouvre les 4 millions d'images Pléiades du CNES (0,5 m, heure exacte) : la meilleure piste pour les deux premiers points ci-dessus. Fermé aux particuliers.
 
 **Peut se faire sans attendre**

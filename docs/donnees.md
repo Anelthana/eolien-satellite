@@ -43,14 +43,15 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
 
 ## Une carte du monde complète et fine ?
 
-Cherché le 28 décembre 2026, contrats lus quand ils étaient accessibles. **Aucune n'est à la fois mondiale, fine, gratuite et libre pour notre outil.** Deux couvrent presque toute la planète et s'en approchent :
+Cherché le 28 décembre 2026. **Non : aucune n'est à la fois mondiale, fine, gratuite et libre pour notre outil.** Les points marqués ° ont été lus sur les sites par Claude dans Chrome, à la demande du responsable, et pas revérifiés ici.
 
-- **Esri World Imagery.** Surtout de 0,3 à 1,2 m, avec la date de prise, et toutes ses versions depuis 2014. D'après le guide d'Esri, l'analyse automatique est permise sans but commercial, sur des images exportées (150 000 tuiles par demande), avec un compte d'organisation, **à l'intérieur d'ArcGIS seulement**.
-  Restent à obtenir par écrit : faire tourner notre outil et publier les directions lues. Le guide lui-même n'a pas pu être ouvert : lu par extraits de recherche.
-- **Jilin-1, carte mondiale 2022.** Moins de 1 m partout, sauf Antarctique et Groenland, 40 000 appels gratuits par jour. Mais [son contrat](https://www.jl1mall.com/MapServiceAgreement) ne permet que l'affichage en ligne : ni stockage, ni capture automatique, ni construction de données d'apprentissage.
+- **Esri World Imagery** : surtout de 0,3 à 1,2 m, avec la date de prise, et ses versions depuis 2014. L'analyse automatique est permise sans but commercial, sur des images exportées, avec un compte d'organisation, mais seulement avec les logiciels d'Esri°. Publier la liste des directions, même sans image, paraît exclu par le contrat général (article 3.3 b)°.
+  Il faudrait un accord écrit, à demander par le formulaire du service des contrats°. La licence personnelle (100 $ par an) exclut l'usage au profit d'autrui° : elle convient mal à un outil libre.
+- **Jilin-1, carte mondiale 2022** : moins de 1 m annoncé partout, sauf Antarctique et Groenland. Mais l'inscription est réservée aux citoyens chinois°, et [le contrat](https://www.jl1mall.com/MapServiceAgreement) ne permet que l'affichage en ligne : ni stockage, ni capture automatique, ni données d'apprentissage.
+- **SkyFi, échantillons Satellogic à 1 m** : consultables sans compte°, plus de 30 millions de km² annoncés. Aucune image fine aux six éoliennes essayées, au Chili, en France, aux États-Unis, en Inde, en Chine et au Brésil°.
+- **Google, Mapbox et Bing** interdisent l'analyse automatique ou l'extraction. **Sentinel-2**, libre et mondial, est trop grossier (10 m).
 
-**SkyFi** offre des échantillons Satellogic à 1 m sur plus de 30 millions de km² annoncés. Les données dérivées sont publiables, le téléchargement massif est interdit ; il faut une clé pour savoir combien d'éoliennes y sont.
-Google, Mapbox et Bing interdisent l'analyse automatique ou l'extraction. Sentinel-2, libre et mondial, est trop grossier (10 m).
+Restent les photos nationales libres et CBERS-4A.
 
 ## Les droits
 
