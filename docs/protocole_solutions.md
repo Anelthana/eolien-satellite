@@ -1051,6 +1051,35 @@ Un saut de production a bien d'autres causes : pale réparée, bridage pour le b
 - **L'écart d'une machine à ses voisines ne se répète pas** d'une année à l'autre (corrélation 0,01). Il vient presque entièrement du vent du moment. **Une machine vue de travers sur une seule date ne dit donc rien de son réglage.**
 - **Six machines sur 171 sont de travers du même côté toutes les années**, de 8° ou plus. Le hasard en donne 2,8 en moyenne, et six ou plus une fois sur dix-sept : pas assez pour en montrer une.
 
+## Essai 28 : les Pays-Bas à fond, combien d'éoliennes sont mal réglées ?
+
+Demandé par le responsable : un seul pays, fait proprement, avec assez d'erreurs trouvées pour appliquer ensuite la méthode ailleurs. Écrit le 28 décembre 2026 à 22 h 26 UTC, avant de lire le pays.
+
+**Pourquoi les Pays-Bas.** Terrain plat, 2 860 éoliennes à terre dans notre liste, dont 2 341 ont au moins trois voisines à moins de 1 500 m. Et surtout deux sources ouvertes jamais utilisées ici (`basisdata.nl`) :
+
+- **Quatre relevés laser** : AHN3 (2014 à 2020), AHN4 (2020 à 2022), AHN5 (2023 à 2025) et AHN6 (depuis 2025, incomplet). Chaque point a son heure. Ils donnent la direction du rotor sans photo et sans notre outil.
+- **Les photos aériennes une par une** (CC BY 4.0) : printemps 2024, 2025 et 2026 à 8 cm, étés 2024 et 2025 à 25 cm. La plupart sont datées à la seconde, avec la position et l'angle de l'appareil. Fini le défaut des mosaïques de l'essai 8, où deux voisines pouvaient venir de deux moments différents.
+
+**Déjà vu, donc sans valeur de preuve à lui seul** : les photos annuelles de l'essai 8 et une partie de l'AHN4. Jamais lus : AHN3, AHN5, AHN6 et les photos une par une. Parcs de mise au point, hors jugement : les quatre de l'essai 8, plus les cases 032_128, 040_145 et 039_119, tirées au sort.
+
+**Mesure.** L'écart d'une machine est sa direction moins la médiane d'au moins trois voisines, à moins de 2 500 m, vues à moins de 15 minutes (dans la même série annuelle pour les mosaïques). Une valeur par machine, par jour et par source. Le jour ne compte pas si moins de 80 % des voisines sont à moins de 20° de leur médiane, ou si l'écart dépasse 45° : la machine est alors arrêtée ou mal lue.
+
+**Étape A, compter.** Pour chaque machine, on multiplie son écart un jour en photo par son écart un autre jour au laser. En moyenne, ce produit donne le carré de l'écart durable : le vent du moment et les erreurs propres à chaque appareil s'annulent. On en tire la part des machines à plus de 5, 8 et 10° de leurs voisines, en supposant une répartition en cloche, puis une répartition à bords plus larges.
+
+51. **Des écarts durables existent et se mesurent.** L'intervalle à 95 % de ce produit (parcs tirés au sort) est au-dessus de zéro. Le même calcul entre une machine et sa plus proche voisine donne moins de la moitié : sinon, c'est le vent local.
+
+**Étape B, nommer.** Les photos désignent, le laser juge.
+
+- **Désignée** : 8 jours de photo au moins ; médiane de 7° ou plus ; du même côté 80 % des jours ; encore 5° ou plus face à chacune de ses deux plus proches voisines, et les jours sans machine en amont (trois au moins).
+- **Confirmée** : 2 jours de laser au moins, médiane de 5° ou plus, du même côté. **Démentie** : médiane sous 2°, ou de l'autre côté. Entre les deux, ou avec un seul jour : non tranchée.
+
+52. **Le laser confirme les désignées, pas les autres.** Parmi celles qu'il peut juger, au moins 60 % sont confirmées. Parmi les machines droites en photo (médiane sous 2°), au plus 15 % passent la même barre, d'un côté ou de l'autre.
+53. **Il y a assez d'exemples** : au moins dix machines confirmées.
+
+**Étape C, sans critère** : combien de jours faut-il ailleurs ? On refait l'étape B avec 3, 5, 8, 12 et 16 jours, pour savoir ce que la méthode trouverait dans un pays moins bien photographié.
+
+**Ce que cela ne dira pas.** L'écart est mesuré face aux voisines, pas face au vent. Un parc entier mal réglé de la même façon ne se voit pas. La cause reste inconnue : mauvais réglage, girouette décalée, ou écart voulu par l'exploitant. Si les écarts sont rares ou petits, on le publiera : le taux est utile même s'il est bas.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.
