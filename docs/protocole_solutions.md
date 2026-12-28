@@ -1076,6 +1076,13 @@ Demandé par le responsable : un seul pays, fait proprement, avec assez d'erreur
 52. **Le laser confirme les désignées, pas les autres.** Parmi celles qu'il peut juger, au moins 60 % sont confirmées. Parmi les machines droites en photo (médiane sous 2°), au plus 15 % passent la même barre, d'un côté ou de l'autre.
 53. **Il y a assez d'exemples** : au moins dix machines confirmées.
 
+**Règle corrigée à 22 h 35 UTC**, pendant la lecture du laser mais avant d'avoir regardé un seul résultat du pays. J'ai essayé le jugement sur des données inventées (`scripts/99_netherlands.py simuler`, `results/pays_bas_simulation.json`), avec 7° de bruit par lecture :
+
+- Le comptage est juste. Il donne zéro quand il n'y a rien, et le contrôle par la plus proche voisine reconnaît le vent local.
+- Nommer est plus dur. Sur 27 machines faussées de 12° cachées dans le pays, 14 sont désignées, mêlées à 35 autres qui n'ont que de petits écarts. Avec ce bruit, le critère 52 serait manqué : il ne peut être tenu que si les lectures réelles sont plus régulières. Il n'est pas assoupli pour autant.
+
+Deux changements. Au critère 52, les machines droites se comptent **d'un seul côté** (la moitié de celles qui passent d'un côté ou de l'autre), car une désignée n'est confirmée que d'un seul côté : la première écriture doublait le hasard. C'est plus facile à tenir. Au critère 53, les dix machines se comptent **une fois retirées** celles que le hasard confirmerait. C'est plus dur.
+
 **Étape C, sans critère** : combien de jours faut-il ailleurs ? On refait l'étape B avec 3, 5, 8, 12 et 16 jours, pour savoir ce que la méthode trouverait dans un pays moins bien photographié.
 
 **Ce que cela ne dira pas.** L'écart est mesuré face aux voisines, pas face au vent. Un parc entier mal réglé de la même façon ne se voit pas. La cause reste inconnue : mauvais réglage, girouette décalée, ou écart voulu par l'exploitant. Si les écarts sont rares ou petits, on le publiera : le taux est utile même s'il est bas.

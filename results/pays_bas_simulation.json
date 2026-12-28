@@ -1,0 +1,126 @@
+{
+ "rien": {
+  "faussees": 0,
+  "designees": 4,
+  "dont_faussees": 0,
+  "produit": {
+   "machines": 2542,
+   "produit": 0.05,
+   "intervalle_95": [
+    -0.33,
+    0.45
+   ]
+  },
+  "produit_voisine": {
+   "machines": 2554,
+   "produit": 0.19,
+   "intervalle_95": [
+    -0.21,
+    0.6
+   ]
+  },
+  "jugeables": 4,
+  "confirmees": 0,
+  "dementies": 3,
+  "droites_qui_passent": 0.15,
+  "au_dela_du_hasard": -0.6,
+  "criteres": {
+   "51": false,
+   "52": false,
+   "53": false
+  }
+ },
+ "petits_ecarts": {
+  "faussees": 0,
+  "designees": 35,
+  "dont_faussees": 0,
+  "produit": {
+   "machines": 2542,
+   "produit": 4.5,
+   "intervalle_95": [
+    3.87,
+    5.14
+   ]
+  },
+  "produit_voisine": {
+   "machines": 2554,
+   "produit": -0.48,
+   "intervalle_95": [
+    -1.06,
+    0.16
+   ]
+  },
+  "jugeables": 33,
+  "confirmees": 10,
+  "dementies": 12,
+  "droites_qui_passent": 0.16,
+  "au_dela_du_hasard": 4.7,
+  "criteres": {
+   "51": true,
+   "52": false,
+   "53": false
+  }
+ },
+ "une_sur_cent": {
+  "faussees": 27,
+  "designees": 49,
+  "dont_faussees": 14,
+  "produit": {
+   "machines": 2541,
+   "produit": 5.99,
+   "intervalle_95": [
+    5.05,
+    6.91
+   ]
+  },
+  "produit_voisine": {
+   "machines": 2554,
+   "produit": -0.88,
+   "intervalle_95": [
+    -1.55,
+    -0.2
+   ]
+  },
+  "jugeables": 47,
+  "confirmees": 23,
+  "dementies": 13,
+  "droites_qui_passent": 0.16,
+  "au_dela_du_hasard": 15.5,
+  "criteres": {
+   "51": true,
+   "52": false,
+   "53": true
+  }
+ },
+ "vent_local_seul": {
+  "faussees": 0,
+  "designees": 15,
+  "dont_faussees": 0,
+  "produit": {
+   "machines": 2542,
+   "produit": 5.39,
+   "intervalle_95": [
+    4.57,
+    6.3
+   ]
+  },
+  "produit_voisine": {
+   "machines": 2554,
+   "produit": 4.58,
+   "intervalle_95": [
+    3.68,
+    5.53
+   ]
+  },
+  "jugeables": 14,
+  "confirmees": 4,
+  "dementies": 6,
+  "droites_qui_passent": 0.16,
+  "au_dela_du_hasard": 1.7,
+  "criteres": {
+   "51": false,
+   "52": false,
+   "53": false
+  }
+ }
+}
