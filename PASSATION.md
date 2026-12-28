@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| *(rien)* | | |
+| **Préparer l'exemple de La Haute Borne** : une image et un graphique, avant et après la correction de l'automne 2014. Demandé par le responsable | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
 
 Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant.
 
