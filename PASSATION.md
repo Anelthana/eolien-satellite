@@ -12,7 +12,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 Branche `claude/vigilant-curie-a34xwr`, depuis le 28 décembre 2026, décidé par le responsable. **Ne pas toucher à ces points ailleurs.**
 
 1. ~~Préparer la 1.6.0~~ : **livrée**, voir « État actuel ».
-2. **Chercher de vraies machines mal alignées** : toute la France avec les images gratuites de l'IGN, puis la Wallonie, le nord de l'Allemagne et l'Espagne.
+2. **Chercher de vraies machines mal alignées** : toute la France avec les images gratuites de l'IGN (lecture en cours), puis la Wallonie et le Mecklembourg (règle écrite : essai 14 de `docs/protocole_solutions.md`), et l'Espagne si le temps le permet.
 3. **Remesurer** ce qui ne l'a été qu'avec la 1.3.0.
 4. **Comparer le satellite à des capteurs** : l'heure exacte des images SPOT de France est maintenant connue.
 5. **Entraîner un nouveau réseau** sur les orientations mesurées au laser. La réserve ne sera ouverte que si le candidat est nettement meilleur aux essais, une seule fois, règle écrite avant.
@@ -24,7 +24,7 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 
 ## État actuel
 
-- **Version 1.6.0 livrée** sur `main` et en [Release](https://github.com/Anelthana/eolien/releases), avec l'accord du responsable. Mêmes réseaux et mêmes marges que la 1.5.1, donc **mêmes lectures** : tous les chiffres mesurés avec la 1.5 restent valables. `eolien offsets` retire le virage du vent (19 alertes au lieu de 32 en Amérique du Sud) ; dates, tableaux, fiches du fournisseur et fichiers de sortie sont contrôlés, avec une phrase claire au lieu d'une erreur Python. Une vingtaine de défauts trouvés par des relecteurs automatiques, tous reproduits, corrigés et testés (`CHANGELOG.md`).
+- **Version 1.6.0 livrée** sur `main` le 28 décembre 2026, avec l'accord du responsable. La page « Release » de GitHub reste à créer : les sessions Claude Code n'en ont pas le droit (voir « Dépend du responsable »). Mêmes réseaux et mêmes marges que la 1.5.1, donc **mêmes lectures** : tous les chiffres mesurés avec la 1.5 restent valables. `eolien offsets` retire le virage du vent (19 alertes au lieu de 32 en Amérique du Sud) ; dates, tableaux, fiches du fournisseur et fichiers de sortie sont contrôlés, avec une phrase claire au lieu d'une erreur Python. Une vingtaine de défauts trouvés par des relecteurs automatiques, tous reproduits, corrigés et testés (`CHANGELOG.md`).
 - **Marges d'erreur refaites** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq. Le 78 % venait surtout du bruit de l'annotation à l'œil.
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
 - **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 91 sources) : à lire avant de dire qu'il manque des données.
@@ -75,6 +75,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 
 **Dépend du responsable**
 
+0. **Publier la Release 1.6.0** : ouvrir [ce formulaire déjà rempli](https://github.com/Anelthana/eolien/releases/new?tag=v1.6.0&target=main&title=1.6.0), coller la partie « 1.6.0 » de `CHANGELOG.md`, cliquer sur « Publish release ». La dernière publiée est la 1.4.0. Facultatif : le code de `main` est complet sans elle.
 1. **Regarder les machines suspectes** dans Google Earth Pro, à plusieurs dates : −22,88479 ; −68,96099 (Chili), −30,27080 ; −50,79615 (Brésil), et 50,93105 ; 6,27254 (Allemagne, aussi sur [TIM-online](https://www.tim-online.nrw.de/)). La question : est-elle tournée autrement que ses voisines, toujours du même côté ?
 2. **Faire vérifier un échantillon par des personnes.** Une centaine de vignettes suffirait pour commencer.
 3. **Rendre le dépôt public** (Settings → General → Change visibility), avec une description et des sujets. Avant : regarder quelles informations personnelles l'historique git contient, et décider quoi en faire.

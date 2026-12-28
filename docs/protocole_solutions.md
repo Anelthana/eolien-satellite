@@ -224,6 +224,25 @@ Les images disent donc : en 2014, ces machines regardaient environ 7° à gauche
 22. **La puissance confirme le défaut lu sur les images.** (a) Du 9 juin au 31 octobre 2014, la moyenne des quatre machines est négative, intervalle compris, entre −3 et −15°. (b) Du 10 décembre 2015 au 12 janvier 2018, elle est plus proche de zéro d'au moins 3°, et l'intervalle de la différence ne contient pas zéro.
     Les deux tenus : un défaut réel est établi par deux méthodes indépendantes. Un seul, ou aucun : rien n'est établi, et on le dit.
 
+## Essai 14 : la Wallonie et le Mecklembourg-Poméranie
+
+Écrit le 28 décembre 2026 à 4 h 35 UTC, **avant de lire ces parcs**. Déjà regardé : quelles séries couvrent quel parc (photo pleine ou vide), et 4 parcs de mise au point tirés au sort, hors jugement (`TRIAL` dans `scripts/78_more_countries.py`).
+
+La même recherche que l'essai 8, dans deux régions dont les anciennes photos d'avion sont en libre accès :
+
+| | Wallonie | Mecklembourg-Poméranie (nord de l'Allemagne) |
+|---|---|---|
+| Séries de photos | 17, de 2006 à 2026, chacune sur tout le pays | une par an de 2002 à 2025, chacune sur une partie du pays : 8 à 10 par parc |
+| Parcs d'au moins 8 machines (cases de 4 km, positions d'OpenStreetMap) | 26, 292 machines | 108, 1 573 machines |
+
+Lecture : l'outil livré (1.6.0), photos demandées à 25 cm, sans l'heure, qui n'est pas publiée. Un parc est gardé si l'outil voit au moins 8 machines sur une même série. Une photo reprise l'année suivante ne compte qu'une fois.
+
+23. **Les images se lisent.** Parcs qui ont au moins 6 dates lisibles : 8 lectures acceptées sur 10 à moins de 20° de la direction du parc, et écart persistant retrouvé à 3° près en médiane des parcs, entre dates paires et impaires.
+24. **Au moins une machine porte un défaut établi** : les conditions du critère 13, contrôle à l'œil compris. Au Mecklembourg, où chaque parc n'a que 8 à 10 photos : 7 dates utiles au lieu de 10, et 2 dates de vent d'est et de vent d'ouest au lieu de 3.
+25. **Au moins une machine change d'écart** à une date : le critère 14, inchangé, sur les machines qui ont 10 dates utiles.
+
+Publiés aussi : le nombre de machines que le hasard ferait retenir (à chaque date, les écarts sont redistribués entre les machines du parc), et la part retrouvée de défauts ajoutés de 5, 10 et 15°.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.

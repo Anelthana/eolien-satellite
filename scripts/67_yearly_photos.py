@@ -286,15 +286,16 @@ def middle(gaps, some):
     return dict(dates=int(some.sum()), ecart=round(float(np.median(gaps[some])), 1) if some.any() else None)
 
 
-def look_closer(w, name, d, near):
-    """Chaque machine signalée par « eolien offsets », virage du vent retiré, à 10 dates ou plus et 10° ou plus : les conditions du critère 13, une par une, sauf celle de l'œil."""
+def look_closer(w, name, d, near, least=10, sides=3):
+    """Chaque machine signalée par « eolien offsets », virage du vent retiré, à ``least`` dates ou plus et 10° ou plus : les conditions du critère 13, une par une, sauf celle de l'œil.
+    ``sides`` : dates demandées par vent d'est, et par vent d'ouest."""
     ids, dates, gaps, _ = table(d)
     first = d.drop_duplicates("m").set_index("m").loc[ids]
     xy = np.c_[first.lon * np.cos(np.radians(first.lat.mean())), first.lat] * 111
     found, bend = w.verdicts(np.stack([gaps] * 3), xy, True, False)
     farm, out = d.groupby("t").farm.first().loc[dates].to_numpy(), []
     for i, r in found.items():
-        if not (r["alerte"] and r["dates"] >= 10 and abs(r["offset_deg"]) >= 10):
+        if not (r["alerte"] and r["dates"] >= least and abs(r["offset_deg"]) >= 10):
             continue
         g, side = gaps[i] - bend[i], np.sign(r["offset_deg"])
         seen = np.isfinite(g)
@@ -305,7 +306,7 @@ def look_closer(w, name, d, near):
         alone = float(min(side * (r["offset_deg"] - found[k]["offset_deg"]) for k in beside))
         out.append(dict(parc=name, machine=int(first.numero.iloc[i]), case=first.case.iloc[i], id=str(first.id.iloc[i]), lon=float(first.lon.iloc[i]), lat=float(first.lat.iloc[i]), dates=r["dates"], ecart=round(r["offset_deg"], 1),
                         plus_que_ses_voisines=round(alone, 1), meme_cote=int((np.sign(g[seen]) == side).sum()), sans_sillage=free, vent_d_est=east, vent_d_ouest=west,
-                        tenu=bool(alone >= 10 and (np.sign(g[seen]) == side).mean() >= 0.85 and free["dates"] >= 3 and side * free["ecart"] >= 10 and all(v["dates"] >= 3 and side * v["ecart"] >= 7 for v in (east, west)))))
+                        tenu=bool(alone >= 10 and (np.sign(g[seen]) == side).mean() >= 0.85 and free["dates"] >= 3 and side * free["ecart"] >= 10 and all(v["dates"] >= sides and side * v["ecart"] >= 7 for v in (east, west)))))
     return out
 
 
