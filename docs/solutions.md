@@ -24,7 +24,7 @@ Une éolienne près de Ciney, en Wallonie (50,281731 ; 5,058271), sur des photos
 - **À l'œil et à l'aveugle, sur 48 vignettes mélangées, on le retrouve : 10°.** L'œil et l'outil sont d'accord à 1,5° près.
 - Le hasard ferait retenir 0,01 machine dans cette recherche.
 
-**Ce n'est pas encore une preuve.** Personne n'a contrôlé cette machine au sol. Un relevé laser, un seul jour de mars 2022, ne montre pas l'écart (+1°). Et il semble plus petit depuis 2024. Toutes les conditions et leurs mesures : [essai 14](protocole_solutions.md#essai-14--la-wallonie-et-le-mecklembourg-poméranie).
+**Ce n'est pas encore une preuve.** Personne n'a contrôlé cette machine au sol. Un relevé laser, un seul jour de mars 2022, ne montre pas l'écart (+1°). Et il semble plus petit depuis 2024. Toutes les conditions et leurs mesures : [essai 14](protocole_solutions.md#essai-14-résultat--la-wallonie-et-le-mecklembourg-poméranie).
 
 ## Les autres défauts : pales arrachées, machines disparues
 
@@ -39,7 +39,7 @@ Ceux-là se voient bien mieux qu'un mauvais réglage. Une machine lue plusieurs 
 - **Dans l'autre sens**, sur 27 accidents publics vérifiables en France, 12 se voient sur les images qui suivent. Les mêmes images d'avant l'accident ne donnent qu'une alerte sur 26.
 - **Une alerte sur deux est fausse** : position mal relevée, bord de photo, ou rotor effacé par le traitement de l'image. Il faut donc regarder chaque machine signalée.
 
-Détails : [étude sur la France](protocole_france.md), [essai 14](protocole_solutions.md#essai-14--la-wallonie-et-le-mecklembourg-poméranie).
+Détails : [étude sur la France](protocole_france.md), [essai 14](protocole_solutions.md#essai-14-résultat--la-wallonie-et-le-mecklembourg-poméranie).
 
 ## Ce que la commande livrée retrouve
 
@@ -171,7 +171,7 @@ Aucune publication trouvée sur la lecture de l'orientation avec ces deux satell
 
 À La Haute Borne, un parc de quatre machines dont les capteurs sont publics, les images de 2014 montraient des nacelles tournées 7° à gauche du vent. Celles de 2016 et 2017 ne montraient plus rien. Était-ce un vrai défaut, ou une erreur de lecture ?
 
-**La puissance tranche, sans aucune image.** Une machine produit le plus face au vent. En comparant les quatre machines deux à deux, on trouve pour chacune l'angle de girouette où elle produit le plus. En 2014, il tombe à côté de l'angle où elle travaille : elles regardaient **4,3° à gauche du vent** (2,9 à 6,3). Règle écrite avant le calcul, tenue ([essai 13](protocole_solutions.md#essai-13--les-machines-de-la-haute-borne-étaient-mal-alignées-en-2014)).
+**La puissance tranche, sans aucune image.** Une machine produit le plus face au vent. En comparant les quatre machines deux à deux, on trouve pour chacune l'angle de girouette où elle produit le plus. En 2014, il tombe à côté de l'angle où elle travaille : elles regardaient **4,3° à gauche du vent** (2,9 à 6,3). Règle écrite avant le calcul, tenue ([essai 13](protocole_solutions.md#essai-13-résultat--les-machines-de-la-haute-borne-étaient-mal-alignées-en-2014)).
 
 - Le défaut est là de 2013 à septembre 2014, sur les quatre machines, et disparaît entre octobre et novembre 2014. Quelqu'un a donc corrigé le réglage du parc.
 - Un outil public, OpenOA, trouve la même chose avec une autre méthode : −9,5° avant, +3,1° après.
@@ -211,8 +211,8 @@ L'IGN publie deux mosaïques Pléiades, de 2013 et 2014, sans date. Le [catalogu
 
 - **Les règles étaient publiées avant d'ouvrir les capteurs, et le résultat est mauvais** : 8,4° de médiane.
 - **La vérité y était floue**, ce qu'on ne pouvait pas savoir d'avance : quatre nacelles sur six balayaient 21 à 57° pendant les vingt minutes autour de l'image, par vent faible. Les quatre lectures tombent dans l'arc balayé. Le pire écart vient d'une machine arrêtée, dont le capteur était décalé de 20°.
-- **L'écart de 7,8° sans explication, sur une nacelle immobile, en a maintenant une** : ce jour-là, les quatre machines regardaient 4 à 10° à gauche du vent ([essai 13](protocole_solutions.md#essai-13--les-machines-de-la-haute-borne-étaient-mal-alignées-en-2014)).
-- **Deuxième essai, sur des photos d'avion de 2014 : manqué aussi**, et pour la même raison. L'heure de vol, qui n'est pas publiée, a été retrouvée à quelques minutes près par l'ombre des mâts. Mais les quatre nacelles venaient de tourner de 25 à 52° par vent faible : 18,1° d'écart médian ([essai 12](protocole_solutions.md#essai-12--photos-davion-de-2014-face-aux-capteurs)).
+- **L'écart de 7,8° sans explication, sur une nacelle immobile, en a maintenant une** : ce jour-là, les quatre machines regardaient 4 à 10° à gauche du vent ([essai 13](protocole_solutions.md#essai-13-résultat--les-machines-de-la-haute-borne-étaient-mal-alignées-en-2014)).
+- **Deuxième essai, sur des photos d'avion de 2014 : manqué aussi**, et pour la même raison. L'heure de vol, qui n'est pas publiée, a été retrouvée à quelques minutes près par l'ombre des mâts. Mais les quatre nacelles venaient de tourner de 25 à 52° par vent faible : 18,1° d'écart médian ([essai 12](protocole_solutions.md#essai-12-résultat--photos-davion-de-2014-face-aux-capteurs)).
 - **Ce que ça change** : ces essais ne confirment pas la précision de 2,2°, et ne la contredisent pas non plus. Il faudrait davantage d'images, par vent plus fort.
 
 ## Les autres voies

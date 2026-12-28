@@ -300,7 +300,7 @@ Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur vingt-s
 
 Fichiers : `results/grossier_*.csv` et `grossier_bilan.json` (`scripts/64_coarse_shadow.py`), `results/cbers_*` (`scripts/63_cbers.py`), `results/triple_lectures.csv` et `moment_bilan.json` (`scripts/62_same_moment.py`), `results/sans_exploitant_bilan.json` (`scripts/65_without_operator.py`), `results/annuel_*` (`scripts/67_yearly_photos.py` et `69_yearly_laser.py`), `results/voisines_bilan.json` (`scripts/70_neighbours.py`), `results/seule_*` (`scripts/71_single_machine.py`), `results/pleiades_haute_borne_*` (`scripts/72_pleiades_sensors.py`).
 
-## Essais 1 et 2 : VENµS et Sentinel-2
+## Essais 1 et 2, résultat : VENµS et Sentinel-2
 
 Écart entre la direction du parc et le vent d'ERA5, les jours à 5 m/s ou plus. Au hasard : 45° et un bon sens sur deux.
 
@@ -326,7 +326,7 @@ En Oklahoma, les écarts persistants des deux satellites concordent (corrélatio
 
 Douze endroits et 55 dates ventées pour Sentinel-2, onze et 30 pour VENµS. Sans machine, la réponse est fausse, mais **les points vides sont d'accord entre eux, et leurs écarts se répètent à 1 à 3° près**. L'accord d'un parc avec lui-même, et la répétition des écarts, ne prouvent donc rien pour ce lecteur. D'où le critère 2 écarté.
 
-## Essai 3 : CBERS-4A
+## Essai 3, résultat : CBERS-4A
 
 | Parc | Machines | Dates | Lectures acceptées | Dates lisibles | À moins de 20° | À l'envers | Écart répété à |
 |---|---|---|---|---|---|---|---|
@@ -377,7 +377,7 @@ En lui donnant le vent d'ERA5, elle écarte les jours sous 4 m/s : 152 machines 
 
 Moins bon que la commande livrée, qui laisse de côté les jours où le parc n'est pas d'accord avec lui-même.
 
-## Essai 4 : défauts cachés
+## Essai 4, résultat : défauts cachés
 
 Quarante éoliennes simulées dans de vraies images Sentinel-2 d'Oklahoma, dont seize sans défaut. Seuil : le plus grand écart parmi ces seize.
 
@@ -389,7 +389,7 @@ Quarante éoliennes simulées dans de vraies images Sentinel-2 d'Oklahoma, dont 
 
 Trop beau pour être généralisé : un seul site, plat et uniforme, le seul où ce lecteur marche ; des ombres simulées ; aucun effet de relief ni de sillage. Le défaut est sous-estimé d'un cinquième.
 
-## Essais 6 et 7 : se passer d'un exploitant
+## Essais 6 et 7, résultat : se passer d'un exploitant
 
 Essai 6 : les 13 parcs de l'essai 3, 157 machines à 10 dates. Essai 7 : 18 cases de 4 km de plus, 255 machines lues, 185 à 10 dates. Aucune suspecte à l'essai 7, avec la même règle.
 
@@ -423,7 +423,7 @@ En regardant l'essai 7, un parc du Pérou (d00, d01 et d02, 38 machines sur 6 km
 
 Le seuil de 20 % a été pris d'emblée, sans en essayer d'autre. Mais l'idée vient de ces parcs, et elle est jugée sur eux : à refaire sur des parcs jamais lus. L'outil livré n'est pas modifié.
 
-## Essai 8 : les photos d'avion refaites chaque année
+## Essai 8, résultat : les photos d'avion refaites chaque année
 
 294 cases ont au moins 8 machines, 202 ont une photo de départ, **120 parcs** sont retenus : 107 aux Pays-Bas, 13 en Flandre. 1 988 machines, 27 194 vues sur 30 séries de photos, 20 295 lectures acceptées. Là où une machine est debout et dans la photo, l'outil en accepte 87 % aux Pays-Bas et 81 % en Flandre ; les plus anciennes sont moins bien lues (59 % en Flandre en 2012, 78 % aux Pays-Bas en 2016).
 
@@ -463,7 +463,7 @@ C'est le même résultat que sur CBERS-4A (65 et 91 %), sur un autre continent e
     - Mesurée à l'œil par l'IA, à l'aveugle (elle et ses deux plus proches voisines, 27 vignettes mélangées et tournées au hasard) : **+20° en moyenne**, 8 dates sur 9 du même côté. L'outil donne aussi +20°, et s'écarte de l'œil de 2,3° en médiane. **Ce n'est donc pas une erreur de lecture.**
     - Mais son écart change beaucoup d'une photo à l'autre, de −8 à +54°. Un simple défaut de réglage serait plus régulier. Défaut, vent local, ou photos prises à des moments différents : rien ne tranche ici. D'où l'essai 10.
 
-## Essai 9 : une machine seule dans son image
+## Essai 9, résultat : une machine seule dans son image
 
 | Images | Machines | Outil livré : acceptées, fausses | Correction | Photo dite verticale |
 |---|---|---|---|---|
@@ -481,11 +481,11 @@ Ni la correction ni le conseil n'en évitent une seule : critères 17 et 18 manq
 
 Pas regardé : les 71 machines que l'outil a refusées ou n'a pas vues.
 
-## Essai 10 : la machine suspecte d'Allemagne
+## Essai 10, résultat : la machine suspecte d'Allemagne
 
 **Pas mesuré.** Le responsable a ouvert l'accès aux photos de Rhénanie-du-Nord-Westphalie, mais leur serveur coupe la connexion à la machine de calcul avant tout échange (trois essais, deux adresses). La règle reste figée : à refaire depuis un autre réseau.
 
-## Essai 11 : deux images Pléiades à 0,5 m face aux capteurs
+## Essai 11, résultat : deux images Pléiades à 0,5 m face aux capteurs
 
 Capteurs ouverts à 23 h 19 UTC, après le commit `9eb5988`, sans rien changer aux lectures, au jour ni au calage.
 
@@ -508,7 +508,7 @@ Capteurs ouverts à 23 h 19 UTC, après le commit `9eb5988`, sans rien changer a
 
 Le catalogue signale cinq autres jours de prise Pléiades sur ce parc pendant que les capteurs tournaient, avec peu de nuages : 15 mars, 16 et 17 juillet 2013, 11 juin 2015, 6 septembre 2016. Elles sont dans l'archive « Pléiades World Heritage » du CNES. Conditions lues le 27 décembre 2026 : usage non commercial, aucun prix annoncé, mais réservé aux membres d'un organisme adhérent de [DINAMIS](https://dinamis.data-terra.org/utilisateurs-eligibles/). Un particulier n'y a pas accès : l'essai s'arrête là.
 
-## Essai 12 : photos d'avion de 2014 face aux capteurs
+## Essai 12, résultat : photos d'avion de 2014 face aux capteurs
 
 Capteurs ouverts à 3 h 55 UTC, après le commit `f62c74f`. Aucune lecture n'a changé.
 
@@ -525,7 +525,7 @@ Capteurs ouverts à 3 h 55 UTC, après le commit `f62c74f`. Aucune lecture n'a c
 
 **Ce que ça ne montre pas** : que l'outil lit juste sur ces photos. Les capteurs de ce parc ne peuvent pas le dire par vent faible, et il n'y a pas d'autre photo libre pendant qu'ils tournaient.
 
-## Essai 13 : les machines de La Haute Borne étaient mal alignées en 2014
+## Essai 13, résultat : les machines de La Haute Borne étaient mal alignées en 2014
 
 Calculé à 3 h 56 UTC, après le commit `4e42dd4`, sans rien changer à la règle (`results/haute_borne_girouettes.json`).
 
@@ -555,7 +555,7 @@ Calculé à 3 h 56 UTC, après le commit `4e42dd4`, sans rien changer à la règ
 - *2015 ne colle pas.* Les images donnent −6,2°, sur deux machines à l'arrêt, alors que la puissance ne voit plus de défaut. Inexpliqué.
 - *Trois machines immobiles en 2014, c'est peu.* L'idée est venue en regardant ces écarts ; seule la preuve par la puissance était prévue d'avance.
 
-## Essai 14 : la Wallonie et le Mecklembourg-Poméranie
+## Essai 14, résultat : la Wallonie et le Mecklembourg-Poméranie
 
 120 parcs gardés sur 132, 1 698 machines, 17 356 lectures, 8 182 acceptées (`results/pays_*`, `scripts/78_more_countries.py`).
 
@@ -600,7 +600,7 @@ Autre leçon, sur l'outil : sur la photo de 2024, une machine ordinaire du même
 
 **L'Espagne et la Basse-Saxe n'ont pas été lues.** Leurs photos publiques n'ont que 7 et 4 dates environ là où nous avons regardé : trop peu pour les 10 dates demandées.
 
-## Essai 15 : le laser wallon
+## Essai 15, résultat : le laser wallon
 
 **Critère 27 manqué de peu.** Les deux relevés donnent une tache sur 296 vignettes sur 500, mais la règle n'en garde que 70, et 16 écarts seulement une fois exigés trois voisines d'accord. Avec 15 machines de plus, la pente passe de 0,31 à 0,28, et l'intervalle touche encore zéro (−0,03 à 0,55).
 Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. Les points bruts du laser feraient mieux ; ils ne sont pas essayés ici.
