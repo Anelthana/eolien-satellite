@@ -865,6 +865,65 @@ Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. L
 
 **Le critère 41 est jugé sur des cas choisis parce qu'ils étaient frappants.** Il établit des exemples, pas une fréquence. Seul le 42 dit si c'est la règle ou l'exception.
 
+## Essai 23 : les suspectes du Chili et du Brésil sur Google Earth
+
+Écrit le 28 décembre 2026 à 18 h 35 UTC, avant toute lecture. Demandé par le responsable. Ce sont les deux seules machines sur 342 à remplir la règle stricte de CBERS-4A (`docs/solutions.md`, solution 1). Google Earth montre d'autres satellites, plus fins.
+
+- **Déjà vu** : les lectures de CBERS-4A. Avec les voisines et le calcul ci-dessous, la machine du Chili (−22,88479 ; −68,96099) y est à −14,8° en médiane, du même côté 18 fois sur 19. Celle du Brésil (−30,27080 ; −50,79615) est à +8,4° seulement, 11 fois sur 13. **Le Chili est donc la cible principale** ; au Brésil, le critère a des chances d'être manqué même si l'écart existe.
+- **Machines** : chacune avec ses quatre plus proches voisines, sous des lettres tirées au sort. Clé, à ne pas donner au lecteur : `data/google_earth_cle_sud.csv`.
+- **Écart** : sa direction moins la direction médiane des voisines lues. Une date compte si trois voisines au moins sont à 20° ou moins de cette médiane, et si la machine est lue avec « oui ». Seules les lectures « oui » servent. Un écart de plus de 45° ne compte pas. Deux dates à moins de trois jours l'une de l'autre comptent pour une.
+
+43. **Chili** : cinq dates au moins, une médiane de −8° ou plus loin de zéro, du même côté sur 80 % des dates. Démenti si la médiane est au-dessus de −3° avec cinq dates. Sinon, rien n'est tranché.
+44. **Brésil** : pareil, dans l'autre sens (+8° et +3°).
+
+**Si le critère est tenu**, la machine devient notre exemple d'éolienne durablement tournée autrement que ses voisines, trouvée par l'image et revue par d'autres satellites. On ne dira pas pourquoi : rien n'aura été mesuré au sol. Un relief ou un sillage peut aussi tourner une machine.
+
+Messages donnés au lecteur, tels quels, chacun dans une conversation neuve qui n'a pas lu le dépôt. Chili :
+
+```
+Ouvre Google Earth dans le navigateur : https://earth.google.com/web/
+Je veux connaître la direction de cinq éoliennes à plusieurs dates. Regarde seulement, ne télécharge rien.
+
+A : https://earth.google.com/web/@-22.887611,-68.954967,2437a,300d,35y,0h,0t,0r
+B : https://earth.google.com/web/@-22.884789,-68.960987,2432a,300d,35y,0h,0t,0r
+C : https://earth.google.com/web/@-22.879960,-68.961075,2458a,300d,35y,0h,0t,0r
+D : https://earth.google.com/web/@-22.888773,-68.968090,2417a,300d,35y,0h,0t,0r
+E : https://earth.google.com/web/@-22.892820,-68.955044,2443a,300d,35y,0h,0t,0r
+
+1. Affiche les images historiques (icône d'horloge, ou menu Affichage). Garde le nord en haut et la vue bien à la verticale.
+2. Commence par la liste des dates où les éoliennes se voient. Prends-les toutes, dix si possible, cinq au moins. Pour chaque date, regarde les cinq éoliennes de A à E avant de passer à la date suivante.
+3. Vérifie à chaque fois que la date affichée est la bonne : Google Earth peut la changer quand on se déplace. Note la date complète (jour, mois, année).
+4. Zoome assez pour bien voir la nacelle, le petit bloc blanc allongé en haut du mât. Les pales sont à un bout de ce bloc. Note vers où regarde le rotor : l'angle qui va de l'arrière de la nacelle vers les pales. 0 = haut de l'écran (nord), 90 = droite (est), 180 = bas, 270 = gauche. Donne-le à 5° près.
+5. Ne prends pas le mât ni l'ombre pour la nacelle. Si tu hésites entre deux sens opposés, écris « non » dans la dernière colonne.
+6. Si on ne voit pas la machine, laisse vide. N'invente rien, et ne cherche pas à rendre les cinq réponses pareilles : c'est leurs différences qui m'intéressent. Ne cherche rien d'autre sur ces éoliennes.
+
+Donne-moi à la fin un seul tableau CSV, une ligne par date et par éolienne :
+date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
+```
+
+Brésil :
+
+```
+Ouvre Google Earth dans le navigateur : https://earth.google.com/web/
+Je veux connaître la direction de cinq éoliennes à plusieurs dates. Regarde seulement, ne télécharge rien.
+
+F : https://earth.google.com/web/@-30.267679,-50.795605,1a,300d,35y,0h,0t,0r
+G : https://earth.google.com/web/@-30.264549,-50.795074,1a,300d,35y,0h,0t,0r
+H : https://earth.google.com/web/@-30.273916,-50.796677,1a,300d,35y,0h,0t,0r
+I : https://earth.google.com/web/@-30.270798,-50.796146,1a,300d,35y,0h,0t,0r
+J : https://earth.google.com/web/@-30.277067,-50.797207,2a,300d,35y,0h,0t,0r
+
+1. Affiche les images historiques (icône d'horloge, ou menu Affichage). Garde le nord en haut et la vue bien à la verticale.
+2. Commence par la liste des dates où les éoliennes se voient. Prends-les toutes, dix si possible, cinq au moins. Pour chaque date, regarde les cinq éoliennes de F à J avant de passer à la date suivante.
+3. Vérifie à chaque fois que la date affichée est la bonne : Google Earth peut la changer quand on se déplace. Note la date complète (jour, mois, année).
+4. Zoome assez pour bien voir la nacelle, le petit bloc blanc allongé en haut du mât. Les pales sont à un bout de ce bloc. Note vers où regarde le rotor : l'angle qui va de l'arrière de la nacelle vers les pales. 0 = haut de l'écran (nord), 90 = droite (est), 180 = bas, 270 = gauche. Donne-le à 5° près.
+5. Ne prends pas le mât ni l'ombre pour la nacelle. Si tu hésites entre deux sens opposés, écris « non » dans la dernière colonne.
+6. Si on ne voit pas la machine, laisse vide. N'invente rien, et ne cherche pas à rendre les cinq réponses pareilles : c'est leurs différences qui m'intéressent. Ne cherche rien d'autre sur ces éoliennes.
+
+Donne-moi à la fin un seul tableau CSV, une ligne par date et par éolienne :
+date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
+```
+
 ## Essai 17, résultat : les États-Unis
 
 **Aucune machine mal alignée n'est établie.** 26 684 machines et 8 718 prises de vue ; 18 900 machines ont assez de dates pour être jugées. Le laser en a mesuré 22 358 (`results/usa_bilan.json`, `results/usa_suspectes.csv`).
