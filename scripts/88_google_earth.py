@@ -1,6 +1,6 @@
-"""Essais 16 et 18 : les machines suspectes de Wallonie et de l'Illinois, lues à l'aveugle sur les images datées de Google Earth (docs/protocole_solutions.md, critères 28 et 32).
+"""Essais 16, 18 et 23 : les machines suspectes de Wallonie, de l'Illinois et du Chili, lues à l'aveugle sur les images datées de Google Earth (docs/protocole_solutions.md, critères 28, 32 et 43).
 
-    python scripts/88_google_earth.py    # sans image -> results/google_earth_bilan.json et google_earth_illinois_bilan.json
+    python scripts/88_google_earth.py    # sans image -> results/google_earth_bilan.json, google_earth_illinois_bilan.json et google_earth_chili_bilan.json
 
 Lectures faites à l'écran par Claude dans Chrome, chez le responsable : results/google_earth_*lectures.csv. Aucune image n'est copiée.
 """
@@ -79,7 +79,42 @@ def illinois(suspect=3043402):
     return dict(dates=dates, dates_utiles=len(e), mediane=mid, verdict="retrouvé" if found else "démenti" if len(e) >= 5 and mid > -3 else "rien n'est tranché")
 
 
+def gaps(d, who):
+    """Écart de la machine « who » à la médiane des autres, date par date : [(date, écart ou None, pourquoi)]."""
+    out = []
+    for day, g in d.groupby("date"):
+        v = g[g.sur == "oui"].set_index("machine").direction.dropna()
+        rest, why, gap = v.drop(who, errors="ignore").tolist(), None, None
+        if who not in v:
+            why = "machine non lue"
+        elif len(rest) < 3 or (np.abs(diff(np.array(rest), middle(rest))) <= 20).sum() < 3:
+            why = "moins de trois voisines d'accord"
+        else:
+            gap = round(float(diff(v[who], middle(rest))), 1)
+            if abs(gap) > 45:
+                why, gap = "écart de plus de 45°", None
+        out.append(dict(date=day, parc=round(middle(rest)) if rest else None, ecart=gap, ecartee=why))
+    return out
+
+
+def chile(suspect=9):
+    """Critère 43 : cinq dates, médiane à −8° ou plus loin de zéro, même côté sur 80 % ; démenti au-dessus de −3°. Après coup : le même calcul pour chaque voisine."""
+    key = pd.read_csv(ROOT / "data/google_earth_cle_sud.csv")
+    d = pd.read_csv(ROOT / "results/google_earth_chili_lectures.csv").merge(key[["lettre", "machine"]], on="lettre")
+    dates = gaps(d, suspect)
+    e = np.array([q["ecart"] for q in dates if q["ecart"] is not None])
+    mid = round(float(np.median(e)), 1) if len(e) else None
+    found = len(e) >= 5 and mid <= -8 and (e < 0).mean() >= 0.8
+    others = {}
+    for m in sorted(set(d.machine) - {suspect}):
+        w = np.array([q["ecart"] for q in gaps(d, m) if q["ecart"] is not None])
+        others[int(m)] = dict(dates=len(w), mediane=round(float(np.median(w)), 1), a_gauche=int((w < 0).sum()), a_droite=int((w > 0).sum()))
+    side = {name: [q["ecart"] for q in dates if q["ecart"] is not None and (q["parc"] < 180) == east] for name, east in (("vent_d_est", True), ("vent_d_ouest", False))}
+    return dict(dates=dates, dates_utiles=len(e), mediane=mid, moyenne=round(float(e.mean()), 1), a_gauche=int((e < 0).sum()),
+                verdict="retrouvé" if found else "démenti" if len(e) >= 5 and mid > -3 else "rien n'est tranché", apres_coup=dict(voisines=others, **side))
+
+
 if __name__ == "__main__":
-    for name, B in (("google_earth_bilan.json", bilan()), ("google_earth_illinois_bilan.json", illinois())):
+    for name, B in (("google_earth_chili_bilan.json", chile()), ("google_earth_bilan.json", bilan()), ("google_earth_illinois_bilan.json", illinois())):
         (ROOT / "results" / name).write_text(json.dumps(B, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(name, json.dumps(B, ensure_ascii=False))

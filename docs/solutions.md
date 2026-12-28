@@ -6,7 +6,7 @@ Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`bloca
 
 | Question | Réponse | Ce qui manque encore |
 |---|---|---|
-| **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec des images gratuites : un satellite à 2 m en Amérique du Sud, des photos d'avion annuelles aux Pays-Bas et en Flandre. Même résultat sur les deux continents. Un défaut de 5° reste le plus souvent caché. **Une alerte n'est pas un défaut** : les deux contrôles indépendants sont manqués (en France, 62 % des machines signalées par satellite sont du même côté vues d'avion, pour 50 % par hasard ; aux États-Unis, le laser ne retrouve pas les suspectes des photos) | **une vérification au sol.** Sur environ 37 000 machines, dont 23 000 vues à assez de dates, [une seule](#la-machine-qui-remplit-toutes-les-conditions), en Wallonie, remplit toutes les conditions écrites d'avance (celle de l'Illinois aussi, puis elle a été démentie) ; trois autres sont suspectes. Un vrai défaut est prouvé à La Haute Borne, mais avec l'aide des capteurs du parc (ci-dessous) |
+| **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec des images gratuites : un satellite à 2 m en Amérique du Sud, des photos d'avion annuelles aux Pays-Bas et en Flandre. Même résultat sur les deux continents. Un défaut de 5° reste le plus souvent caché. **Une alerte n'est pas un défaut** : les deux contrôles indépendants sont manqués (en France, 62 % des machines signalées par satellite sont du même côté vues d'avion, pour 50 % par hasard ; aux États-Unis, le laser ne retrouve pas les suspectes des photos) | **une vérification au sol.** Sur environ 37 000 machines, dont 23 000 vues à assez de dates, [une seule](#la-machine-qui-remplit-toutes-les-conditions), en Wallonie, remplit toutes les conditions écrites d'avance (celle de l'Illinois aussi, puis elle a été démentie) ; trois autres sont suspectes, dont **une au Chili, confirmée sur d'autres images** (10 à 15°, cause inconnue). Un vrai défaut est prouvé à La Haute Borne, mais avec l'aide des capteurs du parc (ci-dessous) |
 | **2. Prouver la précision sur satellite fin** | **Oui pour l'essentiel** : deux images de la même machine, prises à moins de 5 minutes, sont lues à 2,2° près en médiane (214 paires), jamais à l'envers | une erreur commune aux deux images ne se verrait pas. Les deux essais possibles contre des capteurs sont manqués : 8,4° sur six lectures, 18,1° sur quatre, mais la vérité elle-même y était floue |
 
 # Point 1 : trouver une machine mal alignée
@@ -115,7 +115,11 @@ Un satellite brésilien et chinois, libre et sans compte. L'outil livré le lit,
 | Par vent d'est, par vent d'ouest | −15,3° et −17,8° | +12,3° et +10,6° |
 | Vu au rotor, vu à l'ombre | −16,0° et −15,5° | +12,1° et +14,7° |
 
-**Ce sont des défauts probables, pas des défauts prouvés** : voir la solution 3. Cette règle stricte a été écrite après avoir vu les lectures ; celle de `eolien offsets`, qui trouve les deux mêmes machines, non.
+**Celle du Chili est confirmée par d'autres images** ([essai 23](protocole_solutions.md#essai-23-résultat--léolienne-du-chili-est-retrouvée)) : sur Google Earth, avec d'autres satellites, de 2017 à 2023 et à l'aveugle, elle est à −10° de ses voisines, sept dates sur sept. Règle écrite d'avance.
+
+![Écart de chaque machine à ses quatre voisines, date par date : la suspecte est à −15° avec CBERS-4A et à −10° sur Google Earth](chili_ecarts.png)
+
+**La cause reste inconnue** : rien n'a été mesuré au sol. Celle du Brésil reste un défaut probable, sans confirmation : voir la solution 3. Cette règle stricte a été écrite après avoir vu les lectures ; celle de `eolien offsets`, qui trouve les deux mêmes machines, non.
 
 ### 2. Des photos d'avion refaites chaque année : ça marche en Europe, sans défaut prouvé pour l'instant
 
@@ -170,7 +174,7 @@ Moitié moins d'alertes, presque autant de défauts retrouvés, mais réglé apr
 **Comparer chaque machine à ses voisines du même jour, plutôt qu'au parc : essayé, abandonné.** Prometteur en Amérique du Sud (20 points de mieux sur un défaut de 10°), sans aucun gain en Europe (`scripts/70_neighbours.py`).
 
 **Pour trancher sur les deux suspectes d'Amérique du Sud** : Google Earth Pro, gratuit, garde d'anciennes images plus fines. Une personne peut y regarder, à l'écran, si la machine est tournée autrement que ses voisines. Si oui, ce n'est pas une erreur de lecture. Si l'écart n'existe pas avant une certaine date, le réglage a changé : c'est la preuve cherchée.
-Rien ne dit que de bonnes images y existent à ces deux endroits.
+**Fait pour le Chili** (essai 23) : l'écart y est, dès 2017, donc sans changement visible. Pour le Brésil, reste à faire.
 **Pour celle d'Allemagne** : le Land publie ses photos d'avion depuis 1970, prises par un autre service. La règle de jugement est déjà écrite (essai 10 du protocole). Leur serveur ne répond pas à la machine de calcul : à refaire depuis un autre réseau.
 
 **Le seul désalignement public connu ne nous sert pas** : à [SMARTEOLE](https://zenodo.org/records/7342466), en France, une machine a été tournée exprès, par périodes. Sur la seule image repérée pendant ces essais, le 25 avril 2020, elle suivait son parc.

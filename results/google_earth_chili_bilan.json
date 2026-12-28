@@ -1,0 +1,102 @@
+{
+ "dates": [
+  {
+   "date": "2017-04-30",
+   "parc": 322,
+   "ecart": null,
+   "ecartee": "moins de trois voisines d'accord"
+  },
+  {
+   "date": "2017-09-30",
+   "parc": 65,
+   "ecart": -5.0,
+   "ecartee": null
+  },
+  {
+   "date": "2017-11-30",
+   "parc": 260,
+   "ecart": -15.0,
+   "ecartee": null
+  },
+  {
+   "date": "2018-04-30",
+   "parc": 320,
+   "ecart": null,
+   "ecartee": "moins de trois voisines d'accord"
+  },
+  {
+   "date": "2020-04-30",
+   "parc": 60,
+   "ecart": -5.0,
+   "ecartee": null
+  },
+  {
+   "date": "2020-11-30",
+   "parc": 282,
+   "ecart": -12.5,
+   "ecartee": null
+  },
+  {
+   "date": "2021-02-28",
+   "parc": 282,
+   "ecart": -7.5,
+   "ecartee": null
+  },
+  {
+   "date": "2022-06-30",
+   "parc": 50,
+   "ecart": -20.0,
+   "ecartee": null
+  },
+  {
+   "date": "2023-08-30",
+   "parc": 55,
+   "ecart": -10.0,
+   "ecartee": null
+  }
+ ],
+ "dates_utiles": 7,
+ "mediane": -10.0,
+ "moyenne": -10.7,
+ "a_gauche": 7,
+ "verdict": "retrouvé",
+ "apres_coup": {
+  "voisines": {
+   "8": {
+    "dates": 6,
+    "mediane": 1.2,
+    "a_gauche": 3,
+    "a_droite": 3
+   },
+   "10": {
+    "dates": 7,
+    "mediane": 12.5,
+    "a_gauche": 2,
+    "a_droite": 5
+   },
+   "12": {
+    "dates": 7,
+    "mediane": 2.5,
+    "a_gauche": 3,
+    "a_droite": 4
+   },
+   "13": {
+    "dates": 7,
+    "mediane": 2.5,
+    "a_gauche": 3,
+    "a_droite": 4
+   }
+  },
+  "vent_d_est": [
+   -5.0,
+   -5.0,
+   -20.0,
+   -10.0
+  ],
+  "vent_d_ouest": [
+   -15.0,
+   -12.5,
+   -7.5
+  ]
+ }
+}

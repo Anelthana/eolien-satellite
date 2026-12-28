@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur quarante et un critères jugés, vingt-trois sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36 et 38). Douze sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Quatre n'ont pas pu être mesurés (19, 37, 39 et 40) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur quarante-deux critères jugés, vingt-trois sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36 et 38). Treize sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Quatre n'ont pas pu être mesurés (19, 37, 39 et 40) et deux ne tranchent rien (28 et 33). Les 34 et 44 attendent leurs lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -923,6 +923,34 @@ J : https://earth.google.com/web/@-30.277067,-50.797207,2a,300d,35y,0h,0t,0r
 Donne-moi à la fin un seul tableau CSV, une ligne par date et par éolienne :
 date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 ```
+
+## Essai 23, résultat : l'éolienne du Chili est retrouvée
+
+**Critère 43 : tenu.** Sept dates utiles, −10° en médiane, sept fois sur sept du côté annoncé (`scripts/88_google_earth.py`, `results/google_earth_chili_bilan.json`). Il fallait cinq dates, −8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable : neuf dates, cinq machines, d'avril 2017 à août 2023. Le critère 44 (Brésil) attend ses lectures.
+
+| Date (à un mois près) | Les quatre voisines regardent vers | La machine, face à elles |
+|---|---|---|
+| Septembre 2017 | 65° | −5° |
+| Novembre 2017 | 260° | −15° |
+| Avril 2020 | 60° | −5° |
+| Novembre 2020 | 282° | −12° |
+| Février 2021 | 282° | −8° |
+| Juin 2022 | 50° | −20° |
+| Août 2023 | 55° | −10° |
+| Avril 2017 et avril 2018 | pas d'accord entre elles | ne comptent pas |
+
+![Écart de chaque machine à ses quatre voisines, date par date : la suspecte est à −15° avec CBERS-4A et à −10° sur Google Earth](chili_ecarts.png)
+
+**Ce que cela établit.** Une éolienne (−22,88479 ; −68,96099) regarde 10 à 15° à gauche de ses voisines, sur deux jeux d'images qui n'ont ni les mêmes satellites, ni les mêmes années, ni le même lecteur. L'outil l'avait trouvée sur des images de 2025 et 2026 ; elle était déjà ainsi en 2017. C'est notre premier exemple d'éolienne durablement mal tournée **trouvé par l'image et confirmé par d'autres images**.
+
+**Contrôles faits après coup :**
+
+- **Des deux côtés du vent** : −5, −5, −20 et −10° quand le parc regarde l'est ; −15, −12 et −8° quand il regarde l'ouest.
+- **Par hasard**, en mélangeant les cinq machines à chaque date, la règle passerait 5 fois sur 100. C'est peu, pas négligeable. Mais la machine et le côté étaient annoncés d'avance.
+- **Contre notre idée** : sur Google Earth, une voisine (la n° 10) penche de 12° de l'autre côté, cinq fois sur sept. CBERS-4A ne le voit pas (+2° sur 19 dates). La lecture à l'œil se trompe donc parfois d'autant, et avec 5° d'erreur de plus par lecture, le critère ne serait tenu que trois fois sur quatre.
+- **Sur une image seule, cela ne saute pas aux yeux** : 15° est peu, et certains jours la voisine la plus proche regarde comme elle. C'est la répétition qui compte, d'où le graphique.
+
+**Ce que cela n'établit pas.** La cause : personne n'a mesuré au sol. Le relief et les sillages, calculés, ne l'expliquent pas (`docs/solutions.md`, solution 3), mais une cause très locale reste possible. L'écart existait déjà en 2017 : on ne voit donc aucun changement de réglage. Google Earth sur le web donne le mois, pas le jour.
 
 ## Essai 17, résultat : les États-Unis
 

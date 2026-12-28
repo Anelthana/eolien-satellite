@@ -202,6 +202,16 @@ def test_stopped_in_france():
     assert sorted((key.direction - key.tour) % 360) == [43, 45]
 
 
+def test_chile():
+    """Essai 23 : l'éolienne du Chili, à gauche de ses voisines sur deux jeux d'images."""
+    earth, old = script("88_google_earth"), published("google_earth_chili_bilan.json")
+    assert json.loads(json.dumps(earth.chile())) == old
+    assert (old["verdict"], old["dates_utiles"], old["mediane"], old["a_gauche"]) == ("retrouvé", 7, -10.0, 7)
+    e = script("94_chile_example").both()
+    assert [len(e["cbers"][9]), round(float(np.median(e["cbers"][9])), 1), sum(v < 0 for v in e["cbers"][9])] == [19, -14.8, 18]
+    assert [round(float(np.median(e[s][10]))) for s in ("cbers", "google_earth")] == [2, 12]
+
+
 def test_state_files():
     """Essais 21 et 22 : les bilans se refont, et les trois éoliennes en panne regardent ailleurs que leurs voisines."""
     state, one = published("etats_bilan.json"), published("une_image_bilan.json")

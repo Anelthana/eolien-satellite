@@ -346,6 +346,8 @@ Les machines suspectes sur Google Earth (essais 16 et 18), depuis les lectures :
 
 Illustrations de La Haute Borne : `python scripts/90_haute_borne_example.py` (réseau pour les images de l'IGN).
 
+L'éolienne du Chili (essai 23) : `python scripts/88_google_earth.py` refait le jugement et `python scripts/94_chile_example.py` le graphique, sans réseau. Les images de Google Earth ne sont pas redistribuées.
+
 Des dossiers de l'État vers les images (essais 21 et 22) : `python scripts/92_state_files.py juger` et `python scripts/93_one_image.py juger` refont les résultats sans réseau ; `python scripts/93_one_image.py montrer` refait l'illustration.
 
 Éoliennes arrêtées de France (essai 20) : `python scripts/91_stopped.py juger` et `accidents` refont les résultats sans réseau ; `images` refait les illustrations. Les autres étapes (`tri`, `dossiers`, `vignettes`, `oeil`, `textes`) sont décrites en tête du script. Il faut `pdftotext`, `pdftoppm` et `tesseract` en français pour les documents.
