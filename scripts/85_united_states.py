@@ -28,6 +28,7 @@ USWTDB, STAC = "https://zenodo.org/api/records/23094856/files/usgsuswtdb-2019-01
 ROTOR, STANDING, DATES = 60, 6, 7  # rotor au moins (m) ; machines debout sur la feuille ; dates de prise après l'installation
 FLAT, TRIAL = ("IA", "IL", "MN", "ND", "SD", "WI"), {"511_1613", "562_1584", "597_1575", "651_1390"}  # États du lot 1 ; feuilles de mise au point, hors jugement
 HALF, BLOCK = 200, 512  # demi-côté lu autour de chaque machine (m) ; côté d'un bloc du fichier (pixels)
+WAKE = 1500.0  # une voisine plus proche peut gêner le vent (m)
 KEEP = dict(status="statut", yaw_deg="lu", half_width_90_deg="marge", presence="presence", deviation_deg="ecart_outil", site_support="accord", machine_yaw_deg="rotor", shadow_yaw_deg="ombre", hub_east_m="est", hub_north_m="nord", reasons="raisons")
 ENGINE, TOKEN = None, (0.0, "")
 
@@ -60,7 +61,20 @@ def machines(work):
     t = pd.read_csv(f, encoding="latin-1").rename(columns=dict(case_id="id", xlong="lon", ylat="lat", t_rd="rotor", t_hh="moyeu", t_state="etat", p_name="parc_nom", p_year="annee"))
     t = t[(t.rotor >= ROTOR) & (t.lon > -130) & (t.lat < 50)]
     t["feuille"] = [f"{int(np.floor(y * 16))}_{int(np.floor(-x * 16))}" for x, y in zip(t.lon, t.lat, strict=True)]
-    return t[["id", "lon", "lat", "etat", "parc_nom", "annee", "rotor", "moyeu", "feuille"]].sort_values(["feuille", "lon", "lat"])
+    t["voisines"] = beside(t.lon.to_numpy(), t.lat.to_numpy())
+    return t[["id", "lon", "lat", "etat", "parc_nom", "annee", "rotor", "moyeu", "feuille", "voisines"]].sort_values(["feuille", "lon", "lat"])
+
+
+def beside(lon, lat):
+    """Pour chaque machine, vers où sont ses voisines à moins de ``WAKE`` mètres (degrés, 0 = nord), d'après l'inventaire entier : une voisine en amont gêne le vent."""
+    out, order = [], np.argsort(lat)
+    for x, y in zip(lon, lat, strict=True):
+        i = order[np.searchsorted(lat[order], y - WAKE / 110570):np.searchsorted(lat[order], y + WAKE / 110570)]
+        e, n = (lon[i] - x) * 111320 * np.cos(np.radians(y)), (lat[i] - y) * 110570
+        far = np.hypot(e, n)
+        k = (far > 60) & (far < WAKE)
+        out.append(" ".join(str(int(v)) for v in np.sort(np.round(np.degrees(np.arctan2(e[k], n[k]))) % 360)))
+    return out
 
 
 # --- une prise d'une feuille ----------------------------------------------------------------------------------------------------------------------------------------

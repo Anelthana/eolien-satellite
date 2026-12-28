@@ -5,7 +5,7 @@
     python scripts/80_blind_eye.py planches --presence ...                      # machines disparues : images droites, sans rose ; regards.csv (vignette, etat)
     python scripts/80_blind_eye.py presence --work oeil --out ...               # etat : pales, sans_pales, mat, rien ou illisible
 
-  cibles.csv : source (ign, wl ou mv), parc, machine, role (suspecte, voisine ou ordinaire), groupe, photo, lon, lat, lu (direction lue par l'outil).
+  cibles.csv : source (ign, wl, mv ou naip), parc, machine, role (suspecte, voisine ou ordinaire), groupe, photo (couche, ou adresse de l'image pour naip), lon, lat, lu (direction lue par l'outil).
 Chaque vignette est tournée d'un angle tiré au sort et porte une rose de repères. Qui regarde ne sait ni quelle machine est suspecte, ni où est le nord, ni ce que l'outil a lu.
 """
 import argparse
@@ -38,6 +38,8 @@ def photo(source, layer, lon, lat, half):
     from pyproj import Transformer
 
     from eolien.pipeline import grid_to_true
+    if source == "naip":
+        return naip(layer, lon, lat, half, n)
     m = sibling("78_more_countries")
     y, (url, epsg, _) = m.yearly(), m.SOURCES[source]
     to = Transformer.from_crs(4326, epsg, always_xy=True)
@@ -47,6 +49,25 @@ def photo(source, layer, lon, lat, half):
     a = cv2.warpAffine(a, cv2.getRotationMatrix2D((a.shape[1] / 2, a.shape[0] / 2), north, 1.0), a.shape[1::-1], borderMode=cv2.BORDER_REFLECT)
     del y
     return cv2.cvtColor(a, cv2.COLOR_RGB2BGR)
+
+
+def naip(url, lon, lat, half, n):
+    """La même vignette, prise dans une photo d'avion américaine : le quadrillage de l'image est redressé vers le nord."""
+    import rasterio
+    from pyproj import Transformer
+    from rasterio.windows import Window
+
+    from eolien.pipeline import grid_to_true
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"), rasterio.open(f"/vsicurl/{url}?{sibling('85_united_states').token()}") as s:
+        to = Transformer.from_crs(4326, s.crs, always_xy=True)
+        x, y = to.transform(lon, lat)
+        g, (c, r) = s.res[0], ~s.transform * (x, y)
+        k = int(np.ceil(1.45 * half / g))
+        i, j = int(r) - k, int(c) - k
+        a = np.moveaxis(s.read((1, 2, 3), window=Window(j, i, 2 * k, 2 * k), boundless=True, fill_value=0), 0, -1)
+        M = cv2.getRotationMatrix2D((float(c - j - 0.5), float(r - i - 0.5)), grid_to_true(to, lon, lat), g / (2 * half / n))
+    M[:, 2] += n / 2 - 0.5 - np.array([c - j - 0.5, r - i - 0.5])
+    return cv2.cvtColor(cv2.warpAffine(a, M, (n, n), flags=cv2.INTER_CUBIC), cv2.COLOR_RGB2BGR)
 
 
 def rose(im, name):

@@ -1,11 +1,12 @@
 """États-Unis, suite de 85_united_states.py : les machines suspectes d'après les photos, puis ce qu'en dit le laser (docs/protocole_solutions.md, essai 17).
 
-    python scripts/86_us_suspects.py suspectes               # sans image -> results/usa_suspectes.csv
-    python scripts/86_us_suspects.py laser --work us         # relevés 3DEP autour des suspectes -> results/usa_laser.csv.gz
-    python scripts/86_us_suspects.py relief                  # relief autour des suspectes -> results/usa_relief.csv
-    python scripts/86_us_suspects.py bilan                   # sans image -> results/usa_bilan.json
+    python scripts/86_us_suspects.py laser --work us         # relevés 3DEP de toutes les machines -> results/usa_laser.csv.gz
+    python scripts/86_us_suspects.py bilan                   # sans image -> results/usa_suspectes.csv et usa_bilan.json
+    python scripts/86_us_suspects.py relief                  # relief autour des machines retenues -> results/usa_relief.csv
+    python scripts/80_blind_eye.py ...                       # contrôle à l'œil des machines retenues -> results/usa_oeil.csv et .json, puis « bilan » une seconde fois
 
   Laser : USGS 3D Elevation Program, domaine public, dépôt usgs-lidar-public d'Amazon.
+  Relief : Copernicus DEM GLO-30, © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni par l'Union européenne et l'ESA.
 """
 import argparse
 import concurrent.futures as cf
@@ -15,6 +16,7 @@ import io
 import json
 import multiprocessing
 import time
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +29,8 @@ MACHINES, READINGS, SUSPECTS, LASER, RELIEF, EYE, REPORT = (ROOT / "results" / f
 FLOOR, CAP, LEAST, SIZE, SHARE = 4.0, 2.5, 5, 10.0, 0.10  # dispersion du jour au moins (°) ; écart borné ; dates utiles ; écart durable (°) ; part du hasard dans la liste
 DRAWS, AROUND, SOON = 200, 5000.0, 30  # tirages ; voisines pour le laser : à moins de tant de mètres et de minutes
 FAR, CLEAN = 8.0, 0.05  # candidate du laser, et machine établie : écart au moins (°) ; part du hasard parmi les machines établies
+SURE, MANY, SAME = 12.0, 7, 0.85  # un exemple : écart durable (°) ; dates utiles ; part des dates du même côté
+APART, CLEAR, EACH, WAKE_DEG, HILL = 10.0, 3, 7.0, 20, 0.25  # de plus que les voisines (°) ; dates sans machine en amont ; écart par vent d'est, par vent d'ouest, à l'œil et au laser (°) ; en amont à tant de degrés près ; part du relief
 EXAM = DATA = None
 
 
@@ -59,6 +63,7 @@ class Sheet:
         self.wind = np.array([around((g.lu - g.ecart_outil) % 360) for _, g in d.groupby("jour")])
         self.at = at.loc[self.ids]
         self.xy = np.c_[self.at.lon * np.cos(np.radians(self.at.lat.mean())), self.at.lat] * 111.0
+        self.free = np.array([[not (np.abs(diff(w, v)) <= WAKE_DEG).any() for w in self.wind] for v in (np.array(str(q).split() if isinstance(q, str) else [], float) for q in self.at.voisines)])
 
 
 def usable(d):
@@ -68,7 +73,7 @@ def usable(d):
 
 
 def lasting(gaps, xy):
-    """Écart durable de chaque machine (moyenne pesée par la dispersion du jour, écarts bornés, virage du vent retiré), sa netteté, et ses dates utiles."""
+    """Écart durable de chaque machine (médiane de ses dates, virage du vent retiré), sa netteté (moyenne des écarts bornés, pesée par la dispersion du jour), ses dates utiles et le virage retiré."""
     from eolien.offsets import MIN_DATES, wind_turn
     ok = np.isfinite(gaps)
     n = ok.sum(1)
@@ -80,11 +85,11 @@ def lasting(gaps, xy):
         s[day] = np.maximum(1.4826 * np.nanmedian(left[:, day], 0), FLOOR)
     w = np.where(ok, s ** -2, 0.0)
     total = np.maximum(w.sum(1), 1e-12)
-    size = (np.where(ok, np.clip(np.nan_to_num(gaps) / s, -CAP, CAP) * s, 0.0) * w).sum(1) / total
+    mean = (np.where(ok, np.clip(np.nan_to_num(gaps) / s, -CAP, CAP) * s, 0.0) * w).sum(1) / total  # bornée : elle dit si l'écart est sûr, mais rapetisse les grands
     some, bend = np.flatnonzero(n >= MIN_DATES), np.zeros(len(n))
     if len(some):
-        bend[some] = wind_turn(xy[some], size[some])
-    return size - bend, (size - bend) * np.sqrt(total), n, bend
+        bend[some] = wind_turn(xy[some], mean[some])
+    return own - bend, (mean - bend) * np.sqrt(total), n, bend
 
 
 def shuffled(gaps, rng):
@@ -96,11 +101,30 @@ def shuffled(gaps, rng):
     return q
 
 
-def sheets(lot=None):
-    d, t = pd.read_csv(READINGS), pd.read_csv(MACHINES).set_index("id")
-    d = d if lot is None else d[d.lot == lot]
-    ok = usable(d)
-    return [Sheet(f, g, t) for f, g in ok.groupby("feuille") if g.id.nunique() >= LEAST]
+def sheets(d, t):
+    return [Sheet(f, g, t) for f, g in usable(d).groupby("feuille") if g.id.nunique() >= LEAST]
+
+
+def some_days(gap, days):
+    """L'écart d'une machine sur quelques dates seulement : combien de dates, et leur médiane."""
+    v = gap[days & np.isfinite(gap)]
+    return len(v), float(np.median(v)) if len(v) else np.nan
+
+
+def checks(sheet, gaps, got, i):
+    """Les conditions du critère 30 que les photos seules peuvent remplir ou manquer."""
+    size, _, n, bend = got
+    side = np.sign(size[i])
+    gap = side * (gaps[i] - bend[i])
+    read = np.flatnonzero((n >= LEAST) & (np.arange(len(n)) != i))
+    near = read[np.argsort(np.hypot(*(sheet.xy[read] - sheet.xy[i]).T), kind="stable")][:2]
+    east = sheet.wind < 180
+    clear, by_east, by_west = (some_days(gap, q) for q in (sheet.free[i], east, ~east))
+    out = dict(meme_cote=float((gap[np.isfinite(gap)] > 0).mean()) if n[i] else 0.0, de_plus_que_les_voisines=[float(side * (size[i] - size[j])) for j in near],
+               sans_amont=clear, par_vent_d_est=by_east, par_vent_d_ouest=by_west)
+    out["tenue"] = bool(abs(size[i]) >= SURE and n[i] >= MANY and out["meme_cote"] >= SAME and len(near) == 2 and min(out["de_plus_que_les_voisines"]) >= APART
+                        and clear[0] >= CLEAR and clear[1] >= APART and all(k >= 2 and v >= EACH for k, v in (by_east, by_west)))
+    return out
 
 
 def ties(n):
@@ -108,15 +132,27 @@ def ties(n):
     return np.minimum(n, 11)
 
 
-def by_luck(farms, seed=0, draws=DRAWS):
-    """Tirages au sort : pour chaque machine et chaque tirage, sa feuille, sa place, ses dates utiles, son écart durable et sa netteté."""
-    rng, out = np.random.default_rng(seed), []
-    for f, s in enumerate(farms):
-        for k in range(draws):
-            size, z, n, _ = lasting(shuffled(s.gaps, rng), s.xy)
-            i = np.flatnonzero(n >= LEAST)
-            out.append(np.c_[np.full(len(i), f), np.full(len(i), k), i, n[i], size[i], z[i]])
+def draw(job):
+    """Les tirages d'une feuille : dates utiles, écart durable, netteté de chaque machine, et si elle remplit par hasard les conditions du critère 30."""
+    s, draws = job
+    rng, out = np.random.default_rng(zlib.crc32(s.name.encode())), []
+    for _ in range(draws):
+        gaps = shuffled(s.gaps, rng)
+        got = lasting(gaps, s.xy)
+        size, z, n = got[:3]
+        i = np.flatnonzero(n >= LEAST)
+        good = [bool(abs(size[k]) >= SURE and n[k] >= MANY and checks(s, gaps, got, k)["tenue"]) for k in i]
+        out.append(np.c_[n[i], size[i], z[i], good])
     return np.concatenate(out)
+
+
+def by_luck(farms, workers=1, draws=DRAWS):
+    """Tous les tirages au sort d'un lot."""
+    jobs = [(s, draws) for s in farms]
+    if workers == 1:
+        return np.concatenate([draw(j) for j in jobs])
+    with cf.ProcessPoolExecutor(workers, multiprocessing.get_context("spawn")) as ex:
+        return np.concatenate(list(ex.map(draw, jobs, chunksize=8)))
 
 
 def chance(n, z, luck):
@@ -124,14 +160,13 @@ def chance(n, z, luck):
     p = np.ones(len(z))
     for k in np.unique(ties(n)):
         if k >= LEAST:
-            q, i = np.sort(np.abs(luck[ties(luck[:, 3]) == k, 5])), ties(n) == k
+            q, i = np.sort(np.abs(luck[ties(luck[:, 0]) == k, 2])), ties(n) == k
             p[i] = (1 + len(q) - np.searchsorted(q, np.abs(z[i]) - 1e-12)) / (1 + len(q))
     return p
 
 
-def suspects(farms, luck=None):
+def suspects(farms, luck, draws=DRAWS):
     """Les machines suspectes d'un lot, et ce que le hasard y mettrait."""
-    luck = by_luck(farms) if luck is None else luck
     rows = []
     for s in farms:
         size, z, n, bend = lasting(s.gaps, s.xy)
@@ -142,8 +177,27 @@ def suspects(farms, luck=None):
     good = np.flatnonzero(r.hasard <= SHARE * np.arange(1, len(r) + 1) / len(r))
     level = float(r.hasard.iloc[good[-1]]) if len(good) else 0.0
     r["suspecte"] = (r.hasard <= level) & (r.ecart.abs() >= SIZE)
-    p = chance(luck[:, 3], luck[:, 5], luck)
-    return r, dict(machines=len(r), seuil=level, suspectes=int(r.suspecte.sum()), par_hasard=round(float(((p <= level) & (np.abs(luck[:, 4]) >= SIZE)).sum() / (luck[:, 1].max() + 1)), 1))
+    p = chance(luck[:, 0], luck[:, 2], luck)
+    return r, dict(machines=len(r), seuil=level, suspectes=int(r.suspecte.sum()), par_hasard=round(float(((p <= level) & (np.abs(luck[:, 1]) >= SIZE)).sum() / draws), 1), tenues_par_hasard=float(luck[p <= level, 3].sum() / draws))
+
+
+def found(farms, luck, level, each=5):
+    """Part des défauts ajoutés à une machine qui la rendraient suspecte."""
+    rng, hits = np.random.default_rng(0), {size: [] for size in (10, 15, 20)}
+    for s in farms:
+        n = np.isfinite(s.gaps).sum(1)
+        for i in rng.permutation(np.flatnonzero(n >= LEAST))[:each]:
+            for size in hits:
+                gaps = s.gaps.copy()
+                gaps[i] += size * rng.choice([-1, 1])
+                gaps[i, np.abs(gaps[i]) > 45] = np.nan
+                got = lasting(gaps, s.xy)
+                hits[size].append((got[2][i], got[1][i], got[0][i]))
+    out = {}
+    for size, v in hits.items():
+        n, z, e = np.array(v).T
+        out[str(size)] = round(float(((chance(n.astype(int), z, luck) <= level) & (np.abs(e) >= SIZE)).mean()), 2)
+    return out
 
 
 # --- le laser -------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -296,16 +350,15 @@ def one_sided(n, z, side, luck):
     p = np.ones(len(z))
     for k in np.unique(ties(n)):
         if k >= LEAST:
-            q = luck[ties(luck[:, 3]) == k, 5]
+            q = luck[ties(luck[:, 0]) == k, 2]
             q, i = np.sort(np.r_[q, -q]), ties(n) == k
             p[i] = (1 + len(q) - np.searchsorted(q, (side * z)[i] - 1e-12)) / (1 + len(q))
     return p
 
 
-def settle(c, luck):
-    """Les candidates du laser que les photos établissent. ``c`` : une ligne par candidate, avec ``laser``, ``dates``, ``ecart`` et ``z``."""
-    side = np.sign(c.laser.to_numpy())
-    c = c.assign(du_meme_cote=side * c.ecart, hasard_photos=one_sided(c.dates.to_numpy(), c.z.to_numpy(), side, luck)).sort_values("hasard_photos", kind="stable")
+def settle(c):
+    """Les candidates du laser que les photos établissent : écart du même côté, et pas plus de ``CLEAN`` de hasard dans la liste entière."""
+    c = c.assign(du_meme_cote=np.sign(c.laser) * c.ecart).sort_values("hasard_photos", kind="stable")
     good = np.flatnonzero(c.hasard_photos <= CLEAN * np.arange(1, len(c) + 1) / len(c))
     level = float(c.hasard_photos.iloc[good[-1]]) if len(good) else 0.0
     return c.assign(etablie=(c.hasard_photos <= level) & (c.du_meme_cote >= FAR)), level
@@ -323,11 +376,96 @@ def spread(v, sheet, draws=4000, seed=0):
     return dict(machines=len(v), feuilles=len(name), moyenne=round(float(v.mean()), 1), intervalle_95=[round(float(low), 1), round(float(high), 1)])
 
 
+# --- le relief et le verdict -------------------------------------------------------------------------------------------------------------------------------------------
+
+def relief(a):
+    """Écoulement du vent sur le relief, par 65_without_operator.py, pour toutes les machines des feuilles où une machine est retenue."""
+    w, t, q = sibling("65_without_operator"), pd.read_csv(MACHINES), pd.read_csv(SUSPECTS)
+    want = sorted(q[q.suspecte | q.etablie].feuille.unique())
+
+    def one(f):
+        g = t[t.feuille == f]
+        lon, lat = g.lon.mean(), g.lat.mean()
+        h = w.ground(lon, lat)
+        fields = h, np.hypot(*np.gradient(h, w.STEP)), *w.flow(h)
+        i, j = (np.round(v / w.STEP + w.SIDE / 2).astype(int) for v in ((g.lon - lon) * 111320 * np.cos(np.radians(lat)), (g.lat - lat) * 110570))
+        return g[["feuille", "id"]].assign(**{n: v[j, i].round(4) for n, v in zip(("altitude", "pente", "a", "b", "acceleration"), fields, strict=True)})
+    with cf.ThreadPoolExecutor(4) as ex:
+        pd.concat(ex.map(one, want)).round(dict(altitude=0, pente=3)).to_csv(RELIEF, index=False)
+    print(len(want), "feuilles", flush=True)
+
+
+def hill(sheet, r):
+    """L'écart durable que le relief seul donnerait à chaque machine, aux mêmes dates, par le même calcul."""
+    w = sibling("65_without_operator")
+    model = np.stack([w.bend(r.loc[sheet.ids], np.full(len(sheet.ids), v)) for v in sheet.wind], 1)
+    model = np.where(np.isfinite(sheet.gaps), model, np.nan)
+    empty = ~np.isfinite(model).any(0)
+    return lasting(model - np.nanmedian(np.where(empty, 0.0, model), 0), sheet.xy)[0]
+
+
+def bilan(a):
+    t, d, e = pd.read_csv(MACHINES).set_index("id"), pd.read_csv(READINGS), deviations(pd.read_csv(LASER), pd.read_csv(MACHINES).set_index("id"))
+    seen, lots, every, lucky, sheet = together(e), {}, [], [], {}
+    for k, part in d.groupby("lot"):
+        farms = sheets(part, t)
+        luck = by_luck(farms, a.processus)
+        r, facts = suspects(farms, luck)
+        r = r.join(seen, on="id")
+        r["candidate"] = r.candidate.eq(True)
+        c = r.candidate.to_numpy()
+        r.loc[c, "hasard_photos"] = one_sided(r.dates[c].to_numpy(), r.z[c].to_numpy(), np.sign(r.laser[c].to_numpy()), luck)
+        lots[str(k)] = dict(lectures=len(part), acceptees=round(float((part.statut == "ok").mean()), 3), utiles=round(len(usable(part)) / len(part), 3), feuilles=len(farms), dates_utiles=round(float(r.dates.mean()), 1), **facts, defauts_ajoutes_vus=found(farms, luck, facts["seuil"]))
+        good = luck[luck[:, 3] > 0]
+        lucky.append(pd.DataFrame(dict(photos=chance(good[:, 0], good[:, 2], luck) <= facts["seuil"], d_un_cote=one_sided(good[:, 0], good[:, 2], np.sign(good[:, 2]), luck))))
+        every.append(r.assign(lot=k))
+        sheet |= {s.name: s for s in farms}
+        print("lot", k, json.dumps(lots[str(k)], ensure_ascii=False), flush=True)
+    r, lucky = pd.concat(every, ignore_index=True), pd.concat(lucky)
+    c, level = settle(r[r.candidate])
+    r = r.join(c[["du_meme_cote", "etablie"]])
+    r["etablie"] = r.etablie.eq(True)
+    q = r[r.suspecte | r.candidate].sort_values(["etablie", "suspecte", "hasard"], ascending=[False, False, True]).reset_index(drop=True)
+    hills = pd.read_csv(RELIEF).set_index("id") if RELIEF.exists() else None
+    eyes = {m["machine"]: m["ecart_median"] for m in json.loads(EYE.with_suffix(".json").read_text(encoding="utf-8"))["machines"] if m["role"] == "suspecte"} if EYE.with_suffix(".json").exists() else {}
+    flights, more = e.groupby("id").jour.agg(set), []
+    for m in q.itertuples():
+        s = sheet[m.feuille]
+        i, got, side = int(np.searchsorted(s.ids, m.id)), lasting(s.gaps, s.xy), np.sign(m.ecart)
+        v = checks(s, s.gaps, got, i)
+        own = float(hill(s, hills)[i]) if (m.suspecte or m.etablie) and hills is not None and m.id in hills.index else np.nan
+        apart = side * m.laser if np.isfinite(m.laser) else np.nan
+        near = [round(x, 1) for x in v["de_plus_que_les_voisines"]] + [None, None]
+        more.append(dict(meme_cote=round(v["meme_cote"], 2), de_plus_que_la_1re_voisine=near[0], de_plus_que_la_2e_voisine=near[1], dates_sans_amont=v["sans_amont"][0], ecart_sans_amont=v["sans_amont"][1], dates_vent_d_est=v["par_vent_d_est"][0], ecart_vent_d_est=v["par_vent_d_est"][1],
+                         dates_vent_d_ouest=v["par_vent_d_ouest"][0], ecart_vent_d_ouest=v["par_vent_d_ouest"][1], photos_tenues=v["tenue"], laser_tenu=bool(apart >= EACH), relief=own, relief_tenu=bool(abs(own) < HILL * abs(m.ecart)), oeil=eyes.get(m.id, np.nan),
+                         oeil_tenu=bool(side * eyes.get(m.id, 0.0) >= EACH), photo_le_jour_du_laser=len(flights.get(m.id, set()) & set(s.days[np.isfinite(s.gaps[i])]))))
+    q = pd.concat([q, pd.DataFrame(more)], axis=1)
+    q["retenue"] = q.suspecte | q.etablie
+    q["exemple"] = q.retenue & q.photos_tenues & q.laser_tenu & q.relief_tenu & q.oeil_tenu
+    q = q.join(t[["lon", "lat", "etat", "parc_nom", "annee", "rotor", "moyeu"]], on="id")
+    q["jours"] = q.jours.astype("Int64")
+    q.drop(columns=["z", "virage"]).round(dict(hasard=6, hasard_photos=6) | dict.fromkeys(["ecart", "laser", "flou", "du_meme_cote", "relief", "oeil", *(n for n in q if n.startswith("ecart_"))], 1)).to_csv(SUSPECTS, index=False)
+
+    share = [float((v & r.laser.notna()).sum() / len(r) / 2) for v in (r.laser.abs() >= EACH, r.candidate)]  # une machine au hasard a un écart au laser de ce côté-là
+    luck_of_it = float((lucky.photos.sum() * share[0] + (~lucky.photos & (lucky.d_un_cote <= level)).sum() * share[1]) / DRAWS)
+    sure, both = q[q.suspecte & q.laser.notna()], q[q.candidate]
+    a29, a31 = spread(np.sign(sure.ecart) * sure.laser, sure.feuille), spread(both.du_meme_cote, both.feuille)
+    out = dict(lots=lots, laser=dict(machines_avec_un_ecart=int(r.laser.notna().sum()), jours_par_machine=round(float(r.jours.mean()), 2), candidates=int(r.candidate.sum()), seuil=round(level, 5), au_moins_7_degres=round(2 * share[0], 3)),
+               critere_29=dict(suspectes=int(q.suspecte.sum()), mesurees_au_laser=len(sure), ecart_des_photos=round(float(sure.ecart.abs().mean()), 1) if len(sure) else None, laser_du_meme_cote=a29,
+                               tenu=bool(a29 and a29["moyenne"] >= sure.ecart.abs().mean() / 2 and a29["intervalle_95"][0] > 0)),
+               critere_31=dict(candidates=len(both), photos_du_meme_cote=a31, etablies=int(q.etablie.sum()), tenu=bool(a31 and a31["intervalle_95"][0] > 0 and q.etablie.sum() >= 5)),
+               critere_30=dict(retenues=int(q.retenue.sum()), et_photos=int((q.retenue & q.photos_tenues).sum()), et_laser=int((q.retenue & q.photos_tenues & q.laser_tenu).sum()), et_relief=int((q.retenue & q.photos_tenues & q.laser_tenu & q.relief_tenu).sum()),
+                               et_oeil=int(q.exemple.sum()), machines=q[q.exemple].id.tolist(), par_hasard=round(luck_of_it, 4), tenu=bool(q.exemple.any() and luck_of_it < 0.1)))
+    REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in out.items() if k != "lots"}, ensure_ascii=False, indent=1))
+    return out
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["laser"])
+    ap.add_argument("etape", choices=["laser", "bilan", "relief"])
     ap.add_argument("--work", type=Path, default=Path("us"))
     ap.add_argument("--processus", type=int, default=8)
     ap.add_argument("--essai", action="store_true", help="seulement les feuilles de mise au point, écrites dans --work")
     A = ap.parse_args()
-    dict(laser=laser)[A.etape](A)
+    dict(laser=laser, bilan=bilan, relief=relief)[A.etape](A)
