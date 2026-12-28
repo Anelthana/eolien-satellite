@@ -1,0 +1,122 @@
+{
+ "accidents": 8,
+ "dans_un_parc_suivi": 6,
+ "jugeables": 4,
+ "vus_apres": 2,
+ "vus_avant": 0,
+ "critere_37": "non mesuré",
+ "detail": [
+  {
+   "aria": null,
+   "date": "2019-12-09",
+   "commune": "Theil-Rabier",
+   "type": "pale",
+   "machines_suivies": 0,
+   "images_apres": 0,
+   "vu": false,
+   "images_avant": 0,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": null,
+   "date": "2020-02-25",
+   "commune": "Theil-Rabier",
+   "type": "pale",
+   "machines_suivies": 0,
+   "images_apres": 0,
+   "vu": false,
+   "images_avant": 0,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": null,
+   "date": "2020-06-29",
+   "commune": "Plémet",
+   "type": "pale",
+   "machines_suivies": 13,
+   "images_apres": 2,
+   "vu": false,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": null,
+   "date": "2022-04-02",
+   "commune": "Saint-Félix-Lauragais",
+   "type": "pale",
+   "machines_suivies": 6,
+   "images_apres": 4,
+   "vu": false,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": null,
+   "date": "2025-01-23",
+   "commune": "Anoux",
+   "type": "incendie",
+   "machines_suivies": 5,
+   "images_apres": 2,
+   "vu": true,
+   "images_avant": 1,
+   "temoin": false,
+   "absentes": {
+    "1471_1 2025-08-10 ORTHOPHOTOS.BDORTHO": [
+     4
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": null,
+   "date": "2025-07-16",
+   "commune": "Fresnes-en-Saulnois",
+   "type": "pale",
+   "machines_suivies": 5,
+   "images_apres": 0,
+   "vu": false,
+   "images_avant": 3,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": null,
+   "date": "2025-11-23",
+   "commune": "Amanty",
+   "type": "incendie",
+   "machines_suivies": 7,
+   "images_apres": 0,
+   "vu": false,
+   "images_avant": 3,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": null,
+   "date": "2025-12-01",
+   "commune": "Bazoches-les-Gallerandes",
+   "type": "incendie",
+   "machines_suivies": 6,
+   "images_apres": 1,
+   "vu": true,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {
+    "740_1 2026-07-01 ORTHOPHOTOS.RVB-EXPRESS.2026": [
+     5
+    ]
+   },
+   "absentes_avant": {}
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "machines": 6773,
+ "tirages": 200,
+ "bloquée": {
+  "trouvees": 13,
+  "nouvelles": 12,
+  "hasard": 9.0,
+  "hasard_95": [
+   4.0,
+   15.0
+  ]
+ },
+ "puis absente": {
+  "trouvees": 15,
+  "nouvelles": 13,
+  "hasard": 43.0,
+  "hasard_95": [
+   33.0,
+   55.025000000000006
+  ]
+ }
+}

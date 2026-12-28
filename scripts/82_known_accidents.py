@@ -74,11 +74,11 @@ def missing(g):
     return out
 
 
-def count(d):
+def count(d, source="accidents_eoliennes.csv"):
     """Pour chaque accident de la liste : une machine manque-t-elle sur les images d'après, et sur celles d'avant ?"""
     where = pd.read_csv(ROOT / "results" / "france_communes.csv", dtype=dict(parc=str, departement=str))
     where["nom"] = where.commune.map(plain)
-    events = pd.read_csv(ROOT / "data" / "accidents_eoliennes.csv", dtype=str)
+    events = pd.read_csv(ROOT / "data" / source, dtype=str)
     absent = {parc: missing(g) for parc, g in d.groupby("parc")}
     rows = []
     for e in events.itertuples():
