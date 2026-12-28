@@ -365,7 +365,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 ## Essai 19 : trois machines américaines, sur d'autres images
 
-Écrit le 28 décembre 2026 à 15 h 15 UTC. Les deux lots de l'essai 17 sont jugés, aucune machine n'y est établie. Trois sont revues parce que leur écart ressort encore face à leurs plus proches voisines, un choix fait après coup : **Hoosier** en Indiana (n° 3027658), **Rocky Ridge** en Oklahoma (n° 3041275) et **Ensign** au Kansas (n° 3038267). Aucune des images ci-dessous n'a encore été regardée.
+Écrit le 28 décembre 2026 à 15 h 04 UTC. Les deux lots de l'essai 17 sont jugés, aucune machine n'y est établie. Trois sont revues parce que leur écart ressort encore face à leurs plus proches voisines, un choix fait après coup : **Hoosier** en Indiana (n° 3027658), **Rocky Ridge** en Oklahoma (n° 3041275) et **Ensign** au Kansas (n° 3038267). Aucune des images ci-dessous n'a encore été regardée.
 
 33. **Hoosier sur les photos de l'Indiana.** L'État publie ses propres photos du comté de Benton, de 2013, 2018 et 2023 (CC0). Lecture par l'outil 1.6.1, réglages d'origine. Écart : sa direction moins la médiane des machines de même hauteur à moins de 5 km, quatre au moins, lectures acceptées avec un accord de 0,8 ou plus. **Retrouvé** : deux dates utiles au moins, toutes du côté négatif, −8° ou plus loin de zéro en moyenne. **Démenti** : moyenne au-dessus de −3°. Entre les deux, rien n'est tranché. Une date à moins de trois jours d'une de nos photos ne compte pas.
 34. **Les trois machines sur Google Earth.** Chacune avec ses quatre plus proches voisines, toutes de même hauteur, sous des lettres tirées au sort (`data/google_earth_cle_usa.csv`, à ne pas donner au lecteur). Mêmes règles que le critère 32 : cinq dates neuves au moins, une médiane de 8° ou plus du côté attendu (négatif pour Hoosier et Rocky Ridge, positif pour Ensign), ce côté sur 80 % des dates. Démenti si la médiane est à moins de 3° de ce côté.
@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur vingt-huit critères jugés, dix-huit sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, et 25 à 27), huit sont tenus, dont un sans valeur (2) et un qui n'a pas tenu la seconde fois (8), un n'a pas pu être mesuré (19) et un ne tranche rien (28). Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur trente-trois critères jugés, vingt et un sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31 et 32). Neuf sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8) et un dont la seule machine a été démentie ensuite (30). Un n'a pas pu être mesuré (19) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -771,6 +771,35 @@ Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. L
 - **Le lecteur n'a pas inventé** : il a laissé vide la machine 5 en 2015. Nos photos la montrent à partir de 2016 seulement, ce qu'il ne savait pas.
 - **Après coup, contre notre idée** : en 2023, si la machine 4 a été lue à l'envers, l'écart de la machine 5 serait de −5°.
 - **Après coup aussi** : la machine 7 penche de nouveau de l'autre côté, de 10 et 30°.
+
+## Essai 17, résultat : les États-Unis
+
+**Aucune machine mal alignée n'est établie.** 26 684 machines et 8 718 prises de vue ; 18 900 machines ont assez de dates pour être jugées. Le laser en a mesuré 22 358 (`results/usa_bilan.json`, `results/usa_suspectes.csv`).
+
+| Critère | Résultat | |
+|---|---|---|
+| 29. Le laser confirme les suspectes des photos | 16 suspectes, 17° d'écart en moyenne ; au laser, **1,9°** du même côté sur les 8 mesurées (−4,4 à 8,1°) | manqué |
+| 30. Un exemple établi | une machine remplit les conditions d'origine, dans l'Illinois ; le hasard en ferait passer 0,013 | tenu à la lettre, **mais aucune à hauteur égale**, et celle-là est démentie par l'essai 18 |
+| 31. Les photos confirment les candidates du laser | 336 candidates ; 1,3° du même côté (0,8 à 1,8°) ; une seule établie pour cinq demandées | manqué |
+
+- **Une suspecte des photos n'est donc pas, le plus souvent, une machine mal réglée.** Le laser ne la retrouve pas de travers un autre jour.
+- **Ce que la recherche pouvait voir** : un défaut ajouté de 15° est signalé 41 fois sur 100 dans le lot 1 et 32 dans le lot 2 ; un défaut de 20°, 64 et 55 fois. Ne rien trouver ne veut donc pas dire qu'il n'y en a aucune.
+- **Deux pièges** : le vent tourne avec la hauteur, et il suit le relief. La machine de Californie que les deux sources établissent est en montagne, et ses voisines les plus proches s'écartent aussi du reste du parc. Même chose dans l'État de New York.
+
+## Essai 19, résultat : Hoosier sur les photos de l'Indiana
+
+**Critère 33 : rien n'est tranché, donc pas d'exemple** (`scripts/89_indiana.py`, `results/indiana_bilan.json`). Aucune des trois photos ne donne une date utile.
+
+| Photo | Ce que l'outil lit | Pourquoi elle ne compte pas |
+|---|---|---|
+| Hiver 2013 | 31° à gauche de son parc | accord du parc de 0,69, sous 0,8 |
+| 2018 | presque aucun écart, −2° | accord de 0,74, sous 0,8 |
+| 2023 | tournée à 130° des autres | plus de 45° : à l'arrêt, sans doute |
+
+- **Avant ces photos, c'était notre meilleure candidate** : face à ses six plus proches voisines, −11 à −29° sur les sept photos de l'essai 17 (après coup).
+- **Mais l'écart n'est pas permanent** : ni le laser du 7 avril 2018 (−3° face aux machines de même hauteur), ni la photo de l'Indiana de 2018 ne le montrent.
+- Elle suit peut-être mal le vent par moments. C'est une hypothèse, rien ne la prouve.
+- Le critère 34 (Google Earth) n'est pas lu. Il ne pourrait plus faire de Hoosier un exemple : il fallait les deux.
 
 ## Essai 18, résultat : la machine de l'Illinois sur Google Earth
 

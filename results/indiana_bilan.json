@@ -1,0 +1,19 @@
+{
+ "dates": [
+  {
+   "annee": 2018,
+   "lue": null,
+   "voisines": 4,
+   "ecart": null
+  },
+  {
+   "annee": 2023,
+   "lue": 259.59,
+   "voisines": 42,
+   "ecart": 129.8
+  }
+ ],
+ "dates_utiles": 0,
+ "moyenne": null,
+ "verdict": "rien n'est tranché"
+}

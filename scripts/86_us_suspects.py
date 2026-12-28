@@ -406,6 +406,24 @@ def same_height(m, d, flat, t):
                 hauteur_tenue=bool(len(v) >= LEAST and side * size >= SIZE and same >= SAME and side * seen >= EACH))
 
 
+
+def closest(who, d, t, l, most=6, reach=2500.0):
+    """Après coup : la machine face à ses ``most`` plus proches voisines de même hauteur, sur chaque photo et à chaque passage du laser (trois voisines lues au moins)."""
+    me = t.loc[who]
+    far = np.hypot((t.lon - me.lon) * 111320 * np.cos(np.radians(me.lat)), (t.lat - me.lat) * 110570)
+    ids = far[(far > 0) & (far < reach) & ((t.moyeu - me.moyeu).abs() <= LEVEL)].sort_values().index[:most]
+    photos, flights, l = {}, {}, l[l.jeu <= STABLE].assign(when=lambda q: pd.to_datetime(q.utc, format="ISO8601"))
+    for day, g in d[(d.statut == "ok") & (d.accord >= 0.8) & d.id.isin([who, *ids])].groupby("jour"):
+        v = g.set_index("id").lu
+        if who in v and len(v) >= 4:
+            photos[day] = round(float(diff(v[who], around(v.drop(who).to_numpy()))), 1)
+    for r in l[l.id == who].itertuples():
+        near = l[l.id.isin(ids) & ((l.when - r.when).abs() <= pd.Timedelta(minutes=SOON))].drop_duplicates("id")
+        if len(near) >= 3:
+            flights[r.utc] = round(float(diff(r.azimut, around(near.azimut.to_numpy()))), 1)
+    return photos, flights
+
+
 def together(r):
     """Une ligne par machine : écart au laser sur tous ses jours, pesé par la dispersion de chacun."""
     w = r.dispersion ** -2

@@ -173,6 +173,21 @@ def test_google_earth():
     assert (other["dates_utiles"], other["mediane"], other["verdict"]) == (6, -2.5, "démenti")
 
 
+def test_united_states():
+    """Le verdict publié, et les chiffres écrits sur Hoosier, depuis les lectures et le laser."""
+    us, b, q = script("86_us_suspects"), published("usa_bilan.json"), pd.read_csv(ROOT / "results/usa_suspectes.csv")
+    assert (int(q.suspecte.sum()), int(q.candidate.sum()), int(q.etablie.sum())) == (b["critere_29"]["suspectes"], b["critere_31"]["candidates"], b["critere_31"]["etablies"]) == (16, 336, 1)
+    assert b["critere_30"]["machines"] == [3043402] and b["critere_30"]["a_hauteur_egale"] == [] and not b["critere_29"]["tenu"] and not b["critere_31"]["tenu"]
+    d, t, laser = pd.read_csv(us.READINGS), pd.read_csv(us.MACHINES).set_index("id"), pd.read_csv(us.LASER)
+    assert (len(d), int((d.lot < 3).sum())) == (205453, 205453) and laser.id.nunique() == 22358 and b["lots"]["1"]["machines"] + b["lots"]["2"]["machines"] == 18900
+    photos, flights = us.closest(3027658, d, t, laser)
+    assert len(photos) == 7 and -29.5 < min(photos.values()) < -28 and -12 < max(photos.values()) < -10 and len(flights) == 2
+
+
+def test_indiana():
+    assert script("89_indiana").juger() == published("indiana_bilan.json")
+
+
 @pytest.mark.parametrize("name", ["france", "pays"])
 def test_blind_eye(name):
     """Contrôles à l'œil, à l'aveugle : les bilans se refont depuis une ligne par vignette, et chaque position est celle de la machine."""
