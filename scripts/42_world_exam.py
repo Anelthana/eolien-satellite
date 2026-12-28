@@ -196,7 +196,7 @@ def taux(a):
 
 
 def bilan(a):
-    D = readings(a).merge(pd.read_csv(a.jugements[0])[["file", "id", "etat", "azimut", "tirage"]], on=["file", "id"], how="left", validate="one_to_one")
+    D = readings(a).merge(pd.concat([pd.read_csv(f) for f in a.jugements])[["file", "id", "etat", "azimut", "tirage"]], on=["file", "id"], how="left", validate="one_to_one")
     x, y = names(a)[:2]
     alone = np.any([D[f"{n}_ok"] for n in names(a)], 0) & ~(D[f"{x}_ok"] | D[f"{y}_ok"])  # le tirage ne les représente pas
     todo = D[D.etat.isna() & (D.suspect | alone)].sample(frac=1, random_state=5).reset_index(drop=True)
