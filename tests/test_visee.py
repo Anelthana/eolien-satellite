@@ -65,6 +65,19 @@ def test_deux_fichiers_qui_se_contredisent(tmp_path):
     (tmp_path / "DIM_A.XML").write_text(DIMAP)
     (tmp_path / "DIM_B.XML").write_text(DIMAP.replace("2017-06-21", "2018-06-21"))
     assert read_metadata(tmp_path / "scene.tif") == ({}, None)
+    assert "DIM_A.XML, DIM_B.XML" in complete(Settings(), tmp_path / "scene.tif", 3.0, 48.0)[2][0]  # et on le dit
+
+
+def test_deux_fiches_de_la_meme_prise(tmp_path):
+    """Un catalogue arrondit l'heure à la seconde, pas l'autre : même prise, la fiche la plus complète sert."""
+    (tmp_path / "s.json").write_text(json.dumps({"datetime": "2024-04-10T10:37:00Z"}))
+    (tmp_path / "s.IMD").write_text("firstLineTime = 2024-04-10T10:37:00.123456Z;\nmeanSatAz = 201.8;\nmeanOffNadirViewAngle = 17.9;\n")
+    assert read_metadata(tmp_path / "s.tif")[1] == "s.IMD"
+    name = "20240410_103700_ssc4_u0001"  # Planet : une fiche pour les images d'une même prise
+    (tmp_path / f"{name}_metadata.json").write_text(json.dumps(dict(properties=dict(acquired="2024-04-10T10:37:00Z", view_angle=17.9, satellite_azimuth=201.8))))
+    assert read_metadata(tmp_path / f"{name}_visual.tif")[1] == f"{name}_metadata.json"
+    (tmp_path / "parc_metadata.json").write_text(json.dumps({"datetime": "2023-04-10T10:37:00Z"}))
+    assert read_metadata(tmp_path / "parc_2024.tif")[1] != "parc_metadata.json"  # « parc » n'est pas le nom d'une prise
 
 
 def test_ce_que_dit_l_utilisateur_l_emporte(tmp_path):

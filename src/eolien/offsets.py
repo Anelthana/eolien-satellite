@@ -16,6 +16,8 @@ from statistics import NormalDist
 
 import numpy as np
 
+from .tables import number, read_table
+
 MAX_DEVIATION = 45.0  # au-delà, la machine est arrêtée ou mal lue : cette date ne dit rien de son alignement
 MIN_SUPPORT, MIN_WIND, FLOOR = 0.8, 4.0, 3.0  # parc unanime ; vent où les machines suivent (m/s) ; précision d'une lecture (°)
 LEVEL, POWER = 0.05, 0.8  # part admise de fausses alertes parmi les alertes ; chance de voir un vrai défaut
@@ -28,11 +30,11 @@ FIELDS = ["id", "scenes", "dates", "offset_deg", "half_width_95_deg", "p_value",
 
 def usable(r):
     """Écart au parc de cette lecture, ou None si elle ne renseigne pas sur l'alignement."""
-    if r["status"] != "ok" or not r["deviation_deg"] or float(r["site_support"] or 0) < MIN_SUPPORT:
+    if r["status"] != "ok" or not r["deviation_deg"] or number(r["site_support"] or 0) < MIN_SUPPORT:
         return None
-    if r.get("wind_speed_ms") and float(r["wind_speed_ms"]) < MIN_WIND:
+    if r.get("wind_speed_ms") and number(r["wind_speed_ms"]) < MIN_WIND:
         return None
-    d = float(r["deviation_deg"])
+    d = number(r["deviation_deg"])
     return d if abs(d) <= MAX_DEVIATION else None
 
 
@@ -91,19 +93,18 @@ def offsets(files):
     """Une ligne par machine, des écarts les plus sûrs aux moins sûrs, et la dispersion d'une date à l'autre."""
     seen, total, at = defaultdict(list), defaultdict(int), {}
     for f in files:
-        with open(f, newline="", encoding="utf-8") as h:
-            table = csv.DictReader(h)
-            if lost := [k for k in NEEDED if k not in (table.fieldnames or ())]:
-                raise ValueError(f"{f} : ce n'est pas un CSV écrit par « eolien run » (colonne absente : {', '.join(lost)})")
-            for r in table:
-                total[r["id"]] += 1
-                if (d := usable(r)) is not None:
-                    seen[r["id"]].append(d)
-                if r.get("lon") and r.get("lat"):
-                    x, y = float(r["lon"]), float(r["lat"])
-                    u, v = at.setdefault(r["id"], (x, y))
-                    if (far := math.hypot((x - u) * math.cos(math.radians(v)), y - v) * 111320) > SAME_M:
-                        raise ValueError(f"{f} : « {r['id']} » est à {far:.0f} m de la machine de ce nom dans les autres fichiers. Lisez toutes les dates avec la même liste de positions")
+        names, rows = read_table(f)
+        if lost := [k for k in NEEDED if k not in names]:
+            raise ValueError(f"{f} : ce n'est pas un CSV écrit par « eolien run » (colonne absente : {', '.join(lost)})")
+        for _, r in rows:
+            total[r["id"]] += 1
+            if (d := usable(r)) is not None:
+                seen[r["id"]].append(d)
+            if r.get("lon") and r.get("lat"):
+                x, y = number(r["lon"]), number(r["lat"])
+                u, v = at.setdefault(r["id"], (x, y))
+                if (far := math.hypot((x - u) * math.cos(math.radians(v)), y - v) * 111320) > SAME_M:
+                    raise ValueError(f"{f} : « {r['id']} » est à {far:.0f} m de la machine de ce nom dans les autres fichiers. Lisez toutes les dates avec la même liste de positions")
     return judge(seen, total, turns(seen, at))
 
 

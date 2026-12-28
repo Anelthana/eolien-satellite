@@ -35,6 +35,8 @@ def test_positions_douteuses(tmp_path, caplog):
     f = tmp_path / "p.csv"
     f.write_text("lon,lat\n4.95,48.45\n")
     assert read_positions(f)[0]["id"] == "0" and "pas de colonne" in caplog.text
+    f.write_text("id,lon,lat\n1,4.95,48.45\n,4.96,48.45\n,4.97,48.45\nE4,4.98,48.45\nE4,4.99,48.45\n")
+    assert [r["id"] for r in read_positions(f)] == ["1", "0", "2", "E4", "E4"] and "2 identifiants vides" in caplog.text and "plusieurs machines (dont « E4 »)" in caplog.text
     for text, why in (("id,lon,lat\nA,4.95,48.45\nB,,48.45\n", "ligne 3"), ("id,x,y\nA,1,2\n", "colonnes lon et lat"), ("id,lon,longitude,lat\nA,1,1,2\n", "en double"), ("", "colonnes lon et lat")):
         f.write_text(text)
         with pytest.raises(ValueError, match=why):

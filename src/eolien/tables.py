@@ -8,7 +8,7 @@ import csv
 import io
 from pathlib import Path
 
-ALIASES = {"longitude": "lon", "lng": "lon", "latitude": "lat", "identifiant": "id"}
+ALIASES = {"longitude": "lon", "lng": "lon", "latitude": "lat", "identifiant": "id", "position": "positions", "scène": "scene"}
 
 
 def read_text(path):
@@ -25,8 +25,8 @@ def read_text(path):
 
 
 def tidy(name):
-    """Nom de colonne tel que l'outil l'attend."""
-    name = str(name).strip().lower()
+    """Nom de colonne tel que l'outil l'attend : « Hub-Height » vaut « hub_height »."""
+    name = str(name).strip().lower().replace("-", "_").replace(" ", "_")
     return ALIASES.get(name, name)
 
 
@@ -49,7 +49,7 @@ def read_table(path):
             if any(cells[len(names):]):
                 raise ValueError(f"{path}, ligne {r.line_num} : {len(cells)} valeurs pour {len(names)} colonnes ; virgules décimales dans un fichier séparé par des virgules ?")
             if any(cells):
-                out.append((r.line_num, dict(zip(names, cells, strict=False))))
+                out.append((r.line_num, dict(zip(names, cells + [""] * (len(names) - len(cells)), strict=False))))
     except csv.Error:
         raise ValueError(f"{path} : guillemet mal placé ou jamais refermé, après la ligne {out[-1][0] if out else 1}") from None
     return names, out

@@ -1,9 +1,10 @@
 """Planche de contrôle : ce que la chaîne a lu, machine par machine, sur l'image et sur l'ombre redressée."""
 from __future__ import annotations
 
-import csv
+import glob
 import json
 import math
+import re
 import unicodedata
 from pathlib import Path
 
@@ -14,7 +15,10 @@ from . import shadow
 from .fusion import diff
 from .pipeline import Settings, _Scene, grid_to_true
 from .sun import shadow_shift
+from .tables import read_table
 
+DECIMAL = re.compile(r"-?\d+,\d+")  # nombre réécrit par un tableur français
+SHOWN = ("ok", "review", "no_turbine")  # une position hors de l'image ou impossible n'a rien à montrer
 SIDE, HALF_M, TITLE = 300, 80.0, 44  # côté d'une vue (pixels), demi-côté au sol (m), bandeau de texte
 FINAL, MACHINE, SHADOW = (0, 255, 255), (255, 200, 0), (255, 0, 255)  # jaune, bleu ciel, magenta (BVR)
 
@@ -87,9 +91,13 @@ def sheets(report, status=("review",), scene=None, columns=3, lines=6):
     import rasterio
     base = str(report).removesuffix(".report.json")
     rep = json.loads(Path(f"{base}.report.json").read_text(encoding="utf-8"))
-    with open(f"{base}.csv", newline="", encoding="utf-8") as h:
-        rows = [r for r in csv.DictReader(h) if r["status"] in status]
+    names, table = read_table(f"{base}.csv")
+    if not {"status", "lon", "lat", "yaw_deg"} <= set(names):
+        raise ValueError(f"{base}.csv : ce n'est plus le CSV écrit par « eolien run »")
+    rows = [{k: v.replace(",", ".") if DECIMAL.fullmatch(v) else v for k, v in r.items()} for _, r in table if r["status"] in status]
     s, out = Settings(**rep["settings"]), []
+    for old in Path(base).parent.glob(glob.escape(Path(base).name) + ".planche_*.jpg"):  # les pages d'un lancement précédent ne disent plus la même chose
+        old.unlink()
     if not rows:
         return out
     big = not any(lit(s, r) for r in rows)
@@ -102,5 +110,6 @@ def sheets(report, status=("review",), scene=None, columns=3, lines=6):
         page = cells[a:a + columns * lines]
         page += [np.zeros_like(cells[0])] * (-len(page) % columns)
         out.append(f"{base}.planche_{len(out) + 1:02d}.jpg")
-        cv2.imwrite(out[-1], np.vstack([np.hstack(page[i:i + columns]) for i in range(0, len(page), columns)]), [cv2.IMWRITE_JPEG_QUALITY, 90])
+        whole = np.vstack([np.hstack(page[i:i + columns]) for i in range(0, len(page), columns)])
+        Path(out[-1]).write_bytes(cv2.imencode(".jpg", whole, [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tobytes())  # cv2.imwrite échoue sans rien dire
     return out

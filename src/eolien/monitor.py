@@ -1,7 +1,7 @@
 """Surveillance en exploitation : la distribution des sorties a-t-elle dérivé de la référence ?
 
-Usage : ``python -m eolien.monitor resultats/*.geojson``. Code retour 1 si une alerte est levée,
-pour brancher la commande dans un ordonnanceur.
+Usage : ``python -m eolien.monitor resultats/*.geojson``. Code retour 1 si une alerte est levée, 2 si la commande n'a pas pu faire son travail,
+pour la brancher dans un ordonnanceur.
 """
 from __future__ import annotations
 
@@ -35,9 +35,13 @@ def alerts(s, ref):
 
 
 def main(files):
-    if not files:
-        sys.exit("usage : python -m eolien.monitor fichier.geojson ...")
-    s = summarize(files)
+    try:
+        if not files:
+            raise ValueError("usage : python -m eolien.monitor fichier.geojson ...")
+        s = summarize(files)
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"eolien.monitor : rien n'est surveillé : {type(e).__name__} {e}", file=sys.stderr)
+        return 2
     al = alerts(s, json.loads((MODELS / "calibration.json").read_text()).get("monitor", {}))
     print(json.dumps(s | dict(alertes=al), ensure_ascii=False, indent=1))
     return 1 if al else 0

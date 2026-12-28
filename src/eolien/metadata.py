@@ -17,6 +17,7 @@ KEYS = ("acquired", "sun_azimuth", "sun_elevation", "off_nadir", "view_azimuth")
 LIMITS = {"sun_azimuth": (-180, 360), "sun_elevation": (0, 90), "off_nadir": (0, 60), "view_azimuth": (-180, 360)}
 MAX_BYTES = 30_000_000
 IMAGES = (".tif", ".tiff", ".jp2", ".ntf", ".nitf", ".img", ".vrt", ".pix")  # pas les aperçus .jpg livrés avec l'image
+PLANET = re.compile(r"\d{8}_\d{6}_.+_metadata")  # fiche d'une prise de Planet : date, heure, satellite
 TILE = re.compile(r"_r\d+c\d+(?=$|[-_])")  # morceau d'une livraison découpée : ..._R1C2.TIF
 # nom du champ dans le fichier, par ordre de préférence
 STAC = dict(acquired=["datetime", "acquired"], sun_azimuth=["view:sun_azimuth", "sun_azimuth"], sun_elevation=["view:sun_elevation", "sun_elevation"],
@@ -105,7 +106,9 @@ def candidates(scene):
     if not near:
         return []
     stem = p.stem.lower()
-    same = [f for f in near if f.stem.lower() == stem or f.stem.lower() in (stem + "_metadata", stem + ".stac")]
+    same = [f for f in near if f.stem.lower() in (stem, stem + "_metadata", stem + ".stac")]
+    # Planet : 20240410_103700_ssc4_u0001_visual.tif est décrit par 20240410_103700_ssc4_u0001_metadata.json
+    same += [f for f in near if f not in same and PLANET.fullmatch(f.stem.lower()) and stem.startswith(f.stem.lower().removesuffix("metadata"))]
     # Airbus : IMG_xxx_R1C1.TIF est décrit par DIM_xxx.XML ; Vantor : xxx_R1C1-yyy.TIF par xxx-yyy.IMD
     dim = [f for f in near if f.name.upper().startswith("DIM_") and stem.upper().startswith("IMG_") and stem[4:].startswith(f.stem.lower()[4:])]
     whole = TILE.sub("", stem)
@@ -119,17 +122,20 @@ def distant(scene):
 
 
 def unsure(scene):
-    """Fiches du fournisseur présentes à côté de l'image, sans rien qui dise qu'elles décrivent celle-ci."""
-    return [] if distant(scene) else [f.name for f in sheets(scene) if (f.name.upper().startswith("DIM_") or f.suffix.lower() == ".imd") and parse(f)]
+    """Fiches du fournisseur présentes à côté de l'image et laissées de côté : elles se contredisent, ou rien ne dit qu'elles décrivent celle-ci."""
+    if distant(scene):
+        return []
+    tried = [f for level in candidates(scene) for f in level]
+    return [f.name for f in sheets(scene) if (f in tried or f.name.upper().startswith("DIM_") or f.suffix.lower() == ".imd") and parse(f)]
 
 
 def read_metadata(scene):
-    """Renvoie (valeurs trouvées, nom du fichier). Plusieurs fichiers possibles qui se contredisent : rien n'est retenu."""
+    """Renvoie (valeurs trouvées, nom du fichier). Plusieurs fichiers possibles : le plus complet, s'ils donnent la même heure à une minute près ; sinon rien."""
     if distant(scene):
         return {}, None
     for level in candidates(scene):
         got = [(d, f.name) for f in level if (d := parse(f))]
         if got:
-            times = {d.get("acquired") for d, _ in got}
-            return got[0] if len(times) == 1 else ({}, None)
+            when = [parse_time(d["acquired"]) for d, _ in got if "acquired" in d]
+            return max(got, key=lambda q: len(q[0])) if not when or (max(when) - min(when)).total_seconds() <= 60 else ({}, None)
     return {}, None

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import io
+import itertools
 import json
 import logging
 import math
@@ -63,7 +64,7 @@ class Settings:
     view_azimuth: float | None = None  # azimut du satellite vu du sol
     hub_height: float = 95.0
     wind_from: float | None = None
-    wind_speed: float = 0.0
+    wind_speed: float | None = None  # m/s
     use_context: bool = True
     acquired: str | None = None  # date et heure de prise de vue (UTC) : donne la position du soleil
     sun_azimuth: float | None = None  # ou directement, si le fournisseur la donne
@@ -76,7 +77,7 @@ class Settings:
 
     def check(self):
         """Refuse les réglages impossibles, avant tout calcul."""
-        for name, lo, hi in (("off_nadir", 0, 60), ("view_azimuth", -180, 360), ("hub_height", 10, 250), ("wind_from", 0, 360), ("wind_speed", 0, 80),
+        for name, lo, hi in (("off_nadir", 0, 60), ("view_azimuth", -180, 360), ("hub_height", 10, 250), ("wind_from", 0, 360), ("wind_speed", 0, 80), ("close_up", 1, 10),
                              ("sun_azimuth", -180, 360), ("sun_elevation", 0, 90)):
             v = getattr(self, name)
             if v is not None and not lo <= v <= hi:
@@ -101,7 +102,7 @@ def complete(s, scene, lon, lat):
     new = {k: found[k] for g in (view, sky) if all(getattr(s, k) is None for k in g) for k in g if k in found}
     s, warn = replace(s, **new), []
     if s.use_metadata and name is None and s.sun_at(lon, lat) is None and (left := unsure(scene)):
-        warn.append(f"fiche {left[0]} ignorée : rien ne dit qu'elle décrit cette image ; si c'est le cas, donnez-lui le même nom que l'image, ou donnez l'heure de prise (--acquired)")
+        warn.append(f"fiche laissée de côté : {', '.join(left[:3])} ; elle décrit une autre image, ou plusieurs se contredisent. Gardez la bonne seule, au nom de l'image, ou donnez l'heure de prise (--acquired)")
     if s.acquired and s.sun_azimuth is not None and s.sun_elevation is not None:
         az, el = sun(parse_time(s.acquired), lon, lat)
         if el < 0 or abs(el - s.sun_elevation) > 3 or abs(diff(az, s.sun_azimuth)) * math.cos(math.radians(el)) > 3:
@@ -133,12 +134,15 @@ def read_positions(path):
         names, rows = read_table(path)
         if not {"lon", "lat"} <= set(names):
             raise ValueError(f"{path} : colonnes lon et lat attendues, trouvé {names}")
-    out, bare = [], sum(r.get("id") in (None, "") for _, r in rows)
+    given = Counter(str(r["id"]) for _, r in rows if r.get("id") not in (None, ""))
+    out, bare, free = [], len(rows) - sum(given.values()), (str(k) for k in itertools.count() if str(k) not in given)
     if bare:
         log.warning("%s : %s, les machines sont numérotées à partir de 0", path, "pas de colonne « id »" if bare == len(rows) else f"{bare} identifiants vides")
-    for i, (line, r) in enumerate(rows):
+    if twice := [k for k, n in given.items() if n > 1]:
+        log.warning("%s : %d identifiant(s) donnés à plusieurs machines (dont « %s ») : « eolien offsets » ne saura pas les distinguer", path, len(twice), twice[0])
+    for line, r in rows:
         at, name = f"{path}, ligne {line}", r.get("id")
-        p = dict(id=str(i if name in (None, "") else name), lon=number(r.get("lon", ""), at), lat=number(r.get("lat", ""), at))
+        p = dict(id=next(free) if name in (None, "") else str(name), lon=number(r.get("lon", ""), at), lat=number(r.get("lat", ""), at))
         h = number(r.get("hub_height") or 0, at)
         if h and not 10 <= h <= 250:
             raise ValueError(f"{path} : hub_height = {h} pour {p['id']}, valeur attendue entre 10 et 250")
@@ -372,7 +376,7 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
     twice = sorted(k for k, n in Counter(p["id"] for p in positions).items() if n > 1)
     if twice:
         rep.warnings.append(f"identifiants portés par plusieurs positions : {', '.join(twice[:5])}{'...' if len(twice) > 5 else ''} ; résultats impossibles à distinguer")
-    if s.wind_from is not None and s.wind_speed < 3:
+    if s.wind_from is not None and (s.wind_speed or 0) < 3:
         rep.warnings.append("vent inférieur à 3 m/s ou vitesse absente : direction du vent ignorée")
     with rasterio.open(scene) as src:
         sc = _Scene(src, s)
@@ -634,7 +638,7 @@ def _finish(rows, keep, P, interval, s, to_grid, doubt, blind=False, tilted=Fals
     north = np.array([grid_to_true(to_grid, rows[i]["lon"], rows[i]["lat"]) for i in keep])
     wind = None
     if s.wind_from is not None:
-        wind = wind_prior(s.wind_from + north.mean(), s.wind_speed)
+        wind = wind_prior(s.wind_from + north.mean(), s.wind_speed or 0.0)
     lab = group_sites([rows[i]["lon"] for i in keep], [rows[i]["lat"] for i in keep], s.site_radius_km)
     for g in np.unique(lab):
         j = np.where(lab == g)[0]
@@ -650,7 +654,7 @@ def _finish(rows, keep, P, interval, s, to_grid, doubt, blind=False, tilted=Fals
                      p_front=float(c["p_sense"][a] if s.use_context else c["share"][a]),
                      sense_from_context=turned, site_direction_deg=float(site) if known else None, site_support=sup, deviation_deg=dev,
                      shadow_deviation_deg=None if r["shadow_yaw_deg"] is None else float(diff(true, r["shadow_yaw_deg"])),
-                     wind_from_deg=s.wind_from, wind_speed_ms=s.wind_speed if s.wind_from is not None else None)
+                     wind_from_deg=s.wind_from, wind_speed_ms=s.wind_speed)
             r["half_width_90_deg"] = float(interval[r["read_from"] != "machine+ombre" or _apart(r, s)](conf[k]))
             why = doubt + _doubts(r, s, blind)
             if tilted and (r["read_from"] != "machine+ombre" or _apart(r, s)):

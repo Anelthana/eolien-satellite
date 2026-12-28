@@ -7,6 +7,7 @@ import json
 import logging
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -15,6 +16,10 @@ from .tables import number, read_table
 
 _ENGINE = None
 NUMBERS = ("off_nadir", "view_azimuth", "hub_height", "wind_from", "wind_speed", "sun_azimuth", "sun_elevation")
+
+
+def _log(verbose):
+    logging.basicConfig(level=logging.INFO if verbose else logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
 
 
 def _engine(models, threads):
@@ -50,6 +55,44 @@ def _job(a):
         return dict(scene=scene, ok=False, error=f"{type(e).__name__}: {e}")
 
 
+def _read(jobs, workers, verbose):
+    """Résultat de chaque scène, dans l'ordre demandé, dès qu'il est connu."""
+    if workers <= 1 or not jobs:
+        yield from map(_job, jobs)
+        return
+    with ProcessPoolExecutor(min(workers, len(jobs)), get_context("spawn"), _log, (verbose,)) as ex:  # « fork » peut bloquer un programme qui a déjà des fils
+        for j, f in [(j, ex.submit(_job, j)) for j in jobs]:
+            try:
+                yield f.result()
+            except BrokenProcessPool:
+                yield dict(scene=j[0], ok=False, error="un processus a été arrêté de force, faute de mémoire peut-être : relancez avec --resume et moins de --workers")
+
+
+def _same(old, new):
+    """Un ancien rapport vient-il de cette image ? Son chemin a pu être noté depuis un autre dossier : sans le fichier, le nom et son dossier décident."""
+    if old == new or "://" in old or "://" in new:
+        return old == new
+    a, b = Path(old), Path(new)
+    if a.exists() and b.exists():
+        return a.samefile(b)
+    a, b = ([p for p in reversed(q.parts) if p != ".."][:2] for q in (a, b))
+    return all(x == y for x, y in zip(a, b, strict=False))
+
+
+def _free(out, given, fields=None):
+    """Avant tout calcul : la sortie ne remplace ni un fichier donné à lire, ni un fichier que la commande n'a pas écrit elle-même."""
+    p = Path(out)
+    if p.is_dir():
+        raise ValueError(f"{out} est un dossier : donnez un nom de fichier, par exemple {p / 'machines.csv'}")
+    if p.resolve() in {Path(g).resolve() for g in given if "://" not in g}:
+        raise ValueError(f"{out} est aussi un fichier à lire : changez --out")
+    if p.exists():
+        with open(p, "rb") as h:
+            first = h.readline(1000).decode("utf-8", "replace").split(",")
+        if fields is None or first[:3] != fields[:3]:
+            raise ValueError(f"{out} existe déjà" + (" et n'a pas été écrit par cette commande" if fields else "") + " : changez --out, ou supprimez-le")
+
+
 def _bands(text):
     """« 4,3,2 » -> (4, 3, 2)."""
     b = tuple(int(k) for k in text.split(",")) if text.replace(",", "").strip().isdigit() else ()
@@ -62,7 +105,7 @@ def _settings(a):
     """Réglages de prise de vue donnés en ligne de commande, communs à ``run`` et ``find``."""
     from .pipeline import Settings
     base = dict(use_shadow=not a.no_shadow, use_metadata=not a.no_metadata) | {k: getattr(a, k) for k in NUMBERS if getattr(a, k, None) is not None}
-    if a.close_up:
+    if a.close_up is not None:
         base["close_up"] = a.close_up
     if a.bands:
         base["bands"] = a.bands
@@ -72,23 +115,48 @@ def _settings(a):
     return base
 
 
+def _listed(a, base, out):
+    """Scènes d'un manifeste : colonnes scene, positions et, au choix, les réglages de prise de vue."""
+    root, jobs = Path(a.manifest).parent, []
+    names, rows = read_table(a.manifest)
+    if "scene" not in names:
+        sys.exit(f"{a.manifest} : colonne scene attendue, trouvé {names}")
+    if a.scenes:
+        sys.exit(f"donnez des images ou un manifeste, pas les deux : {a.scenes[0]} n'est pas lue dans {a.manifest}")
+    if odd := [k for k in names if k and k not in ("scene", "positions", "acquired", *NUMBERS)]:
+        print(f"{a.manifest} : colonne(s) sans effet : {', '.join(odd)} ; colonnes comprises : scene, positions, acquired, {', '.join(NUMBERS)}", file=sys.stderr)
+    for line, r in rows:
+        if not r["scene"]:
+            sys.exit(f"{a.manifest}, ligne {line} : colonne scene vide")
+        o = dict(base) | {k: number(r[k], f"{a.manifest}, ligne {line}") for k in NUMBERS if r.get(k)}
+        if r.get("acquired"):
+            o["acquired"] = r["acquired"]
+        p = str(root / r["positions"]) if r.get("positions") else a.positions
+        scene = r["scene"] if "://" in r["scene"] else str(root / r["scene"])  # une adresse n'est pas un chemin relatif
+        jobs.append((scene, p, str(out / Path(r["scene"]).stem), o, a.models, a.threads))
+    return jobs
+
+
+def _due(a, jobs, out):
+    """Scènes à lire, selon les résultats déjà présents. Un rapport n'est écrit qu'à la fin d'une scène : sans lui, elle est à refaire."""
+    done = {j[2]: json.loads(Path(f"{j[2]}.report.json").read_text(encoding="utf-8")).get("scene", j[0]) for j in jobs if Path(f"{j[2]}.report.json").exists()}
+    if not done:
+        return jobs
+    if a.overwrite:  # le rapport d'abord : un lot interrompu ici se reprend avec --resume
+        for name in done:
+            Path(f"{name}.report.json").unlink()
+        return jobs
+    if not a.resume:
+        sys.exit(f"{len(done)} scène(s) sur {len(jobs)} ont déjà un résultat dans {out} (dont {Path(next(iter(done))).name}) : --resume ne lit que les autres, --overwrite les remplace, ou changez --out")
+    if other := [j for j in jobs if j[2] in done and not _same(done[j[2]], j[0])]:
+        sys.exit(f"{other[0][0]} : le résultat du même nom déjà dans {out} vient d'une autre image ({done[other[0][2]]}) : changez --out")
+    print(f"{len(done)} scène(s) déjà faites, gardées telles quelles ; {len(jobs) - len(done)} à lire", file=sys.stderr)
+    return [j for j in jobs if j[2] not in done]
+
+
 def run(a):
-    base = _settings(a) | dict(use_context=not a.image_only)
-    jobs, out = [], Path(a.out)
-    if a.manifest:  # colonnes scene, positions et, au choix, les réglages de prise de vue
-        root = Path(a.manifest).parent
-        names, rows = read_table(a.manifest)
-        if "scene" not in names:
-            sys.exit(f"{a.manifest} : colonne scene attendue, trouvé {names}")
-        for line, r in rows:
-            o = dict(base) | {k: number(r[k], f"{a.manifest}, ligne {line}") for k in NUMBERS if r.get(k)}
-            if r.get("acquired"):
-                o["acquired"] = r["acquired"]
-            p = str(root / r["positions"]) if r.get("positions") else a.positions
-            scene = r["scene"] if "://" in r["scene"] else str(root / r["scene"])  # une adresse n'est pas un chemin relatif
-            jobs.append((scene, p, str(out / Path(r["scene"]).stem), o, a.models, a.threads))
-    else:
-        jobs = [(s, a.positions, str(out / Path(s).stem), base, a.models, a.threads) for s in a.scenes]
+    base, out = _settings(a) | dict(use_context=not a.image_only), Path(a.out)
+    jobs = _listed(a, base, out) if a.manifest else [(s, a.positions, str(out / Path(s).stem), base, a.models, a.threads) for s in a.scenes]
     if not jobs:
         sys.exit("aucune scène à traiter")
     if len({j[2] for j in jobs}) < len(jobs):
@@ -96,28 +164,18 @@ def run(a):
     given = {Path(f).resolve() for j in jobs for f in (j[0], j[1], a.manifest) if f and "://" not in f}
     if lost := [f"{j[2]}{end}" for j in jobs for end in (".csv", ".geojson", ".report.json") if Path(f"{j[2]}{end}").resolve() in given]:
         sys.exit(f"le résultat {lost[0]} remplacerait un fichier que vous donnez à lire : changez --out")
-    done = [j for j in jobs if Path(f"{j[2]}.report.json").exists()]
-    if done and not (a.resume or a.overwrite):
-        sys.exit(f"{len(done)} scène(s) sur {len(jobs)} ont déjà un résultat dans {out} (dont {Path(done[0][2]).name}) : --resume ne lit que les autres, --overwrite les remplace, ou changez --out")
-    if done and a.resume:
-        print(f"{len(done)} scène(s) déjà faites, gardées telles quelles ; {len(jobs) - len(done)} à lire", file=sys.stderr)
-        jobs = [j for j in jobs if j not in done]
-        if not jobs:
-            return 0
-    if a.workers > 1:
-        with ProcessPoolExecutor(min(a.workers, len(jobs)), get_context("spawn")) as ex:  # « fork » peut bloquer un programme qui a déjà des fils
-            res = list(ex.map(_job, jobs))
-    else:
-        res = [_job(j) for j in jobs]
-    for r in res:
-        print(json.dumps(r, ensure_ascii=False))
-    return 0 if all(r["ok"] for r in res) else 1
+    good = True
+    for r in _read(_due(a, jobs, out), a.workers, a.verbose):
+        print(json.dumps(r, ensure_ascii=False), flush=True)
+        good &= r["ok"]
+    return 0 if good else 1
 
 
 def find(a):
     from .pipeline import Settings
     from .search import find as search
     from .search import trusted, write
+    _free(a.out, [a.scene])
     rows, rep = search(a.scene, _engine(a.models, a.threads), Settings(**_settings(a)))
     kept = rows if a.all else trusted(rows, rep)
     write(kept, a.out)
@@ -144,16 +202,25 @@ def chip(a):
 
 
 def sheet(a):
-    from .sheet import sheets
+    from .sheet import SHOWN, sheets
+    status = [k.strip().lower() for k in a.status.split(",")]
+    if odd := [k for k in status if k not in SHOWN]:
+        raise ValueError(f"statut impossible à montrer : {', '.join(odd)} ; choix : {', '.join(SHOWN)}")
+    if a.scene and len(a.reports) > 1:
+        raise ValueError("--scene remplace l'image d'un seul rapport : donnez un rapport à la fois")
     for f in a.reports:
-        for p in sheets(f, a.status.split(","), a.scene):
+        pages = sheets(f, status, a.scene)
+        for p in pages:
             print(p)
+        if not pages:
+            print(f"{f} : aucune machine de statut {', '.join(status)}, pas de planche", file=sys.stderr)
     return 0
 
 
 def offsets(a):
-    from .offsets import dates_needed, write
+    from .offsets import FIELDS, dates_needed, write
     from .offsets import offsets as measure
+    _free(a.out, a.results, FIELDS)
     rows, sigma = measure(a.results)
     write(rows, a.out)
     found = [r for r in rows if r["verdict"] == "écart persistant"]
@@ -222,7 +289,9 @@ def main(argv=None):
         p.add_argument("--models", help="dossier des modèles ONNX")
         p.add_argument("--threads", type=int, default=0)
     a = ap.parse_args(argv)
-    logging.basicConfig(level=logging.INFO if a.verbose else logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
+    _log(a.verbose)
+    if (sys.stdout.encoding or "").lower().replace("-", "") != "utf8" and hasattr(sys.stdout, "reconfigure"):  # Windows, sortie redirigée vers un fichier
+        sys.stdout.reconfigure(encoding="utf-8")
     try:
         return a.fn(a)
     except (OSError, ValueError) as e:  # fichier absent, image illisible, réglage impossible : une phrase suffit ; --verbose montre tout
