@@ -926,7 +926,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 ## Essai 24 : la machine du Brésil a-t-elle changé en 2021 ?
 
-Écrit le 28 décembre 2026 à 20 h 15 UTC, **après** avoir jugé le critère 44 (démenti, résultat plus bas), mais avant de relire une seule image.
+Écrit le 28 décembre 2026 à 20 h 08 UTC, **après** avoir jugé le critère 44 (démenti, résultat plus bas), mais avant de relire une seule image.
 
 **Ce qui est déjà vu.** L'écart durable cherché n'existe pas. Mais, rangées par date, les deux séries montrent la même chose. L'écart est celui du critère 44, sans écarter les dates au-dessus de 45° (plafonnées à 60°) :
 
@@ -945,7 +945,7 @@ La meilleure date de changement parmi toutes, avec des dates mélangées au sort
 
 ## Essai 25 : le reste de l'Amérique du Sud, à la recherche d'un autre exemple
 
-Écrit le 28 décembre 2026 à 20 h 45 UTC, avant de lire un seul de ces parcs.
+Écrit le 28 décembre 2026 à 20 h 19 UTC, avant de lire un seul de ces parcs.
 
 - **Parcs** : comme à l'essai 7, les cases de 4 km avec au moins 8 machines jamais lues, mais vues au moins **14** jours par CBERS-4A au lieu de 20. Cela fait 86 parcs et 1 117 machines (`scripts/96_cbers_rest.py`). En dessous de 14 jours, trop peu de machines auraient dix dates lisibles.
 - **Lecture** : la même qu'aux essais 3 et 7.
@@ -956,7 +956,7 @@ Une machine retenue ne sera qu'une **suspecte**. Elle deviendrait un exemple si 
 
 ## Essai 26 : la suspecte d'Allemagne sur Google Earth
 
-Écrit le 28 décembre 2026 à 20 h 45 UTC. Le serveur des photos de Rhénanie-du-Nord-Westphalie coupe toujours la connexion (essai 10). On passe donc par Google Earth, comme pour le Chili.
+Écrit le 28 décembre 2026 à 20 h 19 UTC. Le serveur des photos de Rhénanie-du-Nord-Westphalie coupe toujours la connexion (essai 10). On passe donc par Google Earth, comme pour le Chili.
 
 - **Déjà vu** : les neuf photos de l'essai 8, où cette machine (50,93105 ; 6,27254) est tournée à droite de ses voisines, de façon irrégulière, entre −8 et +54° à l'œil.
 - **Machines** : elle et ses quatre plus proches voisines, à moins de 380 m. Lettres K à O ; la clé est dans `data/google_earth_cle_sud.csv`, à ne pas donner au lecteur.

@@ -9,6 +9,7 @@ WORK (« cbers » par défaut) : le dossier de scripts/63_cbers.py, avec sa list
 import argparse
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -20,8 +21,11 @@ DAYS, SIZE = 14, 8  # jours de prise et machines jamais lues, au moins
 
 
 def sibling(name):
+    if name in sys.modules:
+        return sys.modules[name]
     spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
     m = importlib.util.module_from_spec(spec)
+    sys.modules[name] = m  # les processus lancés à neuf le retrouvent par son nom
     spec.loader.exec_module(m)
     return m
 
