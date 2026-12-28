@@ -83,15 +83,16 @@ def note(d):
 
 
 def noter(a):
-    res = {}
+    res, part = {}, pd.read_csv(Path(a.verite) / "lot_angle.csv", dtype=str).assign(prise=lambda q: q.scene.str[:-4]).set_index("prise").split
     for f in a.sorties:
         d = load(f, a.verite)
-        res[Path(f).name] = note(d)
-        print(Path(f).name, json.dumps(res[Path(f).name], ensure_ascii=False))
+        res[Path(f).name] = dict(toutes=note(d), **{k: note(d[d.prise.map(part) == k]) for k in part.unique()})
+        for k, v in res[Path(f).name].items():
+            print(Path(f).name, k, json.dumps(v, ensure_ascii=False))
         for _, r in d[(d.status == "ok") & (d.err > 30)].iterrows():
             print(f"   acceptée à tort : {r.prise} {r.id}, lu {r.yaw_deg:.0f}°, annoté {r.vrai:.0f}°, confiance {r.confidence:.2f}")
     if a.out:
-        Path(a.out).write_text(json.dumps(res, indent=1, ensure_ascii=False))
+        Path(a.out).write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
 
 
 ap = argparse.ArgumentParser(description=__doc__)

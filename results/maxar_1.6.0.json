@@ -1,0 +1,150 @@
+{
+ "avec_angle": {
+  "toutes": {
+   "n": 99,
+   "lues": 99,
+   "mediane": 2.847,
+   "sous_10": 0.899,
+   "inversions": 0.0,
+   "moyeu_sous_5m": 0.97,
+   "acceptees": 79,
+   "acceptees_mediane": 2.947,
+   "acceptees_sous_10": 0.924,
+   "acceptees_plus_30": 0,
+   "acceptees_inversees": 0,
+   "couverture_90": 0.949,
+   "machine": {
+    "lues": 99,
+    "mediane": 3.5,
+    "plus_30": 1
+   },
+   "ombre": {
+    "lues": 87,
+    "mediane": 3.6,
+    "plus_30": 9
+   }
+  },
+  "test": {
+   "n": 54,
+   "lues": 54,
+   "mediane": 2.739,
+   "sous_10": 0.944,
+   "inversions": 0.0,
+   "moyeu_sous_5m": 0.944,
+   "acceptees": 47,
+   "acceptees_mediane": 2.847,
+   "acceptees_sous_10": 0.957,
+   "acceptees_plus_30": 0,
+   "acceptees_inversees": 0,
+   "couverture_90": 0.979,
+   "machine": {
+    "lues": 54,
+    "mediane": 3.6,
+    "plus_30": 0
+   },
+   "ombre": {
+    "lues": 53,
+    "mediane": 2.7,
+    "plus_30": 6
+   }
+  },
+  "oblique": {
+   "n": 45,
+   "lues": 45,
+   "mediane": 3.664,
+   "sous_10": 0.844,
+   "inversions": 0.0,
+   "moyeu_sous_5m": 1.0,
+   "acceptees": 32,
+   "acceptees_mediane": 3.606,
+   "acceptees_sous_10": 0.875,
+   "acceptees_plus_30": 0,
+   "acceptees_inversees": 0,
+   "couverture_90": 0.906,
+   "machine": {
+    "lues": 45,
+    "mediane": 3.1,
+    "plus_30": 1
+   },
+   "ombre": {
+    "lues": 34,
+    "mediane": 5.9,
+    "plus_30": 3
+   }
+  }
+ },
+ "sans_angle": {
+  "toutes": {
+   "n": 99,
+   "lues": 99,
+   "mediane": 2.847,
+   "sous_10": 0.899,
+   "inversions": 0.0,
+   "moyeu_sous_5m": 0.97,
+   "acceptees": 79,
+   "acceptees_mediane": 2.947,
+   "acceptees_sous_10": 0.924,
+   "acceptees_plus_30": 0,
+   "acceptees_inversees": 0,
+   "couverture_90": 0.949,
+   "machine": {
+    "lues": 99,
+    "mediane": 3.5,
+    "plus_30": 1
+   },
+   "ombre": {
+    "lues": 87,
+    "mediane": 3.6,
+    "plus_30": 9
+   }
+  },
+  "test": {
+   "n": 54,
+   "lues": 54,
+   "mediane": 2.747,
+   "sous_10": 0.944,
+   "inversions": 0.0,
+   "moyeu_sous_5m": 0.944,
+   "acceptees": 47,
+   "acceptees_mediane": 2.847,
+   "acceptees_sous_10": 0.957,
+   "acceptees_plus_30": 0,
+   "acceptees_inversees": 0,
+   "couverture_90": 0.979,
+   "machine": {
+    "lues": 54,
+    "mediane": 3.6,
+    "plus_30": 0
+   },
+   "ombre": {
+    "lues": 53,
+    "mediane": 2.7,
+    "plus_30": 6
+   }
+  },
+  "oblique": {
+   "n": 45,
+   "lues": 45,
+   "mediane": 3.664,
+   "sous_10": 0.844,
+   "inversions": 0.0,
+   "moyeu_sous_5m": 1.0,
+   "acceptees": 32,
+   "acceptees_mediane": 3.606,
+   "acceptees_sous_10": 0.875,
+   "acceptees_plus_30": 0,
+   "acceptees_inversees": 0,
+   "couverture_90": 0.906,
+   "machine": {
+    "lues": 45,
+    "mediane": 3.1,
+    "plus_30": 1
+   },
+   "ombre": {
+    "lues": 34,
+    "mediane": 5.9,
+    "plus_30": 3
+   }
+  }
+ }
+}
