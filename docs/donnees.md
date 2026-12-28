@@ -34,7 +34,8 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
 | Apprendre sur du vrai satellite fin | Maxar Open Data, OpenAerialMap, Vantor : [`data/satellite_vues.csv`](../data/satellite_vues.csv) | liste prête, orientations à annoter. Écarter les 128 machines qui ont déjà servi à nos examens (`deja_examinee`). OpenAerialMap ne donne que le jour : l'heure se déduit de l'ombre du mât |
 | Lire les images à 1,5 m | ORTHO-SAT SPOT de l'IGN ; vignettes SPOT d'Airbus | la première déjà utilisée ; la seconde à ouvrir |
 | Petites machines | Canaries (rayon médian de 15 m), Californie | dans le cinquième essai et dans la part « apprentissage » |
-| Vues obliques datées | Danemark, Skråfoto : cinq angles, heure à la seconde, 6 700 machines | demande une clé gratuite, au nom du responsable |
+| Vues obliques et verticales datées | Danemark, Skråfoto : cinq angles, 10 cm, heure à la seconde, tous les deux ans de 2017 à 2025, 6 700 machines | **ouvert depuis le 28 décembre 2026**, avec la clé gratuite du responsable (`scripts/98_danish_photos.py`) |
+| Production par machine | Danemark, chaque mois depuis janvier 2023, machines mesurées seules | **ouvert**, sans clé (`scripts/97_danish_power.py`) |
 | Ne pas chercher une machine qui n'existe pas | Global Renewables Watch : 375 000 machines vues par satellite jusqu'à mi-2024, licence MIT | ses positions servent, **ses dates de construction non** (voir « Pièges rencontrés »). Machine visible sur 123 vues sur 136 quand il la connaît et que l'image est de 2018 ou après, 3 sur 40 quand l'image est plus ancienne |
 | Mieux contrôler le sens par le vent | HRRR (3 km, États-Unis), CERRA (5,5 km, Europe, jusqu'en juin 2021) au lieu d'ERA5 (31 km) | à essayer |
 | Hauteur et rotor exacts | registres allemand, danois, suédois, américain ; laser | utile pour l'ombre |

@@ -2,7 +2,7 @@
 
 ## Études faites depuis la 1.6.1
 
-Nouveaux scripts (85 à 95), textes et tests. L'outil ne change pas.
+Nouveaux scripts (85 à 98), textes et tests. L'outil ne change pas.
 
 - **États-Unis, 26 684 éoliennes**, photos d'avion de 2010 à 2025 et laser public (`docs/protocole_solutions.md`, essai 17) : aucune machine mal alignée n'est établie. Sur 16 suspectes des photos, le laser n'en retrouve que 1,9° en moyenne au lieu de 17°.
 - **La meilleure candidate, dans l'Illinois, est démentie** par Google Earth : −2,5° sur six dates neuves (essai 18). La suivante, dans l'Indiana, n'est pas confirmée par les photos de l'État (essai 19).
