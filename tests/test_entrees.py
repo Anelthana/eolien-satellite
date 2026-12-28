@@ -1,10 +1,16 @@
 """Fichiers et images tels que les clients les livrent : rien ne doit donner un résultat faux sans prévenir."""
+from dataclasses import replace
+
 import numpy as np
 import pytest
 from test_pipeline import HAS_MODELS
 
+from eolien import pipeline
+from eolien.cli import main
+from eolien.fusion import diff
 from eolien.pipeline import HIDDEN, hidden, process_scene, read_positions
 from eolien.selftest import SCENE, make_scene
+from eolien.sun import parse_time
 
 rasterio = pytest.importorskip("rasterio")
 ONE = [dict(id="E07", lon=4.95, lat=48.45)]
@@ -81,3 +87,61 @@ def test_identifiants_en_double(tmp_path):
     f = tmp_path / "s.tif"
     _, rep = read(f, make_scene(f, n=3), ids="A")
     assert any("plusieurs positions : A" in w for w in rep.warnings)
+
+
+@pytest.mark.parametrize("bad", ["2024-03-07", "20240307", "hier", "07/03/2024 17:32"])
+def test_une_date_sans_heure_est_refusee(tmp_path, capsys, bad):
+    """Lue comme minuit, elle placerait le soleil sous l'horizon : la faute est dite avant de lire la moindre scène."""
+    with pytest.raises(ValueError, match="2024-03-07T17:32:00Z"):
+        parse_time(bad)
+    assert main(["run", "s.tif", "--positions", "p.csv", "--acquired", bad, "--out", str(tmp_path)]) == 2
+    assert bad in capsys.readouterr().err and not list(tmp_path.iterdir())
+    assert parse_time("2024-03-07T00:00:00Z").hour == 0  # minuit écrit noir sur blanc reste permis
+
+
+def test_messages_sans_jargon(tmp_path, capsys):
+    """Un fichier absent, un fichier d'autre chose ou des bandes mal écrites : une phrase en français, pas une erreur Python."""
+    (tmp_path / "autre.csv").write_text("id,lon,lat\nA,1,2\n")
+    for args, said in ((["offsets", str(tmp_path / "rien.csv")], "fichier introuvable"), (["offsets", str(tmp_path / "autre.csv")], "eolien run"),
+                       (["sheet", str(tmp_path / "s.report.json")], "fichier introuvable")):
+        assert main(args) == 2 and said in capsys.readouterr().err
+    with pytest.raises(FileNotFoundError):
+        main(["-v", "offsets", str(tmp_path / "rien.csv")])  # avec --verbose, l'erreur complète
+    for bands in ("4;3;2", "rouge", "1,2", "0", "3,2,0"):
+        with pytest.raises(SystemExit):
+            main(["run", "s.tif", "--bands", bands, "--out", str(tmp_path)])
+        assert "4,3,2" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
+def test_bande_absente(tmp_path):
+    truth = make_scene(tmp_path / "s.tif", n=1)
+    with pytest.raises(ValueError, match="bande 5 demandée, l'image en a 3"):
+        process_scene(tmp_path / "s.tif", [dict(id="A", lon=truth[0][1], lat=truth[0][2])], s=replace(SCENE, bands=(5, 3, 2)))
+
+
+@pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
+def test_image_a_palette(tmp_path):
+    """Des pixels qui sont des numéros de couleur se lisent comme l'image d'origine."""
+    truth = make_scene(tmp_path / "s.tif")
+    with rasterio.open(tmp_path / "s.tif") as src:
+        im, profile = src.read().astype(int), src.profile | dict(count=1, photometric="PALETTE")
+    code = im[0] * 6 // 256 * 36 + im[1] * 6 // 256 * 6 + im[2] * 6 // 256  # 6 x 6 x 6 couleurs
+    with rasterio.open(tmp_path / "p.tif", "w", **profile) as dst:
+        dst.write(code.astype("uint8"), 1)
+        dst.write_colormap(1, {k: (k // 36 * 43 + 21, k // 6 % 6 * 43 + 21, k % 6 * 43 + 21, 255) for k in range(216)})
+    plain, coded = (read(tmp_path / f, truth)[0] for f in ("s.tif", "p.tif"))
+    assert [r["status"] for r in coded] == [r["status"] for r in plain]
+    assert np.median([abs(diff(a["yaw_deg"], b["yaw_deg"])) for a, b in zip(plain, coded, strict=True)]) < 3
+
+
+@pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
+def test_images_tres_fines_par_petits_paquets(tmp_path, monkeypatch):
+    """À 5 cm par pixel, une vignette pèse 43 Mo : plus l'image est fine, plus les paquets sont petits, sans changer la lecture."""
+    truth, sizes, look = make_scene(tmp_path / "s.tif"), [], pipeline._look
+    plain, _ = read(tmp_path / "s.tif", truth)
+    monkeypatch.setattr(pipeline, "FINE", 1.4)  # l'image de 0,5 m compte alors pour très fine
+    monkeypatch.setattr(pipeline, "_look", lambda *a, **k: sizes.append(len(a[5])) or look(*a, **k))
+    again, _ = read(tmp_path / "s.tif", truth)
+    assert sizes == [8, 1] and [r["status"] for r in again] == [r["status"] for r in plain]
+    assert all(abs(diff(a["yaw_deg"], b["yaw_deg"])) < 0.01 for a, b in zip(plain, again, strict=True))

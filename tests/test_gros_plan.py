@@ -35,3 +35,12 @@ def test_repeche_sans_rien_changer(tmp_path, size):
     assert bool(new) == (size < 1)
     known, _ = process_scene(f, [w | dict(hub_height=100.0) for w in where], s=S)
     assert not any(r["close_up"] for r in known)  # annoncée grande : rien à gagner de plus près
+
+
+@pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
+def test_gros_plan_sans_effet_est_dit(tmp_path):
+    truth = make_scene(tmp_path / "s.tif", n=2)
+    where = [dict(id=i, lon=lo, lat=la) for i, lo, la, _ in truth]
+    for s, why in ((replace(S, sun_azimuth=None, sun_elevation=None), "avec l'heure"), (replace(S, close_up=9.0), "trop grossière")):
+        assert any("gros plan" in w and why in w for w in process_scene(tmp_path / "s.tif", where, s=s)[1].warnings)
+    assert not any("gros plan" in w for w in process_scene(tmp_path / "s.tif", where, s=S)[1].warnings)

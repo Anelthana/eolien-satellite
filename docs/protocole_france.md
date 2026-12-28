@@ -1,6 +1,6 @@
 # Toute la France : chercher de vraies machines en défaut
 
-Écrit et publié le 28 décembre 2026 à 0 h 55 UTC, **avant de lire les parcs ci-dessous**. Étude : l'outil livré ne change pas.
+Écrit et publié le 28 décembre 2026 à 0 h 46 UTC, **avant de lire les parcs ci-dessous**. Étude : l'outil livré ne change pas.
 
 ## Pourquoi la France
 

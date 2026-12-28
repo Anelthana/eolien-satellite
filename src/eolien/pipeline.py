@@ -36,6 +36,7 @@ LOWEST, FAINT = 20.0, 0.6  # en gros plan : moyeu minimal, en mètres ; confianc
 SAME = 10.0  # deux moyeux lus à moins de tant de mètres sont une seule machine ; deux vraies machines sont toujours plus loin
 FAR = 40.0  # moyeu lu plus loin de sa position : signalé ; 0,8 % des lectures acceptées de l'examen mondial
 MAX_OFFSET = 25.0  # écart de calage ordinaire entre une image et des positions relevées ailleurs, en mètres
+FINE = 0.2  # image plus fine (m par pixel) : les machines sont lues par plus petits paquets, sinon la mémoire explose
 FIELDS = ["id", "lon", "lat", "status", "yaw_deg", "half_width_90_deg", "p_front", "confidence", "presence", "yaw_image_deg",
           "sense_from_context", "site_direction_deg", "site_support", "deviation_deg", "wind_from_deg", "wind_speed_ms",
           "hub_east_m", "hub_north_m", "hub_offset_m",
@@ -204,6 +205,20 @@ def check_positions(positions, min_gap_m=10.0):
     return out
 
 
+def true_colours(src):
+    """L'image telle quelle, ou, si ses pixels sont des numéros de couleur (palette), la même en rouge, vert et bleu."""
+    from xml.sax.saxutils import escape
+
+    import rasterio
+    from rasterio.enums import ColorInterp
+    if src.colorinterp[0] != ColorInterp.palette:
+        return src
+    band = """<VRTRasterBand dataType="Byte" band="{0}"><ColorInterp>{1}</ColorInterp><ComplexSource><SourceFilename relativeToVRT="0">{2}</SourceFilename><SourceBand>1</SourceBand>
+              <ColorTableComponent>{0}</ColorTableComponent></ComplexSource></VRTRasterBand>"""
+    return rasterio.open(f"""<VRTDataset rasterXSize="{src.width}" rasterYSize="{src.height}"><SRS>{escape(src.crs.to_wkt())}</SRS>
+        <GeoTransform>{", ".join(map(repr, src.transform.to_gdal()))}</GeoTransform>{"".join(band.format(k, c, escape(src.name)) for k, c in ((1, "Red"), (2, "Green"), (3, "Blue")))}</VRTDataset>""")
+
+
 class _Scene:
     """Scène ouverte et reprojetée en UTM : vignettes 8 bits BGR centrées où l'on veut."""
 
@@ -213,6 +228,9 @@ class _Scene:
         from rasterio.vrt import WarpedVRT
         if src.crs is None:
             raise ValueError(f"{src.name} : image sans géoréférencement")
+        src = true_colours(src)
+        if tuple(s.bands) != Settings.bands and max(s.bands) > src.count:
+            raise ValueError(f"{src.name} : bande {max(s.bands)} demandée, l'image en a {src.count}")
         crs = f"EPSG:{utm_epsg(*src.lnglat())}"
         self.to_grid = Transformer.from_crs(4326, crs, always_xy=True)
         self.v = WarpedVRT(src, crs=crs, resampling=Resampling.cubic)
@@ -352,6 +370,7 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         rep.mast_lean_m = tuple(round(v, 1) for v in shift)
         if warn:
             rep.warnings.append(warn)
+        chunk = min(chunk, max(4, int(chunk * (sc.g / FINE) ** 2)))
         shadows = s.use_shadow and "shadow_yaw" in engine.s and s.sun_at(0, 0) is not None
         if s.use_shadow:
             rep.warnings += filter(None, [unusable_sun(s.sun_at(*src.lnglat()) if shadows else None)])
@@ -367,8 +386,11 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
         first = {i: dict(rows[i]) for i in probs}
         if probs:
             _finish(rows, list(probs), np.array(list(probs.values())), interval, s, sc.to_grid, doubt, blind, UNSURE in (warn or ""))
-        if shadows and s.close_up > 1 and sc.g * s.close_up <= s.max_gsd:
-            _second_look(rows, first, probs, sc, engine, s, todo, shift, warn, heights, small, chunk)
+        if s.close_up > 1:
+            if shadows and sc.g * s.close_up <= s.max_gsd:
+                _second_look(rows, first, probs, sc, engine, s, todo, shift, warn, heights, small, chunk)
+            else:
+                rep.warnings.append("gros plan demandé, mais sans effet : " + (f"image trop grossière ({sc.g:.2f} m par pixel, {s.max_gsd / s.close_up:.2f} au plus)" if shadows else "il ne sert qu'avec l'ombre, donc avec l'heure de prise"))
         rep.warnings += _far(rows, shift) + _twins(rows, todo)
         sc.v.close()
     veiled = sum(r["reasons"] == HIDDEN for r in rows)

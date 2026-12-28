@@ -9,8 +9,15 @@ import numpy as np
 
 
 def parse_time(t):
-    """Date ISO 8601. Sans fuseau, elle est lue comme UTC, ce que donnent les fournisseurs d'images."""
-    d = datetime.fromisoformat(str(t).strip().replace("Z", "+00:00"))
+    """Date et heure ISO 8601. Sans fuseau, elles sont lues comme UTC, ce que donnent les fournisseurs d'images. Une date sans heure est
+    refusée : lue comme minuit, elle placerait le soleil sous l'horizon."""
+    text = str(t).strip()
+    try:
+        d = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError(f"« {text} » n'est pas une date et une heure lisibles ; exemple : 2024-03-07T17:32:00Z") from None
+    if len(text) <= 10:  # 2024-03-07, 20240307, 2024-W10-4
+        raise ValueError(f"« {text} » : il manque l'heure de prise de vue (UTC) ; exemple : 2024-03-07T17:32:00Z")
     return d.replace(tzinfo=UTC) if d.tzinfo is None else d.astimezone(UTC)
 
 

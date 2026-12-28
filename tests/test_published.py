@@ -104,6 +104,22 @@ def test_without_operator():
     assert len(every["virage_retire_rotor_et_ombre_d_accord"]["alertes"]) < len(every["commande_livree"]["alertes"]) / 2
 
 
+def test_wind_turn(tmp_path):
+    """« eolien offsets » retire le virage du vent comme dans l'étude : sur les lectures publiées d'Amérique du Sud, les mêmes 19 machines, aux mêmes écarts."""
+    w, old = script("65_without_operator"), published("sans_exploitant_bilan.json")["ensemble"]["virage_retire"]
+    c = w.sibling("63_cbers")
+    d = w.whole_farms(c, pd.concat([pd.read_csv(f) for f in (c.READINGS, c.OTHERS)], ignore_index=True)).drop(columns="id")
+    alerts = []
+    for name, g in d.groupby("parc"):
+        files, who = [], g.astype(dict(m=str)).drop_duplicates("m").set_index("m")
+        for t, day in g.groupby("t"):
+            files.append(tmp_path / f"{name}_{t[:16].replace(':', '')}.csv")
+            day.rename(columns=dict(m="id", statut="status", ecart_outil="deviation_deg", accord="site_support"))[["id", "lon", "lat", "status", "deviation_deg", "site_support"]].to_csv(files[-1], index=False)
+        rows, _ = offsets.offsets(files)
+        alerts += [dict(parc=who.case[r["id"]], machine=int(who.numero[r["id"]]), dates=r["dates"], ecart=round(r["offset_deg"], 1)) for r in rows if r["verdict"] == "écart persistant"]
+    assert len(alerts) == 19 and sorted(alerts, key=str) == sorted(old["alertes"], key=str)
+
+
 def test_yearly_photos():
     """Photos d'avion refaites chaque année, Pays-Bas et Flandre : critères 11 à 14, depuis une ligne par lecture. Les défauts et les sauts ajoutés, trop longs, ne sont pas refaits ici."""
     pytest.importorskip("pandas")

@@ -105,3 +105,12 @@ def test_scene_vide(tmp_path):
     make_scene(tmp_path / "s.tif", n=0)
     rows, rep = find(tmp_path / "s.tif", s=replace(SCENE, off_nadir=None, view_azimuth=None))
     assert not any(r["confirmed"] for r in rows) and rep["km2"] == pytest.approx(0.81, abs=0.01)
+
+
+@needs_models
+def test_image_de_biais_sans_angle(tmp_path):
+    """Vue à 16° sans que l'angle soit donné : moyeux et ombres ne s'alignent plus, et la recherche le dit."""
+    make_scene(tmp_path / "s.tif", seed=2)
+    rows, rep = find(tmp_path / "s.tif", s=replace(SCENE, off_nadir=None, view_azimuth=None))
+    assert rep["confirmed"] >= 3 and any("prise de biais" in w and "--off-nadir" in w for w in rep["warnings"])
+    assert np.median([r["misfit_m"] for r in rows if r["confirmed"]]) > 8

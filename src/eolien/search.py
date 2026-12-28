@@ -28,6 +28,7 @@ APART = 40.0  # deux éoliennes ne sont jamais plus proches, en mètres
 TALL = 20, 200  # hauteurs de moyeu possibles ; en dessous, le « moyeu » est en fait posé sur l'ombre
 SLACK = {True: (30.0, 15.0), False: (50.0, 40.0)}  # angle de visée connu ou non : écart admis entre moyeu et ombre, et écart courant
 CLEAR, FAINT = 0.6, 0.25  # solidité d'une paire moyeu-ombre : elle se suffit, ou bien elle doit s'accorder avec les autres machines de la scène
+ASKEW = 8.0  # écart courant entre moyeux et ombres (m) : au-delà, l'image est prise de biais ; vue d'aplomb ou visée connue, il vaut 1 à 2
 FIELDS = ["id", "lon", "lat", "hub_height", "confirmed", "presence", "shadow_presence", "misfit_m"]
 
 
@@ -249,6 +250,9 @@ def find(scene, engine: Engine | None = None, s: Settings | None = None):
             lon, lat = sc.to_grid.transform(*base, direction="INVERSE")
             rows.append(dict(lon=round(lon, 7), lat=round(lat, 7), hub_height=None if h is None else round(h), confirmed=int(h is not None), presence=round(float(q), 3),
                              shadow_presence=None if seen is None else round(seen, 3), misfit_m=None if gap is None else round(gap, 1)))
+        apart = [shade[i][2] for i in sure]
+        if len(apart) >= 3 and np.median(apart) > ASKEW and (s.off_nadir is None or s.view_azimuth is None):
+            warned.append(f"image prise de biais : moyeux et ombres ne s'alignent qu'à {np.median(apart):.0f} m près. Les pieds de mât sont donc mal placés : donnez l'angle de visée (--off-nadir et --view-azimuth)")
         area = sc.v.width * sc.v.height * sc.g**2 / 1e6
         sc.v.close()
     rows.sort(key=lambda r: (-r["confirmed"], -r["lat"], r["lon"]))

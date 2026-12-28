@@ -2,6 +2,9 @@
 
 Sur une seule image, une machine en marche s'écarte de ses voisines de 8 à 10° (rafales, sillages, temps de réaction de l'orientation).
 Un défaut d'alignement ne se voit donc qu'en moyennant plusieurs dates. Entrée : les CSV de ``eolien run`` sur les mêmes positions.
+
+Dans un grand parc ou en terrain accidenté, le vent tourne parfois un peu d'un bout à l'autre : les machines du bord paraissent alors toutes
+décalées, sans défaut. Ce virage régulier est retiré quand il est net (``wind_turn``).
 """
 from __future__ import annotations
 
@@ -17,6 +20,9 @@ MAX_DEVIATION = 45.0  # au-delà, la machine est arrêtée ou mal lue : cette da
 MIN_SUPPORT, MIN_WIND, FLOOR = 0.8, 4.0, 3.0  # parc unanime ; vent où les machines suivent (m/s) ; précision d'une lecture (°)
 LEVEL, POWER = 0.05, 0.8  # part admise de fausses alertes parmi les alertes ; chance de voir un vrai défaut
 MIN_DATES, MIN_OFFSET = 3, 3.0  # en dessous de 3° : relief et vent local suffisent à l'expliquer
+TURN_LEAST, TURN_GAIN = 8, 0.2  # virage du vent : machines qu'il faut pour le voir ; baisse d'erreur exigée pour le retirer
+NEEDED = ("id", "status", "deviation_deg", "site_support")
+FIELDS = ["id", "scenes", "dates", "offset_deg", "half_width_95_deg", "p_value", "verdict", "wind_turn_deg"]
 
 
 def usable(r):
@@ -42,27 +48,71 @@ def dates_needed(offset, sigma, machines=1):
     return math.ceil((z * sigma / offset) ** 2)
 
 
+def wind_turn(xy, gaps):
+    """Part de l'écart de chaque machine qui vient d'un vent tournant régulièrement d'un bout à l'autre du parc. ``xy`` (n, 2) : positions, en
+    kilomètres ; ``gaps`` (n,) : écart moyen de chaque machine, en degrés.
+
+    C'est un plan. Il n'est retiré que s'il prédit chaque machine, sans l'avoir vue, nettement mieux que la moyenne des autres. L'ajustement
+    est robuste : une machine défaillante ne tire pas le plan à elle, donc son défaut n'est pas effacé."""
+    n = len(gaps)
+    if n < TURN_LEAST:
+        return np.zeros(n)
+    A = np.c_[np.ones(n), xy]
+    H = A @ np.linalg.pinv(A)
+    flat, tilt = np.abs(gaps - gaps.mean()) / (1 - 1 / n), np.abs(gaps - H @ gaps) / np.maximum(1 - np.diag(H), 0.05)
+    if tilt.mean() > (1 - TURN_GAIN) * flat.mean():
+        return np.zeros(n)
+    weight, plane = np.ones(n), gaps
+    for _ in range(30):
+        w = np.sqrt(weight)[:, None]
+        plane = A @ np.linalg.lstsq(A * w, gaps * w[:, 0], rcond=None)[0]
+        left = np.abs(gaps - plane)
+        weight = np.minimum(1, 1.345 * max(1.4826 * float(np.median(left)), 1.0) / np.maximum(left, 1e-6))
+    return plane - np.median(plane)
+
+
+def turns(seen, at):
+    """{machine: virage du vent en degrés}, parc par parc. ``at`` : {machine: (longitude, latitude)}."""
+    from .pipeline import Settings, group_sites
+    ids = [i for i, v in seen.items() if len(v) >= MIN_DATES and i in at]
+    if len(ids) < TURN_LEAST:
+        return {}
+    lon, lat = np.array([at[i] for i in ids], float).T
+    farm, out = group_sites(lon, lat, Settings.site_radius_km), {}
+    for g in np.unique(farm):
+        k = np.flatnonzero(farm == g)
+        bend = wind_turn(np.c_[lon[k] * math.cos(math.radians(lat[k].mean())), lat[k]] * 111, np.array([np.mean(seen[ids[j]]) for j in k]))
+        out |= {ids[j]: float(b) for j, b in zip(k, bend, strict=True)}
+    return out
+
+
 def offsets(files):
     """Une ligne par machine, des écarts les plus sûrs aux moins sûrs, et la dispersion d'une date à l'autre."""
-    seen, total = defaultdict(list), defaultdict(int)
+    seen, total, at = defaultdict(list), defaultdict(int), {}
     for f in files:
         with open(f, newline="", encoding="utf-8") as h:
-            for r in csv.DictReader(h):
+            table = csv.DictReader(h)
+            if lost := [k for k in NEEDED if k not in (table.fieldnames or ())]:
+                raise ValueError(f"{f} : ce n'est pas un CSV écrit par « eolien run » (colonne absente : {', '.join(lost)})")
+            for r in table:
                 total[r["id"]] += 1
                 if (d := usable(r)) is not None:
                     seen[r["id"]].append(d)
-    return judge(seen, total)
+                if r.get("lon") and r.get("lat"):
+                    at.setdefault(r["id"], (float(r["lon"]), float(r["lat"])))
+    return judge(seen, total, turns(seen, at))
 
 
-def judge(seen, total):
-    """Verdict de Benjamini-Hochberg : au plus 5 % de fausses alertes parmi les alertes. ``seen`` : {machine: écarts}."""
-    sigma, rows = scatter(seen.values()), []
+def judge(seen, total, bend=None):
+    """Verdict de Benjamini-Hochberg : au plus 5 % de fausses alertes parmi les alertes. ``seen`` : {machine: écarts} ; ``bend`` : {machine:
+    degrés à retrancher}, le virage du vent."""
+    sigma, rows, bend = scatter(seen.values()), [], bend or {}
     for i, n in total.items():
-        v = seen.get(i, [])
+        v = [d - bend.get(i, 0.0) for d in seen.get(i, [])]
         se = sigma / math.sqrt(len(v)) if v else math.nan
         m = float(np.mean(v)) if v else math.nan
         p = 2 * (1 - NormalDist().cdf(abs(m) / se)) if len(v) >= MIN_DATES else 1.0
-        rows.append(dict(id=i, scenes=n, dates=len(v), offset_deg=m, half_width_95_deg=1.96 * se, p_value=p))
+        rows.append(dict(id=i, scenes=n, dates=len(v), offset_deg=m, half_width_95_deg=1.96 * se, p_value=p, wind_turn_deg=bend.get(i, 0.0)))
     rows.sort(key=lambda r: r["p_value"])
     tested = sum(r["dates"] >= MIN_DATES for r in rows)
     last = max((k for k, r in enumerate(rows, 1) if r["dates"] >= MIN_DATES and r["p_value"] <= LEVEL * k / tested), default=0)
@@ -73,7 +123,7 @@ def judge(seen, total):
 
 def write(rows, path):
     with open(path, "w", newline="", encoding="utf-8") as h:
-        w = csv.DictWriter(h, ["id", "scenes", "dates", "offset_deg", "half_width_95_deg", "p_value", "verdict"], lineterminator="\n")
+        w = csv.DictWriter(h, FIELDS, lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow({k: "" if isinstance(v, float) and math.isnan(v) else round(v, 5 if k == "p_value" else 1) if isinstance(v, float) else v for k, v in r.items()})

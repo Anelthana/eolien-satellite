@@ -42,24 +42,31 @@ def _readings(r):
     return [(a, c) for a, c in ((m if apart else None, MACHINE), (o if apart else None, SHADOW), (y, FINAL)) if a is not None]
 
 
-def cell(sc, r, s):
-    """Une machine : bandeau, image nord en haut, ombre redressée. Les flèches vont du moyeu vers où regarde le rotor."""
-    out, (x, y) = np.zeros((TITLE + SIDE, 2 * SIDE, 3), np.uint8), sc.to_grid.transform(float(r["lon"]), float(r["lat"]))
+def lit(s, r):
+    """(azimut, hauteur) du soleil, si l'ombre de cette machine a pu être cherchée ; sinon None."""
+    sky = s.sun_at(float(r["lon"]), float(r["lat"])) if s.use_shadow else None
+    return sky if sky is not None and shadow.SUN_RANGE[0] <= sky[1] <= shadow.SUN_RANGE[1] else None
+
+
+def cell(sc, r, s, big=False):
+    """Une machine : bandeau, image nord en haut, ombre redressée. Les flèches vont du moyeu vers où regarde le rotor.
+    ``big`` : aucune ombre à montrer, l'image prend toute la place."""
+    side = 2 * SIDE if big else SIDE
+    out, (x, y) = np.zeros((TITLE + side, 2 * SIDE, 3), np.uint8), sc.to_grid.transform(float(r["lon"]), float(r["lat"]))
     north, arrows = grid_to_true(sc.to_grid, float(r["lon"]), float(r["lat"])), _readings(r)
     yaw, wide = _number(r, "yaw_deg"), _number(r, "half_width_90_deg")
     what = "aucun azimut" if yaw is None else f"{yaw:.0f} +/- {wide:.0f} deg, confiance {_number(r, 'confidence') or 0:.2f}"
     _text(out, [(f"{r['id']} : {r['status']}, {what}", (255, 255, 255)), (r.get("reasons") or "", (180, 180, 180))])
     hub = x + (_number(r, "hub_east_m") or 0), y + (_number(r, "hub_north_m") or 0)
-    im, k = sc.chip(*hub, HALF_M), SIDE / (2 * HALF_M)
+    im, k, sky = sc.chip(*hub, HALF_M), side / (2 * HALF_M), lit(s, r)
     if im is not None:
-        view = cv2.resize(im, (SIDE, SIDE), interpolation=cv2.INTER_CUBIC)
+        view = cv2.resize(im, (side, side), interpolation=cv2.INTER_CUBIC)
         for a, c in arrows:
             t = math.radians(a + north)
-            u, mid = np.array([math.sin(t), -math.cos(t)]) * k, (SIDE - 1) / 2
+            u, mid = np.array([math.sin(t), -math.cos(t)]) * k, (side - 1) / 2
             _arrow(view, mid + 18 * u, mid + 55 * u, c)
-        out[TITLE:, :SIDE] = view
-    sky = s.sun_at(float(r["lon"]), float(r["lat"]))
-    if sky is not None and shadow.SUN_RANGE[0] <= sky[1] <= shadow.SUN_RANGE[1]:
+        out[TITLE:, :side] = view
+    if sky is not None and not big:
         az, el, height = sky[0] + north, sky[1], _number(r, "hub_height_m") or s.hub_height
         (e, n), half = shadow_shift(az, el, height), shadow.reach(el, height)
         im = sc.chip(x + e, y + n, half)
@@ -85,9 +92,11 @@ def sheets(report, status=("review",), scene=None, columns=3, lines=6):
     s, out = Settings(**rep["settings"]), []
     if not rows:
         return out
+    big = not any(lit(s, r) for r in rows)
+    lines = lines // 2 if big else lines
     with rasterio.open(scene or rep["scene"]) as src:
         sc = _Scene(src, s)
-        cells = [cv2.copyMakeBorder(cell(sc, r, s), 0, 8, 0, 8, cv2.BORDER_CONSTANT) for r in rows]
+        cells = [cv2.copyMakeBorder(cell(sc, r, s, big), 0, 8, 0, 8, cv2.BORDER_CONSTANT) for r in rows]
         sc.v.close()
     for a in range(0, len(cells), columns * lines):
         page = cells[a:a + columns * lines]

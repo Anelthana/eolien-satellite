@@ -36,8 +36,9 @@ def _job(a):
         if positions:
             where = read_positions(positions)
         else:
-            where = trusted(*search(scene, engine, s))
-            note = [f"aucune liste de positions : {len(where)} éoliennes cherchées et trouvées dans l'image"]
+            found, about = search(scene, engine, s)
+            where = trusted(found, about)
+            note = [*about["warnings"], f"aucune liste de positions : {len(where)} éoliennes cherchées et trouvées dans l'image"]
         rows, rep = process_scene(scene, where, engine, s)
         rep.warnings += note
         write(rows, rep, out)
@@ -47,15 +48,25 @@ def _job(a):
         return dict(scene=scene, ok=False, error=f"{type(e).__name__}: {e}")
 
 
+def _bands(text):
+    """« 4,3,2 » -> (4, 3, 2)."""
+    b = tuple(int(k) for k in text.split(",")) if text.replace(",", "").strip().isdigit() else ()
+    if len(b) not in (1, 3) or min(b) < 1:
+        raise argparse.ArgumentTypeError(f"« {text} » : une bande ou trois attendues, comptées à partir de 1 ; exemple : 4,3,2")
+    return b
+
+
 def _settings(a):
     """Réglages de prise de vue donnés en ligne de commande, communs à ``run`` et ``find``."""
+    from .pipeline import Settings
     base = dict(use_shadow=not a.no_shadow, use_metadata=not a.no_metadata) | {k: getattr(a, k) for k in NUMBERS if getattr(a, k, None) is not None}
     if a.close_up:
         base["close_up"] = a.close_up
     if a.bands:
-        base["bands"] = tuple(int(b) for b in a.bands.split(","))
+        base["bands"] = a.bands
     if a.acquired:
         base["acquired"] = a.acquired
+    Settings(**base).check()  # une faute de frappe se voit tout de suite, pas scène après scène
     return base
 
 
@@ -178,7 +189,7 @@ def main(argv=None):
     f.add_argument("--all", action="store_true", help="garde aussi les candidates que leur ombre n'a pas confirmées")
     f.set_defaults(fn=find)
     for p in (r, f):
-        p.add_argument("--bands", help="rouge,vert,bleu (défaut 1,2,3) ou une seule bande")
+        p.add_argument("--bands", type=_bands, help="rouge,vert,bleu (défaut 1,2,3) ou une seule bande")
         p.add_argument("--off-nadir", type=float)
         p.add_argument("--view-azimuth", type=float)
         p.add_argument("--acquired", help="date et heure de prise de vue, UTC (ex. 2024-03-07T17:32:00Z) : lecture de l'ombre")
@@ -207,7 +218,13 @@ def main(argv=None):
         p.add_argument("--threads", type=int, default=0)
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO if a.verbose else logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
-    return a.fn(a)
+    try:
+        return a.fn(a)
+    except (OSError, ValueError) as e:  # fichier absent, image illisible, réglage impossible : une phrase suffit ; --verbose montre tout
+        if a.verbose:
+            raise
+        print(f"eolien {a.cmd} : " + (f"fichier introuvable : {e.filename}" if isinstance(e, FileNotFoundError) and e.filename else str(e)), file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
