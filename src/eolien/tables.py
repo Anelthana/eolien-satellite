@@ -11,20 +11,48 @@ from pathlib import Path
 ALIASES = {"longitude": "lon", "lng": "lon", "latitude": "lat", "identifiant": "id"}
 
 
-def read_table(path):
-    """Renvoie (colonnes, [(numéro de ligne, {colonne: texte})]). Noms de colonnes en minuscules ; lignes vides ignorées."""
+def read_text(path):
+    """Texte d'un fichier, quel que soit l'encodage choisi par le tableur."""
     raw = Path(path).read_bytes()
+    if raw[:2] == b"PK" or raw[:4] == b"\xd0\xcf\x11\xe0":
+        raise ValueError(f"{path} : classeur ou archive, pas un fichier texte ; dans le tableur, enregistrez-le en CSV")
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):  # « Texte Unicode » d'Excel
+        return raw.decode("utf-16")
     try:
-        text = raw.decode("utf-8-sig")
+        return raw.decode("utf-8-sig")
     except UnicodeDecodeError:  # « CSV (séparateur : point-virgule) » d'Excel
-        text = raw.decode("cp1252")
+        return raw.decode("cp1252", errors="replace")
+
+
+def tidy(name):
+    """Nom de colonne tel que l'outil l'attend."""
+    name = str(name).strip().lower()
+    return ALIASES.get(name, name)
+
+
+def read_table(path):
+    """Renvoie (colonnes, [(numéro de ligne, {colonne: texte})]). Noms de colonnes en minuscules ; lignes vides ignorées.
+
+    Un guillemet jamais refermé avale les lignes qui suivent, et une virgule décimale dans un fichier séparé par des virgules décale les
+    colonnes : des machines disparaissent ou changent de place. Ces deux cas sont refusés."""
+    text = read_text(path)
     head = text.split("\n", 1)[0]
-    r = csv.reader(io.StringIO(text, newline=""), delimiter=next((d for d in ";\t" if d in head), ","))
-    names = [ALIASES.get(k, k) for k in (c.strip().lower() for c in next(r, []))]
-    twice = sorted({k for k in names if k and names.count(k) > 1})
-    if twice:
-        raise ValueError(f"{path} : colonne en double : {', '.join(twice)}")
-    return names, [(r.line_num, dict(zip(names, (c.strip() for c in row), strict=False))) for row in r if any(c.strip() for c in row)]
+    r = csv.reader(io.StringIO(text, newline=""), delimiter=next((d for d in ";\t" if d in head), ","), strict=True)
+    out: list[tuple[int, dict[str, str]]] = []
+    try:
+        names = [tidy(c) for c in next(r, [])]
+        twice = sorted({k for k in names if k and names.count(k) > 1})
+        if twice:
+            raise ValueError(f"{path} : colonne en double : {', '.join(twice)}")
+        for row in r:
+            cells = [c.strip() for c in row]
+            if any(cells[len(names):]):
+                raise ValueError(f"{path}, ligne {r.line_num} : {len(cells)} valeurs pour {len(names)} colonnes ; virgules décimales dans un fichier séparé par des virgules ?")
+            if any(cells):
+                out.append((r.line_num, dict(zip(names, cells, strict=False))))
+    except csv.Error:
+        raise ValueError(f"{path} : guillemet mal placé ou jamais refermé, après la ligne {out[-1][0] if out else 1}") from None
+    return names, out
 
 
 def number(text, where=""):

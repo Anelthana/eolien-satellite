@@ -20,6 +20,7 @@ MAX_DEVIATION = 45.0  # au-delà, la machine est arrêtée ou mal lue : cette da
 MIN_SUPPORT, MIN_WIND, FLOOR = 0.8, 4.0, 3.0  # parc unanime ; vent où les machines suivent (m/s) ; précision d'une lecture (°)
 LEVEL, POWER = 0.05, 0.8  # part admise de fausses alertes parmi les alertes ; chance de voir un vrai défaut
 MIN_DATES, MIN_OFFSET = 3, 3.0  # en dessous de 3° : relief et vent local suffisent à l'expliquer
+SAME_M = 100.0  # deux positions plus éloignées ne sont pas la même machine
 TURN_LEAST, TURN_GAIN = 8, 0.2  # virage du vent : machines qu'il faut pour le voir ; baisse d'erreur exigée pour le retirer
 NEEDED = ("id", "status", "deviation_deg", "site_support")
 FIELDS = ["id", "scenes", "dates", "offset_deg", "half_width_95_deg", "p_value", "verdict", "wind_turn_deg"]
@@ -99,7 +100,10 @@ def offsets(files):
                 if (d := usable(r)) is not None:
                     seen[r["id"]].append(d)
                 if r.get("lon") and r.get("lat"):
-                    at.setdefault(r["id"], (float(r["lon"]), float(r["lat"])))
+                    x, y = float(r["lon"]), float(r["lat"])
+                    u, v = at.setdefault(r["id"], (x, y))
+                    if (far := math.hypot((x - u) * math.cos(math.radians(v)), y - v) * 111320) > SAME_M:
+                        raise ValueError(f"{f} : « {r['id']} » est à {far:.0f} m de la machine de ce nom dans les autres fichiers. Lisez toutes les dates avec la même liste de positions")
     return judge(seen, total, turns(seen, at))
 
 

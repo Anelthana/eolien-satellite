@@ -16,6 +16,8 @@ from .sun import parse_time
 KEYS = ("acquired", "sun_azimuth", "sun_elevation", "off_nadir", "view_azimuth")
 LIMITS = {"sun_azimuth": (-180, 360), "sun_elevation": (0, 90), "off_nadir": (0, 60), "view_azimuth": (-180, 360)}
 MAX_BYTES = 30_000_000
+IMAGES = (".tif", ".tiff", ".jp2", ".ntf", ".nitf", ".img", ".vrt", ".pix")  # pas les aperçus .jpg livrés avec l'image
+TILE = re.compile(r"_r\d+c\d+(?=$|[-_])")  # morceau d'une livraison découpée : ..._R1C2.TIF
 # nom du champ dans le fichier, par ordre de préférence
 STAC = dict(acquired=["datetime", "acquired"], sun_azimuth=["view:sun_azimuth", "sun_azimuth"], sun_elevation=["view:sun_elevation", "sun_elevation"],
             off_nadir=["view:off_nadir", "view_angle"], view_azimuth=["view:azimuth", "satellite_azimuth"])
@@ -87,22 +89,43 @@ def parse(path):
     return _clean(d)
 
 
-def candidates(scene):
-    """Fichiers de métadonnées plausibles, du plus sûr au moins sûr. Une liste par niveau de sûreté."""
+def sheets(scene):
+    """Tous les fichiers du dossier de l'image qui ont l'air d'une fiche."""
     p = Path(scene)
-    if not p.parent.is_dir():
+    near = sorted(p.parent.iterdir()) if p.parent.is_dir() else []
+    return [f for f in near if f.is_file() and f.suffix.lower() in (".xml", ".imd", ".json") and not f.name.lower().endswith(".aux.xml")]
+
+
+def candidates(scene):
+    """Fichiers de métadonnées plausibles, du plus sûr au moins sûr. Une liste par niveau de sûreté.
+
+    Une fiche qui porte un autre nom que l'image n'est retenue que si cette image est seule dans son dossier : sinon, elle peut décrire
+    une autre prise, et l'heure, le soleil et la visée seraient faux."""
+    p, near = Path(scene), sheets(scene)
+    if not near:
         return []
-    near = [f for f in sorted(p.parent.iterdir()) if f.is_file() and f.suffix.lower() in (".xml", ".imd", ".json") and not f.name.lower().endswith(".aux.xml")]
     stem = p.stem.lower()
     same = [f for f in near if f.stem.lower() == stem or f.stem.lower() in (stem + "_metadata", stem + ".stac")]
-    # DIMAP : IMG_xxx_R1C1.TIF est décrit par DIM_xxx.XML
+    # Airbus : IMG_xxx_R1C1.TIF est décrit par DIM_xxx.XML ; Vantor : xxx_R1C1-yyy.TIF par xxx-yyy.IMD
     dim = [f for f in near if f.name.upper().startswith("DIM_") and stem.upper().startswith("IMG_") and stem[4:].startswith(f.stem.lower()[4:])]
-    return [q for q in (same, dim, [f for f in near if f.name.upper().startswith("DIM_") or f.suffix.lower() == ".imd"]) if q]
+    whole = TILE.sub("", stem)
+    dim += [f for f in near if whole != stem and f.stem.lower() == whole]
+    alone = all(TILE.sub("", f.stem.lower()) == whole for f in p.parent.iterdir() if f.suffix.lower() in IMAGES)
+    return [q for q in (same, dim, [f for f in near if f.name.upper().startswith("DIM_") or f.suffix.lower() == ".imd"] if alone else []) if q]
+
+
+def distant(scene):
+    return "://" in str(scene) or str(scene).startswith("/vsi")
+
+
+def unsure(scene):
+    """Fiches du fournisseur présentes à côté de l'image, sans rien qui dise qu'elles décrivent celle-ci."""
+    return [] if distant(scene) else [f.name for f in sheets(scene) if (f.name.upper().startswith("DIM_") or f.suffix.lower() == ".imd") and parse(f)]
 
 
 def read_metadata(scene):
     """Renvoie (valeurs trouvées, nom du fichier). Plusieurs fichiers possibles qui se contredisent : rien n'est retenu."""
-    if "://" in str(scene) or str(scene).startswith("/vsi"):
+    if distant(scene):
         return {}, None
     for level in candidates(scene):
         got = [(d, f.name) for f in level if (d := parse(f))]

@@ -39,6 +39,8 @@ def _job(a):
             found, about = search(scene, engine, s)
             where = trusted(found, about)
             note = [*about["warnings"], f"aucune liste de positions : {len(where)} éoliennes cherchées et trouvées dans l'image"]
+        if not where:
+            note.append("liste de positions vide : rien à lire")
         rows, rep = process_scene(scene, where, engine, s)
         rep.warnings += note
         write(rows, rep, out)
@@ -91,6 +93,9 @@ def run(a):
         sys.exit("aucune scène à traiter")
     if len({j[2] for j in jobs}) < len(jobs):
         sys.exit("deux scènes portent le même nom de fichier : leurs résultats s'écraseraient")
+    given = {Path(f).resolve() for j in jobs for f in (j[0], j[1], a.manifest) if f and "://" not in f}
+    if lost := [f"{j[2]}{end}" for j in jobs for end in (".csv", ".geojson", ".report.json") if Path(f"{j[2]}{end}").resolve() in given]:
+        sys.exit(f"le résultat {lost[0]} remplacerait un fichier que vous donnez à lire : changez --out")
     done = [j for j in jobs if Path(f"{j[2]}.report.json").exists()]
     if done and not (a.resume or a.overwrite):
         sys.exit(f"{len(done)} scène(s) sur {len(jobs)} ont déjà un résultat dans {out} (dont {Path(done[0][2]).name}) : --resume ne lit que les autres, --overwrite les remplace, ou changez --out")

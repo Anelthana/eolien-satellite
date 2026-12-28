@@ -1,4 +1,5 @@
 """Fichiers et images tels que les clients les livrent : rien ne doit donner un résultat faux sans prévenir."""
+import json
 from dataclasses import replace
 
 import numpy as np
@@ -8,6 +9,7 @@ from test_pipeline import HAS_MODELS
 from eolien import pipeline
 from eolien.cli import main
 from eolien.fusion import diff
+from eolien.metadata import read_metadata
 from eolien.pipeline import HIDDEN, hidden, process_scene, read_positions
 from eolien.selftest import SCENE, make_scene
 from eolien.sun import parse_time
@@ -145,3 +147,78 @@ def test_images_tres_fines_par_petits_paquets(tmp_path, monkeypatch):
     again, _ = read(tmp_path / "s.tif", truth)
     assert sizes == [8, 1] and [r["status"] for r in again] == [r["status"] for r in plain]
     assert all(abs(diff(a["yaw_deg"], b["yaw_deg"])) < 0.01 for a, b in zip(plain, again, strict=True))
+
+
+@pytest.mark.parametrize("text,when", [("20240307T173200Z", "17:32"), ("202403071732", "17:32"), ("202403071732001", "17:32"), ("2024-03-07 18:32 +01:00", "17:32"), ("2024-03-07T17:32:00z", "17:32")])
+def test_dates_lues_sans_se_tromper(text, when):
+    """La troisième est l'horodatage des noms de fichiers d'Airbus : Python le lisait 03:20."""
+    assert f"{parse_time(text):%Y-%m-%d %H:%M}" == f"2024-03-07 {when}"
+
+
+def test_listes_qui_perdraient_des_machines(tmp_path, caplog):
+    """Guillemet jamais refermé, virgules partout, classeur Excel : la liste est refusée, avec l'endroit fautif."""
+    f = tmp_path / "p.csv"
+    for raw, why in ((b'id;lon;lat;note\nA;4,1;48,1;ok\nB;4,2;48,2;"en panne\nC;4,3;48,3;ok\n', "après la ligne 2"), (b"id,lon,lat\nE07,4,95,48,45\n", "ligne 2 : 5 valeurs pour 3 colonnes"), (b"PK\x03\x04...", "enregistrez-le en CSV")):
+        f.write_bytes(raw)
+        with pytest.raises(ValueError, match=why):
+            read_positions(f)
+    f.write_bytes("id\tlon\tlat\nE07\t4,95\t48,45\n".encode("utf-16"))  # « Texte Unicode » d'Excel
+    assert read_positions(f) == ONE
+    f.write_text("id,lon,lat\n,4.95,48.45\nB,5,48\n")
+    assert [p["id"] for p in read_positions(f)] == ["0", "B"] and "1 identifiants vides" in caplog.text
+
+
+def test_points_geojson(tmp_path, caplog):
+    """L'identifiant de l'utilisateur est dans les propriétés ; celui que geopandas ajoute à côté n'est qu'un numéro de ligne."""
+    f = tmp_path / "p.geojson"
+
+    def points(*features):
+        f.write_text("\ufeff" + json.dumps(dict(type="FeatureCollection", features=features)), encoding="utf-8")
+        return read_positions(f)
+    point = dict(type="Point", coordinates=[4.95, 48.45])
+    for one in (dict(id="0", properties=dict(ID="E07"), geometry=point), dict(id="E07", properties=None, geometry=point), dict(properties=dict(Identifiant="E07"), geometry=dict(type="MultiPoint", coordinates=[[4.95, 48.45, 210.0]]))):
+        assert points(one) == ONE
+    assert not caplog.text and points(dict(properties={}, geometry=point))[0]["id"] == "0" and "pas de colonne" in caplog.text
+    for bad, why in ((dict(type="Polygon", coordinates=[[[4, 48], [5, 48], [5, 49], [4, 48]]]), "Polygon"), (None, "aucune position")):
+        with pytest.raises(ValueError, match=f"objet 2 : un point est attendu, trouvé {why}"):
+            points(dict(geometry=point), dict(geometry=bad))
+    f.write_text("{}")
+    with pytest.raises(ValueError, match="pas un GeoJSON de points"):
+        read_positions(f)
+
+
+def test_la_fiche_d_une_autre_image(tmp_path):
+    """Deux images dans un dossier, une seule fiche : elle ne sert qu'à celle dont elle porte le nom. Seule dans son dossier, une image renommée garde la sienne."""
+    sheet = 'firstLineTime = 2024-03-28T10:30:00.1Z;\nmeanSunAz = 151.7;\nmeanSunEl = 41.8;\n'
+    (tmp_path / "mars.IMD").write_text(sheet)
+    (tmp_path / "aout.tif").touch()
+    assert read_metadata(tmp_path / "aout.tif")[1] == "mars.IMD"
+    (tmp_path / "mars.tif").touch()
+    assert read_metadata(tmp_path / "mars.tif")[1] == "mars.IMD" and read_metadata(tmp_path / "aout.tif") == ({}, None)
+    (tmp_path / "14JUL02-P2AS-01_P001.IMD").write_text(sheet)  # livraison en morceaux
+    assert read_metadata(tmp_path / "14JUL02-P2AS_R1C2-01_P001.TIF")[1] == "14JUL02-P2AS-01_P001.IMD"
+    assert any("mars.IMD" in w or "14JUL02" in w for w in pipeline.complete(pipeline.Settings(), tmp_path / "aout.tif", 5, 48)[2])
+    assert not pipeline.complete(pipeline.Settings(acquired="2024-03-28T10:30:00Z"), tmp_path / "aout.tif", 5, 48)[2]
+
+
+def test_ne_rien_ecraser(tmp_path, monkeypatch):
+    """parc.tif et parc.csv dans le même dossier, « --out . » : le résultat remplaçait la liste de l'utilisateur."""
+    monkeypatch.chdir(tmp_path)
+    for name in ("parc.csv", "lot.csv"):
+        (tmp_path / name).write_text("scene,positions\nparc.tif,parc.csv\n")
+    for args in (["parc.tif", "--positions", "parc.csv"], ["--manifest", "lot.csv"]):
+        with pytest.raises(SystemExit, match="remplacerait un fichier"):
+            main(["run", *args, "--out", ".", "--overwrite"])
+    assert (tmp_path / "parc.csv").read_text().startswith("scene,positions")
+
+
+@pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
+def test_visee_opposee_et_une_seule_machine(tmp_path):
+    """Avec une seule machine, une visée annoncée à l'envers ne peut pas être démentie : la machine manquée est signalée, pas déclarée absente en silence."""
+    truth = make_scene(tmp_path / "s.tif", n=1, view=(0.0, 0.45))
+    s = replace(SCENE, off_nadir=22.6, view_azimuth=0.0, sun_azimuth=None, sun_elevation=None)
+    rows, rep = process_scene(tmp_path / "s.tif", [dict(id="A", lon=truth[0][1], lat=truth[0][2])], s=s)
+    assert rows[0]["status"] == "no_turbine" and any("--view-azimuth 180" in w for w in rep.warnings)
+    rows, rep = process_scene(tmp_path / "s.tif", [dict(id="A", lon=truth[0][1], lat=truth[0][2])], s=replace(s, view_azimuth=180.0))
+    assert rows[0]["status"] == "ok" and not any("azimut opposé" in w for w in rep.warnings)
+

@@ -22,9 +22,9 @@ from . import __version__, shadow
 from .engine import Engine, decode_yaw, stretch
 from .fusion import Interval, blend, diff, resolve, wind_prior
 from .lean import measure
-from .metadata import read_metadata
+from .metadata import read_metadata, unsure
 from .sun import parse_time, shadow_shift, sun, utc
-from .tables import number, read_table
+from .tables import number, read_table, read_text, tidy
 
 log = logging.getLogger("eolien")
 UNSURE = "résultats à vérifier"
@@ -100,6 +100,8 @@ def complete(s, scene, lon, lat):
     view, sky = ("off_nadir", "view_azimuth"), ("acquired", "sun_azimuth", "sun_elevation")
     new = {k: found[k] for g in (view, sky) if all(getattr(s, k) is None for k in g) for k in g if k in found}
     s, warn = replace(s, **new), []
+    if s.use_metadata and name is None and s.sun_at(lon, lat) is None and (left := unsure(scene)):
+        warn.append(f"fiche {left[0]} ignorée : rien ne dit qu'elle décrit cette image ; si c'est le cas, donnez-lui le même nom que l'image, ou donnez l'heure de prise (--acquired)")
     if s.acquired and s.sun_azimuth is not None and s.sun_elevation is not None:
         az, el = sun(parse_time(s.acquired), lon, lat)
         if el < 0 or abs(el - s.sun_elevation) > 3 or abs(diff(az, s.sun_azimuth)) * math.cos(math.radians(el)) > 3:
@@ -126,17 +128,14 @@ def read_positions(path):
     """CSV (colonnes id, lon, lat) ou GeoJSON de points, en WGS 84. ``hub_height`` (mètres) facultatif."""
     path = Path(path)
     if path.suffix.lower() in (".geojson", ".json"):
-        rows = []
-        for i, f in enumerate(json.loads(path.read_text())["features"]):
-            q, (lon, lat) = f.get("properties") or {}, f["geometry"]["coordinates"][:2]
-            rows.append((i + 1, dict(id=f.get("id", q.get("id", i)), lon=lon, lat=lat, hub_height=q.get("hub_height"))))
+        rows = _points(path)
     else:
         names, rows = read_table(path)
         if not {"lon", "lat"} <= set(names):
             raise ValueError(f"{path} : colonnes lon et lat attendues, trouvé {names}")
-        if "id" not in names:
-            log.warning("%s : pas de colonne « id », les machines sont numérotées à partir de 0", path)
-    out = []
+    out, bare = [], sum(r.get("id") in (None, "") for _, r in rows)
+    if bare:
+        log.warning("%s : %s, les machines sont numérotées à partir de 0", path, "pas de colonne « id »" if bare == len(rows) else f"{bare} identifiants vides")
     for i, (line, r) in enumerate(rows):
         at, name = f"{path}, ligne {line}", r.get("id")
         p = dict(id=str(i if name in (None, "") else name), lon=number(r.get("lon", ""), at), lat=number(r.get("lat", ""), at))
@@ -145,6 +144,24 @@ def read_positions(path):
             raise ValueError(f"{path} : hub_height = {h} pour {p['id']}, valeur attendue entre 10 et 250")
         out.append(p | dict(hub_height=h) if h else p)
     return out
+
+
+def _points(path):
+    """Points d'un GeoJSON : [(rang, {id, lon, lat, hub_height})]. L'identifiant est celui des propriétés : l'autre n'est souvent qu'un numéro de ligne."""
+    try:
+        d = json.loads(read_text(path))
+        some, rows = d["features"] if d.get("type") != "Feature" else [d], []
+    except (json.JSONDecodeError, KeyError, AttributeError):
+        raise ValueError(f"{path} : ce n'est pas un GeoJSON de points") from None
+    for i, f in enumerate(some, 1):
+        q, g = {tidy(k): v for k, v in (f.get("properties") or {}).items()}, f.get("geometry") or {}
+        at = g.get("coordinates") or []
+        if g.get("type") == "MultiPoint" and len(at) == 1:
+            at = at[0]
+        elif g.get("type") != "Point" or len(at) < 2:
+            raise ValueError(f"{path}, objet {i} : un point est attendu, trouvé {g.get('type') or 'aucune position'}")
+        rows.append((i, dict(id=q.get("id", f.get("id")), lon=at[0], lat=at[1], hub_height=q.get("hub_height"))))
+    return rows
 
 
 def utm_epsg(lon, lat):
@@ -391,7 +408,7 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
                 _second_look(rows, first, probs, sc, engine, s, todo, shift, warn, heights, small, chunk)
             else:
                 rep.warnings.append("gros plan demandé, mais sans effet : " + (f"image trop grossière ({sc.g:.2f} m par pixel, {s.max_gsd / s.close_up:.2f} au plus)" if shadows else "il ne sert qu'avec l'ombre, donc avec l'heure de prise"))
-        rep.warnings += _far(rows, shift) + _twins(rows, todo)
+        rep.warnings += _far(rows, shift) + _twins(rows, todo) + _unproven(rows, shift, len(todo), s)
         sc.v.close()
     veiled = sum(r["reasons"] == HIDDEN for r in rows)
     if veiled:
@@ -435,6 +452,14 @@ def _far(rows, shift):
         if d > FAR:
             r["reasons"], n = " ; ".join(filter(None, [r["reasons"], f"machine lue à {d:.0f} m de sa position"])), n + 1
     return [f"machines lues à plus de {FAR:.0f} m de leur position : {n} ; position périmée ou mal relevée ? La machine lue est peut-être une autre"] if n else []
+
+
+def _unproven(rows, shift, n, s):
+    """Une ou deux machines ne permettent pas de contrôler l'angle de visée annoncé. S'il est faux, elles sont cherchées au mauvais endroit : c'est dit quand l'une manque."""
+    lost = [r["id"] for r in rows if r["status"] == "no_turbine"]
+    if not lost or n > 2 or s.off_nadir is None or s.view_azimuth is None or math.hypot(*shift) < MAX_OFFSET:
+        return []
+    return [f"aucune machine vue pour {', '.join(lost)}, cherchée à {math.hypot(*shift):.0f} m du pied d'après l'angle de visée annoncé, invérifiable avec si peu de machines : essayez l'azimut opposé (--view-azimuth {(s.view_azimuth + 180) % 360:.0f}), ou --no-metadata"]
 
 
 def _twins(rows, todo):

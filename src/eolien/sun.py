@@ -2,23 +2,33 @@
 from __future__ import annotations
 
 import math
+import re
 from datetime import UTC, datetime
 
 import cv2
 import numpy as np
 
 
+DAY = r"(\d{4})-?(\d\d)-?(\d\d)"
+WHEN = re.compile(DAY + r"[T _-]?(\d\d):?(\d\d)(?::?(\d\d)(?:[.,]?(\d+))?)?\s*(Z|UTC|[+-]\d\d(?::?\d\d)?)?", re.I)
+
+
 def parse_time(t):
-    """Date et heure ISO 8601. Sans fuseau, elles sont lues comme UTC, ce que donnent les fournisseurs d'images. Une date sans heure est
-    refusée : lue comme minuit, elle placerait le soleil sous l'horizon."""
-    text = str(t).strip()
+    """Date et heure ISO 8601, ou collées comme dans les noms de fichiers d'Airbus (202403071732001). Sans fuseau, elles sont lues comme
+    UTC, ce que donnent les fournisseurs d'images. Tout le reste est refusé : une heure mal devinée déplacerait l'ombre attendue, et
+    une date sans heure, lue comme minuit, placerait le soleil sous l'horizon."""
+    text, like = str(t).strip(), "exemple : 2024-03-07T17:32:00Z"
+    m = WHEN.fullmatch(text)
+    if m is None:
+        why = "il manque l'heure de prise de vue (UTC)" if re.fullmatch(DAY, text) else "ce n'est pas une date et une heure lisibles"
+        raise ValueError(f"« {text} » : {why} ; {like}")
+    *when, part, zone = m.groups()
     try:
-        d = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        d = datetime(*(int(v or 0) for v in when), int((part or "0")[:6].ljust(6, "0")), tzinfo=UTC)  # type: ignore[misc, arg-type]
+        zone = "+00:00" if zone is None or zone.upper() in ("Z", "UTC") else zone
+        return d - datetime.strptime(zone.replace(":", "").ljust(5, "0"), "%z").utcoffset()  # type: ignore[operator]
     except ValueError:
-        raise ValueError(f"« {text} » n'est pas une date et une heure lisibles ; exemple : 2024-03-07T17:32:00Z") from None
-    if len(text) <= 10:  # 2024-03-07, 20240307, 2024-W10-4
-        raise ValueError(f"« {text} » : il manque l'heure de prise de vue (UTC) ; exemple : 2024-03-07T17:32:00Z")
-    return d.replace(tzinfo=UTC) if d.tzinfo is None else d.astimezone(UTC)
+        raise ValueError(f"« {text} » : cette date n'existe pas ; {like}") from None
 
 
 def utc(t):
