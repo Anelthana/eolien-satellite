@@ -29,10 +29,12 @@ L'outil 1.6.0 et le candidat lisent les mêmes images, dans les mêmes condition
 2. **Pas moins de lectures, sur la réserve.** Le candidat accepte au plus 1 machine de moins sur 100.
 3. **Pas plus d'erreurs franches, sur la réserve.** Parmi les lectures acceptées, pas davantage à plus de 30° du laser, en taux.
 4. **Les marges tiennent, sur la réserve.** Au moins 88 % des lectures acceptées sont dans la marge annoncée à 90 %.
-5. **De vraies photos d'avion, en Estonie** (jeu principal du quatrième essai) : au plus 2 lectures acceptées de moins, un écart médian qui ne monte pas de plus de 0,2°, au plus 2 écarts de plus de 30°.
-6. **De vraies images satellite, sur le monde entier** (2 664 photos de l'examen mondial) : au plus 1 machine acceptée de moins sur 100. Les lectures où les deux versions diffèrent de plus de 30° sont regardées à l'aveugle : le candidat n'a pas plus souvent tort que la 1.6.0.
+5. **De vraies photos d'avion et de vraies images SPOT, en France.** Cent parcs tirés au sort parmi ceux de la [recherche en France](protocole_france.md), hors des images de l'apprentissage : pour chacun, la dernière photo d'avion et la dernière image SPOT. Il n'y a pas de vérité, mais les machines d'un parc regardent presque toutes au même endroit, et la vraie dispersion est la même pour les deux versions : si l'écart d'une machine à son parc grandit, c'est la lecture qui est moins bonne. Sur les machines que les deux acceptent, l'écart médian au parc ne monte pas de plus de 0,1°, et le désaccord médian entre le rotor et l'ombre pas de plus de 0,2°. Au plus 1 machine acceptée de moins sur 100.
+6. **De vraies images satellite, sur le monde entier.** 2 664 photos de l'examen mondial : au plus 1 machine acceptée de moins sur 100. Les lectures où les deux versions diffèrent de plus de 30° sont regardées à l'aveugle : le candidat n'a pas plus souvent tort que la 1.6.0. Et 99 images Maxar annotées à l'œil : l'écart médian des lectures acceptées ne monte pas de plus de 0,3°.
 7. **Deux images satellite prises à quelques minutes l'une de l'autre** (essai 2 de `protocole_solutions.md`) : l'écart médian entre les deux lectures ne monte pas de plus de 0,2°.
 8. **Capteurs, sur satellite SPOT** (La Haute Borne et SMARTEOLE) : l'écart médian ne monte pas de plus de 0,5°.
+
+*Corrigé le 28 décembre à 5 h 20 UTC, avant qu'un candidat existe et sans rien avoir ouvert : le critère 5 devait reprendre l'essai estonien, mais les serveurs de l'Estonie sont fermés à notre machine de calcul. Les cent parcs français le remplacent ; les 99 images Maxar ont été ajoutées au critère 6.*
 
 **Tous tenus : la 1.7.0 est livrée.** Un seul manque : l'outil garde ses réseaux, et le résultat est publié tel quel.
 

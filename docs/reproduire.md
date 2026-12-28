@@ -223,8 +223,11 @@ $G tirer $O                                                            # planche
 $G relire $O --jugements j1.csv                                        # second regard : j2.csv
 $G bilan $O --vides sorties/vides --jugements j1.csv j2.csv
 
-# images Maxar annotées
-python scripts/25_eval_chain.py --help
+# 99 images Maxar annotées
+python scripts/12_fetch_maxar.py --labels data/real_labels_satellite.csv data/real_labels_oblique.csv --size-m 440 --out maxar
+python scripts/25_eval_chain.py scenes --chips maxar --split test oblique --out maxar_scenes
+eolien run --manifest maxar_scenes/lot_angle.csv --out sorties/avec_angle ; eolien run --manifest maxar_scenes/lot_sans.csv --out sorties/sans_angle
+python scripts/25_eval_chain.py noter sorties/avec_angle sorties/sans_angle --verite maxar_scenes --out maxar.json
 pytest
 ```
 
@@ -306,6 +309,31 @@ python scripts/75_photo_sensors.py lire --work photos
 python scripts/75_photo_sensors.py juger --scada scada.parquet
 python scripts/76_vane_power.py --scada scada.parquet          # deux minutes
 oa/bin/python scripts/77_openoa_check.py openoa-3.3.1/examples  # quatre minutes
+```
+
+Recherche de machines mal alignées, sans exploitant. Toute la France : trois heures de lecture, relançable, avec les images de l'IGN.
+
+```bash
+python scripts/74_france.py prises --work france      # l'heure de chaque image SPOT, d'après le catalogue DINAMIS
+python scripts/74_france.py lire --work france
+python scripts/74_france.py vols                      # le jour de vol de chaque photo d'avion
+python scripts/74_france.py relief
+python scripts/74_france.py bilan
+```
+
+Wallonie et Mecklembourg-Poméranie, une photo d'avion par an ou presque :
+
+```bash
+python scripts/78_more_countries.py lire --turbines turbines.parquet --work pays
+python scripts/78_more_countries.py voisines --turbines turbines.parquet
+python scripts/78_more_countries.py bilan
+```
+
+Contrôle à l'œil des machines retenues, à l'aveugle. `cibles.csv` liste les machines suspectes, leurs voisines et des machines ordinaires ; qui regarde remplit `oeil/regards.csv` (vignette, direction, sur) sans ouvrir `oeil/cle.csv`.
+
+```bash
+python scripts/80_blind_eye.py planches --cibles cibles.csv --work oeil
+python scripts/80_blind_eye.py juger --work oeil --out oeil/bilan
 ```
 
 L'[exemple complet](exemple.md) : une minute pour les images, puis ses commandes, puis les illustrations.
