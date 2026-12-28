@@ -4,6 +4,8 @@
   tirer   compare 1.3.1 et candidate, tire les cas à juger et en fait des planches aveugles
   relire  second, puis troisième regard (--jugements : un fichier par regard)
   bilan   erreurs franches des machines repêchées, gain, lieux vides
+  refaire la même mesure avec une autre version de l'outil : les annotations publiées (--jugements) resservent. S'il en manque, écrit la
+          liste des machines à juger et leurs planches ; sinon, écrit repechees.csv et refait.json
 """
 import argparse
 import importlib.util
@@ -83,6 +85,12 @@ def relire(a):
     E.relire(a)
 
 
+def empties(folder):
+    V = pd.concat([pd.read_csv(f, usecols=["id", "status", "close_up", "yaw_deg"], dtype=dict(id=str)).assign(file=f.stem) for f in sorted(folder.glob("*.csv"))])
+    V = V[(V.id == "VIDE") & ~V.status.isin(["outside", "invalid"])]
+    return dict(n=len(V), acceptes_premiere=int(((V.status == "ok") & (V.close_up.astype(str) != "True")).sum()), acceptes_seconde=int((V.close_up.astype(str) == "True").sum()))
+
+
 def bilan(a):
     D = readings(a)
     if a.lectures:  # fichiers publiés : l'annotation retenue y figure déjà
@@ -104,17 +112,48 @@ def bilan(a):
                               ecart_median=round(float(fine.e.median()), 1), sous_10=round(float((ok.assign(e=off).e <= 10).mean()), 3), intervalle_90_contient=round(float((ok.axe <= ok.apres_marge).mean()), 3)),
                temoins=dict(jugees=len(t), fausses=int(t.faux.sum()), illisibles=int(t.flou.sum())))
     if a.vides:
-        V = pd.concat([pd.read_csv(f, usecols=["id", "status", "close_up", "yaw_deg"], dtype=dict(id=str)).assign(file=f.stem) for f in sorted(a.vides.glob("*.csv"))])
-        V = V[(V.id == "VIDE") & ~V.status.isin(["outside", "invalid"])]
-        res["vides"] = dict(n=len(V), acceptes_premiere=int(((V.status == "ok") & (V.close_up.astype(str) != "True")).sum()), acceptes_seconde=int((V.close_up.astype(str) == "True").sum()))
+        res["vides"] = empties(a.vides)
     print(q[q.faux][["no", "file", "country_code", "v", "vent", "apres_lu", "apres_conf", "etat", "azimut"]].round(1).to_string(index=False))
     print(json.dumps(res, indent=1, ensure_ascii=False))
     (a.out / "bilan.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
 
+def redone(q):
+    """Justesse des machines repêchées, toutes annotées (une ligne par machine : lu, marge, azimut, loin)."""
+    e = np.abs(diff(q.lu.astype(float), q.azimut.astype(float)))
+    return dict(total=len(q), fausses=int((e > E.WRONG).sum()), ecart_median=round(float(e.median()), 1), sous_10=round(float((e <= 10).mean()), 3),
+                intervalle_90_contient=round(float((np.abs((e + 90) % 180 - 90) <= q.marge).mean()), 3), loin_du_vent=int(q.loin.sum()))
+
+
+def refaire(a):
+    D = readings(a)
+    J = pd.concat([pd.read_csv(f)[["file", "id", "etat", "azimut"]].assign(annotation=f.stem.removeprefix("gros_plan_jugements").strip("_") or "1.4.0") for f in a.jugements]).drop_duplicates(["file", "id"])
+    q = D[D.repechee].merge(J, on=["file", "id"], how="left", validate="one_to_one")
+    a.out.mkdir(parents=True, exist_ok=True)
+    new = q[q.etat.isna()].sample(frac=1, random_state=9)
+    if len(new):
+        new = new.assign(no=range(len(new)))
+        new[["no", "file", "id", "country_code", "timestamp", "lon", "lat"]].to_csv(a.out / "a_juger.csv", index=False)
+        E.sheets(new, a, a.out / "a_juger", 3, 2, side=640, half=60, stretch=True)
+        return
+    assert (q.etat == "ok").all(), "cas sans machine ou illisibles : à compter à part, comme dans « bilan »"
+    q = q.rename(columns=dict(apres_lu="lu", apres_marge="marge", v="vent_ms", vent="vent_de"))
+    q = q[["file", "id", "country_code", "timestamp", "lon", "lat", "vent_ms", "vent_de", "loin", "lu", "marge", "azimut", "annotation"]].round(dict(lon=5, lat=5, vent_ms=2, vent_de=1, lu=2))
+    q.sort_values(["file", "id"]).to_csv(a.out / "repechees.csv", index=False)
+    zone = D.country_code.where(D.country_code.isin(["IND", "CHN"]), "autres")
+    res = dict(photos=len(D), lieux=int(D.lieu_id.nunique()), perdues=int((D.avant_ok & ~D.apres_ok).sum()),
+               modifiees=int((D.avant_ok & D.apres_ok & (np.abs(D.avant_lu - D.apres_lu) > 1e-6)).sum()),
+               acceptees={z: dict(n=int(m.sum()), avant=int(D.avant_ok[m].sum()), apres=int(D.apres_ok[m].sum())) for z, m in {"toutes": zone != "", **{z: zone == z for z in ("IND", "CHN", "autres")}}.items()},
+               repechees=redone(q))
+    if a.vides:
+        res["vides"] = empties(a.vides)
+    print(json.dumps(res, indent=1, ensure_ascii=False))
+    (a.out / "refait.json").write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__)
-    ap.add_argument("etape", choices=["vides", "tirer", "relire", "bilan"])
+    ap.add_argument("etape", choices=["vides", "tirer", "relire", "bilan", "refaire"])
     ap.add_argument("--work", type=Path, default=Path("data/monde"))
     ap.add_argument("--part", default="train")
     ap.add_argument("--avant", type=Path, help="sorties de « eolien run --close-up 1 »")

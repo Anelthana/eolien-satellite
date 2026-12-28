@@ -8,6 +8,7 @@
 - **Wallonie et Mecklembourg-Poméranie**, 120 parcs (`docs/protocole_solutions.md`, essais 14 et 15) : une machine de Wallonie remplit toutes les conditions écrites d'avance pour un défaut d'alignement, la première du projet. Aucune mesure au sol ne la confirme, et un relevé laser d'un seul jour ne montre pas l'écart.
 - **Nouveaux réseaux, appris sur des orientations mesurées au laser : essai manqué** (`docs/protocole_reseau.md`). 6 à 9 % de mieux au lieu de 10, et le gain n'est pas sûr. La réserve laser reste fermée.
 - **Remesuré avec la 1.6.0** : 75 % des machines acceptées dans l'essai des 40 pays (68 % en 1.3.0), une erreur franche sur 322 lectures jugées ; 25 éoliennes par seconde au lieu de 20 ; `eolien find` retrouve 86 % des machines au lieu de 77 %, mais 7 de ses 229 trouvailles sont fausses au lieu d'une sur 142.
+- **`--close-up` refait avec la 1.6.0** : 77 machines repêchées sur 2 344 photos au lieu de 113, car il y a moins de refus au départ. Toujours aucune erreur franche.
 - **À savoir** : un bord d'image blanc, non déclaré comme vide, peut faire dire qu'une machine est absente (`docs/exploitation.md`).
 
 ## 1.6.0

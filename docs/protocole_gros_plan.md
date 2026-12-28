@@ -74,4 +74,25 @@ python scripts/45_close_up_exam.py bilan --lectures results/gros_plan_lectures.c
 
 Cette commande refait les chiffres ci-dessus sans image ni réseau, sauf ceux des lieux vides, qui sont dans `results/gros_plan_bilan.json`.
 
+## Refait avec la 1.6.0
+
+Le 28 décembre 2026, sur les mêmes 2 344 photos. Ce n'est plus un examen : ces photos ont déjà servi, et aucun critère n'est rejugé.
+
+| Mesure | 1.4.0 | 1.6.0 |
+|---|---|---|
+| Machines acceptées à la première lecture | 1 929 (82,3 %) | 2 003 (85,5 %) |
+| Machines repêchées en gros plan | 113 : 4,8 points | **77 : 3,3 points** |
+| En Inde, sur 196 | 130 → 146 | 141 → 147 |
+| Erreurs franches parmi les repêchées, toutes jugées à l'œil | 0 sur 113 | **0 sur 77** (taux réel : moins de 4,7 %) |
+| Écart médian à l'annotation ; à moins de 10° | 4,3° ; 81 % | 4,0° ; 87 % |
+| Lectures acceptées perdues ou modifiées | 0 | 0 |
+| Lieux vides acceptés par la seconde lecture | 0 sur 877 | 0 sur 877 |
+
+**Les réseaux de la 1.5.0, que la 1.6.0 garde, refusent moins de machines d'emblée : il en reste moins à repêcher.** La seconde lecture reste éteinte par défaut.
+
+- La marge de 14,4° contient l'annotation dans 92 % des cas. Mais 48 de ces 77 machines avaient servi à la régler.
+- Sur les 77, 48 avaient déjà leur annotation ; 29 ont été jugées cette fois, avec le même repérage, moyeu et bouts de pales. Pour deux d'entre elles, l'azimut lu avait été vu avant, par erreur (colonne
+  `lecture_vue_avant` de `data/gros_plan_jugements_1.6.0.csv`). Six machines déjà annotées étaient glissées parmi elles : les deux annotations diffèrent de 1 à 13°.
+- Chiffres : `results/gros_plan_1.6.0.csv` et `.json`, étape `refaire` du script 45.
+
 **Après l'examen** : la marge à 90 %, trop étroite pour les machines repêchées (82 %), est passée à 14,4° pour toutes, réglée sur ces 113 cas. En laissant chaque lieu de côté tour à tour, elle contient l'azimut dans 90 % des cas. Les azimuts et les statuts ne changent pas.

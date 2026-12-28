@@ -59,6 +59,14 @@ def test_close_up_exam(tmp_path):
     assert new == old
 
 
+def test_close_up_again():
+    """L'option --close-up refaite avec la 1.6.0 : chaque machine repêchée a son annotation publiée."""
+    q, old = pd.read_csv(ROOT / "results/gros_plan_1.6.0.csv"), published("gros_plan_1.6.0.json")
+    eye = pd.concat([pd.read_csv(ROOT / f"data/gros_plan_jugements{k}.csv") for k in ("", "_1.6.0")])
+    assert script("45_close_up_exam").redone(q) == old["repechees"] and len(q) == old["acceptees"]["toutes"]["apres"] - old["acceptees"]["toutes"]["avant"]
+    assert len(q.merge(eye[eye.etat == "ok"], on=["file", "id", "azimut"])) == len(q) and (q.annotation == "1.6.0").sum() == 29
+
+
 def test_open_exam():
     new, old = script("57_open_exam").bilan(pd.read_csv(ROOT / "results/libre_lectures.csv")), published("libre_bilan_1.5.0.json")
     for v in ("avant", "apres"):

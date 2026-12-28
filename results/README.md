@@ -7,7 +7,7 @@ Aucune image ici : des lectures (une ligne par machine et par photo) et des bila
 | `libre_*` | examen de la 1.5.0 : monde, lieux vides, laser, capteurs, satellite à 25 cm | 55, 56, 57 | [protocole_libre](../docs/protocole_libre.md) |
 | `monde_*`, `trois_versions.json` | essai mondial, versions 1.2.0 et 1.3.0 ; `monde_1.6.0.json` et `recherche_1.6.0.json` : le même et `eolien find`, refaits avec la 1.6.0 | 42 | [protocole_monde](../docs/protocole_monde.md) |
 | `vent_*`, `maxar_1.3.0rc2.json`, `maxar_1.6.0.json` | essai France, par vent établi ; images Maxar, avec chaque version | 38, 25 | [protocole_vent](../docs/protocole_vent.md) |
-| `gros_plan_*` | option `--close-up` | 45 | [protocole_gros_plan](../docs/protocole_gros_plan.md) |
+| `gros_plan_*` | option `--close-up` ; `gros_plan_1.6.0.*` : refait avec la 1.6.0, une ligne par machine repêchée | 45 | [protocole_gros_plan](../docs/protocole_gros_plan.md) |
 | `petites_sans_heure.*` | parade pour les petites machines, non retenue | 52 | [protocole_petites](../docs/protocole_petites.md) |
 | `dinov3_bilan.json` | essai d'un grand réseau, non retenu | 50 | [protocole_dinov3](../docs/protocole_dinov3.md) |
 | `marges_*` | marges d'erreur | 58 | [protocole_marges](../docs/protocole_marges.md) |

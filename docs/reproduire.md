@@ -222,6 +222,7 @@ O="--work data/monde --avant sorties/avant --apres sorties/apres --out gros_plan
 $G tirer $O                                                            # planches, puis annoter à l'aveugle : j1.csv
 $G relire $O --jugements j1.csv                                        # second regard : j2.csv
 $G bilan $O --vides sorties/vides --jugements j1.csv j2.csv
+$G refaire $O --vides sorties/vides --jugements data/gros_plan_jugements.csv data/gros_plan_jugements_1.6.0.csv   # avec une autre version de l'outil
 
 # 99 images Maxar annotées
 python scripts/12_fetch_maxar.py --labels data/real_labels_satellite.csv data/real_labels_oblique.csv --size-m 440 --out maxar

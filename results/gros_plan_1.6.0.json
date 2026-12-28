@@ -1,0 +1,41 @@
+{
+ "photos": 2344,
+ "lieux": 1101,
+ "perdues": 0,
+ "modifiees": 0,
+ "acceptees": {
+  "toutes": {
+   "n": 2344,
+   "avant": 2003,
+   "apres": 2080
+  },
+  "IND": {
+   "n": 196,
+   "avant": 141,
+   "apres": 147
+  },
+  "CHN": {
+   "n": 886,
+   "avant": 778,
+   "apres": 812
+  },
+  "autres": {
+   "n": 1262,
+   "avant": 1084,
+   "apres": 1121
+  }
+ },
+ "repechees": {
+  "total": 77,
+  "fausses": 0,
+  "ecart_median": 4.0,
+  "sous_10": 0.87,
+  "intervalle_90_contient": 0.922,
+  "loin_du_vent": 4
+ },
+ "vides": {
+  "n": 877,
+  "acceptes_premiere": 3,
+  "acceptes_seconde": 0
+ }
+}
