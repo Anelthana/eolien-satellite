@@ -1119,6 +1119,31 @@ Même alors, on aura prouvé un écart durable qui a pris fin, pas lu le rapport
 
 **Ce qui peut manquer.** Rien ne dit qu'une de ces 41 machines ait été mal réglée. Si la puissance n'en montre aucune à 5° ou plus, le critère 56 est manqué faute de défaut à trouver, et on l'écrira ainsi. À Hill of Towie, des machines ont été tournées exprès début 2026, mais aucune image de cette période n'a été vue.
 
+### Essai 29 : les suspectes, nommées avant d'ouvrir les capteurs
+
+Écrit le 28 décembre 2026 à 23 h 58 UTC. **Aucun fichier de capteurs n'a encore été téléchargé.** 22 captures, 16 dates de parc, 217 vues de machines, 210 lectures acceptées par l'outil (`results/britanniques_lectures.csv`).
+
+| Désignée par l'image seule | Dates | Écart au parc, médiane | Écarts, date par date |
+|---|---|---|---|
+| Hill of Towie, T12 | 4 | **+13,9°** | +15, +2, +16, +13 |
+| Kelmarsh, KWF6 | 4 | +10,0° | +15, +5, −34, +17 |
+| Kelmarsh, KWF5 | 5 | −8,5° | −11, −30, −8, +18, −6 |
+| Hill of Towie, T01 | 6 | −7,9° | −10, −6, −10, 0, −4, −10 |
+| Penmanshiel, T06 | 4 | +7,8° | +4, +7, +10, +9 |
+| Hill of Towie, T07 | 6 | −6,8° | −124, −6, −6, −2, −23, −7 |
+| Hill of Towie, T11 | 6 | +6,2° | +14, +8, +5, +2, +19, +5 |
+| Penmanshiel, T08 | 4 | −5,4° | −2, −19, −9, +6 |
+
+Droites (critère 57) : 18 machines, colonne `droite` de `results/britanniques_designees.csv`.
+
+**Dates écartées avant lecture.** Hill of Towie, 13 septembre 2021 : Google y remontre l'image du 30 mai 2020. Kelmarsh, 5 avril 2018 : une machine (KWF6) est sur la couture de deux jours, elle seule est écartée.
+
+**Ce que la règle ne précisait pas, fixé maintenant :**
+
+- **Heure** : une seule direction d'ombre par image, commune à toutes les machines du parc (`results/britanniques_heures.csv`). Machine par machine, c'était trop bruité. Réglage choisi sur l'accord des ombres entre elles. Erreur attendue : moins de 10 minutes. « Autour de l'heure » veut donc dire 10 minutes avant et après.
+- **Puissance** : pour chaque machine, un seul défaut ajusté sur l'ensemble des périodes de six mois centrées sur ses dates d'image. Intervalle par tirage de semaines entières.
+- **Le relief peut désigner à tort.** À Hill of Towie, le vent change de direction d'une machine à l'autre. La puissance, elle, ne dépend pas du relief : c'est elle qui tranche.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.
