@@ -1,0 +1,65 @@
+# Toute la France : chercher de vraies machines en défaut
+
+Écrit et publié le 28 décembre 2026 à 0 h 55 UTC, **avant de lire les parcs ci-dessous**. Étude : l'outil livré ne change pas.
+
+## Pourquoi la France
+
+Les essais 1 à 11 ([`protocole_solutions.md`](protocole_solutions.md)) n'ont prouvé aucun défaut : trop peu de machines, trop peu de dates, et une seule sorte d'images. L'IGN publie gratuitement deux sortes d'images indépendantes des mêmes éoliennes, sous Licence Ouverte :
+
+- **Satellite SPOT 6 et 7** (1,5 m) : une mosaïque par an, de 2013 à 2025.
+- **Photos d'avion** (20 à 50 cm, lues à 25 cm) : une série tous les trois ans environ, depuis 2008. Et quelques images **Pléiades** (50 cm).
+
+**Le satellite cherche, l'avion confirme.** Une erreur de lecture sur l'un n'a pas de raison de se retrouver sur l'autre.
+
+Les mosaïques SPOT ne disent pas l'heure de prise. Elle est retrouvée : le catalogue public [DINAMIS](https://catalogue-dinamis.data-terra.org/) donne l'heure, le soleil et un aperçu de chaque prise ; l'aperçu qui ressemble à la mosaïque est le bon (corrélation de 0,85 à 0,97, contre 0,76 au plus pour les autres prises de l'année, sur trois parcs d'essai).
+
+## Ce qui est lu
+
+- **Parcs** : `data/ign_turbines.csv`, découpé en groupes de 5 km au plus, à cinq machines ou plus : 993 parcs, 10 131 positions.
+- **Hors jugement** : 18 parcs de mise au point, 158 positions (ceux dont le numéro laisse 7 quand on le divise par 50). Les seuils ci-dessous ont été choisis en les regardant.
+- Un parc est lu si l'outil voit au moins cinq machines sur la mosaïque de 2017. Toutes ses images sont alors lues. Une photo republiée une autre année ne compte qu'une fois.
+- **Lecture** : l'outil livré (1.5.1), réglages d'origine, avec l'heure pour SPOT quand elle est retrouvée, sans l'heure pour les photos d'avion.
+- **Dates utiles** : la règle de `eolien offsets`. Machine acceptée, parc d'accord avec lui-même à 80 %, 45° d'écart au plus.
+- **Virage du vent** d'un bout à l'autre du parc : retiré quand il est net (règle de `scripts/65_without_operator.py`, inchangée), séparément pour chaque sorte d'images.
+
+Programme : `scripts/74_france.py`.
+
+## Trois sortes de défaut cherchées
+
+| | Ce que c'est | Comment ça se voit |
+|---|---|---|
+| **A. Mal alignée** | la machine suit le vent, mais avec un décalage | toujours tournée du même côté par rapport à son parc |
+| **B. Ne suit plus le vent** | nacelle bloquée ou machine à l'arrêt | même direction au sol pendant des années, pendant que ses voisines tournent |
+| **C. Réglage changé** | décalage apparu ou corrigé à une date | l'écart au parc saute d'un coup, pas celui des voisines |
+
+## Critères
+
+1. **Les images se lisent.** Dans chaque sorte d'images, au moins 8 lectures acceptées sur 10 à moins de 20° de la direction du parc, aux dates où le parc est d'accord avec lui-même.
+2. **L'écart durable est réel, et propre à la machine.** Machines à six dates SPOT et trois dates d'avion ou plus : l'écart moyen vu par le satellite et celui vu d'avion vont ensemble (covariance positive, intervalle à 95 % au-dessus de 0, parcs tirés au sort). La part commune avec la plus proche voisine, qui viendrait du vent local, reste sous la moitié.
+3. **L'avion confirme les alertes du satellite.** Machines signalées par `eolien offsets` sur les seules images SPOT, à six dates ou plus, et vues d'avion à trois dates ou plus : au moins 80 % sont décalées du même côté sur les photos d'avion, et l'écart y atteint en médiane au moins la moitié de celui du satellite.
+4. **Au moins une machine mal alignée est établie (A).** Elle remplit tout ceci :
+   - signalée sur les seules images SPOT, six dates ou plus, 10° ou plus ;
+   - décalée du même côté de 7° ou plus sur les photos d'avion, à trois dates ou plus ;
+   - toutes images réunies : dix dates ou plus, du même côté à 85 % d'entre elles, 10° de plus que chacune de ses deux plus proches voisines ;
+   - encore 10° aux dates où aucune machine n'est en amont (à moins de 1 500 m et à 20° près), sur trois dates au moins ;
+   - 7° ou plus, du même côté, par vent d'est comme par vent d'ouest, avec trois dates au moins de chaque côté ;
+   - le relief explique moins du quart de l'écart (calcul de l'essai 6) ;
+   - l'écart se voit à l'œil sur les photos d'avion : 7° ou plus, du même côté, mesuré sans savoir quelle machine est la suspecte.
+5. **Au moins une machine ne suit plus le vent (B).** Elle remplit tout ceci :
+   - à trois dates ou plus, elle est à plus de 30° de la direction de son parc, et toutes ces directions tiennent dans ± 10° ;
+   - entre la première et la dernière de ces dates, aucune lecture acceptée ne sort de ces ± 10° ;
+   - la direction du parc a changé de plus de 40° entre deux de ces dates ;
+   - cela se voit à l'œil sur au moins deux photos d'avion ou Pléiades de dates différentes : la machine est debout, dans cette direction, et ses voisines regardent ailleurs.
+6. **Au moins une machine change de réglage (C)** : saut de 10° ou plus, avec 5 % de fausses découvertes au plus parmi toutes les machines testées (dix dates ou plus, test de l'essai 8, inchangé). Ses deux plus proches voisines ne changent pas (moins de 7°), et le saut tient sans les dates à machine en amont.
+
+**Combien par hasard ?** Pour A, le même tri est refait en donnant à chaque machine les photos d'avion d'une autre machine du même parc, tirée au sort. Le nombre de machines retenues ainsi est publié à côté du vrai.
+**Combien en manque-t-on ?** Un défaut de 5, 10 et 15° est ajouté à de vraies lectures. La part retrouvée est publiée.
+
+**Contrôle à l'œil** : par des assistants (IA) qui reçoivent des vignettes de photos d'avion tournées d'un angle tiré au sort, sans savoir laquelle est suspecte ni ce qu'on attend. La machine, ses deux plus proches voisines, et autant de machines ordinaires.
+
+## Ce que l'étude ne prouvera pas
+
+- Un écart au parc n'est pas une mesure de l'erreur au vent : si tout le parc est décalé, rien ne se voit.
+- Une machine arrêtée peut l'être volontairement : entretien, bridage, fin de vie. L'étude dit « ne suit plus le vent », pas « en panne ».
+- Les photos d'avion sont des mosaïques : deux machines d'un parc peuvent avoir été vues à des minutes d'écart.
+- Les réseaux de l'outil ont été entraînés en partie sur des images SPOT et Pléiades de l'IGN, avec pour réponse leur propre lecture de la machine et de l'ombre. Cela ne peut pas créer un décalage propre à une machine, mais rend la lecture du satellite un peu trop sûre d'elle.

@@ -1,0 +1,334 @@
+"""Toute la France : chercher des éoliennes mal alignées, ou qui ne suivent plus le vent, sur les images gratuites de l'IGN (règle : docs/protocole_france.md).
+
+    python scripts/74_france.py prises --work travail   # catalogue DINAMIS : heure, soleil et contour de chaque prise SPOT -> travail/prises.json
+    python scripts/74_france.py lire --work travail     # télécharge et lit -> results/france_machines.csv et france_lectures.csv.gz
+    python scripts/74_france.py bilan                   # sans image -> results/france_bilan.json
+
+  Satellite SPOT 6 et 7 (1,5 m, une mosaïque par an), Pléiades (0,5 m) et photos d'avion (lues à 0,25 m) : IGN, Licence Ouverte, par data.geopf.fr. Images non redistribuées ici.
+  Une mosaïque ne dit pas l'heure de prise. Elle est retrouvée en comparant l'image aux aperçus publics des prises SPOT de l'année, sur https://catalogue-dinamis.data-terra.org/
+"""
+import argparse
+import collections
+import concurrent.futures as cf
+import datetime as dt
+import json
+import logging
+import math
+import multiprocessing
+import os
+import threading
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+MACHINES, READINGS, REPORT = (ROOT / "results" / f for f in ("france_machines.csv", "france_lectures.csv.gz", "france_bilan.json"))
+WMS, CATALOGUE = "https://data.geopf.fr/wms-r/wms", "https://catalogue-dinamis.data-terra.org/arlas-dinamis/arlas/explore/dinamis/"
+AGENT = {"User-Agent": "eolien-research/1.0"}
+EARTH = 6378137.0
+SPAN, LEAST = 5.0, 5  # étendue la plus grande d'un parc (km), machines au moins
+FIRST, YEARS = 2017, range(2013, 2026)  # un parc est lu si l'outil y voit déjà ``LEAST`` machines sur la mosaïque SPOT de cette année-là
+SPOT = "ORTHOIMAGERY.ORTHO-SAT.SPOT.{}"
+PHOTOS = [f"ORTHOIMAGERY.ORTHOPHOTOS{y}" for y in range(2008, 2025)] + ["ORTHOIMAGERY.ORTHOPHOTOS.BDORTHO", "ORTHOIMAGERY.ORTHOPHOTOS.RVB-EXPRESS.2026"] + [f"ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-EXPRESS.{y}" for y in (2023, 2024, 2025)]
+SAME, ALIKE = 0.88, 0.6  # ressemblance au-dessus de laquelle deux photos sont la même ; au-dessus de laquelle un aperçu est celui de la mosaïque
+KEEP = dict(status="statut", yaw_deg="lu", half_width_90_deg="marge", presence="presence", deviation_deg="ecart_outil", site_support="accord", machine_yaw_deg="rotor", shadow_yaw_deg="ombre")
+ENGINE, THREADS, RATE, NEXT, LOCK = None, 20, 28.0, 0.0, threading.Lock()  # RATE : partagé entre les processus par ``start``
+
+
+def trial(name):
+    """Parcs de mise au point, hors jugement."""
+    return int(name.split("_")[0]) % 50 == 7
+
+
+def mercator(lon, lat):
+    return EARTH * np.radians(lon), EARTH * np.arcsinh(np.tan(np.radians(lat)))
+
+
+# --- les prises SPOT ------------------------------------------------------------------------------------------------------------------------------------------------
+
+def ask(path, query, tries=4):
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(CATALOGUE + path + "?" + urllib.parse.urlencode(query), headers=AGENT), timeout=60) as r:
+                return json.load(r)
+        except OSError:
+            if k == tries - 1:
+                raise
+            time.sleep(1 + 2 * k)
+
+
+def shots(a, b):
+    """Prises SPOT 6-7 orthorectifiées de la France entre deux dates."""
+    when = "metadata.ObservationContext.phenomenonTime.begin"
+    some = [("f", "harvestername:eq:stac-ids-spot-france"), ("f", f"{when}:range:[{int(a.timestamp() * 1000)}<{int(b.timestamp() * 1000)}[")]
+    n = ask("_count", some)["totalnb"]
+    if n > 900:
+        return shots(a, a + (b - a) / 2) + shots(a + (b - a) / 2, b)
+    out = []
+    for h in ask("_search", [*some, ("size", 1000), ("sort", when)])["hits"] if n else ():
+        d = h.get("data", h)
+        o, name = d["metadata"]["ObservationContext"], d["metadata"]["core"]["identity"]["identifier"]
+        look = [c["url"] for c in (d.get("_services") or {}).get("COG", [])]
+        if "ORTHO" in name and look:
+            e = o["eo"]["acquisition"]
+            out.append(dict(prise=name, utc=o["phenomenonTime"]["begin"], soleil=e.get("illuminationAzimuthAngle"), hauteur=e.get("illuminationElevationAngle"), incidence=e.get("incidenceAngle"), visee=e.get("azimuthAngle"),
+                            contour=d["_geometry_wkt"], apercu=next((u for u in look if "/pan/" in u), look[0])))
+    return out
+
+
+def prises(a):
+    """Contour et aperçu de chaque prise. La même est souvent publiée par deux services : une seule est gardée. ``prise`` est l'heure du passage, écrite dans son nom."""
+    a.work.mkdir(parents=True, exist_ok=True)
+    slots = [(dt.datetime(y, m, 1, tzinfo=dt.UTC), dt.datetime(y + (m == 10), (m + 2) % 12 + 1, 1, tzinfo=dt.UTC)) for y in YEARS for m in (1, 4, 7, 10)]
+    with cf.ThreadPoolExecutor(8) as ex:
+        every = sorted(sum(ex.map(lambda q: shots(*q), slots), []), key=lambda r: ("_IGN_" not in r["prise"], r["prise"]))
+    seen, out = {}, []
+    for r in every:
+        _, _, when, service, tile, *_ = r["prise"].split("_")
+        if seen.setdefault((when, tile), service) == service:
+            out.append(r | dict(prise=when))
+    (a.work / "prises.json").write_text(json.dumps(out))
+    print(len(every), "fiches,", len(out), "gardées", dict(collections.Counter(r["utc"][:4] for r in out)))
+
+
+# --- les images -----------------------------------------------------------------------------------------------------------------------------------------------------
+
+def turn():
+    """Attend son tour : ``RATE`` demandes par seconde au plus pour tous les processus. Le serveur en accepte 40."""
+    global NEXT
+    with LOCK:
+        NEXT = max(NEXT, time.monotonic()) + 1 / RATE
+        wait = NEXT - time.monotonic()
+    time.sleep(max(wait, 0))
+
+
+def picture(layer, x, y, half, px, kind, tries=6):
+    """Carré de demi-côté ``half`` mètres au sol autour de (x, y), en Mercator ; None s'il est vide."""
+    import cv2
+    h = half * math.cosh(y / EARTH)
+    q = dict(SERVICE="WMS", VERSION="1.3.0", REQUEST="GetMap", LAYERS=layer, STYLES="", CRS="EPSG:3857", BBOX=f"{x - h},{y - h},{x + h},{y + h}", WIDTH=px, HEIGHT=px, FORMAT=f"image/{kind}")
+    for k in range(tries):
+        turn()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"{WMS}?{urllib.parse.urlencode(q)}", headers=AGENT), timeout=60) as r:
+                if "image" not in r.headers.get("Content-Type", ""):
+                    raise OSError(r.read(200))
+                a = cv2.imdecode(np.frombuffer(r.read(), np.uint8), cv2.IMREAD_COLOR)
+            c = a[px // 4:-px // 4, px // 4:-px // 4]
+            return None if ((c.max(2) == 0) | (c.min(2) == 255)).mean() > 0.3 or c.std() < 2 else a
+        except OSError as e:
+            if k == tries - 1:
+                raise OSError(f"{layer} : {e}") from None  # l'erreur d'origine garde une connexion ouverte, et ne revient pas d'un autre processus
+            time.sleep(1 + 2 * k)
+
+
+def preview(url, west, south, east, north):
+    """Aperçu public d'une prise, à 6 m par pixel environ : (gris, bord ouest, bord nord, maille)."""
+    import rasterio
+    from rasterio.windows import from_bounds
+    with rasterio.open("/vsicurl/" + url) as f:
+        w = from_bounds(west, south, east, north, f.transform).round_offsets().round_lengths()
+        a = f.read([1, 2, 3], out_shape=(3, max(1, round(w.height / 2)), max(1, round(w.width / 2))), window=w, boundless=True, fill_value=0)
+        t = f.window_transform(w)
+        return a.mean(0).astype(np.float32), t.c, t.f, t.a * w.width / a.shape[2]
+
+
+def alike(chip, x, y, half, seen):
+    """Ressemblance entre un carré de la mosaïque et un aperçu, au meilleur décalage à 4 pixels près."""
+    import cv2
+    a, west, north, g = seen
+    h, m = half * math.cosh(y / EARTH), 4
+    n = int(2 * h / g)
+    small = cv2.resize(cv2.cvtColor(chip, cv2.COLOR_BGR2GRAY).astype(np.float32), (n, n), interpolation=cv2.INTER_AREA)
+    c, r = round((x - h - west) / g) - m, round((north - y - h) / g) - m
+    b = a[max(r, 0):r + n + 2 * m, max(c, 0):c + n + 2 * m]
+    return float(cv2.matchTemplate(b, small, cv2.TM_CCOEFF_NORMED).max()) if min(r, c) >= 0 and min(b.shape) >= n and b.std() > 1 else -1.0
+
+
+def scene(path, chips, x, y, half, gsd):
+    """Les carrés lus autour de chaque machine, dans un seul fichier dont le reste est vide."""
+    import rasterio
+    from rasterio.transform import from_origin
+    from rasterio.windows import Window
+    k = math.cosh(y.mean() / EARTH)
+    g, n = gsd * k, next(c for c in chips if c is not None).shape[0]
+    west, north = x.min() - half * k, y.max() + half * k
+    with rasterio.open(path, "w", driver="GTiff", width=round((x.max() - x.min()) / g) + n + 2, height=round((y.max() - y.min()) / g) + n + 2, count=3, dtype="uint8", crs="EPSG:3857",
+                       transform=from_origin(west, north, g, g), tiled=True, compress="deflate", zlevel=1, sparse_ok=True) as f:
+        for c, u, v in zip(chips, x, y):
+            if c is not None:
+                f.write(np.maximum(c[..., ::-1].transpose(2, 0, 1), 1), window=Window(round((u - west) / g - n / 2), round((north - v) / g - n / 2), n, n))
+
+
+# --- la lecture -----------------------------------------------------------------------------------------------------------------------------------------------------
+
+def start(processes):
+    global ENGINE, RATE
+    os.environ |= dict(CPL_VSIL_CURL_USE_HEAD="NO", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_HTTP_USERAGENT=AGENT["User-Agent"], GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="1", GDAL_HTTP_TIMEOUT="60")
+    logging.disable(logging.WARNING)
+    from eolien.engine import Engine
+    ENGINE, RATE = Engine(threads=1), RATE / processes
+
+
+def grid(layer):
+    """Demi-côté du carré (m), finesse (m par pixel) et format demandés."""
+    return (240, 1.0, "png") if ".SPOT." in layer else (160, 0.5, "png") if ".PLEIADES." in layer else (160, 0.25, "jpeg")
+
+
+def tried(f, *a):
+    """Un aperçu peut manquer ou être illisible : la prise est alors ignorée."""
+    try:
+        return f(*a)
+    except Exception:
+        return None
+
+
+def which(chips, x, y, half, shots, seen):
+    """Prise d'origine de chaque machine : celle dont l'aperçu ressemble le plus à la mosaïque. Vide si aucune ne ressemble."""
+    best = [(ALIKE, "")] * len(chips)
+    for q, s in zip(shots, seen):
+        if s is not None:
+            best = [b if c is None else max(b, (alike(c, u, v, half, s), q["prise"]), key=lambda t: t[0]) for b, c, u, v in zip(best, chips, x, y)]
+    return [b[1] for b in best]
+
+
+def read(path, layer, spots, x, y, chips, source, shots):
+    """Une couche d'images sur un parc, lue par l'outil livré, réglages d'origine. Les machines d'une même prise sont lues ensemble."""
+    from eolien.pipeline import Settings, process_scene
+    half, gsd, _ = grid(layer)
+    out = []
+    for name in sorted({s for s, c in zip(source, chips) if c is not None}):
+        k = [i for i, (s, c) in enumerate(zip(source, chips)) if c is not None and s == name]
+        utc = next((q["utc"][:19] + "Z" for q in shots if q["prise"] == name), "")
+        scene(path, [chips[i] for i in k], x[k], y[k], half, gsd)
+        rows, _ = process_scene(path, [spots[i] for i in k], ENGINE, Settings(use_metadata=False, acquired=utc or None))
+        out += [dict(photo=layer, utc=utc, m=int(r["id"])) | {new: r[old] for old, new in KEEP.items()} for r in rows]
+        Path(path).unlink()
+    return out
+
+
+def distinct(spots, x, y, ex):
+    """Photos d'avion différentes sur ce parc : la même est parfois republiée une autre année."""
+    import cv2
+    k, kept = len(spots) // 2, []
+    for layer, f in [(q, ex.submit(picture, q, x[k], y[k], 80, 320, "jpeg")) for q in PHOTOS]:
+        a = f.result()
+        if a is not None:
+            a = cv2.cvtColor(a, cv2.COLOR_BGR2GRAY)
+            if max((float(cv2.matchTemplate(b, a[6:-6, 6:-6], cv2.TM_CCOEFF_NORMED).max()) for _, b in kept), default=0) < SAME:
+                kept.append((layer, a))
+    return [q for q, _ in kept]
+
+
+def farm(job):
+    """Un parc : la mosaïque SPOT de ``FIRST``, puis, si assez de machines y sont debout, toutes les autres images. Pendant qu'une est lue, les deux suivantes se téléchargent. Tout est écrit au fur et à mesure."""
+    name, spots, pleiades, near, folder = job
+    book = Path(folder) / f"{name}.jsonl"
+    done = {k: v for k, v in map(json.loads, book.read_text().splitlines())} if book.exists() else {}
+    x, y = mercator(np.array([p["lon"] for p in spots]), np.array([p["lat"] for p in spots]))
+    box = x.min() - 600, y.min() - 600, x.max() + 600, y.max() + 600
+    failed = []
+
+    def keep(key, value):
+        done[key] = value
+        with book.open("a") as f:
+            f.write(json.dumps([key, value]) + "\n")
+        return value
+
+    def ask_for(layer):
+        half, gsd, kind = grid(layer)
+        shots = [q for q in near if ".SPOT." in layer and q["utc"][:4] == layer[-4:]]
+        return shots, [ex.submit(picture, layer, *q, half, round(2 * half / gsd), kind) for q in zip(x, y)], [ex.submit(tried, preview, q["apercu"], *box) for q in shots]
+
+    def series(todo):
+        ahead = {}
+        for k, layer in enumerate(todo):
+            for q in todo[k:k + 3]:
+                if q not in ahead:
+                    ahead[q] = ask_for(q)
+            shots, chips, seen = ahead.pop(layer)
+            try:
+                chips = [f.result() for f in chips]
+                source = which(chips, x, y, grid(layer)[0], shots, [f.result() for f in seen])
+                keep(layer, read(str(Path(folder) / f"{name}.tif"), layer, spots, x, y, chips, source, shots))
+            except Exception as e:  # panne du serveur : la série est redemandée au passage suivant
+                failed.append(f"{layer} {type(e).__name__} {e}"[:300])
+
+    first = SPOT.format(FIRST)
+    with cf.ThreadPoolExecutor(THREADS) as ex:
+        series([first] if first not in done else [])
+        if sum(r["statut"] in ("ok", "review") for r in done.get(first, [])) >= LEAST:
+            photos = done["couches"] if "couches" in done else keep("couches", distinct(spots, x, y, ex))
+            series([q for q in [SPOT.format(y) for y in YEARS] + photos + pleiades if q not in done])
+    return name, len(done), failed
+
+
+def farms(only=None):
+    """Machines de France en parcs de ``SPAN`` km au plus : {nom: machines}. Et, par parc, les années où une image Pléiades en couvre une partie."""
+    from scipy.cluster.hierarchy import fcluster, linkage
+    t, c = pd.read_csv(ROOT / "data" / "ign_turbines.csv"), pd.read_csv(ROOT / "data" / "ign_parcs.csv").set_index("parc")
+    out = {}
+    for p, g in t[t.parc.isin(c.index[c["SPOT.2019"] > 0.5])].groupby("parc"):
+        if len(g) >= LEAST:
+            xy = np.c_[g.lon * np.cos(np.radians(g.lat.mean())), g.lat] * 111.32
+            for k, q in g.groupby(fcluster(linkage(xy, "complete"), SPAN, "distance")):
+                if len(q) >= LEAST:
+                    out[f"{p}_{k}"] = q.sort_values(["lon", "lat"])
+    seen = c[[k for k in c if k.startswith("PLEIADES")]]
+    return {n: g for n, g in out.items() if only is None or only(n)}, {n: [f"ORTHOIMAGERY.ORTHO-SAT.{k}" for k, v in seen.loc[int(n.split("_")[0])].items() if v > 0.05] for n in out}
+
+
+def lire(a):
+    """Lit tous les parcs. Relancée, la commande ne refait que ce qui manque."""
+    import shapely
+    from shapely import STRtree
+    some = json.loads((a.work / "prises.json").read_text())
+    shape = STRtree(shapely.from_wkt([q["contour"] for q in some], on_invalid="fix"))
+    every, pleiades = farms(trial if a.essai else lambda n: not trial(n))
+    folder = a.work / ("essai" if a.essai else "parcs")
+    folder.mkdir(exist_ok=True)
+    jobs, t0, lost = [], time.time(), 0
+    for n, g in every.items():
+        zone = shapely.MultiPoint(g[["lon", "lat"]].to_numpy())
+        near = [{k: some[i][k] for k in ("prise", "utc", "apercu")} for i in shape.query(zone, predicate="intersects")]
+        jobs.append((n, [dict(id=str(i), lon=q.lon, lat=q.lat) for i, q in enumerate(g.itertuples())], pleiades[n], near, str(folder)))
+    with cf.ProcessPoolExecutor(a.processus, multiprocessing.get_context("spawn"), initializer=start, initargs=(a.processus,)) as ex:
+        for k, f in enumerate(cf.as_completed([ex.submit(farm, j) for j in jobs]), 1):
+            name, n, failed = f.result()
+            lost += len(failed)
+            for q in failed:
+                print("série à refaire :", name, q, flush=True)
+            if k % 20 == 0 or k == len(jobs):
+                print(k, "parcs sur", len(jobs), round(time.time() - t0), "s", lost, "séries à refaire", flush=True)
+    gather(folder, every, a)
+
+
+def gather(folder, every, a):
+    """Réunit les parcs lus en deux tableaux."""
+    kept, out = [], []
+    for n, g in every.items():
+        done = dict(map(json.loads, (folder / f"{n}.jsonl").read_text().splitlines())) if (folder / f"{n}.jsonl").exists() else {}
+        seen = sum(r["statut"] in ("ok", "review") for r in done.get(SPOT.format(FIRST), []))
+        kept.append(g[["id", "lon", "lat"]].round(6).assign(parc=n, m=range(len(g)), debout=seen))
+        out += [r | dict(parc=n) for k, v in done.items() if k != "couches" for r in v] if seen >= LEAST else []
+    size = dict(lu=1, marge=1, presence=2, ecart_outil=1, accord=2, rotor=1, ombre=1)
+    d = pd.DataFrame(out).astype(dict.fromkeys(size, float)).round(size)
+    d["photo"] = d.photo.str.replace("ORTHOIMAGERY.", "").str.replace("ORTHO-SAT.", "")
+    machines, readings = (a.work / f"{q}_essai{s}" if a.essai else r for q, s, r in (("machines", ".csv", MACHINES), ("lectures", ".csv.gz", READINGS)))
+    pd.concat(kept)[["parc", "m", "id", "lon", "lat", "debout"]].to_csv(machines, index=False)
+    d[["parc", "photo", "utc", "m", *KEEP.values()]].sort_values(["parc", "photo", "m"]).to_csv(readings, index=False)
+    print(len(kept), "parcs,", d.parc.nunique(), "retenus,", len(d), "vues")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("etape", choices=["prises", "lire"])
+    ap.add_argument("--work", type=Path, default=Path("france"))
+    ap.add_argument("--processus", type=int, default=6)
+    ap.add_argument("--essai", action="store_true", help="seulement les parcs de mise au point")
+    A = ap.parse_args()
+    dict(prises=prises, lire=lire)[A.etape](A)
