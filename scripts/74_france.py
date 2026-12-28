@@ -2,6 +2,8 @@
 
     python scripts/74_france.py prises --work travail   # catalogue DINAMIS : heure, soleil et contour de chaque prise SPOT -> travail/prises.json
     python scripts/74_france.py lire --work travail     # télécharge et lit -> results/france_machines.csv et france_lectures.csv.gz
+    python scripts/74_france.py vols                    # jour de vol des photos d'avion de chaque parc -> results/france_vols.csv
+    python scripts/74_france.py relief                  # relief autour des parcs qui ont une candidate -> results/france_relief.csv
     python scripts/74_france.py bilan                   # sans image -> results/france_bilan.json
 
   Satellite SPOT 6 et 7 (1,5 m, une mosaïque par an), Pléiades (0,5 m) et photos d'avion (lues à 0,25 m) : IGN, Licence Ouverte, par data.geopf.fr. Images non redistribuées ici.
@@ -11,6 +13,7 @@ import argparse
 import collections
 import concurrent.futures as cf
 import datetime as dt
+import importlib.util
 import json
 import logging
 import math
@@ -25,12 +28,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from eolien.fusion import diff
+
 ROOT = Path(__file__).resolve().parents[1]
-MACHINES, READINGS, REPORT = (ROOT / "results" / f for f in ("france_machines.csv", "france_lectures.csv.gz", "france_bilan.json"))
-WMS, CATALOGUE = "https://data.geopf.fr/wms-r/wms", "https://catalogue-dinamis.data-terra.org/arlas-dinamis/arlas/explore/dinamis/"
+MACHINES, READINGS, FLIGHTS, RELIEF, REPORT = (ROOT / "results" / f for f in ("france_machines.csv", "france_lectures.csv.gz", "france_vols.csv", "france_relief.csv", "france_bilan.json"))
+WMS, WFS, CATALOGUE = "https://data.geopf.fr/wms-r/wms", "https://data.geopf.fr/wfs/ows", "https://catalogue-dinamis.data-terra.org/arlas-dinamis/arlas/explore/dinamis/"
 AGENT = {"User-Agent": "eolien-research/1.0"}
 EARTH = 6378137.0
 SPAN, LEAST = 5.0, 5  # étendue la plus grande d'un parc (km), machines au moins
+MANY = 6  # dates du satellite pour qu'une machine soit jugée
 FIRST, YEARS = 2017, range(2013, 2026)  # un parc est lu si l'outil y voit déjà ``LEAST`` machines sur la mosaïque SPOT de cette année-là
 SPOT = "ORTHOIMAGERY.ORTHO-SAT.SPOT.{}"
 PHOTOS = [f"ORTHOIMAGERY.ORTHOPHOTOS{y}" for y in range(2008, 2025)] + ["ORTHOIMAGERY.ORTHOPHOTOS.BDORTHO", "ORTHOIMAGERY.ORTHOPHOTOS.RVB-EXPRESS.2026"] + [f"ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-EXPRESS.{y}" for y in (2023, 2024, 2025)]
@@ -324,11 +330,340 @@ def gather(folder, every, a):
     print(len(kept), "parcs,", d.parc.nunique(), "retenus,", len(d), "vues")
 
 
+# --- les jours de vol ------------------------------------------------------------------------------------------------------------------------------------------------
+
+def flown(job):
+    """Jours de vol des photos d'avion d'un parc, d'après une série du graphe de mosaïquage de l'IGN : [(année de la photo, jour)]."""
+    points, series = job
+    geom = "st_snaptogrid" if series == "GRAPHE.2021-2023" else "geom"  # nom du contour, propre à cette série
+    q = dict(SERVICE="WFS", VERSION="2.0.0", REQUEST="GetFeature", TYPENAMES=f"ORTHOIMAGERY.ORTHOPHOTOS.{series}:graphe_bdortho", OUTPUTFORMAT="application/json", PROPERTYNAME="pva,date_vol", COUNT="200",
+             CQL_FILTER=f"INTERSECTS({geom}, SRID=4326;MULTIPOINT({points}))")
+    for k in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"{WFS}?{urllib.parse.urlencode(q)}", headers=AGENT), timeout=60) as r:
+                return sorted({(int(f["properties"]["pva"]), f["properties"]["date_vol"][:10]) for f in json.load(r)["features"] if f["properties"]["date_vol"]})
+        except OSError:
+            if k == 4:
+                raise
+            time.sleep(1 + 2 * k)
+
+
+def vols(a):
+    """Un parc à cheval sur deux vols a deux jours ; ``actuelle`` : la photo la plus récente (couche BDORTHO)."""
+    t = pd.read_csv(MACHINES)
+    points = {n: ", ".join(f"({x} {y})" for x, y in zip(g.lon, g.lat)) for n, g in t[t.debout >= LEAST].groupby("parc")}
+    jobs = [(n, q) for n in points for q in ("GRAPHE.2006-2010", "GRAPHE.2011-2015", "GRAPHE.2016-2020", "GRAPHE.2021-2023", "GRAPHE-MOSAIQUAGE")]
+    with cf.ThreadPoolExecutor(6) as ex:
+        got = ex.map(flown, [(points[n], q) for n, q in jobs])
+        rows = [dict(parc=n, annee=y, jour=day, actuelle=int(q == "GRAPHE-MOSAIQUAGE")) for (n, q), days in zip(jobs, got) for y, day in days]
+    d = pd.DataFrame(rows).sort_values("actuelle").drop_duplicates(["parc", "annee", "jour"], keep="last").sort_values(["parc", "jour"])
+    d.to_csv(FLIGHTS, index=False)
+    print(d.parc.nunique(), "parcs,", len(d), "vols")
+
+
+# --- le bilan ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def sibling(name):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def around(v):
+    """Médiane de directions proches les unes des autres, même à cheval sur le nord."""
+    v = np.asarray(v, float)
+    return (v[0] + float(np.median(diff(v, v[0])))) % 360
+
+
+def dated(d, days):
+    """Une clé ``t`` par prise, dans l'ordre du temps. Satellite : l'heure du passage ; avion : le jour de vol s'il est connu, sinon le milieu de l'année."""
+    year, day = d.photo.str.extract(r"(\d{4})")[0], days.groupby(["parc", "annee"]).jour.first()
+    last = days[days.actuelle == 1].groupby("parc").jour.max()
+    middle = year.fillna("2026") + "-07-01"
+    of = pd.Series([day.get((p, int(y))) if isinstance(y, str) else last.get(p) for p, y in zip(d.parc, year)], d.index).fillna(middle)
+    sort = np.where(d.photo.str.startswith("SPOT"), "satellite", np.where(d.photo.str.startswith("PLEIADES"), "pleiades", "avion"))
+    return d.assign(sorte=sort, t=np.where(sort == "satellite", d.utc.fillna(middle + "T12:00"), of.where(sort == "avion", middle)) + " " + d.photo)
+
+
+def twice(d):
+    """Prises republiées une autre année dans la même sorte d'images : la moitié des machines au moins, et trois au moins, y sont lues à moins de 1,5°. La seconde ne compte pas."""
+    out = set()
+    for (p, _), g in d[d.statut == "ok"].groupby(["parc", "sorte"]):
+        lu = g.pivot_table(index="m", columns="t", values="lu", aggfunc="first")
+        v, names = lu.to_numpy(), list(lu)
+        for i in range(len(names)):
+            for k in range(i + 1, len(names)):
+                q = np.isfinite(v[:, i]) & np.isfinite(v[:, k])
+                if q.sum() >= 3 and (p, names[i]) not in out and (np.abs(diff(v[q, i], v[q, k])) < 1.5).mean() >= 0.5:
+                    out.add((p, names[k]))
+    return out
+
+
+class Farm:
+    """Les écarts utiles d'un parc (machines x prises), virage du vent retiré dans chaque sorte d'images."""
+
+    def __init__(self, w, name, d, places, turbines):
+        self.w, self.name, self.at = w, name, places
+        self.ids, self.t = places.m.to_numpy(), np.unique(d.t)
+        first = d.groupby("t").sorte.first().loc[self.t]
+        self.sort, self.farm = first.to_numpy(), d.groupby("t").farm.apply(around).loc[self.t].to_numpy()
+        self.xy = np.c_[places.lon * np.cos(np.radians(places.lat.mean())), places.lat] * 111
+        self.raw = np.full((len(self.ids), len(self.t)), np.nan)
+        self.raw[np.searchsorted(self.ids, d.m), np.searchsorted(self.t, d.t)] = d.ecart_outil
+        self.gaps = self.straight(self.raw)
+        self.wake = np.array([self.behind(x, y, turbines) for x, y in zip(places.lon, places.lat)])
+        self.order = np.argsort(np.hypot(*(self.xy[:, None] - self.xy[None]).transpose(2, 0, 1)), 1)
+
+    def behind(self, lon, lat, turbines):
+        """À chaque prise, une autre machine est-elle en amont, à moins de ``WAKE_M`` et ``WAKE_DEG`` ?"""
+        x, y = (turbines[:, 0] - lon) * 111320 * np.cos(np.radians(lat)), (turbines[:, 1] - lat) * 110570
+        far = np.hypot(x, y)
+        k = (far > 60) & (far < self.w.WAKE_M)
+        return (np.abs(diff(self.farm[:, None], np.degrees(np.arctan2(x[k], y[k]))[None])) <= self.w.WAKE_DEG).any(1)
+
+    def straight(self, gaps):
+        from eolien.offsets import MIN_DATES
+        out = gaps.copy()
+        for k in np.unique(self.sort):
+            v = gaps[:, self.sort == k]
+            some = np.flatnonzero(np.isfinite(v).sum(1) >= MIN_DATES)
+            if len(some):
+                out[np.ix_(some, self.sort == k)] -= self.w.turn(self.xy[some], np.nanmean(v[some], 1))[:, None]
+        return out
+
+    def alerts(self, gaps):
+        """« eolien offsets » sur les seules images du satellite : {machine: ligne du verdict}, à ``MANY`` dates ou plus."""
+        from eolien.offsets import judge
+        v = gaps[:, self.sort == "satellite"]
+        rows = judge({i: list(g[np.isfinite(g)]) for i, g in enumerate(v)}, dict.fromkeys(range(len(v)), v.shape[1]))[0]
+        return {r["id"]: r for r in rows if r["dates"] >= MANY and r["verdict"] == "écart persistant"}
+
+    def sieve(self, i, r, gaps):
+        """Critère 4 sur une machine signalée, sauf le relief et l'œil : une ligne par condition."""
+        side, g = np.sign(r["offset_deg"]), gaps[i]
+        seen = np.isfinite(g)
+        own = [float(np.mean(v[np.isfinite(v)])) if np.isfinite(v).sum() >= 3 else None for v in gaps[self.order[i]]]
+        beside = [v for v in own[1:] if v is not None][:2]
+
+        def part(k):
+            q = seen & k
+            return dict(dates=int(q.sum()), ecart=round(float(np.median(g[q])), 1) if q.any() else None)
+        plane = g[seen & (self.sort == "avion")]
+        out = dict(satellite=dict(dates=r["dates"], ecart=round(r["offset_deg"], 1)), avion=dict(dates=len(plane), ecart=round(float(plane.mean()), 1) if len(plane) else None),
+                   ensemble=dict(dates=int(seen.sum()), ecart=round(float(np.mean(g[seen])), 1), meme_cote=round(float((np.sign(g[seen]) == side).mean()), 2)),
+                   plus_que_ses_voisines=round(float(min(side * (own[0] - v) for v in beside)), 1) if own[0] is not None and len(beside) == 2 else None,
+                   sans_sillage=part(~self.wake[i]), vent_d_est=part(self.farm < 180), vent_d_ouest=part(self.farm >= 180))
+
+        def firm(q, least, size):
+            return bool(q["dates"] >= least and q["ecart"] is not None and side * q["ecart"] >= size)
+        out["conditions"] = dict(satellite=firm(out["satellite"], MANY, 10), avion=firm(out["avion"], 3, 7), ensemble=bool(seen.sum() >= 10 and out["ensemble"]["meme_cote"] >= 0.85),
+                                 voisines=bool((out["plus_que_ses_voisines"] or 0) >= 10), sans_sillage=firm(out["sans_sillage"], 3, 10), est_et_ouest=firm(out["vent_d_est"], 3, 7) and firm(out["vent_d_ouest"], 3, 7))
+        return out
+
+    def place(self, i):
+        q = self.at.iloc[i]
+        return dict(parc=self.name, machine=int(self.ids[i]), id=q.id, lon=round(float(q.lon), 6), lat=round(float(q.lat), 6))
+
+
+def both_kinds(farms, draws=4000):
+    """Critère 2 : l'écart durable vu par le satellite et celui vu d'avion, sur la même machine puis entre plus proches voisines. Parcs tirés au sort pour les intervalles."""
+    own, near = [], []
+    for f in farms:
+        some = {k: np.isfinite(f.gaps[:, f.sort == k]).sum(1) for k in ("satellite", "avion")}
+        k = np.flatnonzero((some["satellite"] >= MANY) & (some["avion"] >= 3))
+        if len(k):
+            s, p = (np.nanmean(f.gaps[k][:, f.sort == q], 1) for q in ("satellite", "avion"))
+            own.append(np.c_[s, p])
+            if len(k) >= 3:
+                side = [min((j for j in range(len(k)) if j != i), key=lambda j: np.hypot(*(f.xy[k[i]] - f.xy[k[j]]))) for i in range(len(k))]  # noqa: B023
+                near.append((len(own) - 1, np.r_[np.c_[s, p[side]], np.c_[s[side], p]]))
+    beside = dict(near)
+
+    def both(k):
+        a, b = (float(np.cov(np.concatenate(q).T)[0, 1]) for q in ([own[i] for i in k], [beside[i] for i in k if i in beside]))
+        return a, b
+    rng, every = np.random.default_rng(0), np.concatenate(own)
+    (a, b), tries = both(range(len(own))), np.array([both(rng.integers(len(own), size=len(own))) for _ in range(draws)])
+    return dict(machines=len(every), parcs=len(own), covariance=round(a, 1), intervalle_95=[round(float(v), 1) for v in np.quantile(tries[:, 0], (0.025, 0.975))], correlation=round(float(np.corrcoef(every.T)[0, 1]), 2),
+                ecart_type_durable=round(float(np.sqrt(max(a, 0))), 1), part_commune_avec_la_voisine=round(b / a, 2), part_commune_95=[round(float(v), 2) for v in np.quantile(tries[:, 1] / tries[:, 0], (0.025, 0.975))])
+
+
+def by_chance(farms, draws=200):
+    """Critère 4, sauf le relief et l'œil, quand chaque machine reçoit les photos d'avion d'une autre du même parc : nombre moyen de machines retenues."""
+    rng, n = np.random.default_rng(0), 0
+    for f in farms:
+        found = {i: r for i, r in f.alerts(f.gaps).items() if abs(r["offset_deg"]) >= 10}
+        if found:
+            plane = np.flatnonzero(f.sort == "avion")
+            for _ in range(draws):
+                q = rng.permutation(len(f.ids))
+                other = np.empty(len(q), int)
+                other[q] = np.roll(q, 1)  # chacune reçoit celles d'une autre, jamais les siennes
+                gaps = f.gaps.copy()
+                gaps[:, plane] = f.gaps[np.ix_(other, plane)]
+                n += sum(all(f.sieve(i, r, gaps)["conditions"].values()) for i, r in found.items())
+    return round(n / draws, 2)
+
+
+def missed(farms):
+    """Défaut ajouté à une machine, une à la fois, sur les deux sortes d'images : part retrouvée par le critère 4, sauf le relief et l'œil."""
+    from eolien.offsets import MAX_DEVIATION
+    out = {str(q): [] for q in (5, 10, 15)}
+    for f in farms:
+        n = {k: np.isfinite(f.raw[:, f.sort == k]).sum(1) for k in ("satellite", "avion")}
+        for i in np.flatnonzero((n["satellite"] >= MANY) & (n["avion"] >= 3) & (np.isfinite(f.raw).sum(1) >= 10)):
+            for size in (5, 10, 15):
+                for side in (1, -1):
+                    raw = f.raw.copy()
+                    raw[i] += side * size
+                    raw[i, np.abs(raw[i]) > MAX_DEVIATION] = np.nan
+                    gaps = f.straight(raw)
+                    r = f.alerts(gaps).get(i)
+                    out[str(size)].append(bool(r and np.sign(r["offset_deg"]) == side and all(f.sieve(i, r, gaps)["conditions"].values())))
+    return dict(machines=len(out["5"]) // 2, retrouves={k: round(float(np.mean(v)), 2) for k, v in out.items()} if out["5"] else None)
+
+
+def stuck(name, places, d):
+    """Critère 5, sauf l'œil : machines qui gardent la même direction au sol pendant que leur parc tourne."""
+    from eolien.offsets import MIN_SUPPORT
+    out = []
+    for m, g in d.sort_values("t").groupby("m"):
+        lu, farm = g.lu.to_numpy(), ((g.lu - g.ecart_outil) % 360).to_numpy()
+        away, best = (g.ecart_outil.abs() > 30).to_numpy() & (g.accord >= MIN_SUPPORT).to_numpy(), None
+        for a in np.flatnonzero(away):
+            for b in np.flatnonzero(away)[::-1]:
+                if b < a + 2:
+                    break
+                v = diff(lu[a:b + 1], lu[a])
+                k = np.flatnonzero(away[a:b + 1]) + a
+                if np.ptp(v) <= 20 and len(k) >= 3:
+                    turn = max(abs(diff(farm[i], farm[j])) for i in k for j in k)
+                    if turn > 40 and (best is None or len(k) > best["dates_a_plus_de_30"]):
+                        q = places[places.m == m].iloc[0]
+                        best = dict(parc=name, machine=int(m), id=q.id, lon=round(float(q.lon), 6), lat=round(float(q.lat), 6), dates_a_plus_de_30=len(k), lectures=int(b - a + 1), de=g.t.iloc[a][:10], a=g.t.iloc[b][:10], direction=round((lu[a] + float(np.median(v))) % 360),
+                                    le_parc_a_tourne_de=round(float(turn)), detail=[f"{t[:10]} {t.split(' ', 1)[1]} : {u:.0f} ; parc {p:.0f}" for t, u, p in zip(g.t.iloc[a:b + 1], lu[a:b + 1], farm[a:b + 1])])
+                    break
+        if best:
+            out.append(best)
+    return out
+
+
+def load():
+    """Lectures datées, sans prise en double ; et leur part utile, avec la direction du parc."""
+    yearly = sibling("67_yearly_photos")
+    d, places = dated(pd.read_csv(READINGS), pd.read_csv(FLIGHTS)), pd.read_csv(MACHINES)
+    again = twice(d)
+    d = d[[q not in again for q in zip(d.parc, d.t)]]
+    ok = yearly.usable(d)
+    return d, ok.assign(farm=(ok.lu - ok.ecart_outil) % 360), places[places.debout >= LEAST], len(again)
+
+
+def relief(a):
+    """Relief autour des parcs où une machine passe le reste du critère 4 : déviation du vent calculée comme à l'essai 6."""
+    w = sibling("65_without_operator")
+    rows = []
+    for f in {q["parc"]: q["farm"] for q in candidates(w, *load()[1:3])[1]}.values():
+        lon, lat = f.at.lon.mean(), f.at.lat.mean()
+        fields = w.flow(w.ground(lon, lat))
+        for q in f.at.itertuples():
+            j, i = round((q.lat - lat) * 110570 / w.STEP + w.SIDE / 2), round((q.lon - lon) * 111320 * np.cos(np.radians(lat)) / w.STEP + w.SIDE / 2)
+            rows.append(dict(parc=f.name, m=q.m, **{k: round(float(v[j, i]), 4) for k, v in zip(("a", "b", "acceleration"), fields)}))
+        print(f.name, len(f.at), "machines", flush=True)
+    pd.DataFrame(rows, columns=["parc", "m", "a", "b", "acceleration"]).to_csv(RELIEF, index=False)
+
+
+def candidates(w, ok, places):
+    """(parcs, machines signalées par le satellite à 10° ou plus qui passent tout le critère 4 sauf le relief et l'œil)."""
+    turbines = pd.read_csv(ROOT / "data" / "ign_turbines.csv")[["lon", "lat"]].to_numpy()
+    at = dict(list(places.groupby("parc")))
+    farms = [Farm(w, n, g, at[n], turbines) for n, g in ok.groupby("parc")]
+    found = []
+    for f in farms:
+        for i, r in f.alerts(f.gaps).items():
+            q = f.sieve(i, r, f.gaps)
+            if all(q["conditions"].values()):
+                found.append(dict(parc=f.name, farm=f, i=i) | q)
+    return farms, found
+
+
+def hill(w, f, i):
+    """Part de l'écart durable que le relief explique (calcul de l'essai 6)."""
+    r = pd.read_csv(RELIEF).query("parc == @f.name").set_index("m").loc[f.ids]
+    k = np.isfinite(f.gaps)
+    shift = np.array([w.bend(r, t).to_numpy() for t in f.farm]).T
+    shift = np.where(k, shift - np.median(shift, 0), np.nan)
+    own = np.nanmean(shift, 1)
+    return round(float(own[i]), 1), round(float(own[i] / np.nanmean(f.gaps[i])), 2)
+
+
+def bilan(added=True):
+    """``added`` : avec le tirage au sort et les défauts ajoutés, le plus long du calcul."""
+    w, yearly = sibling("65_without_operator"), sibling("67_yearly_photos")
+    d, ok, places, again = load()
+    farms, found = candidates(w, ok, places)
+    sure = d[(d.statut == "ok") & (d.accord >= 0.8)]
+    near = sure.ecart_outil.abs()
+    dates = {k: np.concatenate([np.isfinite(f.gaps[:, f.sort == k]).sum(1) for f in farms]) for k in ("satellite", "avion", "pleiades")}
+    out = dict(parcs=places.parc.nunique(), machines=len(places), vues=len(d), prises_republiees=again, statuts={k: v.value_counts().to_dict() for k, v in d.groupby("sorte").statut}, dates_utiles_par_machine={k: round(float(v.mean()), 1) for k, v in dates.items()},
+               machines_a_10_dates=int((sum(dates.values()) >= 10).sum()))
+    out["critere_1"] = {k: dict(lectures=len(v), a_moins_de_20=round(float((v < 20).mean()), 3), a_l_envers=round(float((v > 90).mean()), 3)) for k, v in near.groupby(sure.sorte)}
+    out["critere_2"] = both_kinds(farms)
+    flagged = [(f, i, r) for f in farms for i, r in f.alerts(f.gaps).items()]
+    seen = [(r["offset_deg"], np.nanmean(v)) for f, i, r in flagged if np.isfinite(v := f.gaps[i, f.sort == "avion"]).sum() >= 3]
+    side = np.array([np.sign(s) * p / abs(s) for s, p in seen])
+    out["critere_3"] = dict(signalees_par_le_satellite=len(flagged), vues_d_avion=len(seen), meme_cote=round(float((side > 0).mean()), 2) if len(side) else None, part_de_l_ecart_retrouvee=round(float(np.median(side)), 2) if len(side) else None)
+    big = [(f, i, r) for f, i, r in flagged if abs(r["offset_deg"]) >= 10]
+    steps = pd.DataFrame([f.sieve(i, r, f.gaps)["conditions"] for f, i, r in big])
+    out["critere_4"] = dict(signalees_a_10_degres=len(big), conditions_remplies={k: int(v.sum()) for k, v in steps.items()}, retenues=[])
+    for q in found:
+        f, i = q.pop("farm"), q.pop("i")
+        size, share = hill(w, f, i) if RELIEF.exists() else (None, None)
+        out["critere_4"]["retenues"].append(f.place(i) | q | dict(relief=size, part_du_relief=share, relief_tenu=bool(share is not None and abs(share) < 0.25)))
+    out["critere_5"] = sum((stuck(n, places[places.parc == n], g) for n, g in d[(d.statut == "ok") & d.ecart_outil.notna()].groupby("parc")), [])
+    flat = [pd.DataFrame(dict(m=f.ids[r], t=f.t[c], ecart_outil=f.gaps[r, c], farm=f.farm[c], id=f.at.id.to_numpy()[r], lon=f.at.lon.to_numpy()[r], lat=f.at.lat.to_numpy()[r], numero=f.ids[r], case=f.name)) for f in farms for r, c in [np.nonzero(np.isfinite(f.gaps))] if len(f.ids) >= 4 and len(r)]
+    tables = [yearly.table(g) for g in flat]
+    test = yearly.Changes(tables)
+    turbines = pd.read_csv(ROOT / "data" / "ign_turbines.csv")
+    out["critere_6"] = yearly.changed(w, {g.case.iloc[0]: g for g in flat}, Beside(turbines, places), test)
+    if added:
+        out["critere_4"] |= dict(par_hasard=by_chance(farms), defauts_ajoutes=missed(farms))
+        out["critere_6"]["sauts_ajoutes"] = yearly.known(tables, test)
+    return out
+
+
+class Beside:
+    """Directions des machines voisines, calculées à la demande : se lit comme le tableau ``near`` du script 67."""
+
+    def __init__(self, turbines, places):
+        self.at, self.xy = places.drop_duplicates("id").set_index("id")[["lon", "lat"]], turbines[["lon", "lat"]].to_numpy()
+
+    @property
+    def id(self):
+        return self
+
+    def __eq__(self, name):
+        lon, lat = self.at.loc[name]
+        x, y = (self.xy[:, 0] - lon) * 111320 * np.cos(np.radians(lat)), (self.xy[:, 1] - lat) * 110570
+        far = np.hypot(x, y)
+        k = (far > 60) & (far < 1500)
+        return pd.DataFrame(dict(vers=np.degrees(np.arctan2(x[k], y[k])) % 360))
+
+    __hash__ = None
+
+    def __getitem__(self, some):
+        return some
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["prises", "lire"])
+    ap.add_argument("etape", choices=["prises", "lire", "vols", "relief", "bilan"])
     ap.add_argument("--work", type=Path, default=Path("france"))
     ap.add_argument("--processus", type=int, default=6)
     ap.add_argument("--essai", action="store_true", help="seulement les parcs de mise au point")
     A = ap.parse_args()
-    dict(prises=prises, lire=lire)[A.etape](A)
+    if A.etape == "bilan":
+        REPORT.write_text(json.dumps(bilan(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(REPORT)
+    else:
+        dict(prises=prises, lire=lire, vols=vols, relief=relief)[A.etape](A)
