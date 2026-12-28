@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| *(rien)* | | |
+| **Partir des dossiers de l'État pour trouver des éoliennes arrêtées ou accidentées de France**, puis regarder les images (essai 21). Demandé par le responsable | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
 
 Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant. **Fait avec La Haute Borne** : un graphique et des images avant et après l'automne 2014 (`docs/solutions.md`, « Un vrai défaut, confirmé sans image » ; `scripts/90_haute_borne_example.py`). La preuve vient des capteurs, pas de l'image. Trouver un **mauvais réglage** par l'image seule reste ouvert. Pour une **machine arrêtée**, c'est fait deux fois : Santilly et Greneville-en-Beauce.
 
