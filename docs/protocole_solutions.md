@@ -271,6 +271,27 @@ Publié sans critère, puisque l'ombrage a déjà été vu : l'écart au laser d
 
 28. **L'écart est retrouvé sur d'autres images** : au moins 4 dates neuves, +7° ou plus en moyenne, du même côté sur 80 % des dates. À +3° ou moins, il est démenti. Entre les deux, ou avec moins de dates, rien n'est tranché.
 
+Message donné au lecteur, tel quel, dans une conversation neuve qui n'a pas lu le dépôt :
+
+```
+Ouvre Google Earth dans le navigateur : https://earth.google.com/web/
+Je veux connaître la direction de cinq éoliennes à plusieurs dates. Regarde seulement, ne télécharge rien.
+
+A : https://earth.google.com/web/@50.281731,5.058271,280a,300d,35y,0h,0t,0r
+B : https://earth.google.com/web/@50.287079,5.055019,280a,300d,35y,0h,0t,0r
+C : https://earth.google.com/web/@50.284637,5.050082,280a,300d,35y,0h,0t,0r
+D : https://earth.google.com/web/@50.282318,5.065381,280a,300d,35y,0h,0t,0r
+E : https://earth.google.com/web/@50.289131,5.060318,280a,300d,35y,0h,0t,0r
+
+1. Affiche les images historiques (icône d'horloge, ou menu Affichage). Garde le nord en haut et la vue bien à la verticale.
+2. Pour chaque date depuis 2010, regarde les cinq éoliennes l'une après l'autre.
+3. Vue du dessus, les pales forment un trait, et la nacelle dépasse derrière ce trait. Note vers où regarde le rotor : l'angle qui va de la nacelle vers les pales. 0 = haut de l'écran (nord), 90 = droite (est), 180 = bas, 270 = gauche. Au plus près, à 5 ou 10° près. L'ombre au sol aide.
+4. Si tu n'es pas sûr, écris-le. Si on ne voit pas la machine, laisse vide. N'invente rien, et ne cherche pas à rendre les cinq réponses pareilles : c'est leurs différences qui m'intéressent.
+
+Donne-moi à la fin un seul tableau CSV, une ligne par date et par éolienne :
+date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
+```
+
 ## Essai 17 : États-Unis, des photos d'avion sur 15 ans et un laser pour contrôler
 
 Écrit le 28 décembre 2026 à 10 h 21 UTC, avant toute lecture des feuilles jugées. But, donné par le responsable : **une vraie éolienne mal alignée, prouvée, à montrer en exemple.**
