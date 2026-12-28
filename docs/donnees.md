@@ -41,6 +41,17 @@ Les comptes laser et satellite se refont avec `scripts/60_data_catalogue.py`, qu
 | Hauteur et rotor exacts | registres allemand, danois, suédois, américain ; laser | utile pour l'ombre |
 | Prouver la précision sur satellite fin | paires d'images prises à moins de 5 minutes : Satellogic, Maxar Open Data | fait : 214 paires ([solutions.md](solutions.md)). Contre une mesure au sol : deux images gratuites, essai manqué ; cinq jours de plus dans les archives Pléiades du CNES, par un organisme adhérent ; trois images payantes identifiées (`docs/etude.md`) |
 
+## Une carte du monde complète et fine ?
+
+Cherché le 28 décembre 2026, contrats lus quand ils étaient accessibles. **Aucune n'est à la fois mondiale, fine, gratuite et libre pour notre outil.** Deux couvrent presque toute la planète et s'en approchent :
+
+- **Esri World Imagery.** Surtout de 0,3 à 1,2 m, avec la date de prise, et toutes ses versions depuis 2014. D'après le guide d'Esri, l'analyse automatique est permise sans but commercial, sur des images exportées (150 000 tuiles par demande), avec un compte d'organisation, **à l'intérieur d'ArcGIS seulement**.
+  Restent à obtenir par écrit : faire tourner notre outil et publier les directions lues. Le guide lui-même n'a pas pu être ouvert : lu par extraits de recherche.
+- **Jilin-1, carte mondiale 2022.** Moins de 1 m partout, sauf Antarctique et Groenland, 40 000 appels gratuits par jour. Mais [son contrat](https://www.jl1mall.com/MapServiceAgreement) ne permet que l'affichage en ligne : ni stockage, ni capture automatique, ni construction de données d'apprentissage.
+
+**SkyFi** offre des échantillons Satellogic à 1 m sur plus de 30 millions de km² annoncés. Les données dérivées sont publiables, le téléchargement massif est interdit ; il faut une clé pour savoir combien d'éoliennes y sont.
+Google, Mapbox et Bing interdisent l'analyse automatique ou l'extraction. Sentinel-2, libre et mondial, est trop grossier (10 m).
+
 ## Les droits
 
 Le code et les réseaux livrés avec le programme sont sous licence MIT : chacun peut en faire ce qu'il veut, y compris du commerce. Le projet, lui, ne vend rien. D'où trois cas :
