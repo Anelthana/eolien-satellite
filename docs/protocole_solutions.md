@@ -799,6 +799,36 @@ Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. L
 
 **Limites connues d'avance.** Un arrêt pour entretien ne laisse souvent aucun document public : une candidate sans document n'est pas une erreur. Un document sans position ne désigne pas la machine. Avec deux dates seulement, deux lectures fausses peuvent se ressembler : c'est ce que mesurent le hasard et l'œil.
 
+## Essai 21 : des dossiers de l'État vers les images
+
+Écrit le 28 décembre 2026 à 17 h 33 UTC, avant d'ouvrir ces documents. C'est l'essai 20 à l'envers : on part de ce que l'État a écrit, et on regarde si l'image le montrait. **Déjà vu, et ne compte pas** : Santilly, Saint-Georges-sur-Arnon, Greneville-en-Beauce, les 13 machines disparues, les 32 accidents de la base ARIA, les huit accidents de `data/accidents_georisques.csv`, et les cas cités dans l'essai 20 (Rehaincourt, Francheville, Murat-sur-Vèbre).
+
+**Les documents** : tous les rapports d'inspection, mises en demeure et leurs levées, arrêtés de mesures d'urgence, conservatoires ou d'évaluation des parcs éoliens à moins de 5 km des 589 parcs suivis (`results/georisques_documents.csv.gz`). Un scan est lu par reconnaissance de caractères, 20 pages au plus. Les autres arrêtés (autorisations, prescriptions) ne sont pas lus : ils disent les règles, rarement une panne.
+
+**Les phrases** : celles qui parlent d'une éolienne à l'arrêt, en panne, brûlée, tombée, cassée ou démontée. Une phrase présente dans trois documents ou plus est du texte de loi : elle est retirée. Les autres sont lues une à une.
+
+**La liste des cas officiels** (`data/etats_georisques.csv`) est écrite et poussée **avant** de la croiser avec les lectures d'images. Un cas dit le parc, l'éolienne si elle est nommée, ce qui est arrivé, les dates et le document. Deux sortes :
+
+- **accident** : une éolienne a brûlé, est tombée, a perdu une pale ou un gros morceau de pale, avec sa date, de juillet 2013 à décembre 2025 ;
+- **arrêt long** : une éolienne nommée, ou tout le parc, est restée arrêtée au moins 60 jours, avec un début et une fin, ou deux dates où elle est dite arrêtée sans remise en marche entre les deux. Un démontage pour remplacer le parc n'est pas un arrêt. Un arrêt la nuit ou en saison, pour les oiseaux ou les chauves-souris, non plus.
+
+**Sur les images**, sans rien relire :
+
+- un accident est **vu** si une machine déjà lue manque dans le parc sur une image des 18 mois suivants (même calcul que `scripts/82_known_accidents.py`). Témoin : les 18 mois d'avant ;
+- un arrêt est **vu** si une machine concernée est lue à deux dates de la période, espacées d'au moins 30 jours, dans des directions à moins de 20° l'une de l'autre, alors que la référence a tourné de plus de 40°. La référence est la direction moyenne des machines non concernées à moins de 30 km, sur la même prise de vue : trois au moins, d'accord à 0,8. Témoin : les mêmes machines, deux dates hors de la période.
+
+**L'œil** : chaque cas vu et désigné est contrôlé à l'aveugle, vignettes tournées au sort et mélangées à autant de vignettes de machines voisines.
+
+**Un cas désigne la machine** si le document donne une position officielle à moins de 150 m, ou si toutes les éoliennes du parc sont concernées.
+
+| Critère | Tenu si |
+|---|---|
+| 38. Deux nouveaux exemples | deux cas au moins, dans deux parcs différents, sont vus par l'outil, confirmés à l'œil, et le document désigne la machine |
+| 39. Les accidents se voient | une machine manque après plus souvent qu'avant (test exact apparié, moins de 5 %), sur dix accidents jugeables au moins ; sinon : non mesuré |
+| 40. Les arrêts longs se voient | la part de paires « même direction » est plus grande pendant l'arrêt que hors de l'arrêt (test exact, moins de 5 %), sur dix machines jugeables au moins, comptées une fois chacune ; sinon : non mesuré |
+
+**Limites connues d'avance.** Une seule image satellite par an : beaucoup d'arrêts tomberont entre deux images. Une éolienne en panne peut rester libre de tourner avec le vent : un arrêt non vu n'est pas une erreur de lecture. Les rapports ne sont publics que depuis 2022.
+
 ## Essai 17, résultat : les États-Unis
 
 **Aucune machine mal alignée n'est établie.** 26 684 machines et 8 718 prises de vue ; 18 900 machines ont assez de dates pour être jugées. Le laser en a mesuré 22 358 (`results/usa_bilan.json`, `results/usa_suspectes.csv`).
