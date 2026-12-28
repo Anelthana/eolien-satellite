@@ -943,6 +943,50 @@ La meilleure date de changement parmi toutes, avec des dates mélangées au sort
 
 **Limite.** Ce sont les mêmes images que l'outil : l'œil contrôle la lecture, il n'ajoute pas de date indépendante, sauf les cinq jamais lues. Aucune autre image libre et assez fine n'a été trouvée : celles que Maxar a publiées après les inondations de mai 2024 ne couvrent pas ce parc.
 
+## Essai 25 : le reste de l'Amérique du Sud, à la recherche d'un autre exemple
+
+Écrit le 28 décembre 2026 à 20 h 45 UTC, avant de lire un seul de ces parcs.
+
+- **Parcs** : comme à l'essai 7, les cases de 4 km avec au moins 8 machines jamais lues, mais vues au moins **14** jours par CBERS-4A au lieu de 20. Cela fait 86 parcs et 1 117 machines (`scripts/96_cbers_rest.py`). En dessous de 14 jours, trop peu de machines auraient dix dates lisibles.
+- **Lecture** : la même qu'aux essais 3 et 7.
+
+46. **Au moins une machine remplit la règle stricte de l'essai 3** : dix dates, 10° d'écart au parc et à ses deux plus proches voisines, du même côté sur 85 % des dates, au rotor comme à l'ombre, par vent d'est comme par vent d'ouest. **Et** elle garde 7° ou plus, du même côté, dans chaque moitié de ses dates.
+
+Une machine retenue ne sera qu'une **suspecte**. Elle deviendrait un exemple si d'autres images la confirment, avec la règle du critère 43. L'essai 23 l'a montré : sur deux suspectes, une seule l'a été. La règle des deux moitiés n'aurait d'ailleurs pas écarté celle du Brésil. On publie aussi le nombre de suspectes que le hasard donnerait.
+
+## Essai 26 : la suspecte d'Allemagne sur Google Earth
+
+Écrit le 28 décembre 2026 à 20 h 45 UTC. Le serveur des photos de Rhénanie-du-Nord-Westphalie coupe toujours la connexion (essai 10). On passe donc par Google Earth, comme pour le Chili.
+
+- **Déjà vu** : les neuf photos de l'essai 8, où cette machine (50,93105 ; 6,27254) est tournée à droite de ses voisines, de façon irrégulière, entre −8 et +54° à l'œil.
+- **Machines** : elle et ses quatre plus proches voisines, à moins de 380 m. Lettres K à O ; la clé est dans `data/google_earth_cle_sud.csv`, à ne pas donner au lecteur.
+- **Calcul** : celui des critères 43 et 44. Une date est aussi écartée si toutes les machines lues y sont à moins de 10° d'une même photo de l'essai 8, prise la même année : ce serait la même photo.
+
+47. **Allemagne** : cinq dates au moins, une médiane de +8° ou plus, du même côté sur 80 % des dates. Démenti si la médiane est sous +3° avec cinq dates. Sinon, rien n'est tranché.
+
+Message donné au lecteur, tel quel, dans une conversation neuve :
+
+```
+Ouvre Google Earth dans le navigateur : https://earth.google.com/web/
+Je veux connaître la direction de cinq éoliennes à plusieurs dates. Regarde seulement, ne télécharge rien.
+
+K : https://earth.google.com/web/@50.932110,6.268593,100a,300d,35y,0h,0t,0r
+L : https://earth.google.com/web/@50.931053,6.272537,100a,300d,35y,0h,0t,0r
+M : https://earth.google.com/web/@50.933708,6.275612,100a,300d,35y,0h,0t,0r
+N : https://earth.google.com/web/@50.929401,6.275072,100a,300d,35y,0h,0t,0r
+O : https://earth.google.com/web/@50.934441,6.272330,100a,300d,35y,0h,0t,0r
+
+1. Affiche les images historiques (icône d'horloge, ou menu Affichage). Garde le nord en haut et la vue bien à la verticale.
+2. Commence par la liste des dates où les éoliennes se voient. Prends-les toutes, dix si possible, cinq au moins. Pour chaque date, regarde les cinq éoliennes de K à O avant de passer à la date suivante.
+3. Vérifie à chaque fois que la date affichée est la bonne : Google Earth peut la changer quand on se déplace. Note la date complète (jour, mois, année).
+4. Zoome assez pour bien voir la nacelle, le petit bloc blanc allongé en haut du mât. Les pales sont à un bout de ce bloc. Note vers où regarde le rotor : l'angle qui va de l'arrière de la nacelle vers les pales. 0 = haut de l'écran (nord), 90 = droite (est), 180 = bas, 270 = gauche. Donne-le à 5° près.
+5. Ne prends pas le mât ni l'ombre pour la nacelle. Si tu hésites entre deux sens opposés, écris « non » dans la dernière colonne.
+6. Si on ne voit pas la machine, laisse vide. N'invente rien, et ne cherche pas à rendre les cinq réponses pareilles : c'est leurs différences qui m'intéressent. Ne cherche rien d'autre sur ces éoliennes.
+
+Donne-moi à la fin un seul tableau CSV, une ligne par date et par éolienne :
+date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
+```
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.
