@@ -1096,6 +1096,29 @@ Même alors, on aura prouvé un écart durable qui a pris fin, pas lu le rapport
 
 **Ce que cela ne dira pas.** L'écart est mesuré face aux voisines, pas face au vent. Un parc entier mal réglé de la même façon ne se voit pas. La cause reste inconnue : mauvais réglage, girouette décalée, ou écart voulu par l'exploitant. Si les écarts sont rares ou petits, on le publiera : le taux est utile même s'il est bas.
 
+## Essai 29 : quarante et une éoliennes britanniques, l'image face aux capteurs
+
+Écrit le 28 décembre 2026 à 23 h 12 UTC, **avant de lire une direction et avant d'ouvrir les capteurs**. Déjà regardé : de petites vues par date, pour savoir quelles images existent et si les machines s'y voient.
+
+**La question.** L'outil trouve-t-il une machine mal réglée avec l'image seule, et les capteurs lui donnent-ils raison ?
+
+| Parc | Machines | Dates retenues, toutes pendant les années de capteurs |
+|---|---|---|
+| Kelmarsh (Angleterre) | 6 | 13 septembre 2016 (une partie des machines), 8 avril 2017, 5 avril 2018, 31 mai 2020, 15 juin 2022, 2 janvier 2025 si les capteurs vont jusque-là |
+| Penmanshiel (Écosse) | 14 | 11 octobre 2019, 19 avril 2021, 25 février 2022, 15 mai 2024 |
+| Hill of Towie (Écosse) | 21 | 25 juin 2018, 9 avril 2019, 30 mai 2020, 13 septembre 2021, 12 juillet et 11 août 2022, 12 mai 2025 ; pour la partie est, les dates que Google Earth y montre |
+
+- **Images** : Google Earth, une vue par parc et par date, une vingtaine en tout, pour la recherche et hors usage commercial. Seules les directions lues sont publiées. Une date est écartée, avant lecture, si les machines ne s'y voient pas nettement ou si l'image est un collage de deux jours.
+- **Lecture** : l'outil livré (1.6.1), sans réglage. Google ne donne que le jour : l'heure vient de la direction de l'ombre des mâts, comme à l'essai 12. Lectures et heures sont publiées avant d'ouvrir les capteurs.
+- **Capteurs** : direction de la nacelle et puissance toutes les 10 minutes, CC BY 4.0. Le nord de chaque nacelle est calé sans image, par les sillages (`scripts/33_north_by_wakes.py`). Une machine qui a tourné de plus de 2° autour de l'heure de l'image est écartée.
+- **Défaut par la puissance** : la méthode de l'essai 13, sans image et sans nord, sur les six mois qui entourent chaque date.
+
+55. **L'image dit vrai.** Au moins 60 lectures acceptées et comparables. Écart médian à la nacelle de 5° au plus, 80 % à moins de 10°, et 2 % au plus à l'envers.
+56. **L'image seule trouve un mauvais réglage, et la puissance le prouve.** Désignée : au moins 3 dates, écart médian de 5° ou plus face aux autres machines du parc vues sur la même image, du même côté à toutes les dates sauf une au plus. Prouvée : la puissance donne un défaut du même côté, d'au moins 3°, dont l'intervalle à 95 % ne contient pas zéro. Il en faut au moins une, et au moins la moitié des désignées doivent être prouvées.
+57. **Une machine droite est vraiment droite.** Parmi celles vues à 3 dates ou plus avec un écart médian sous 2°, la puissance donne moins de 3° de défaut dans 80 % des cas.
+
+**Ce qui peut manquer.** Rien ne dit qu'une de ces 41 machines ait été mal réglée. Si la puissance n'en montre aucune à 5° ou plus, le critère 56 est manqué faute de défaut à trouver, et on l'écrira ainsi. À Hill of Towie, des machines ont été tournées exprès début 2026, mais aucune image de cette période n'a été vue.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.
