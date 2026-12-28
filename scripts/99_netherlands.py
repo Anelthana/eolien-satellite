@@ -33,7 +33,9 @@ def reunir(work, name="pays"):
     m.assign(m=range(len(m)))[["m", "id", "lon", "lat", "x", "y"]].round(6).to_csv(MACHINES, index=False)
     who = dict(zip(m.id, range(len(m))))
     rows = [dict(m=who[i], source=s, jour=q["jour"], utc=q["utc"], lu=q["azimut"], part=q["part"], marge=q["marge"], jeu=q.get("jeu"), points=q["points"]) for i, s, found in lines(work / f"laser_{name}.jsonl") for q in found]
-    pd.DataFrame(rows).sort_values(["m", "jour", "utc"]).to_csv(LASER, index=False)
+    d = pd.DataFrame(rows)
+    d["jour"] = d.jour.where(~d.jour.between("2020-04-05", "2020-04-11") | (d.source != "AHN3"), "semaine inconnue, jour " + d.jour.str[-2:].astype(int).sub(5).astype(str))  # une partie d'AHN3 ne donne que l'heure dans la semaine
+    d.sort_values(["m", "jour", "utc"]).to_csv(LASER, index=False)
     p = pd.DataFrame([q for q in lines(work / f"photos_{name}.jsonl") if "lu" in q])
     gps = p.gps.map(lambda g: (g or {}).get("GPS_TIME")).astype("string").str.zfill(6)
     p["sec"] = (gps.str[:2].astype("Float64") * 3600 + gps.str[2:4].astype("Float64") * 60 + gps.str[4:].astype("Float64")).fillna(p.sec.astype("Float64"))
