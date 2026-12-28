@@ -9,7 +9,13 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 ## En cours
 
-Rien sur la branche `claude/vigilant-curie-a34xwr`. Avant de commencer, regarder aussi les autres branches (commande dans « Pièges connus »).
+Branche `claude/vigilant-curie-a34xwr`, depuis le 28 décembre 2026, décidé par le responsable. **Ne pas toucher à ces trois points ailleurs.**
+
+1. **Préparer la 1.6.0**, acceptée d'avance, puis la pousser sur `main`.
+2. **Chercher de vraies machines mal alignées**, d'abord dans toute la France, avec les images gratuites de l'IGN.
+3. **Remesurer** ce qui ne l'a été qu'avec la 1.3.0.
+
+Avant de commencer autre chose, regarder aussi les autres branches (commande dans « Pièges connus »).
 
 ## État actuel
 
@@ -25,7 +31,7 @@ Rien sur la branche `claude/vigilant-curie-a34xwr`. Avant de commencer, regarder
   - *Abandonné* : Sentinel-2 et VENµS (trop grossiers), comparer aux voisines plutôt qu'au parc (aucun gain en Europe), la triple comparaison.
 - **Une machine seule dans son image** (erreur trouvée par l'autre session sur la photo `0.576241, 49.80217`) : cause trouvée, et rare. Sur 587 machines de France tirées au sort, sans l'heure, 4 lectures fausses sur 514 acceptées : trois à l'envers, une sur des traces de tracteur. Ni la correction essayée ni le conseil `--off-nadir 0` n'en évitent une seule. Voir l'essai 9.
 - **Un exemple complet** avec de vraies images : `docs/exemple.md`, à refaire avec `scripts/73_example.py`. Ses 192 lectures sur photos aériennes ont toutes été contrôlées à l'œil par une IA : aucune fausse. Tout le parcours a été refait depuis un dépôt et une installation neufs.
-- **Pas encore dans `main`** : tout ce qui précède depuis « Ce qui bloque » (scripts 61 à 73, `docs/`, `results/`, tests). Tout est sur `claude/vigilant-curie-a34xwr`. Aucun réseau, aucune commande, aucune lecture livrée ne change. La fusion revient au responsable.
+- **Les études sont dans `main`** depuis le 28 décembre 2026 (scripts 61 à 73, `docs/`, `results/`, tests), avec l'accord du responsable. Aucun réseau, aucune commande, aucune lecture livrée ne change par rapport à la 1.5.1.
 - **Fonctionnement** : quatre petits réseaux, deux pour la machine, deux pour son ombre. Les deux lectures sont réunies ; si elles se contredisent, la machine part « à vérifier ».
 
 | Ce qui est mesuré avec les réseaux de la 1.5.0 et de la 1.5.1 | Résultat |
@@ -55,7 +61,7 @@ Question du responsable, le 27 décembre 2026. Par ordre d'importance :
 1. **Un vrai défaut d'alignement, trouvé et prouvé.** C'est la promesse du projet.
 2. **Une mesure de vérité sur de vraies images satellite fines** : 24 lectures contre des capteurs, dont 6 manquées.
 3. **Un regard humain extérieur** : tout est vérifié par une IA, et personne d'autre n'a refait un essai.
-4. **Les supports** : article court, diapositives, démonstration. Seul l'exemple complet existe.
+4. **Les supports** : seul l'exemple complet existe. Ni article ni diapositives pour l'instant : décision du responsable, 28 décembre 2026.
 
 Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'outil, `docs/etude.md`), et ce que rapporte une machine réalignée (calcul, `docs/solutions.md`).
 
@@ -63,18 +69,16 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 
 **Dépend du responsable**
 
-1. **Fusionner les études dans `main`** (branche `claude/vigilant-curie-a34xwr`).
-2. **Accepter une nouvelle version**, la 1.6.0. Contenu proposé : liste suivante, point 1. À la même occasion, publier une « Release » sur GitHub : la dernière est la 1.4.0, les 1.5.0 et 1.5.1 n'y sont pas.
-3. **Regarder les machines suspectes** dans Google Earth Pro, à plusieurs dates : −22,88479 ; −68,96099 (Chili), −30,27080 ; −50,79615 (Brésil), et 50,93105 ; 6,27254 (Allemagne, aussi sur [TIM-online](https://www.tim-online.nrw.de/)). La question : est-elle tournée autrement que ses voisines, toujours du même côté ?
-4. **Faire vérifier un échantillon par des personnes.** Une centaine de vignettes suffirait pour commencer.
-5. **Rendre le dépôt public** (Settings → General → Change visibility), avec une description et des sujets. Avant : regarder quelles informations personnelles l'historique git contient, et décider quoi en faire.
-6. **Garder les images et les vérités laser** hors de la machine de calcul, effacée après chaque session : Zenodo, 50 Go gratuits, à son nom.
-7. **Demander la clé gratuite de Skråfoto** (Danemark, vues obliques à la seconde, 6 700 machines), à son nom.
-8. **S'il a un lien avec une école, une université ou un service public : demander si l'organisme adhère à [DINAMIS](https://dinamis.data-terra.org/utilisateurs-eligibles/).** Aucun prix annoncé, et cela ouvre les 4 millions d'images Pléiades du CNES (0,5 m, heure exacte) : la meilleure piste pour les deux premiers points ci-dessus. Fermé aux particuliers.
+1. **Regarder les machines suspectes** dans Google Earth Pro, à plusieurs dates : −22,88479 ; −68,96099 (Chili), −30,27080 ; −50,79615 (Brésil), et 50,93105 ; 6,27254 (Allemagne, aussi sur [TIM-online](https://www.tim-online.nrw.de/)). La question : est-elle tournée autrement que ses voisines, toujours du même côté ?
+2. **Faire vérifier un échantillon par des personnes.** Une centaine de vignettes suffirait pour commencer.
+3. **Rendre le dépôt public** (Settings → General → Change visibility), avec une description et des sujets. Avant : regarder quelles informations personnelles l'historique git contient, et décider quoi en faire.
+4. **Garder les images et les vérités laser** hors de la machine de calcul, effacée après chaque session : Zenodo, 50 Go gratuits, à son nom.
+5. **Demander la clé gratuite de Skråfoto** (Danemark, vues obliques à la seconde, 6 700 machines), à son nom.
+6. **S'il a un lien avec une école, une université ou un service public : demander si l'organisme adhère à [DINAMIS](https://dinamis.data-terra.org/utilisateurs-eligibles/).** Aucun prix annoncé, et cela ouvre les 4 millions d'images Pléiades du CNES (0,5 m, heure exacte) : la meilleure piste pour les deux premiers points ci-dessus. Fermé aux particuliers.
 
 **Peut se faire sans attendre**
 
-1. **Préparer la prochaine version** (sans la publier) :
+1. **Préparer la prochaine version**, la 1.6.0 (en cours). À la même occasion, publier une « Release » sur GitHub : la dernière est la 1.4.0, les 1.5.0 et 1.5.1 n'y sont pas.
    - `eolien offsets` : retirer le virage du vent quand il est net : 19 alertes au lieu de 32 en Amérique du Sud, sans effet en terrain plat (essais 7 et 8). Fonctions prêtes dans `scripts/65_without_operator.py` ;
    - messages clairs au lieu d'erreurs Python dans `offsets`, `sheet`, `--bands`, et quand un fichier manque ;
    - une date sans heure est prise pour minuit UTC : la refuser ;
@@ -91,7 +95,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 5. **Finir les marges d'erreur** : `--close-up` et `models/monde/`. Piste : l'écart entre la machine et son ombre prédit sans doute mieux l'erreur que la netteté.
 6. **Accepter davantage de machines.** Au cinquième essai, 53 refus sur 458 avec l'heure, dont 30 lectures justes à 10° près. Surtout les petites machines et les versants (Canaries, Japon).
 7. **Moins de lectures à l'envers sans l'heure** : exiger une confiance de 0,92 pour une machine seule en écarterait trois sur quatre. Vu après coup : à vérifier ailleurs.
-8. **Article court, diapositives, démonstration**, résumé en anglais, `CITATION.cff`, guide de contribution, contrôles sur Windows et Mac.
+8. `CITATION.cff`, guide de contribution, contrôles sur Windows et Mac. **Pas d'article, de diapositives ni de démonstration** : décision du responsable, 28 décembre 2026.
 9. **Lire un parc entier d'un coup**, pour les images à 1,5 m. C'est un pari, et moins utile qu'annoncé (`docs/blocages.md`). Danger : masquer la machine mal orientée. Lire d'abord « Règles de conception à ne pas défaire » dans `docs/exploitation.md`.
 
 **Bloqué** : l'essai 10, sur la suspecte d'Allemagne. Le serveur des photos de Rhénanie-du-Nord-Westphalie ne répond pas à la machine de calcul. La règle est écrite : à refaire depuis un autre réseau.
