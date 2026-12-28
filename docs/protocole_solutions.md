@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur quarante-deux critères jugés, vingt-trois sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36 et 38). Treize sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Quatre n'ont pas pu être mesurés (19, 37, 39 et 40) et deux ne tranchent rien (28 et 33). Les 34 et 44 attendent leurs lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur quarante-quatre critères jugés, vingt-cinq sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 et 45). Treize sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Quatre n'ont pas pu être mesurés (19, 37, 39 et 40) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -943,9 +943,26 @@ La meilleure date de changement parmi toutes, avec des dates mélangées au sort
 
 **Limite.** Ce sont les mêmes images que l'outil : l'œil contrôle la lecture, il n'ajoute pas de date indépendante, sauf les cinq jamais lues. Aucune autre image libre et assez fine n'a été trouvée : celles que Maxar a publiées après les inondations de mai 2024 ne couvrent pas ce parc.
 
+## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
+
+**Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.
+
+**Critère 45 : manqué, de peu.** Sur les images CBERS-4A relues à l'œil, l'écart passe de 0° avant 2021 (4 dates) à +14,4° depuis (12 dates). Il fallait 15° de plus, et moins de 1 % de hasard : il y en a 2 %. La voisine ne change pas (−3°), comme demandé. Une vignette sur 31, illisible, a été laissée vide (`scripts/95_brazil_change.py`, `results/bresil_bilan.json`).
+
+**Ce que l'œil confirme tout de même** : les lectures. Pour cette machine, il est à 7° au plus de l'outil sur les 14 dates lues par les deux. Les grands écarts, jusqu'à 50°, sont dans l'image.
+
+**Une piste, vue après coup.** L'écart n'est pas durable, il va et vient. Les deux jeux d'images ensemble :
+
+| La machine, face à ses voisines | Avant 2021 | Depuis 2021 |
+|---|---|---|
+| Quand elles regardent le nord (de 300 à 30°) | +5, +5, −18, −5, 0, −1 | **+55, +23, +40, +41, +51, +22, +17** |
+| Le reste du temps | −5, −10, −1, +6 | +60 ou plus, +6, +3, +8, +12, +38 |
+
+Le 6 janvier 2024, par vent de nord-est, elle est à 6° de ses voisines ; le lendemain, par vent du nord, à 22°. Mélangées au sort, les dates donnent un changement aussi net moins d'une fois sur 1 000 ; pour ses quatre voisines, plus de 4 fois sur 10. Cela ressemble à une machine qui suit mal le vent du nord depuis 2021. **Ce n'est pas établi** : le partage entre vent du nord et reste a été choisi en voyant les chiffres, et aucune image ancienne ne reste pour le vérifier. Il faudrait de nouvelles dates par vent du nord, ou un relevé au sol. Le plus grand écart de Google Earth (245° contre 145° le 7 mars 2021) peut aussi être une faute de frappe.
+
 ## Essai 23, résultat : l'éolienne du Chili est retrouvée
 
-**Critère 43 : tenu.** Sept dates utiles, −10° en médiane, sept fois sur sept du côté annoncé (`scripts/88_google_earth.py`, `results/google_earth_chili_bilan.json`). Il fallait cinq dates, −8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable : neuf dates, cinq machines, d'avril 2017 à août 2023. Le critère 44 (Brésil) attend ses lectures.
+**Critère 43 : tenu.** Sept dates utiles, −10° en médiane, sept fois sur sept du côté annoncé (`scripts/88_google_earth.py`, `results/google_earth_chili_bilan.json`). Il fallait cinq dates, −8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable : neuf dates, cinq machines, d'avril 2017 à août 2023. Le critère 44 (Brésil) est démenti : résultat juste au-dessus.
 
 | Date (à un mois près) | Les quatre voisines regardent vers | La machine, face à elles |
 |---|---|---|

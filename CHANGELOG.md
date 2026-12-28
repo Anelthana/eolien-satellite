@@ -2,12 +2,13 @@
 
 ## Études faites depuis la 1.6.1
 
-Nouveaux scripts (85 à 94), textes et tests. L'outil ne change pas.
+Nouveaux scripts (85 à 95), textes et tests. L'outil ne change pas.
 
 - **États-Unis, 26 684 éoliennes**, photos d'avion de 2010 à 2025 et laser public (`docs/protocole_solutions.md`, essai 17) : aucune machine mal alignée n'est établie. Sur 16 suspectes des photos, le laser n'en retrouve que 1,9° en moyenne au lieu de 17°.
 - **La meilleure candidate, dans l'Illinois, est démentie** par Google Earth : −2,5° sur six dates neuves (essai 18). La suivante, dans l'Indiana, n'est pas confirmée par les photos de l'État (essai 19).
 - **Un exemple à montrer** : La Haute Borne avant et après l'automne 2014, un graphique et des images satellite (`docs/solutions.md`).
 - **Une éolienne mal tournée, trouvée par l'image et confirmée par d'autres images**, au Chili : 10 à 15° à gauche de ses voisines, de 2017 à 2026 (essai 23, `docs/chili_ecarts.png`). Cause inconnue : rien n'a été mesuré au sol.
+- **La suspecte du Brésil n'est pas confirmée** : −5° sur Google Earth au lieu de +8° (essai 23). Un changement en 2021 est cherché à l'œil et manqué de peu, 14,5° au lieu de 15 (essai 24).
 - **Trois éoliennes en panne, vues sur une seule image et nommées par l'État**, à Beaucaire et à Framerville (essais 21 et 22) : elles regardent à plus de 80° de leurs voisines. Illustration dans `docs/arretees_france.jpg`. Ce sont des pannes, pas des mauvais réglages.
 - **Une éolienne arrêtée, vue par l'image et confirmée par l'État**, à Greneville-en-Beauce, selon une règle écrite d'avance (essai 20). Mais le tri qui l'a trouvée ne fait pas mieux que le hasard : chaque machine doit être vérifiée par un document. Deux incendies de 2025, absents de notre liste, se voient aussi.
 - **La machine de Wallonie n'est pas tranchée** par Google Earth : deux dates utilisables pour quatre demandées (essai 16).

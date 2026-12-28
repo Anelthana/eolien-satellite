@@ -94,6 +94,36 @@ def rank(before, after):
     return float(np.mean(np.array(sums) >= seen - 1e-9))
 
 
+def series(m):
+    """Après coup : [(date, direction des voisines, écart plafonné à 60°, source)], les deux jeux d'images ensemble."""
+    earth = pd.read_csv(ROOT / "results/google_earth_bresil_lectures.csv").merge(pd.read_csv(ROOT / "data/google_earth_cle_sud.csv")[["lettre", "machine"]], on="lettre")
+    out = []
+    for name, d in (("cbers", cbers()), ("google_earth", earth[earth.sur == "oui"])):
+        way, mine = around(d, m), d[d.machine == m].set_index("date").direction
+        out += [(t[:10], round(w), round(float(np.clip(diff(mine[t], w), -60, 60)), 1), name) for t, w in way.items() if t in mine.index]
+    return sorted(out)
+
+
+def shuffled(x, rng, times=3000):
+    """Hasard de la meilleure date de changement (3 dates au moins de chaque côté), quand les dates sont mélangées."""
+    n, k = len(x), np.arange(3, len(x) - 2)
+    ranks = pd.Series(x).rank().to_numpy()
+    scale = np.sqrt((n + 1) * k / (12 * (n - k)))
+    best = lambda r: float(np.max(np.abs(np.array([r[i:].mean() for i in k]) - (n + 1) / 2) / scale))
+    seen = best(ranks)
+    return (1 + sum(best(rng.permutation(ranks)) >= seen - 1e-9 for _ in range(times))) / (times + 1)
+
+
+def later():
+    """Après coup : chaque machine du groupe avant et depuis 2021, et la suspecte selon le vent."""
+    rng, out = np.random.default_rng(24), {}
+    for m in GROUP:
+        s = series(m)
+        north = {when: [e for t, w, e, _ in s if (t < TURN) == early and (w >= 300 or w <= 30)] for when, early in (("avant", True), ("depuis", False))}
+        out[m] = dict(dates=len(s), avant=round(float(np.median([q[2] for q in s if q[0] < TURN])), 1), depuis=round(float(np.median([q[2] for q in s if q[0] >= TURN])), 1), hasard=round(shuffled([q[2] for q in s], rng), 4), vent_du_nord=north)
+    return dict(machines=out, suspecte=series(SUSPECT))
+
+
 def juger(a=None):
     read = cbers()
     k = pd.read_csv(ROOT / "results/bresil_cle.csv").merge(pd.read_csv(ROOT / "results/bresil_oeil.csv"), on="vignette")
@@ -107,6 +137,7 @@ def juger(a=None):
     s, n = out["machine_5"], out["voisine_3"]
     enough = s["n"][0] >= 3 and s["n"][1] >= 5
     out["critere_45"] = bool(s["depuis"] - s["avant"] >= 15 and s["p"] < 0.01 and abs(n["depuis"] - n["avant"]) < 10) if enough else "non mesuré"
+    out["apres_coup"] = later()
     if a:
         (ROOT / "results/bresil_bilan.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(json.dumps(out, ensure_ascii=False))

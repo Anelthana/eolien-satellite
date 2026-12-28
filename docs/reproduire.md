@@ -346,6 +346,8 @@ Les machines suspectes sur Google Earth (essais 16 et 18), depuis les lectures :
 
 Illustrations de La Haute Borne : `python scripts/90_haute_borne_example.py` (réseau pour les images de l'IGN).
 
+L'éolienne du Brésil (essai 24) : `python scripts/95_brazil_change.py juger` refait le jugement sans image ; l'étape `vignettes` demande les images de `63_cbers.py lire --parc c01`.
+
 L'éolienne du Chili (essai 23) : `python scripts/88_google_earth.py` refait le jugement et `python scripts/94_chile_example.py` le graphique, sans réseau. Les images de Google Earth ne sont pas redistribuées.
 
 Des dossiers de l'État vers les images (essais 21 et 22) : `python scripts/92_state_files.py juger` et `python scripts/93_one_image.py juger` refont les résultats sans réseau ; `python scripts/93_one_image.py montrer` refait l'illustration.

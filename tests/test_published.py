@@ -212,6 +212,21 @@ def test_chile():
     assert [round(float(np.median(e[s][10]))) for s in ("cbers", "google_earth")] == [2, 12]
 
 
+def test_brazil():
+    """Essais 23 et 24 : la machine du Brésil n'est pas confirmée, et son changement de 2021 est manqué de peu."""
+    old, new = published("google_earth_bresil_bilan.json"), published("bresil_bilan.json")
+    assert json.loads(json.dumps(script("88_google_earth").south("bresil", 5, 1))) == old
+    assert (old["verdict"], old["dates_utiles"], old["mediane"], old["a_gauche"]) == ("démenti", 7, -5.0, 4)
+    assert json.loads(json.dumps(script("95_brazil_change").juger())) == new
+    s, n = new["machine_5"], new["voisine_3"]
+    assert (new["critere_45"], s["avant"], s["depuis"], s["n"], round(s["p"], 2), n["avant"], n["depuis"]) == (False, -0.1, 14.4, [4, 12], 0.02, -0.1, -2.9)
+    both = [abs(q["ecart"] - q["outil"]) for q in s["dates"] if q["outil"] is not None]
+    late = new["apres_coup"]["machines"]
+    assert len(both) == 14 and max(both) < 7
+    assert late["5"]["hasard"] < 0.001 and min(late[m]["hasard"] for m in "0134") > 0.4
+    assert max(late["5"]["vent_du_nord"]["avant"]) == 5 and min(late["5"]["vent_du_nord"]["depuis"]) == 17.1
+
+
 def test_state_files():
     """Essais 21 et 22 : les bilans se refont, et les trois éoliennes en panne regardent ailleurs que leurs voisines."""
     state, one = published("etats_bilan.json"), published("une_image_bilan.json")
