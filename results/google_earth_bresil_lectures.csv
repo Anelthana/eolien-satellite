@@ -1,0 +1,59 @@
+date,source,lettre,direction,sur
+2016-09-28,Maxar Technologies,F,245,oui
+2016-09-28,Maxar Technologies,G,285,oui
+2016-09-28,Maxar Technologies,H,210,oui
+2016-09-28,Maxar Technologies,I,285,oui
+2016-09-28,Maxar Technologies,J,160,oui
+2017-02-09,Maxar Technologies,F,55,oui
+2017-02-09,Maxar Technologies,G,60,oui
+2017-02-09,Maxar Technologies,H,,non
+2017-02-09,Maxar Technologies,I,55,oui
+2017-02-09,Maxar Technologies,J,60,oui
+2017-02-25,Maxar Technologies,F,120,oui
+2017-02-25,Maxar Technologies,G,115,oui
+2017-02-25,Maxar Technologies,H,120,oui
+2017-02-25,Maxar Technologies,I,110,oui
+2017-02-25,Maxar Technologies,J,125,oui
+2017-07-19,Maxar Technologies,F,320,oui
+2017-07-19,Maxar Technologies,G,315,oui
+2017-07-19,Maxar Technologies,H,320,oui
+2017-07-19,Maxar Technologies,I,325,oui
+2017-07-19,Maxar Technologies,J,320,oui
+2017-08-21,Maxar Technologies,F,,non
+2017-08-21,Maxar Technologies,G,255,oui
+2017-08-21,Maxar Technologies,H,,non
+2017-08-21,Maxar Technologies,I,,non
+2017-08-21,Maxar Technologies,J,215,oui
+2018-04-07,Maxar Technologies,F,345,oui
+2018-04-07,Maxar Technologies,G,0,oui
+2018-04-07,Maxar Technologies,H,355,oui
+2018-04-07,Maxar Technologies,I,355,oui
+2018-04-07,Maxar Technologies,J,345,oui
+2018-11-10,CNES / Airbus,F,15,oui
+2018-11-10,CNES / Airbus,G,15,oui
+2018-11-10,CNES / Airbus,H,5,oui
+2018-11-10,CNES / Airbus,I,355,oui
+2018-11-10,CNES / Airbus,J,10,oui
+2019-04-19,Maxar Technologies,F,335,oui
+2019-04-19,Maxar Technologies,G,340,oui
+2019-04-19,Maxar Technologies,H,335,oui
+2019-04-19,Maxar Technologies,I,330,oui
+2019-04-19,Maxar Technologies,J,310,oui
+2021-03-07,Maxar Technologies,F,155,oui
+2021-03-07,Maxar Technologies,G,145,oui
+2021-03-07,Maxar Technologies,H,145,oui
+2021-03-07,Maxar Technologies,I,245,oui
+2021-03-07,Maxar Technologies,J,140,oui
+2021-05-02,Maxar Technologies,F,350,oui
+2021-05-02,Maxar Technologies,G,340,oui
+2021-05-02,Maxar Technologies,H,345,oui
+2021-05-02,Maxar Technologies,I,40,oui
+2021-05-02,Maxar Technologies,J,345,oui
+2022-01-25,Maxar Technologies,H,65,oui
+2022-01-25,Maxar Technologies Airbus,I,,non
+2022-01-25,Maxar Technologies,J,45,oui
+2024-01-07,Airbus,F,330,oui
+2024-01-07,Airbus,G,325,oui
+2024-01-07,Airbus,H,325,oui
+2024-01-07,Airbus,I,350,oui
+2024-01-07,Airbus,J,345,oui

@@ -1,0 +1,120 @@
+{
+ "dates": [
+  {
+   "date": "2016-09-28",
+   "parc": 228,
+   "ecart": null,
+   "ecartee": "moins de trois voisines d'accord"
+  },
+  {
+   "date": "2017-02-09",
+   "parc": 60,
+   "ecart": -5.0,
+   "ecartee": null
+  },
+  {
+   "date": "2017-02-25",
+   "parc": 120,
+   "ecart": -10.0,
+   "ecartee": null
+  },
+  {
+   "date": "2017-07-19",
+   "parc": 320,
+   "ecart": 5.0,
+   "ecartee": null
+  },
+  {
+   "date": "2017-08-21",
+   "parc": 235,
+   "ecart": null,
+   "ecartee": "machine non lue"
+  },
+  {
+   "date": "2018-04-07",
+   "parc": 350,
+   "ecart": 5.0,
+   "ecartee": null
+  },
+  {
+   "date": "2018-11-10",
+   "parc": 12,
+   "ecart": -17.5,
+   "ecartee": null
+  },
+  {
+   "date": "2019-04-19",
+   "parc": 335,
+   "ecart": -5.0,
+   "ecartee": null
+  },
+  {
+   "date": "2021-03-07",
+   "parc": 145,
+   "ecart": null,
+   "ecartee": "écart de plus de 45°"
+  },
+  {
+   "date": "2021-05-02",
+   "parc": 345,
+   "ecart": null,
+   "ecartee": "écart de plus de 45°"
+  },
+  {
+   "date": "2022-01-25",
+   "parc": 55,
+   "ecart": null,
+   "ecartee": "machine non lue"
+  },
+  {
+   "date": "2024-01-07",
+   "parc": 328,
+   "ecart": 22.5,
+   "ecartee": null
+  }
+ ],
+ "dates_utiles": 7,
+ "mediane": -5.0,
+ "moyenne": -0.7,
+ "a_gauche": 4,
+ "verdict": "démenti",
+ "apres_coup": {
+  "voisines": {
+   "0": {
+    "dates": 8,
+    "mediane": -1.2,
+    "a_gauche": 4,
+    "a_droite": 3
+   },
+   "1": {
+    "dates": 9,
+    "mediane": 0.0,
+    "a_gauche": 4,
+    "a_droite": 3
+   },
+   "3": {
+    "dates": 9,
+    "mediane": 2.5,
+    "a_gauche": 3,
+    "a_droite": 5
+   },
+   "4": {
+    "dates": 9,
+    "mediane": -5.0,
+    "a_gauche": 5,
+    "a_droite": 4
+   }
+  },
+  "vent_d_est": [
+   -5.0,
+   -10.0,
+   -17.5
+  ],
+  "vent_d_ouest": [
+   5.0,
+   5.0,
+   -5.0,
+   22.5
+  ]
+ }
+}
