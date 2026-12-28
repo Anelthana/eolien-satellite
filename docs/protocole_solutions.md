@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur trente-trois critères jugés, vingt et un sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31 et 32). Neuf sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8) et un dont la seule machine a été démentie ensuite (30). Un n'a pas pu être mesuré (19) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur trente-six critères jugés, vingt-deux sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32 et 36). Dix sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8) et un dont la seule machine a été démentie ensuite (30). Deux n'ont pas pu être mesurés (19 et 37) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -812,6 +812,39 @@ Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. L
 - **Une suspecte des photos n'est donc pas, le plus souvent, une machine mal réglée.** Le laser ne la retrouve pas de travers un autre jour.
 - **Ce que la recherche pouvait voir** : un défaut ajouté de 15° est signalé 41 fois sur 100 dans le lot 1 et 32 dans le lot 2 ; un défaut de 20°, 64 et 55 fois. Ne rien trouver ne veut donc pas dire qu'il n'y en a aucune.
 - **Deux pièges** : le vent tourne avec la hauteur, et il suit le relief. La machine de Californie que les deux sources établissent est en montagne, et ses voisines les plus proches s'écartent aussi du reste du parc. Même chose dans l'État de New York.
+
+## Essai 20, résultat : une éolienne arrêtée, confirmée par l'État
+
+Mesuré le 28 décembre 2026, après l'envoi de la règle (`scripts/91_stopped.py`, `results/arretees_*`).
+
+| Critère | Obtenu | |
+|---|---|---|
+| 35. Un nouvel exemple | **Greneville-en-Beauce**, confirmée à l'œil, position officielle à 4 m | **tenu** |
+| 36. Les dossiers confirment plus que le hasard | 2 candidates sur 10, contre 2 témoins sur 10 (p = 0,71) | manqué |
+| 37. Des accidents vers l'outil | 4 accidents jugeables au lieu de 10 | non mesuré |
+
+**Greneville-en-Beauce (48,177757 ; 2,129489).** L'outil lit 41° le 22 août 2024 et 44° le 18 mars 2025. L'œil, à l'aveugle, lit 43 et 45°. Entre les deux dates, sa voisine passe de 209 à 90°. L'inspection de l'État écrit que ce parc « est constitué d'une seule éolienne », arrêtée définitivement le 7 novembre 2024 et hors tension ([rapport publié](https://www.georisques.gouv.fr/webappReport/ws/installations/inspection/WBAc06R7IuLwjzF6x4r4bFJdfBsoJj5s)).
+
+- **C'est une machine arrêtée, pas un mauvais réglage.**
+- La première image date d'avant l'arrêt officiel. Rien ne dit si elle était déjà en panne ce jour-là.
+- Après coup : ses deux pales sont aussi à la même place sur les deux images.
+- Après coup : en 2026, elle est lue à 58°, soit 14° de plus. Nous ne savons pas pourquoi.
+
+**Le tri seul ne vaut pas mieux que le hasard.**
+
+| Cas | Trouvées, dont nouvelles | Par hasard (95 %) | Confirmées à l'œil | Démenties | Non jugées |
+|---|---|---|---|---|---|
+| Bloquée | 13, dont 12 | 9 (4 à 15) | 6 | 0 | 6 |
+| De travers, puis absente | 15, dont 13 | 43 (33 à 55) | 4 | 6 | 3 |
+
+- Les machines « bloquées » étaient bien tournées autrement que leur parc, l'œil le confirme. La plupart étaient sans doute à l'arrêt ce jour-là, sans panne.
+- Un document reste donc nécessaire pour chaque machine. Un seul en désigne une ici.
+- L'autre candidate appuyée est à Murat-sur-Vèbre : un parc à côté était en démantèlement. Aucune machine n'est nommée.
+- Les témoins appuyés sont à Rehaincourt et à Francheville : là aussi, des machines avaient été arrêtées. **Un parc dont un document parle d'un arrêt n'est donc pas rare.**
+
+**Deux incendies nouveaux, visibles.** Huit accidents absents de notre liste ont été trouvés dans les arrêtés d'urgence (`data/accidents_georisques.csv`). Quatre ont une image avant et une après. Les deux incendies se voient : à Anoux (23 janvier 2025) et à Bazoches-les-Gallerandes (1er décembre 2025), une machine manque, démontée. Les deux pertes de pale, à Plémet et à Saint-Félix-Lauragais, ne se voient pas. Aucune fausse alerte avant.
+
+**Réserves.** Les lectures à l'œil et celles des documents sont faites par une IA. Elle avait vu la liste des candidates, avec les directions de l'outil, avant de lire les vignettes ; seule la rotation au sort protégeait la lecture. Les documents ont été lus sans le nom du groupe, mais certains textes citent la commune. Les 176 documents de la période ont été lus par recherche de mots (arrêt, panne, incendie, pale, démantèlement…), puis les passages en entier. Environ 70 sont des scans relus par un logiciel, qui peut manquer un mot.
 
 ## Essai 19, résultat : Hoosier sur les photos de l'Indiana
 

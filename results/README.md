@@ -34,6 +34,7 @@ Aucune image ici : des lectures (une ligne par machine et par photo) et des bila
 | `france_disparues.json`, `france_presence.*` | machines signalées comme disparues, et leur contrôle à l'œil, à l'aveugle | 74, 80 | idem |
 | `france_oeil.*`, `france_laser.*` | les trois machines les plus proches des conditions : à l'œil, puis au laser de l'IGN | 80, 81 | idem |
 | `france_communes.csv`, `france_accidents.json` | les accidents publics se voient-ils sur les images ? | 82 | idem |
+| `arretees_*`, `georisques_documents.csv.gz` | éoliennes arrêtées de France : candidates, hasard, lectures à l'œil et leur clé, témoins, documents lus, bilan ; liste des documents publics de tous les parcs suivis | 91 | [essai 20](../docs/protocole_solutions.md) |
 | `pays_*` | Wallonie et Mecklembourg-Poméranie : lectures, voisines, bilan, machines disparues, contrôles à l'œil ; `pays_laser.*` : modèle d'altitude wallon ; `pays_relief.csv` : relief autour de la machine suspecte | 78, 80, 83 | [essais 14 et 15](../docs/protocole_solutions.md) |
 | `google_earth_*` | les machines suspectes de Wallonie et de l'Illinois, lues à l'aveugle sur Google Earth par Claude dans Chrome | 88 | [essais 16 et 18](../docs/protocole_solutions.md) |
 | `indiana_*` | l'éolienne de Hoosier et ses voisines sur les photos de l'État d'Indiana | 89 | [essai 19](../docs/protocole_solutions.md) |

@@ -1,5 +1,21 @@
-groupe,document,dit
-G04,oui,"parc souvent à l'arrêt ou démonté de 2017 au début de 2024 ; en marche depuis avril 2024"
-G16,oui,"éoliennes mises à l'arrêt le 27 décembre 2024 par précaution (pales)"
-G18,oui,"parc arrêté définitivement depuis le 7 novembre 2024 ; un départ de feu dans un parc voisin"
-G20,oui,"chantier de démantèlement depuis le 26 août 2024"
+groupe,appuyee,document,date_document,dit,machine_designee,lon,lat
+G01,non,,,,,,
+G02,non,,,,,,
+G03,non,,,,,,
+G04,oui,https://www.georisques.gouv.fr/webappReport/ws/installations/inspection/JQIiSdUCv2cTkcnsZkaP4MzU5e4gamOi,2024-10-29,éoliennes souvent à l'arrêt ou démontées de 2017 à 2023 ; toutes en marche depuis avril 2024,non,,
+G05,non,,,,,,
+G06,non,,,,,,
+G07,non,,,,,,
+G08,non,,,,,,
+G09,non,,,,,,
+G10,non,,,,,,
+G11,non,,,,,,
+G12,non,,,,,,
+G13,non,,,,,,
+G14,non,,,,,,
+G15,non,,,,,,
+G16,oui,https://www.georisques.gouv.fr/webappReport/ws/installations/inspection/PNlHabhyraXQNCVMYim8QHvWhSV9dYUv,2025-05-26,"toutes les éoliennes du parc mises à l'arrêt le 27 décembre 2024, par précaution sur les pales",non,,
+G17,non,,,,,,
+G18,oui,https://www.georisques.gouv.fr/webappReport/ws/installations/inspection/WBAc06R7IuLwjzF6x4r4bFJdfBsoJj5s,2025-12-11,"parc d'une seule éolienne, arrêté définitivement le 7 novembre 2024 et hors tension",oui,2.129492,48.177791
+G19,non,,,,,,
+G20,oui,https://www.georisques.gouv.fr/webappReport/ws/installations/inspection/367HQgSxKYxtYsw6EPMWywVBWP3TK8lM,2024-11-26,chantier de démantèlement commencé le 26 août 2024 ; aucune machine nommée,non,,

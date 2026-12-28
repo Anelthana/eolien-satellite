@@ -346,6 +346,8 @@ Les machines suspectes sur Google Earth (essais 16 et 18), depuis les lectures :
 
 Illustrations de La Haute Borne : `python scripts/90_haute_borne_example.py` (réseau pour les images de l'IGN).
 
+Éoliennes arrêtées de France (essai 20) : `python scripts/91_stopped.py juger` et `accidents` refont les résultats sans réseau ; `images` refait les illustrations. Les autres étapes (`tri`, `dossiers`, `vignettes`, `oeil`, `textes`) sont décrites en tête du script. Il faut `pdftotext`, `pdftoppm` et `tesseract` en français pour les documents.
+
 Hoosier sur les photos de l'Indiana (essai 19) : `python scripts/89_indiana.py lire --work us`, puis `python scripts/89_indiana.py juger`.
 
 États-Unis (essai 17) : 26 684 machines, sept photos d'avion ou plus chacune, et le laser public. Environ quatre heures de calcul sur quatre cœurs ; relançable, rien n'est perdu en cas d'arrêt. Il faut `laspy` et `lazrs`.

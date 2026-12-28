@@ -188,6 +188,20 @@ def test_indiana():
     assert script("89_indiana").juger() == published("indiana_bilan.json")
 
 
+def test_stopped_in_france():
+    """Essai 20 : le bilan se refait, l'éolienne établie est lue deux fois dans la même direction, et l'œil aussi."""
+    stopped, old = script("91_stopped"), published("arretees_bilan.json")
+    assert stopped.juger() == old
+    assert (old["critere_35"], old["critere_36"], old["critere_37"]) == (True, False, "non mesuré")
+    found = old["etablies"][0]
+    d = pd.read_csv(ROOT / "results/france_lectures.csv.gz", dtype=dict(parc=str))
+    d = d[(d.parc == found["parc"]) & d.photo.isin(["SPOT.2024", "SPOT.2025"])].set_index(["m", "photo"]).lu
+    assert [round(d[(m, p)]) for m in (found["m"], 8) for p in ("SPOT.2024", "SPOT.2025")] == [41, 44, 209, 90]
+    key = pd.read_csv(ROOT / "results/arretees_cle.csv", dtype=dict(parc=str)).merge(pd.read_csv(ROOT / "results/arretees_oeil.csv"), on="vignette")
+    key = key[(key.parc == found["parc"]) & (key.m == found["m"])]
+    assert sorted((key.direction - key.tour) % 360) == [43, 45]
+
+
 @pytest.mark.parametrize("name", ["france", "pays"])
 def test_blind_eye(name):
     """Contrôles à l'œil, à l'aveugle : les bilans se refont depuis une ligne par vignette, et chaque position est celle de la machine."""

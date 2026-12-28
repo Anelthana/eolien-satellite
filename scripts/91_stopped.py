@@ -6,11 +6,14 @@
     python scripts/91_stopped.py oeil         # réponses de results/arretees_oeil.csv contre la clé -> arretees_suivies.csv : candidates confirmées et témoins
     python scripts/91_stopped.py textes --work arret       # réseau, pdftotext, pdftoppm et tesseract (français) -> le texte des documents de ces parcs
     python scripts/91_stopped.py accidents    # critère 37 -> arretees_accidents.json
+    python scripts/91_stopped.py juger        # sans réseau, avec results/arretees_dossiers.csv (documents lus) -> arretees_bilan.json
+    python scripts/91_stopped.py images       # réseau -> docs/france_arretee.jpg et docs/france_incendies.jpg
 """
 import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import subprocess
 import time
@@ -28,6 +31,7 @@ OUT = ROOT / "results"
 FAR, NEAR, SPREAD, TURN, SUPPORT = 30, 20, 20, 40, 0.8  # degrés ; accord du parc
 LEAST, APART, SOON, OTHERS = 3, 30, 24 * 30.44, 4  # dates normales ; jours entre deux dates ; jours avant l'absence ; voisines
 API, AGENT, REACH = "https://www.georisques.gouv.fr/api/v1/installations_classees?", {"User-Agent": "eolien-research/1.0"}, 5000  # rayon (m)
+SITE = 150  # position officielle de la machine (m)
 HALF, SIDE, COLUMNS, PER = 65, 300, 5, 20  # demi-côté montré (m), pixels, vignettes par ligne et par planche
 KNOWN = {("738_1", 3), ("712_1", 3)}  # Santilly et Saint-Georges-sur-Arnon, déjà vues ; plus les 13 disparues
 
@@ -306,9 +310,73 @@ def accidents(a):
     print(json.dumps(out, ensure_ascii=False))
 
 
+def exact(a, n, b, m):
+    """Test exact, d'un seul côté : chance d'avoir au moins a sur n quand a + b sont répartis au sort entre n et m."""
+    k = a + b
+    return sum(math.comb(n, i) * math.comb(m, k - i) for i in range(a, min(n, k) + 1)) / math.comb(n + m, k)
+
+
+def juger(a=None):
+    """Critères 35 à 37, depuis les fichiers publiés."""
+    d = pd.read_csv(OUT / "arretees_suivies.csv", dtype=dict(parc=str))[["groupe", "role", "parc", "m", "de", "a"]].merge(pd.read_csv(OUT / "arretees_dossiers.csv"), on="groupe", validate="1:1")
+    place = pd.read_csv(OUT / "france_machines.csv", dtype=dict(parc=str))[["parc", "m", "lon", "lat"]]
+    d = d.merge(place, on=["parc", "m"], suffixes=("_officielle", ""), validate="1:1")
+    d["loin"] = np.hypot((d.lon_officielle - d.lon) * np.cos(np.radians(d.lat)), d.lat_officielle - d.lat) * 111195
+    held = d[(d.role == "candidate") & (d.machine_designee == "oui") & (d.loin < SITE)]
+    n, k = ({r: int(v) for r, v in q.items()} for q in (d.groupby("role").size(), d[d.appuyee == "oui"].groupby("role").size()))
+    p = exact(k["candidate"], n["candidate"], k["témoin"], n["témoin"])
+    seen = pd.read_csv(OUT / "arretees_candidates_oeil.csv", dtype=dict(parc=str))
+    seen = seen[~seen.deja_vue]
+    fire = json.loads((OUT / "arretees_accidents.json").read_text(encoding="utf-8"))
+    out = dict(oeil={c: {str(o): int(v) for o, v in q.oeil.value_counts().sort_index().items()} for c, q in seen.groupby("cas")},
+               etablies=[dict(parc=r.parc, m=int(r.m), distance_m=round(r.loin), de=r.de, a=r.a, document=r.document) for r in held.itertuples()], critere_35=len(held) > 0,
+               suivies=n, appuyees=k, p=round(p, 3), critere_36=bool(k["candidate"] / n["candidate"] > k["témoin"] / n["témoin"] and p < 0.05),
+               accidents={q: fire[q] for q in ("accidents", "dans_un_parc_suivi", "jugeables", "vus_apres", "vus_avant")}, critere_37=fire["critere_37"])
+    if a:
+        (OUT / "arretees_bilan.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+    return out
+
+
+def images(a):
+    """Les illustrations de docs/solutions.md : Greneville et sa voisine ; deux éoliennes avant et après leur incendie. Images : IGN, Licence Ouverte."""
+    from PIL import Image, ImageDraw
+    f, e = sibling("74_france"), sibling("73_example")
+    d, _, place, _ = f.load()
+    place = place.set_index(["parc", "m"])
+    N, GAP, TOP, FOOT = 460, 8, 46, 62
+
+    def cell(parc, m, t, title, nacelle=None, right="", half=62):
+        n = layer(t)
+        im = Image.fromarray(f.picture(n, *f.mercator(*place.loc[(parc, m), ["lon", "lat"]]), half, N, "png" if "SAT" in n else "jpeg")[..., ::-1])
+        if nacelle:
+            lu = d[(d.parc == parc) & (d.m == m) & (d.t == t)].lu.iloc[0]
+            e.arrow(ImageDraw.Draw(im), *nacelle, lu, 150, e.RED, 6)
+            right = f"{lu:.0f}°"
+        return im, title, right
+
+    def board(cells, columns, foot, out):
+        rows = -(-len(cells) // columns)
+        im = Image.new("RGB", (columns * N + (columns - 1) * GAP, rows * (N + TOP) + FOOT))
+        g = ImageDraw.Draw(im)
+        for k, (c, title, right) in enumerate(cells):
+            x, y = k % columns * (N + GAP), k // columns * (N + TOP)
+            im.paste(c, (x, y + TOP))
+            g.text((x + 4, y + 8), title, font=e.font(22), fill=e.WHITE)
+            g.text((x + N - 6, y + 6), right, font=e.font(26), fill=e.RED, anchor="ra")
+        g.text((4, im.height - FOOT + 6), foot, font=e.font(15, False), fill=e.WHITE)
+        im.save(ROOT / "docs" / out, quality=90)
+
+    one, two = "2024-08-22T10:25:30Z SPOT.2024", "2025-03-18T10:26:52Z SPOT.2025"
+    board([cell("743_1", 7, one, "L'éolienne, 22 août 2024", (228, 139)), cell("743_1", 7, two, "18 mars 2025", (238, 152)), cell("743_1", 8, one, "Sa voisine, 22 août 2024", (230, 128)), cell("743_1", 8, two, "18 mars 2025", (232, 156))], 2,
+          "Rouge : où regarde l'éolienne, lu par l'outil. La voisine a tourné, pas elle.\nImages : IGN – ORTHO-SAT (SPOT 6-7), Licence Ouverte.", "france_arretee.jpg")
+    board([cell("1471_1", 4, "2024-08-24T10:08:59Z SPOT.2024", "Anoux, 24 août 2024"), cell("1471_1", 4, "2025-08-10 ORTHOPHOTOS.BDORTHO", "10 août 2025"), cell("740_1", 5, "2025-03-18T10:26:52Z SPOT.2025", "Bazoches, 18 mars 2025"), cell("740_1", 5, "2026-07-01 ORTHOPHOTOS.RVB-EXPRESS.2026", "2026")], 2,
+          "Incendies officiels du 23 janvier 2025 (Anoux) et du 1er décembre 2025 (Bazoches-les-Gallerandes).\nImages : IGN – ORTHO-SAT (SPOT 6-7), BD ORTHO et ORTHO-EXPRESS, Licence Ouverte.", "france_incendies.jpg")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["tri", "dossiers", "vignettes", "oeil", "textes", "accidents"])
+    ap.add_argument("etape", choices=["tri", "dossiers", "vignettes", "oeil", "textes", "accidents", "juger", "images"])
     ap.add_argument("--work", type=Path, default=Path("arret"))
     A = ap.parse_args()
-    dict(tri=tri, dossiers=dossiers, vignettes=vignettes, oeil=oeil, textes=textes, accidents=accidents)[A.etape](A)
+    dict(tri=tri, dossiers=dossiers, vignettes=vignettes, oeil=oeil, textes=textes, accidents=accidents, juger=juger, images=images)[A.etape](A)

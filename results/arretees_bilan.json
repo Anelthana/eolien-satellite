@@ -1,0 +1,42 @@
+{
+ "oeil": {
+  "bloquée": {
+   "non jugée": 6,
+   "oui": 6
+  },
+  "puis absente": {
+   "non": 6,
+   "non jugée": 3,
+   "oui": 4
+  }
+ },
+ "etablies": [
+  {
+   "parc": "743_1",
+   "m": 7,
+   "distance_m": 4,
+   "de": "2024-08-22T10:25:30Z SPOT.2024",
+   "a": "2025-03-18T10:26:52Z SPOT.2025",
+   "document": "https://www.georisques.gouv.fr/webappReport/ws/installations/inspection/WBAc06R7IuLwjzF6x4r4bFJdfBsoJj5s"
+  }
+ ],
+ "critere_35": true,
+ "suivies": {
+  "candidate": 10,
+  "témoin": 10
+ },
+ "appuyees": {
+  "candidate": 2,
+  "témoin": 2
+ },
+ "p": 0.709,
+ "critere_36": false,
+ "accidents": {
+  "accidents": 8,
+  "dans_un_parc_suivi": 6,
+  "jugeables": 4,
+  "vus_apres": 2,
+  "vus_avant": 0
+ },
+ "critere_37": "non mesuré"
+}
