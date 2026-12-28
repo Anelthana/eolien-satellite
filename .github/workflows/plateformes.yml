@@ -1,0 +1,31 @@
+name: Windows et Mac
+# Plus coûteux que Linux : seulement à chaque version, à la demande, ou quand ce fichier change.
+on:
+  push:
+    tags: ["v*"]
+    branches: ["**"]
+    paths: [".github/workflows/plateformes.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  outil:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      # d'abord comme un utilisateur : l'outil seul, sans PyTorch
+      - run: pip install .
+      - run: eolien --version
+      - run: eolien selftest
+      # puis les tests de l'outil ; ceux des études (test_published, test_etats_unis) ne tournent que sous Linux
+      - run: pip install -e ".[train,dev]"
+      - run: pytest -q --ignore tests/test_published.py --ignore tests/test_etats_unis.py
