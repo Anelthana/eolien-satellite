@@ -11,9 +11,9 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| **Préparer l'exemple de La Haute Borne** : une image et un graphique, avant et après la correction de l'automne 2014. Demandé par le responsable | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
+| *(rien)* | | |
 
-Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant.
+Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant. **Fait avec La Haute Borne** : un graphique et des images avant et après l'automne 2014 (`docs/solutions.md`, « Un vrai défaut, confirmé sans image » ; `scripts/90_haute_borne_example.py`). La preuve vient des capteurs, pas de l'image. Trouver un exemple par l'image seule reste ouvert.
 
 Accords donnés le 28 décembre 2026 : pousser sur `main` ce qui est testé ; livrer la 1.6.0 et la 1.6.1 (fait) ; lancer des assistants en parallèle. La 1.7.0 n'était acceptée que si le nouveau réseau tenait tous ses critères : il ne les tient pas.
 

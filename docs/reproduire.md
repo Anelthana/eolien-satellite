@@ -344,6 +344,8 @@ python scripts/83_wallonia_laser.py bilan
 
 Les machines suspectes sur Google Earth (essais 16 et 18), depuis les lectures : `python scripts/88_google_earth.py`.
 
+Illustrations de La Haute Borne : `python scripts/90_haute_borne_example.py` (réseau pour les images de l'IGN).
+
 Hoosier sur les photos de l'Indiana (essai 19) : `python scripts/89_indiana.py lire --work us`, puis `python scripts/89_indiana.py juger`.
 
 États-Unis (essai 17) : 26 684 machines, sept photos d'avion ou plus chacune, et le laser public. Environ quatre heures de calcul sur quatre cœurs ; relançable, rien n'est perdu en cas d'arrêt. Il faut `laspy` et `lazrs`.

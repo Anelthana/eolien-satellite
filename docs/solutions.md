@@ -186,6 +186,14 @@ Aucune publication trouvée sur la lecture de l'orientation avec ces deux satell
 - Un outil public, OpenOA, trouve la même chose avec une autre méthode : −9,5° avant, +3,1° après.
 - La taille reste incertaine : 4 à 10° selon la méthode.
 
+![Le défaut des quatre éoliennes de deux mois en deux mois : environ 4° à gauche du vent jusqu'à l'automne 2014, presque rien ensuite](haute_borne_correction.png)
+
+![Deux des machines vues par satellite en juillet 2014 et en mars 2016 : l'écart entre la direction lue et celle des capteurs passe de 7 et 6° à gauche à 2 et 1°](haute_borne_images.jpg)
+
+*Ces deux illustrations sont faites par `scripts/90_haute_borne_example.py`. Les images montrent les deux machines immobiles le 2 juillet 2014 ; les deux autres tournaient et ne disent rien. Images : IGN – ORTHO-SAT, Licence Ouverte.*
+
+Ce que coûte un tel défaut, en ordre de grandeur, tant que la machine n'est pas à pleine puissance : moins de 1 % de production pour 4°, 4 à 5 % pour 10° (d'après la courbure mesurée dans l'essai 13 ; calculé après coup).
+
 **La limite** : les quatre machines étaient décalées ensemble. `eolien offsets`, qui compare une machine à son parc, n'aurait rien signalé. L'image donne la vraie direction de la nacelle ; il faut encore connaître celle du vent, ici grâce aux capteurs.
 
 # Point 2 : prouver la précision sur satellite fin
