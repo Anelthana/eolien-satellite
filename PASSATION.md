@@ -29,7 +29,8 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
   - **Une machine de Wallonie remplit toutes les conditions écrites d'avance** (essai 14) : 50,281731 ; 5,058271, tournée de 13° par rapport à son parc sur 10 dates, retrouvée à l'œil et à l'aveugle (10°). C'est la première. **Une suspecte, pas une preuve** : sa plus proche voisine penche de 11° de l'autre côté (sans elle, l'écart tombe à 10°), il est plus petit depuis 2024, un relevé laser d'un seul jour (4 mars 2022) donne +1°, et rien n'a été mesuré au sol.
   - **Un vrai défaut, prouvé avec l'aide de capteurs** (essai 13) : à La Haute Borne, trois lectures de 2014, sur deux des quatre machines, les montraient 7° à gauche du vent ; la puissance le confirme sans image pour les quatre, 4 à 10° selon la méthode, et montre qu'il a disparu à l'automne 2014.
   - *Aucun défaut prouvé par l'image seule.* Sur environ 10 700 machines, dont 4 250 vues à assez de dates, trois autres sont suspectes : deux en Amérique du Sud, une en Allemagne. **Une alerte d'`eolien offsets` n'est pas un défaut** : en France, 62 % seulement des machines signalées par satellite sont du même côté vues d'avion, pour 50 % par hasard.
-  - **Les machines cassées ou démontées se voient mieux** : 11 disparitions confirmées à l'œil en France, en Wallonie et au Mecklembourg, sur 27 signalées ; 12 accidents publics sur 27 vus en France.
+  - **Les machines cassées ou démontées se voient mieux** : 11 disparitions confirmées à l'œil en France, en Wallonie et au Mecklembourg, sur 27 signalées ; 12 accidents publics sur 27 vus en France. **Les six de France sont des accidents officiels** (`data/arretes_georisques.csv`).
+  - **Première panne trouvée par les images seules, puis confirmée par un document** : à Santilly (48,154358 ; 1,892672), la machine brûlée le 16 décembre 2019 est lue bloquée à 132-134° sur trois images, d'avril 2020 à avril 2021, puis disparue. Sa position officielle est à 1 m. Réserve : le critère écrit d'avance demandait deux photos fines, il n'y en a qu'une.
   - *Précision sur satellite fin* : deux images à moins de 5 minutes sont lues à 2,2° près (214 paires). Face à des capteurs, deux images Pléiades à 0,5 m donnent 8,4° sur six lectures, et deux vols d'avion 18,1° sur quatre : critères manqués ; huit nacelles sur dix tournaient.
   - *Abandonné* : Sentinel-2 et VENµS (trop grossiers), comparer aux voisines plutôt qu'au parc (aucun gain en Europe), la triple comparaison.
 - **Une machine seule dans son image** (erreur trouvée par l'autre session sur la photo `0.576241, 49.80217`) : cause trouvée, et rare. Sur 587 machines de France tirées au sort, sans l'heure, 4 lectures fausses sur 514 acceptées : trois à l'envers, une sur des traces de tracteur. Ni la correction essayée ni le conseil `--off-nadir 0` n'en évitent une seule. Voir l'essai 9.
@@ -72,7 +73,7 @@ Refait avec la 1.6.0 sur les photos des anciens examens :
 
 Question du responsable, le 27 décembre 2026. Par ordre d'importance :
 
-1. **Un vrai défaut trouvé par l'image seule, puis prouvé.** C'est la promesse du projet. Une machine de Wallonie remplit toutes les conditions, mais rien au sol ne le confirme. Celui de La Haute Borne est prouvé, mais il a fallu les capteurs du parc pour connaître le vent.
+1. **Un mauvais réglage trouvé par l'image seule, puis prouvé.** C'est la promesse du projet. C'est fait pour une panne (Santilly), pas encore pour un réglage. Une machine de Wallonie remplit toutes les conditions, mais rien au sol ne le confirme. Celui de La Haute Borne est prouvé, mais il a fallu les capteurs du parc pour connaître le vent.
 2. **Une mesure de vérité sur de vraies images fines** : 28 lectures contre des capteurs. Les 10 à 0,5 m sont manquées ; huit nacelles sur dix tournaient.
 3. **Un regard humain extérieur** : tout est vérifié par une IA, et personne d'autre n'a refait un essai.
 4. **Les supports** : seul l'exemple complet existe. Ni article ni diapositives pour l'instant : décision du responsable, 28 décembre 2026.
@@ -93,9 +94,10 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 
 **Peut se faire sans attendre**
 
+0. **Chercher toutes les machines arrêtées de France, et les vérifier dans les dossiers de l'État.** La piste la plus prometteuse : les lectures sont déjà dans `results/france_lectures.csv.gz`, et Géorisques donne les arrêtés d'accident de chaque parc. Écrire la règle avant : Santilly et Saint-Georges-sur-Arnon sont déjà vus.
 1. **Pour une prochaine version** : `eolien find` sur une image prise de biais prévient, mais ne déduit pas encore l'angle de visée tout seul (la colonne `misfit_m` le permettrait).
 2. **Une correction prête, pas livrée : le bord blanc.** Une machine tout près d'un bord d'image blanc, non déclaré comme vide, est dite absente ; elle sera « à vérifier ». Contrôlée, deux critères tenus sur deux
-   (`docs/protocole_corrections.md`). Elle est dans le dernier commit de la branche `claude/vigilant-curie-a34xwr`, **pas dans `main`** : elle change des statuts, donc une version 1.6.1, à faire accepter par le responsable.
+   (`docs/protocole_corrections.md`). Elle est dans le commit `ac2b022` de la branche `claude/vigilant-curie-a34xwr`, **pas dans `main`** : elle change des statuts, donc une version 1.6.1, à faire accepter par le responsable.
    En attendant : `gdal_edit.py -a_nodata 255`.
    **Fausses machines de `eolien find`**, environ 4 sur 100 annoncées : une règle sur la hauteur a été essayée et abandonnée (3 fausses retirées, 10 vraies perdues). Le moyeu annoncé est un croisement de
    chemins ou un bâtiment, et l'ombre, celle d'un arbre. Deux pistes, pas contrôlées : les montrer aux réseaux comme contre-exemples ; ou réunir en une seule note la netteté du moyeu, la présence de l'ombre et leur écart.
@@ -201,6 +203,7 @@ eolien run scene.tif --positions parc.csv --models runs/poids140 --out runs/r140
 - `eolien run` refuse d'écraser un résultat : ajouter `--resume` ou `--overwrite`.
 
 **Données extérieures**
+- **Géorisques** donne les parcs autour d'un point, avec leurs arrêtés et leurs inspections : `https://www.georisques.gouv.fr/api/v1/installations_classees?latlon=<longitude>,<latitude>&rayon=5000&page_size=100`, sans compte. Beaucoup d'arrêtés sont des images scannées : à lire à l'œil.
 - **La date d'une image Pléiades ou SPOT de l'IGN se retrouve** dans le catalogue public DINAMIS, sans compte, avec l'inclinaison des mâts (`scripts/72_pleiades_sensors.py`).
 - Le site espagnol du laser (CNIG) est protégé contre les robots : ne pas contourner. Le miroir ouvert de Flai donne les mêmes fichiers (`docs/donnees.md`).
 - **Les dates de construction de Global Renewables Watch sont fausses** : sans lien avec la machine. Ses positions sont justes (`docs/donnees.md`).

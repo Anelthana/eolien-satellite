@@ -37,7 +37,7 @@ Taille d'un défaut courant : selon un [fabricant d'appareils de mesure](https:/
 
 ## Ce que l'image sait déjà trouver
 
-**Une machine cassée ou démontée se voit bien mieux qu'un mauvais réglage.** Onze disparitions sont confirmées à l'œil en France, en Wallonie et au Mecklembourg, et 12 accidents publics sur 27 se voient sur les images qui suivent ([solutions](solutions.md#les-autres-défauts--pales-arrachées-machines-disparues)).
+**Une machine cassée ou démontée se voit bien mieux qu'un mauvais réglage.** Onze disparitions sont confirmées à l'œil en France, en Wallonie et au Mecklembourg ; les six de France sont des accidents officiels. Et 12 accidents publics sur 27 se voient sur les images qui suivent ([solutions](solutions.md#les-autres-défauts--pales-arrachées-machines-disparues)).
 
 ## Une fausse piste corrigée
 

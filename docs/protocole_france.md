@@ -112,7 +112,7 @@ L'inventaire complet ne s'ouvre pas depuis la machine de calcul. La liste utilis
 
 Écrits le 28 décembre 2026. Chiffres : `results/france_bilan.json`, `france_laser.json`, `france_disparues.json`, `france_presence.json`, `france_oeil.json`, `france_accidents.json`, `france_relecture.json`. Lu : 589 parcs, 6 776 machines, 128 057 vues, de 2008 à 2026 pour les photos d'avion et depuis 2013 pour le satellite, dont 70 950 lectures utiles.
 
-**En deux phrases : aucune éolienne mal alignée n'est établie. En revanche, l'outil trouve tout seul des machines cassées ou démontées, et les accidents publics le confirment.**
+**En deux phrases : aucune éolienne mal alignée n'est établie. En revanche, l'outil trouve tout seul des machines cassées ou démontées : les six confirmées à l'œil sont toutes des accidents officiels.**
 
 | Critère | Résultat | Tenu |
 |---|---|---|
@@ -136,7 +136,9 @@ L'inventaire complet ne s'ouvre pas depuis la machine de calcul. La liste utilis
 
 ### Ne suit plus le vent : Santilly
 
-La machine 48.154358 ; 1.892672 (Eure-et-Loir) regarde à 132, 133 et 134° en avril 2020, juin 2020 et avril 2021, pendant que son parc tourne de 122°. À l'œil, à l'aveugle, sur la photo de juin 2020 : 132,8°, quand quatre des cinq autres machines regardées sont entre 39 et 64° ; la cinquième, sa voisine, est à 203°. Le critère demandait deux photos fines : il n'y en a qu'une, il n'est donc pas tenu. **La suite le dit mieux que lui** : en 2022 l'outil ne voit plus la machine, et la photo de mai 2023 montre une fondation neuve, vide. Une machine est de nouveau là en août 2024. Pourquoi elle a été remplacée, aucune source trouvée ne le dit.
+La machine 48.154358 ; 1.892672 (Eure-et-Loir) regarde à 132, 133 et 134° en avril 2020, juin 2020 et avril 2021, pendant que son parc tourne de 122°. À l'œil, à l'aveugle, sur la photo de juin 2020 : 132,8°, quand quatre des cinq autres machines regardées sont entre 39 et 64° ; la cinquième, sa voisine, est à 203°. Le critère demandait deux photos fines : il n'y en a qu'une, il n'est donc pas tenu. **La suite le dit mieux que lui** : en 2022 l'outil ne voit plus la machine, et la photo de mai 2023 montre une fondation neuve, vide. Une machine est de nouveau là en août 2024.
+
+**L'État confirme la panne** (ajouté après coup, le 28 décembre, dès que le site Géorisques a été ouvert) : l'éolienne VBO4 du parc Voie Blériot Ouest a brûlé le 16 décembre 2019 ([arrêté de mesures d'urgence](https://www.georisques.gouv.fr/webappReport/ws/installations/document/8aad4aa76f1ce9e7016f1ed119480016)). La position officielle de cette machine ([arrêté de renouvellement](https://www.georisques.gouv.fr/webappReport/ws/installations/document/8aad4aa772b84f080172b8bb5074001b)) est à **1 m** de celle que l'outil signale. Elle est restée debout au moins 16 mois : même direction sur les trois images, et mêmes pales sur les deux images satellite, prises à un an d'écart, pendant que sa voisine suit le vent. En avril 2022 elle n'est plus là, et des pièces se voient au sol. Le parc entier a ensuite été renouvelé : sa disparition vient de l'incendie ou de ce chantier, les documents ne tranchent pas.
 
 ### Machines disparues
 
@@ -152,7 +154,14 @@ La règle sort 13 machines sur 6 605. À l'œil, à l'aveugle :
 | Deux probables, vues seulement par satellite (une ombre de mât sans rotor) | Donzère, Portel-des-Corbières |
 | Cinq fausses alertes | Barre, Oupia, Semoine : la position du fichier est fausse de 40 à 55 m ; Lannoy-Cuillère, Tuchan : la machine est là |
 
-Quatre des six sont des accidents de la base publique ARIA : Bouin (mât brisé pendant la tempête Carmen, 1er janvier 2018), La Limouzinière (incendie, 3 janvier 2019), Froidfond (incendie, 9 mars 2023) et Ambon (incendie, 25 juin 2019 ; la nacelle brûlée se voit sur la photo d'août 2019, que l'outil lit encore, et la machine manque en 2020). Rien de public trouvé pour Santilly et Saint-Georges-sur-Arnon, où la fondation est vide depuis 2022 et toujours en 2026.
+Quatre des six sont des accidents de la base publique ARIA : Bouin (mât brisé pendant la tempête Carmen, 1er janvier 2018), La Limouzinière (incendie, 3 janvier 2019), Froidfond (incendie, 9 mars 2023) et Ambon (incendie, 25 juin 2019 ; la nacelle brûlée se voit sur la photo d'août 2019, que l'outil lit encore, et la machine manque en 2020).
+
+**Les deux autres aussi sont des accidents officiels**, retrouvés ensuite dans les dossiers de l'État (`data/arretes_georisques.csv`) :
+
+- **Santilly** : incendie, 16 décembre 2019, voir plus haut.
+- **Saint-Georges-sur-Arnon** : une pale de l'éolienne E1 du parc des Vignes s'est disloquée le 12 janvier 2021 ([arrêté](https://www.georisques.gouv.fr/webappReport/ws/installations/document/8aad4aa77704fc170177067e12560010)) ; la machine était en cours de démontage le 26 janvier 2022 ([inspection](https://www.georisques.gouv.fr/webappReport/ws/installations/inspection/qqABJVBaArb0DPOwNLOoyVYNOnjrzBp5)). En mai 2021, l'outil l'avait lue à 207°, quand les 18 autres machines déjà là en 2020 étaient entre 74 et 115° : elle ne suivait plus le vent. Les documents ne donnent pas sa position ; c'est la seule des 30 machines à manquer ensuite. La fondation est vide depuis 2022, et toujours en 2026.
+
+Pour les deux « probables » : à Donzère, la machine signalée est l'éolienne 1 (position officielle à 3 m), et un [arrêté de mars 2018](https://www.georisques.gouv.fr/webappReport/ws/installations/document/8ac510ca62cd25ca0162cdd1f33b000b) autorise des travaux d'installation pendant l'absence, sans dire sur quelle machine : compatible, pas prouvé. À Portel-des-Corbières, rien trouvé.
 
 ### Des accidents vers l'outil
 

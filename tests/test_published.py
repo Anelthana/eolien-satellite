@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from rasterio import warp
 
 from eolien import offsets
 from eolien.engine import Engine
@@ -104,6 +105,32 @@ def test_france_lost_machines():
     seen = d.drop_duplicates(["parc", "m"])
     assert (len(seen), int(side.loc[list(zip(seen.parc, seen.m, strict=True))].sum())) == (again["zones_d_apprentissage"]["machines"], again["zones_d_apprentissage"]["dedans"])
     assert again["a_une_condition_pres"]["machines"] == 3  # à peine plus que le hasard, qui en donnerait une
+
+
+def test_official_orders():
+    """Les documents de l'État désignent bien les machines signalées ; à Santilly, la machine brûlée ne suit plus le vent."""
+    d = pd.read_csv(ROOT / "results" / "france_lectures.csv.gz", dtype={"parc": str})
+    lost = {(p["parc"], p["machine"]): p for p in published("france_disparues.json")["periodes"]}
+    orders = pd.read_csv(ROOT / "data" / "arretes_georisques.csv", dtype={"parc": str})
+    assert {(r.parc, r.machine) for r in orders.itertuples()} <= set(lost)
+    metres = {}
+    for r in orders.dropna(subset="x").itertuples():
+        x, y = warp.transform("EPSG:4326", f"EPSG:{int(r.epsg)}", [lost[r.parc, r.machine]["lon"]], [lost[r.parc, r.machine]["lat"]])
+        metres[r.commune] = round(float(np.hypot(x[0] - r.x, y[0] - r.y)))
+    assert metres == {"Santilly": 1, "Donzère": 3}
+
+    def seen(parc, photo):
+        w = d[(d.parc == parc) & (d.photo == photo)]
+        return w.set_index("m").lu.round()
+
+    burnt = [seen("738_1", p) for p in ("SPOT.2020", "ORTHOPHOTOS2020", "SPOT.2021")]
+    assert [w[3] for w in burnt] == [132, 133, 134] and np.isnan(seen("738_1", "SPOT.2022")[3])
+    assert [w[4] for w in burnt] == [175, 55, 64]  # sa voisine, elle, suit le vent
+    before, after = seen("712_1", "SPOT.2020"), seen("712_1", "SPOT.2021")
+    others = after[before.dropna().index].drop(3)
+    assert (after[3], len(others), others.min(), others.max()) == (207, 18, 74, 115)
+    gone = seen("712_1", "SPOT.2022")
+    assert list(gone.index[gone.isna()]) == [3]
 
 
 def test_wallonia_and_mecklenburg():

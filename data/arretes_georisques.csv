@@ -1,0 +1,6 @@
+commune,parc,machine,evenement,date,document,date_document,x,y,epsg,adresse
+Santilly,738_1,3,incendie de l'éolienne VBO4,2019-12-16,arrêté de mesures d'urgence,2019-12-19,,,,https://www.georisques.gouv.fr/webappReport/ws/installations/document/8aad4aa76f1ce9e7016f1ed119480016
+Santilly,738_1,3,position officielle de l'éolienne E4,,arrêté de renouvellement du parc,2020-06-15,617659,6784355,2154,https://www.georisques.gouv.fr/webappReport/ws/installations/document/8aad4aa772b84f080172b8bb5074001b
+Saint-Georges-sur-Arnon,712_1,3,pale disloquée sur l'éolienne E1 du parc des Vignes,2021-01-12,arrêté de mesures d'urgence,2021-01-15,,,,https://www.georisques.gouv.fr/webappReport/ws/installations/document/8aad4aa77704fc170177067e12560010
+Saint-Georges-sur-Arnon,712_1,3,éolienne E1 en cours de démontage,2022-01-26,rapport d'inspection,2022-02-09,,,,https://www.georisques.gouv.fr/webappReport/ws/installations/inspection/qqABJVBaArb0DPOwNLOoyVYNOnjrzBp5
+Donzère,217_1,1,travaux autorisés sans dire sur quelle machine ; position officielle de l'éolienne 1,,arrêté complémentaire,2018-03-29,792075.8329,1941565.3703,27572,https://www.georisques.gouv.fr/webappReport/ws/installations/document/8ac510ca62cd25ca0162cdd1f33b000b
