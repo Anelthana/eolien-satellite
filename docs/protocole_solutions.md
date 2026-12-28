@@ -279,7 +279,7 @@ Publié sans critère, puisque l'ombrage a déjà été vu : l'écart au laser d
 
 - **Machines** : l'inventaire public américain (USWTDB, janvier 2019), rotor de 60 m ou plus.
 - **Feuilles** : la tuile de la photo, 6 km sur 7, la même chaque année. Une photo compte pour une machine si elle est prise après l'année de son installation. Une feuille est gardée si 6 machines au moins ont 7 dates.
-- **Deux lots**, lus tous les deux quel que soit le résultat du premier. Lot 1 : Iowa, Illinois, Minnesota, Dakota du Nord et du Sud, Wisconsin, plats et souvent photographiés ; 405 feuilles, 8 195 machines. Lot 2 : les autres États ; 702 feuilles, 18 573 machines.
+- **Deux lots**, lus tous les deux quel que soit le résultat du premier. Lot 1 : Iowa, Illinois, Minnesota, Dakota du Nord et du Sud, Wisconsin, plats et souvent photographiés ; 405 feuilles, 8 195 machines. Lot 2 : les autres États ; 699 feuilles, 18 489 machines.
 - **Mise au point, hors jugement** : les feuilles 511_1613, 562_1584, 597_1575 et 651_1390 (Texas, Oklahoma, Kansas, Indiana). Elles ont montré que l'outil accepte 97 % des lectures, que donner l'heure n'apporte rien ici, et qu'une machine s'écarte de 12° d'une date à l'autre : en été, à midi, le vent tourne beaucoup.
 - **Lecture** : l'outil livré (1.6.1), réglages d'origine, sans l'heure. Les photos à 30 cm sont lues à 60 cm.
 

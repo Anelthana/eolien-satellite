@@ -173,7 +173,7 @@ def feuilles(a):
 
     def one(f):
         y, x = (int(q) for q in f.split("_"))
-        body = dict(collections=["naip"], intersects=dict(type="Point", coordinates=[(0.5 - x) / 16, (y + 0.5) / 16]), limit=100,
+        body = dict(collections=["naip"], intersects=dict(type="Point", coordinates=[-(x + 0.5) / 16, (y + 0.5) / 16]), limit=100,
                     fields=dict(include=["id", "properties.datetime", "properties.gsd", "assets.image.href"], exclude=["links", "bbox", "geometry"]))
         return [dict(feuille=f, jour=q["properties"]["datetime"][:10], gsd=round(q["properties"]["gsd"], 2), url=q["assets"]["image"]["href"]) for q in json.loads(ask(STAC + "stac/v1/search", body))["features"]]
     with cf.ThreadPoolExecutor(24) as ex:
