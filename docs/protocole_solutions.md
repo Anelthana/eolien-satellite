@@ -726,6 +726,19 @@ Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. L
 - **Après coup, contre notre idée** : en 2023, si la machine 4 a été lue à l'envers, l'écart de la machine 5 serait de −5°.
 - **Après coup aussi** : la machine 7 penche de nouveau de l'autre côté, de 10 et 30°.
 
+## Essai 18, résultat : la machine de l'Illinois sur Google Earth
+
+**Critère 32 : démenti.** Six dates neuves, toutes utiles. L'écart médian est de −2,5°, alors qu'il fallait −8° (`scripts/88_google_earth.py`, `results/google_earth_illinois_bilan.json`).
+
+| 28 sept. 2012 | 9 mars 2015 | 13 mai 2015 | 6 nov. 2019 | 13 mars 2025 | 20 août 2026 |
+|---|---|---|---|---|---|
+| +15° | 0° | 0° | −5° | −10° | −5° |
+
+- **La machine de l'Illinois n'a donc pas un réglage faussé en permanence.** Elle n'est pas un exemple de mauvais alignement.
+- L'écart lu sur nos photos reste vrai ces jours-là : il a été relu à l'œil, à l'aveugle. Il ne se répète pas à d'autres dates. La cause n'est pas connue.
+- Le lecteur arrondit à 5° et peut se tromper de 10°. Un écart constant de 15° se serait vu quand même.
+- **Leçon** : sept photos d'accord, toutes prises entre juillet et septembre, ne suffisent pas. Il faut un contrôle par une autre source.
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.

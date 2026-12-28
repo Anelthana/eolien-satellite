@@ -1,8 +1,8 @@
-"""Essai 16 : la machine suspecte de Wallonie, lue à l'aveugle sur les images datées de Google Earth (docs/protocole_solutions.md, critère 28).
+"""Essais 16 et 18 : les machines suspectes de Wallonie et de l'Illinois, lues à l'aveugle sur les images datées de Google Earth (docs/protocole_solutions.md, critères 28 et 32).
 
-    python scripts/88_google_earth.py    # sans image -> results/google_earth_bilan.json
+    python scripts/88_google_earth.py    # sans image -> results/google_earth_bilan.json et google_earth_illinois_bilan.json
 
-Lectures faites à l'écran par Claude dans Chrome, chez le responsable : results/google_earth_lectures.csv. Aucune image n'est copiée.
+Lectures faites à l'écran par Claude dans Chrome, chez le responsable : results/google_earth_*lectures.csv. Aucune image n'est copiée.
 """
 import json
 from pathlib import Path
@@ -54,7 +54,32 @@ def bilan():
                 verdict="retrouvé" if enough and mean >= FOUND and (e > 0).mean() >= SAME else "démenti" if enough and mean <= REFUTED else "rien n'est tranché")
 
 
+def illinois(suspect=3043402):
+    """Critère 32 : cinq dates neuves, médiane à −8° ou plus loin de zéro, même côté sur 80 % ; démenti au-dessus de −3°."""
+    d = pd.read_csv(ROOT / "results/google_earth_illinois_lectures.csv").merge(pd.read_csv(ROOT / "data/google_earth_cle_illinois.csv")[["lettre", "machine"]], on="lettre")
+    ours = pd.read_csv(ROOT / "results/usa_lectures.csv.gz", usecols=["id", "jour"])
+    ours, dates = pd.to_datetime(ours[ours.id == suspect].jour), []
+    for day, g in d.groupby("date"):
+        v = g[g.sur == "oui"].set_index("machine").direction.dropna()
+        rest, why, gap = v.drop(suspect, errors="ignore").tolist(), None, None
+        if g.source.str.contains("USDA|FSA", na=False).any() or ((ours - pd.Timestamp(day)).abs() <= pd.Timedelta(days=3)).any():
+            why = "même photo que la nôtre"
+        elif suspect not in v:
+            why = "machine non lue"
+        elif len(rest) < 3 or (np.abs(diff(np.array(rest), middle(rest))) <= 20).sum() < 3:
+            why = "moins de trois voisines d'accord"
+        else:
+            gap = round(float(diff(v[suspect], middle(rest))), 1)
+            if abs(gap) > 45:
+                why, gap = "écart de plus de 45°", None
+        dates.append(dict(date=day, ecart=gap, ecartee=why))
+    e = np.array([q["ecart"] for q in dates if q["ecart"] is not None])
+    mid = round(float(np.median(e)), 1) if len(e) else None
+    found = len(e) >= 5 and mid <= -8 and (e < 0).mean() >= 0.8
+    return dict(dates=dates, dates_utiles=len(e), mediane=mid, verdict="retrouvé" if found else "démenti" if len(e) >= 5 and mid > -3 else "rien n'est tranché")
+
+
 if __name__ == "__main__":
-    B = bilan()
-    (ROOT / "results/google_earth_bilan.json").write_text(json.dumps(B, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps(B, ensure_ascii=False, indent=1))
+    for name, B in (("google_earth_bilan.json", bilan()), ("google_earth_illinois_bilan.json", illinois())):
+        (ROOT / "results" / name).write_text(json.dumps(B, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(name, json.dumps(B, ensure_ascii=False))

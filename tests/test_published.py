@@ -168,6 +168,9 @@ def test_google_earth():
     new = script("88_google_earth").bilan()
     assert new == published("google_earth_bilan.json")
     assert [q["ecart"] for q in new["dates"] if q["ecart"] is not None] == [10.0, 20.0] and new["verdict"] == "rien n'est tranché"
+    other = script("88_google_earth").illinois()
+    assert other == published("google_earth_illinois_bilan.json")
+    assert (other["dates_utiles"], other["mediane"], other["verdict"]) == (6, -2.5, "démenti")
 
 
 @pytest.mark.parametrize("name", ["france", "pays"])

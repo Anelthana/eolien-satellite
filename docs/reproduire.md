@@ -342,7 +342,7 @@ python scripts/83_wallonia_laser.py lire              # modèle d'altitude wallo
 python scripts/83_wallonia_laser.py bilan
 ```
 
-La machine suspecte sur Google Earth (essai 16), depuis les lectures : `python scripts/88_google_earth.py`.
+Les machines suspectes sur Google Earth (essais 16 et 18), depuis les lectures : `python scripts/88_google_earth.py`.
 
 États-Unis (essai 17) : 26 684 machines, sept photos d'avion ou plus chacune, et le laser public. Environ quatre heures de calcul sur quatre cœurs ; relançable, rien n'est perdu en cas d'arrêt. Il faut `laspy` et `lazrs`.
 
