@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| **Trouver une éolienne mal alignée à montrer en exemple**, puis la prouver : États-Unis, 26 684 machines, photos d'avion de 2010 à 2025 et laser public (essai 17, `scripts/85_united_states.py` et `86_us_suspects.py`). Lecture lancée le 28 décembre à 10 h 22 UTC, plusieurs heures de calcul ; les règles sont écrites, aucun résultat n'a encore été regardé | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
+| **Trouver une éolienne mal alignée à montrer en exemple**, puis la prouver : États-Unis, 26 684 machines, photos d'avion de 2010 à 2025 et laser public (essai 17, `scripts/85_united_states.py` et `86_us_suspects.py`). Premier lot jugé (8 195 machines) : une seule remplit toutes les conditions d'origine, dans l'Illinois (41,193192 ; −90,142097), −18° sur sept dates. **Mais pas encore un exemple établi** : face aux seules machines de même hauteur, le laser ne montre que −6° pour 7° demandés. Second lot en cours de lecture depuis 11 h 44 UTC, environ trois heures | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
 
 Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant.
 
