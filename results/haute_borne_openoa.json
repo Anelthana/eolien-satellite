@@ -1,0 +1,166 @@
+{
+ "2014-2015, comme dans l'exemple publié": {
+  "debut": "2014-01-01",
+  "avant": "2016-01-01",
+  "vitesses_ms": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "moyenne": 0.2,
+  "machines": {
+   "R80711": {
+    "defaut": -0.4,
+    "intervalle_95": [
+     -0.8,
+     -0.1
+    ]
+   },
+   "R80721": {
+    "defaut": 0.4,
+    "intervalle_95": [
+     0.1,
+     0.7
+    ]
+   },
+   "R80736": {
+    "defaut": 0.2,
+    "intervalle_95": [
+     -0.1,
+     0.5
+    ]
+   },
+   "R80790": {
+    "defaut": 0.6,
+    "intervalle_95": [
+     0.3,
+     0.9
+    ]
+   }
+  }
+ },
+ "avant le 10 octobre 2014": {
+  "debut": "2014-01-01",
+  "avant": "2014-10-10",
+  "vitesses_ms": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "moyenne": -9.5,
+  "machines": {
+   "R80711": {
+    "defaut": -12.9,
+    "intervalle_95": [
+     -20.5,
+     -10.8
+    ]
+   },
+   "R80721": {
+    "defaut": -7.6,
+    "intervalle_95": [
+     -10.0,
+     -6.2
+    ]
+   },
+   "R80736": {
+    "defaut": -9.9,
+    "intervalle_95": [
+     -15.4,
+     -7.3
+    ]
+   },
+   "R80790": {
+    "defaut": -7.6,
+    "intervalle_95": [
+     -9.1,
+     -6.6
+    ]
+   }
+  }
+ },
+ "du 9 juin au 31 octobre 2014": {
+  "debut": "2014-06-09",
+  "avant": "2014-11-01",
+  "vitesses_ms": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "moyenne": -9.0,
+  "machines": {
+   "R80711": {
+    "defaut": -12.3,
+    "intervalle_95": [
+     -16.8,
+     -9.4
+    ]
+   },
+   "R80721": {
+    "defaut": -8.6,
+    "intervalle_95": [
+     -16.5,
+     -4.7
+    ]
+   },
+   "R80736": {
+    "defaut": -8.0,
+    "intervalle_95": [
+     -13.0,
+     -5.6
+    ]
+   },
+   "R80790": {
+    "defaut": -7.1,
+    "intervalle_95": [
+     -9.7,
+     -5.4
+    ]
+   }
+  }
+ },
+ "depuis décembre 2014": {
+  "debut": "2014-12-01",
+  "avant": "2016-01-01",
+  "vitesses_ms": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "moyenne": 3.1,
+  "machines": {
+   "R80711": {
+    "defaut": 3.3,
+    "intervalle_95": [
+     3.0,
+     3.5
+    ]
+   },
+   "R80721": {
+    "defaut": 3.0,
+    "intervalle_95": [
+     2.8,
+     3.3
+    ]
+   },
+   "R80736": {
+    "defaut": 2.6,
+    "intervalle_95": [
+     2.3,
+     3.0
+    ]
+   },
+   "R80790": {
+    "defaut": 3.5,
+    "intervalle_95": [
+     3.2,
+     3.7
+    ]
+   }
+  }
+ }
+}

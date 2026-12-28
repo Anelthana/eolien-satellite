@@ -188,6 +188,29 @@ def test_pleiades_against_sensors():
         assert kept.ecart_a_l_image_m == p.ecart_a_l_image_m.min() < 3 and (q.utc == kept.utc[:19].replace("T", " ")).all()
 
 
+def test_aerial_photos_against_sensors():
+    """Essai 12, deux vols face aux capteurs de La Haute Borne : le bilan se refait depuis les écarts, et les lectures sont celles publiées avant d'ouvrir les capteurs."""
+    d, lu, old = pd.read_csv(ROOT / "results/photo_haute_borne_ecarts.csv"), pd.read_csv(ROOT / "results/photo_haute_borne_lectures.csv"), published("photo_haute_borne_bilan.json")
+    assert json.loads(json.dumps(script("75_photo_sensors").resume(d))) == old and not old["critere_21"]
+    assert d.lu.tolist() == lu.azimut_lu.tolist() and d.turbine.tolist() == lu.turbine.tolist() and (d.utc == lu.utc).all()
+
+
+def test_haute_borne_was_misaligned():
+    """Essai 13 : un défaut réel jusqu'à l'automne 2014, absent ensuite, par deux méthodes sans image ; et les images de l'époque, face aux nacelles immobiles, disent la même chose."""
+    v, public = published("haute_borne_girouettes.json"), published("haute_borne_openoa.json")
+    before, after = v["2014"], v["2016-2017"]
+    assert v["critere_22"]["a"] == (before["intervalle_95"][1] < 0 and -15 <= before["moyenne"] <= -3) is True
+    assert v["critere_22"]["b"] == (abs(before["moyenne"]) - abs(after["moyenne"]) >= 3 and v["critere_22"]["changement_95"][0] > 0) is True
+    for r in v["reglages_essayes"]:  # le signe et la disparition ne dépendent d'aucun réglage, la taille si
+        assert r["avant septembre 2014"]["intervalle_95"][1] < -1 < 0 <= r["depuis le 15 novembre 2014"]["moyenne"] < 2
+    assert max(m["moyenne"] for t, m in v["par_deux_mois"].items() if t <= "2014-09") < -2 and min(m["moyenne"] for t, m in v["par_deux_mois"].items() if t > "2014-09") > -0.5
+    assert all(m["intervalle_95"][1] < -5 for m in public["avant le 10 octobre 2014"]["machines"].values()) and all(m["defaut"] > 2 for m in public["depuis décembre 2014"]["machines"].values())
+    spot, fine = pd.read_csv(ROOT / "results/scada_haute_borne_ecarts.csv"), pd.read_csv(ROOT / "results/pleiades_haute_borne_ecarts.csv")
+    still = pd.concat([d.assign(year=d[k].str[-4:]) for d, k in ((spot, "scene"), (fine, "image"))])
+    still = still[(still.rotation_10min == 0) & ~((still.year == "2013") & (still.turbine == "R80790"))]  # à l'arrêt depuis trois mois
+    assert still.groupby("year").ecart.agg(["size", "mean"]).round(1).to_dict() == {"size": {"2014": 3, "2015": 2, "2016": 4, "2017": 3}, "mean": {"2014": -7.0, "2015": -6.2, "2016": -2.0, "2017": 0.6}}
+
+
 def test_yield_loss():
     """Ce que coûte un défaut : la perte grandit avec l'angle et l'exposant, et reste plus petite sur un an que sous la pleine puissance."""
     old = published("perte_annuelle.json")

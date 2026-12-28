@@ -27,7 +27,7 @@ DEM = "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/{0}/{0}.tif"
 HUB, STEP, SIDE = 90.0, 50.0, 640  # hauteur de moyeu, maille et côté de la carte du relief (32 km)
 WAKE_M, WAKE_DEG = 1500, 20
 SHUFFLES, FEWER = 400000, 40000  # mélanges au plus : pour juger une machine, pour les sauts ajoutés
-SAME_FARM_KM, GAIN = 2.0, 0.2  # deux machines plus proches : même parc ; baisse d'erreur exigée pour retirer le virage du vent
+SAME_FARM_KM = 2.0  # deux machines plus proches : même parc
 
 
 def sibling(name):
@@ -237,22 +237,9 @@ def whole_farms(c, d):
 
 
 def turn(xy, gaps):
-    """Virage du vent : le plan des écarts dans le parc, s'il prédit chaque machine nettement mieux que la moyenne des autres. Sinon zéro."""
-    n = len(gaps)
-    if n < 8:
-        return np.zeros(n)
-    A = np.c_[np.ones(n), xy]
-    H = A @ np.linalg.pinv(A)
-    flat, tilt = np.abs(gaps - gaps.mean()) / (1 - 1 / n), np.abs(gaps - H @ gaps) / np.maximum(1 - np.diag(H), 0.05)  # erreur sur chaque machine, prédite sans elle
-    if tilt.mean() > (1 - GAIN) * flat.mean():
-        return np.zeros(n)
-    weight = np.ones(n)
-    for _ in range(30):  # ajustement robuste : une machine défaillante ne doit pas tirer le plan à elle
-        w = np.sqrt(weight)[:, None]
-        plane = A @ np.linalg.lstsq(A * w, gaps * w[:, 0], rcond=None)[0]
-        left = np.abs(gaps - plane)
-        weight = np.minimum(1, 1.345 * max(1.4826 * np.median(left), 1.0) / np.maximum(left, 1e-6))
-    return plane - np.median(plane)
+    """Virage du vent, tel que « eolien offsets » le retire."""
+    from eolien.offsets import wind_turn
+    return wind_turn(xy, gaps)
 
 
 def verdicts(seen, xy, turning, both, who=None, defect=0.0):

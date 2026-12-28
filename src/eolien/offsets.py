@@ -1,7 +1,8 @@
 """Écarts persistants : une machine est-elle tournée autrement que son parc, date après date ?
 
 Sur une seule image, une machine en marche s'écarte de ses voisines de 8 à 10° (rafales, sillages, temps de réaction de l'orientation).
-Un défaut d'alignement ne se voit donc qu'en moyennant plusieurs dates. Entrée : les CSV de ``eolien run`` sur les mêmes positions.
+Un défaut d'alignement ne se voit donc qu'en moyennant plusieurs dates. Entrée : les CSV de ``eolien run`` sur les mêmes positions. Plusieurs
+images du même jour ne comptent que pour une date : même vent, mêmes rafales.
 
 Dans un grand parc ou en terrain accidenté, le vent tourne parfois un peu d'un bout à l'autre : les machines du bord paraissent alors toutes
 décalées, sans défaut. Ce virage régulier est retiré quand il est net (``wind_turn``).
@@ -9,6 +10,7 @@ décalées, sans défaut. Ce virage régulier est retiré quand il est net (``wi
 from __future__ import annotations
 
 import csv
+import logging
 import math
 from collections import defaultdict
 from collections.abc import Iterable
@@ -16,14 +18,17 @@ from statistics import NormalDist
 
 import numpy as np
 
+from .sun import parse_time
 from .tables import number, read_table
 
+log = logging.getLogger(__name__)
 MAX_DEVIATION = 45.0  # au-delà, la machine est arrêtée ou mal lue : cette date ne dit rien de son alignement
 MIN_SUPPORT, MIN_WIND, FLOOR = 0.8, 4.0, 3.0  # parc unanime ; vent où les machines suivent (m/s) ; précision d'une lecture (°)
 LEVEL, POWER = 0.05, 0.8  # part admise de fausses alertes parmi les alertes ; chance de voir un vrai défaut
 MIN_DATES, MIN_OFFSET = 3, 3.0  # en dessous de 3° : relief et vent local suffisent à l'expliquer
 SAME_M = 100.0  # deux positions plus éloignées ne sont pas la même machine
-TURN_LEAST, TURN_GAIN = 8, 0.2  # virage du vent : machines qu'il faut pour le voir ; baisse d'erreur exigée pour le retirer
+SAME_H = 12.0  # deux images plus proches dans le temps, en heures, sont du même jour
+TURN_LEAST, TURN_GAIN, LEVER = 8, 0.2, 0.8  # virage du vent : machines qu'il faut pour le voir ; baisse d'erreur exigée ; poids d'une machine à l'écart
 NEEDED = ("id", "status", "deviation_deg", "site_support")
 FIELDS = ["id", "scenes", "dates", "offset_deg", "half_width_95_deg", "p_value", "verdict", "wind_turn_deg"]
 
@@ -56,12 +61,21 @@ def wind_turn(xy, gaps):
     kilomètres ; ``gaps`` (n,) : écart moyen de chaque machine, en degrés.
 
     C'est un plan. Il n'est retiré que s'il prédit chaque machine, sans l'avoir vue, nettement mieux que la moyenne des autres. L'ajustement
-    est robuste : une machine défaillante ne tire pas le plan à elle, donc son défaut n'est pas effacé."""
+    est robuste : une machine défaillante ne tire pas le plan à elle, donc son défaut n'est pas effacé. Une machine si loin des autres qu'elle
+    fixerait la pente presque seule (plus de ``LEVER``) n'y participe pas et garde tout son écart : défaut ou vent, rien ne le dit."""
+    keep, bend = np.arange(len(gaps)), np.zeros(len(gaps))
+    while len(keep) >= TURN_LEAST:
+        A = np.c_[np.ones(len(keep)), xy[keep] - xy[keep].mean(0)]
+        H = A @ np.linalg.pinv(A)
+        if (weight := np.diag(H)).max() <= LEVER:
+            bend[keep] = _plane(A, H, gaps[keep])
+            break
+        keep = np.delete(keep, weight.argmax())
+    return bend
+
+
+def _plane(A, H, gaps):
     n = len(gaps)
-    if n < TURN_LEAST:
-        return np.zeros(n)
-    A = np.c_[np.ones(n), xy]
-    H = A @ np.linalg.pinv(A)
     flat, tilt = np.abs(gaps - gaps.mean()) / (1 - 1 / n), np.abs(gaps - H @ gaps) / np.maximum(1 - np.diag(H), 0.05)
     if tilt.mean() > (1 - TURN_GAIN) * flat.mean():
         return np.zeros(n)
@@ -89,9 +103,20 @@ def turns(seen, at):
     return out
 
 
+def by_day(readings):
+    """Écarts d'une machine, un par jour. ``readings`` : (heure ou None, écart). Sans heure, une image compte pour un jour."""
+    days, start = [[d] for t, d in readings if t is None], None
+    for t, d in sorted((q for q in readings if q[0] is not None), key=lambda q: q[0]):
+        if start is None or (t - start).total_seconds() > SAME_H * 3600:
+            start = t
+            days.append([])
+        days[-1].append(d)
+    return [float(np.mean(v)) for v in days]
+
+
 def offsets(files):
     """Une ligne par machine, des écarts les plus sûrs aux moins sûrs, et la dispersion d'une date à l'autre."""
-    seen, total, at = defaultdict(list), defaultdict(int), {}
+    seen, total, at, timeless = defaultdict(list), defaultdict(int), {}, []
     for f in files:
         names, rows = read_table(f)
         if lost := [k for k in NEEDED if k not in names]:
@@ -99,12 +124,17 @@ def offsets(files):
         for _, r in rows:
             total[r["id"]] += 1
             if (d := usable(r)) is not None:
-                seen[r["id"]].append(d)
+                seen[r["id"]].append((when := parse_time(r["acquired"]) if r.get("acquired") else None, d))
+                if when is None and f not in timeless:
+                    timeless.append(f)
             if r.get("lon") and r.get("lat"):
                 x, y = number(r["lon"]), number(r["lat"])
                 u, v = at.setdefault(r["id"], (x, y))
                 if (far := math.hypot((x - u) * math.cos(math.radians(v)), y - v) * 111320) > SAME_M:
                     raise ValueError(f"{f} : « {r['id']} » est à {far:.0f} m de la machine de ce nom dans les autres fichiers. Lisez toutes les dates avec la même liste de positions")
+    if timeless:
+        log.warning("heure de prise absente de %d fichier%s : chacun compte pour une date. Vérifiez que ces images ne sont pas du même jour", len(timeless), "s" * (len(timeless) > 1))
+    seen = {i: by_day(v) for i, v in seen.items()}
     return judge(seen, total, turns(seen, at))
 
 

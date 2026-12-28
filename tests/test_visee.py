@@ -16,7 +16,8 @@ DIMAP = """<?xml version="1.0"?><Dimap_Document><Dataset_Sources><Source_Identif
 <IMAGING_TIME>10:20:08.1Z</IMAGING_TIME></Strip_Source></Source_Identification></Dataset_Sources><Geometric_Data><Use_Area>
 <Located_Geometric_Values><TIME>2017-06-21T10:20:07.0Z</TIME><LOCATION_TYPE>Top Center</LOCATION_TYPE><Solar_Incidences><SUN_AZIMUTH unit="deg">1</SUN_AZIMUTH>
 </Solar_Incidences></Located_Geometric_Values><Located_Geometric_Values><TIME>2017-06-21T10:20:08.1Z</TIME><LOCATION_TYPE>Center</LOCATION_TYPE>
-<Acquisition_Angles><AZIMUTH_ANGLE unit="deg">180.02</AZIMUTH_ANGLE><VIEWING_ANGLE unit="deg">-12.5</VIEWING_ANGLE></Acquisition_Angles>
+<Acquisition_Angles><AZIMUTH_ANGLE unit="deg">180.02</AZIMUTH_ANGLE><VIEWING_ANGLE unit="deg">-12.5</VIEWING_ANGLE>
+<INCIDENCE_ANGLE_ALONG_TRACK unit="deg">-6.1</INCIDENCE_ANGLE_ALONG_TRACK><INCIDENCE_ANGLE_ACROSS_TRACK unit="deg">-13.6</INCIDENCE_ANGLE_ACROSS_TRACK></Acquisition_Angles>
 <Solar_Incidences><SUN_AZIMUTH unit="deg">141.2</SUN_AZIMUTH><SUN_ELEVATION unit="deg">61.4</SUN_ELEVATION></Solar_Incidences>
 </Located_Geometric_Values></Use_Area></Geometric_Data></Dimap_Document>"""
 
@@ -49,7 +50,11 @@ def test_metadonnees_des_fournisseurs(tmp_path):
     (tmp_path / "DIM_SPOT6_PMS_201706211020081_ORT_1.XML").write_text(DIMAP)
     d, name = read_metadata(tmp_path / "IMG_SPOT6_PMS_201706211020081_ORT_1_R1C1.TIF")
     assert name.startswith("DIM_") and d["acquired"].startswith("2017-06-21T10:20:08")
-    assert (d["sun_azimuth"], d["sun_elevation"], d["off_nadir"], d["view_azimuth"]) == (141.2, 61.4, 12.5, 180.02)
+    assert (d["sun_azimuth"], d["sun_elevation"], d["off_nadir"]) == (141.2, 61.4, 12.5)
+    assert d["view_azimuth"] == pytest.approx(293.8, abs=0.2)  # pas 180°, le sens du balayage : ces angles sont ceux de Pléiades le 24 juin 2014, où les mâts penchent bien vers l'est
+    (tmp_path / "sans").mkdir()
+    (tmp_path / "sans" / "DIM_A.XML").write_text(DIMAP.replace("INCIDENCE_ANGLE_ACROSS_TRACK", "AUTRE"))
+    assert "view_azimuth" not in read_metadata(tmp_path / "sans" / "IMG_A_R1C1.TIF")[0]  # direction inconnue : rien, plutôt qu'une fausse
     (tmp_path / "v.IMD").write_text('BEGIN_GROUP = IMAGE_1\n\tfirstLineTime = 2023-06-16T17:37:23.12Z;\n\tmeanSunAz = 120.5;\n\tmeanSunEl = 65.2;\n\t'
                                     "meanSatAz = 180.1;\n\tmeanOffNadirViewAngle = 18.0;\nEND_GROUP")
     assert parse(tmp_path / "v.IMD")["off_nadir"] == 18.0

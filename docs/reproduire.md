@@ -299,6 +299,15 @@ python scripts/72_pleiades_sensors.py nord --scada scada.parquet
 python scripts/72_pleiades_sensors.py juger --scada scada.parquet --era5 era5_wind_la_haute_borne.csv
 ```
 
+Photos d'avion de 2014 face aux mêmes capteurs, puis le défaut d'alignement de ce parc, mesuré sans image. OpenOA demande un environnement à part ; la marche à suivre est en tête du script.
+
+```bash
+python scripts/75_photo_sensors.py lire --work photos
+python scripts/75_photo_sensors.py juger --scada scada.parquet
+python scripts/76_vane_power.py --scada scada.parquet          # deux minutes
+oa/bin/python scripts/77_openoa_check.py openoa-3.3.1/examples  # quatre minutes
+```
+
 L'[exemple complet](exemple.md) : une minute pour les images, puis ses commandes, puis les illustrations.
 
 ```bash

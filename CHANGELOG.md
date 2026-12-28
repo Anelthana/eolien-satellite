@@ -1,13 +1,44 @@
 # Journal des versions
 
-## À venir
+## 1.6.0
+
+Mêmes réseaux et mêmes marges que la 1.5.1. **Aucune direction, aucun statut ni aucune marge ne change** : 1 904 lectures sur 336 vraies images, avec et sans l'heure, sont identiques à la dernière décimale. Seules exceptions : une machine listée deux fois, et une fiche d'Airbus, dont la direction du satellite était mal comprise. Ce qui change : `eolien offsets`, et ce que l'outil fait des fichiers et des réglages qu'on lui donne.
+
+### Changé
+- **`eolien offsets` retire le virage du vent.** Dans un grand parc ou en terrain accidenté, le vent tourne d'un bout à l'autre, et les machines des bords paraissaient toutes mal réglées. Ce virage est retiré quand il est net (nouvelle colonne `wind_turn_deg`). En Amérique du Sud, 19 alertes au lieu de 32 ; aux Pays-Bas et en Flandre, 38 au lieu de 42. Un défaut ajouté de 10 ou 15° est retrouvé presque aussi souvent (62 et 92 % au lieu de 65 et 91 % ; 63 et 94 % au lieu de 64 et 95 %). Une machine très à l'écart garde tout son écart : seule au loin, elle fixerait la pente, et son défaut serait pris pour du vent.
+- **`eolien offsets` compte les jours, plus les fichiers.** Trois images de la même minute comptaient pour trois dates : sur 30 machines saines simulées, 19 étaient alors signalées à tort. Les images prises à moins de 12 heures d'écart ne font plus qu'une date ; si l'heure manque, un avertissement le dit.
+- **Une erreur s'affiche en une phrase**, avant toute lecture, au lieu d'un message Python ; code retour 2. `eolien -v` montre le détail.
+- **Rien n'est remplacé sans le demander** : ni un fichier donné à lire, ni une liste faite à la main. `find` s'arrête si sa sortie existe ; `offsets` ne remplace que son propre résultat.
+- `eolien sheet` : sans heure de prise, l'image de la machine prend toute la case ; les pages d'un lancement précédent sont retirées ; les statuts mal écrits sont refusés.
+- `python -m eolien.monitor` rend le code 2 quand un fichier est illisible, 1 seulement pour une vraie alerte.
+
+### Corrigé
+Une lecture pouvait être faussée ou perdue sans prévenir :
+- Une date sans heure, ou à la française, était prise pour minuit ou pour un autre jour : l'ombre était cherchée au mauvais endroit. Refusée, avec les formes acceptées. L'heure collée des noms de fichiers d'Airbus est comprise.
+- La fiche d'une **autre** image du même dossier pouvait servir. Elle doit porter le nom de l'image, ou l'image être seule. La fiche de Planet, commune aux images d'une prise, est reconnue ; deux fiches de la même prise à une fraction de seconde près ne sont plus écartées.
+- **Fiches d'Airbus (Pléiades, SPOT)** : le sens du balayage, presque toujours 180°, était pris pour la direction du satellite. Des machines justes partaient en vérification. La direction est maintenant calculée avec les angles en travers et en long ; vérifiée sur 44 prises dont l'IGN publie la direction : 2° d'écart médian.
+- Une machine listée deux fois votait deux fois pour la direction du parc, et pouvait faire retourner une voisine peu nette.
+- `eolien offsets` additionnait les écarts de deux machines différentes portant le même numéro (dates lues sans liste) : refusé au-delà de 100 m. Avec `--wind-from` sans vitesse, toutes les dates étaient ignorées.
+- Un guillemet jamais refermé, ou des virgules décimales dans un fichier séparé par des virgules, faisaient perdre ou déplacer des machines.
+- Un GeoJSON dont l'identifiant est à la fois dans l'objet et dans ses propriétés : c'est celui des propriétés qui compte.
+- `--resume` prenait pour faite l'image du même nom d'un autre dossier, ou une scène dont le remplacement avait été interrompu.
+- `eolien sheet` avec `--scene` et plusieurs rapports dessinait les lectures d'une image sur une autre.
+- Manifeste : `Hub-Height` vaut `hub_height` ; une colonne inconnue est signalée au lieu d'être ignorée.
+- Avec `--workers`, un processus arrêté de force faisait perdre tout le compte rendu du lot.
+- Images à palette de couleurs ; images plus fines que 0,2 m, qui demandaient trop de mémoire ; textes et sorties sous Windows.
+
+### Signalé par un avertissement
+- `find` sur une image prise de biais sans l'angle de visée ; une ou deux machines introuvables quand l'azimut de visée annoncé est peut-être inversé ; `--close-up` sans effet ; identifiants vides ou donnés à plusieurs machines ; fiche du fournisseur laissée de côté.
+
+Ces défauts ont été cherchés par trois relecteurs automatiques indépendants, puis reproduits, corrigés et testés un par un.
 
 ### Documentation
 - `docs/exemple.md` : un exemple complet, avec de vraies images, de l'image satellite à la machine à inspecter. Ses 192 lectures sur photos aériennes ont toutes été contrôlées à l'œil, sans erreur trouvée. À refaire avec `scripts/73_example.py`.
 - `docs/blocages.md` : ce que l'outil ne sait pas encore faire, et le vrai problème derrière chaque point. Chiffres refaits par `scripts/61_blockers.py`.
-- `docs/solutions.md` et `docs/protocole_solutions.md` : solutions aux deux premiers points. Onze essais, vingt critères écrits d'avance, treize manqués. Scripts 62 à 65 et 67 à 72.
-    - Avec 10 à 20 dates d'images gratuites, `eolien offsets` retrouve le plus souvent un défaut de 10 à 15° : satellite à 2 m en Amérique du Sud (18 parcs), photos d'avion annuelles aux Pays-Bas et en Flandre (120 parcs). Trois machines suspectes sur environ 2 200, aucun défaut prouvé.
-    - Deux images à moins de 5 minutes sont lues à 2,2° près. Contre des capteurs, sur deux images Pléiades à 0,5 m : 8,4°, critère manqué.
+- `docs/solutions.md` et `docs/protocole_solutions.md` : solutions aux deux premiers points. Treize essais, vingt-deux critères écrits d'avance, quatorze manqués. Scripts 62 à 65, 67 à 72 et 75 à 77.
+    - **Un vrai défaut d'alignement**, à La Haute Borne : les images de 2014 montraient les quatre machines 7° à gauche du vent. La puissance le confirme sans image (4 à 10° selon la méthode, dont celle d'un outil public), et montre qu'il a été corrigé à l'automne 2014.
+    - Avec 10 à 20 dates d'images gratuites, `eolien offsets` retrouve le plus souvent un défaut de 10 à 15° : satellite à 2 m en Amérique du Sud (18 parcs), photos d'avion annuelles aux Pays-Bas et en Flandre (120 parcs). Trois machines suspectes sur environ 2 200, aucune confirmée.
+    - Deux images à moins de 5 minutes sont lues à 2,2° près. Contre des capteurs, sur deux images Pléiades à 0,5 m : 8,4° ; sur deux vols d'avion : 18,1°. Critères manqués, avec des nacelles en mouvement.
     - Une machine seule dans l'image, sans l'heure : 4 lectures fausses sur 514 acceptées.
     - Ce que rapporte une machine réalignée : environ 1 à 3 % de production par an pour 10° (calcul, pas mesure).
 - `docs/etude.md` : l'outil comparé à la météo seule, face au laser. Script 66.

@@ -2,7 +2,7 @@
 
 Formats reconnus : DIMAP V2 d'Airbus (SPOT 6-7, Pléiades, Pléiades Neo), XML et IMD de Vantor (ex-Maxar), JSON de Planet (SkySat),
 fiches STAC. Le fichier est cherché à côté de l'image. L'azimut de visée n'a pas la même définition chez tous : il n'est qu'une
-indication, que ``pipeline.view_shift`` confronte à l'image.
+indication, que ``pipeline.view_shift`` confronte à l'image. Airbus donne le sens du balayage, pas la direction du satellite : voir ``_bearing``.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ STAC = dict(acquired=["datetime", "acquired"], sun_azimuth=["view:sun_azimuth", 
             off_nadir=["view:off_nadir", "view_angle"], view_azimuth=["view:azimuth", "satellite_azimuth"])
 IMD = dict(acquired=["earliestAcqTime", "firstLineTime", "TLCTime"], sun_azimuth=["meanSunAz"], sun_elevation=["meanSunEl"],
            off_nadir=["meanOffNadirViewAngle"], view_azimuth=["meanSatAz"])
-DIMAP = dict(acquired=["TIME"], sun_azimuth=["SUN_AZIMUTH"], sun_elevation=["SUN_ELEVATION"], off_nadir=["VIEWING_ANGLE"], view_azimuth=["AZIMUTH_ANGLE"])
+DIMAP = dict(acquired=["TIME"], sun_azimuth=["SUN_AZIMUTH"], sun_elevation=["SUN_ELEVATION"], off_nadir=["VIEWING_ANGLE"])
 
 
 def _clean(d):
@@ -51,12 +51,23 @@ def _tag(text, name):
     return m.group(1) if m else None
 
 
+def _bearing(zone):
+    """Direction du satellite vu du sol, d'après une fiche d'Airbus : sens du balayage (``AZIMUTH_ANGLE``, presque toujours 180°), corrigé des angles
+    en travers et en long. Vérifié sur 44 prises SPOT 6-7 dont l'IGN publie aussi la direction : 2° d'écart médian, 4,4° au plus neuf fois sur dix."""
+    try:
+        scan, across, along = (float(_tag(zone, n)) for n in ("AZIMUTH_ANGLE", "INCIDENCE_ANGLE_ACROSS_TRACK", "INCIDENCE_ANGLE_ALONG_TRACK"))
+    except (TypeError, ValueError):  # sans ces deux angles, on ne sait rien
+        return None
+    return (scan - math.degrees(math.atan2(math.tan(math.radians(across)), math.tan(math.radians(along))))) % 360
+
+
 def _xml(text):
     if "<Dimap_Document" in text:
         # valeurs au centre de l'image ; la date de la bande source, à défaut
         blocks = re.findall(r"<Located_Geometric_Values>.*?</Located_Geometric_Values>", text, re.S)
         zone = next((b for b in blocks if (_tag(b, "LOCATION_TYPE") or "").lower() == "center"), blocks[0] if blocks else "")
         d = {k: next((v for n in names if (v := _tag(zone, n))), None) for k, names in DIMAP.items()}
+        d["view_azimuth"] = _bearing(zone)
         day, hour = _tag(text, "IMAGING_DATE"), _tag(text, "IMAGING_TIME")
         if not d["acquired"] and day and hour:
             d["acquired"] = f"{day}T{hour}"

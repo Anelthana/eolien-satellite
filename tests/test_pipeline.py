@@ -44,6 +44,18 @@ def test_le_parc_n_ecrase_pas_une_lecture_nette():
     assert not r["turned"].any() and abs(diff(r["yaw"][6], 280)) < 2
 
 
+def test_une_machine_listee_deux_fois_vote_une_fois():
+    """A est lue à 100°, sûre à 85 % ; X, arrêtée, à 280° ; C à 100°. Deux voisines qui se contredisent ne retournent pas A ; X comptée deux fois la retournait."""
+    def seen(yaw, share):
+        return share * von_mises(yaw, 4.0) + (1 - share) * von_mises(yaw + 180, 4.0)
+    P = np.array([seen(100, 0.85), seen(280, 0.99), seen(100, 0.99), seen(280, 0.99)])
+    yaw = decode_yaw(P)[0]
+    assert resolve(P, yaw)["turned"][0]  # quatre machines différentes : le parc l'emporte
+    r = resolve(P, yaw, who=[0, 1, 2, 1])
+    assert not r["turned"].any() and abs(diff(r["yaw"][0], 100)) < 1
+    assert r["support"].tolist() == resolve(P[:3], yaw[:3])["support"].tolist() + [r["support"][1]]
+
+
 def test_le_contexte_ne_deplace_jamais_l_angle():
     P = np.stack([two_modes(100, .97)] * 6 + [two_modes(70, .6)])
     yaw = decode_yaw(P)[0]

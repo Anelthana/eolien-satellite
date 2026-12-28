@@ -18,7 +18,9 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "results/haute_borne_girouettes.json"
 PERIODS = {"2014": ("2014-06-09", "2014-10-31"), "2016-2017": ("2015-12-10", "2018-01-12")}  # celles du critère 22
 MORE = {"2013": ("2013-01-01", "2013-12-31"), "début 2014": ("2014-01-01", "2014-04-20"), "2015": ("2015-07-15", "2015-11-20"), "2016": ("2015-12-10", "2016-12-31"), "2017": ("2017-01-01", "2018-01-12")}  # pour information
-LOW, HIGH, VANE, STILL, LOSS, BIN = 150, 1500, 20.0, 2.0, 0.01, 5
+RULE = dict(low=150, high=1500, vane=20.0, still=2.0, loss=0.01, bin=5)  # puissances (kW), girouette et rotation au plus (°), perte de sillage au plus, secteur (°)
+OTHERS = (dict(low=300), dict(high=900), dict(low=600), dict(vane=12.0), dict(vane=30.0), dict(still=10.0), dict(loss=0.003), dict(bin=10), dict(bin=3))  # après coup : le résultat en dépend-il ?
+HALVES = {"avant septembre 2014": ("2013-01-01", "2014-08-31"), "depuis le 15 novembre 2014": ("2014-11-15", "2018-01-12")}
 DRAWS = 400
 
 
@@ -29,18 +31,18 @@ def wakes():
     return m
 
 
-def pairs(d, wake, north):
+def pairs(d, wake, north, rule):
     """Une ligne par paire et par enregistrement : jour, paire et secteur, ln(P1/P2), girouettes."""
     ids = list(wake.POS)
-    d = d[d.P_avg.between(LOW, HIGH) & (d.Va_avg.abs() <= VANE) & (((d.Ya_max - d.Ya_min) % 360) <= STILL)]
+    d = d[d.P_avg.between(rule["low"], rule["high"]) & (d.Va_avg.abs() <= rule["vane"]) & (((d.Ya_max - d.Ya_min) % 360) <= rule["still"])]
     P, V, Y = (d.pivot(index="t", columns="Wind_turbine_name", values=c) for c in ("P_avg", "Va_avg", "Ya_avg"))
     true = pd.concat([Y[i] - north[i] for i in ids], axis=1)
     wind = np.degrees(np.arctan2(np.sin(np.radians(true)).mean(axis=1), np.cos(np.radians(true)).mean(axis=1))) % 360  # vent du parc, calé par les sillages
     loss = {i: np.interp(wind, wake.FINE, -wake.MODEL[i], period=360) for i in ids}
     out = []
     for n, (i, j) in enumerate(itertools.combinations(ids, 2)):
-        k = (P[i].notna() & P[j].notna()).to_numpy() & (loss[i] < LOSS) & (loss[j] < LOSS)
-        g = pd.DataFrame(dict(jour=P.index[k].normalize(), groupe=n * 1000 + (wind[k] // BIN).astype(int), y=np.log(P[i][k] / P[j][k])))
+        k = (P[i].notna() & P[j].notna()).to_numpy() & (loss[i] < rule["loss"]) & (loss[j] < rule["loss"])
+        g = pd.DataFrame(dict(jour=P.index[k].normalize(), groupe=n * 1000 + (wind[k] // rule["bin"]).astype(int), y=np.log(P[i][k] / P[j][k])))
         for m, q in enumerate(ids):
             sign = 1 if q == i else -1 if q == j else 0
             g[f"g{m}"], g[f"c{m}"] = (sign * V[q][k], sign * V[q][k] ** 2) if sign else (0.0, 0.0)
@@ -60,16 +62,16 @@ def fit(day, y, A, group, weight):
     return b[:4] / (2 * b[4]), b[4]
 
 
-def misaligned(scada, start, end, wake, north):
+def misaligned(scada, start, end, wake, north, rule=RULE, times=DRAWS):
     d = scada[scada.t.between(start, pd.Timestamp(end) + pd.Timedelta("1D"))]
-    t, mean, count = pairs(d, wake, north)
+    t, mean, count = pairs(d, wake, north, rule)
     day, group = np.unique(t.jour, return_inverse=True)[1], np.unique(t.groupe, return_inverse=True)[1]
     A = np.c_[t[[f"g{m}" for m in range(4)]].to_numpy(), -t[[f"c{m}" for m in range(4)]].sum(axis=1).to_numpy()]
     y, rng, days = t.y.to_numpy(), np.random.default_rng(0), day.max() + 1
     ids, average = list(wake.POS), np.array(list(mean.values()))
     best, k = fit(day, y, A, group, np.ones(days))
     own = best - average
-    draws = np.array([fit(day, y, A, group, np.bincount(rng.integers(days, size=days), minlength=days).astype(float))[0] - average for _ in range(DRAWS)])
+    draws = np.array([fit(day, y, A, group, np.bincount(rng.integers(days, size=days), minlength=days).astype(float))[0] - average for _ in range(times)])
     return dict(debut=start, fin=end, jours=int(days), comparaisons=len(t), courbure=round(float(k * (180 / np.pi) ** 2), 2), moyenne=round(float(own.mean()), 1), intervalle_95=[round(float(v), 1) for v in np.quantile(draws.mean(1), (0.025, 0.975))],
                 machines={i: dict(defaut=round(float(own[m]), 1), intervalle_95=[round(float(v), 1) for v in np.quantile(draws[:, m], (0.025, 0.975))], girouette_moyenne=round(float(average[m]), 1), maximum=round(float(best[m]), 1),
                                   enregistrements=count[i]) for m, i in enumerate(ids)}), draws.mean(1)
@@ -94,6 +96,16 @@ def main(path):
     change = draws["2016-2017"] - draws["2014"]
     span = [round(float(v), 1) for v in np.quantile(change, (0.025, 0.975))]
     out["critere_22"] = dict(a=bool(a["intervalle_95"][1] < 0 and -15 <= a["moyenne"] <= -3), changement=round(b["moyenne"] - a["moyenne"], 1), changement_95=span, b=bool(abs(a["moyenne"]) - abs(b["moyenne"]) >= 3 and span[0] * span[1] > 0))
+    short = ("comparaisons", "moyenne", "intervalle_95")
+    out["reglages_essayes"] = [dict(reglage=other, **{name: {k: r[k] for k in short} for name, dates in HALVES.items() for r in [misaligned(scada, *dates, wake, north(dates[0]), RULE | other, 100)[0]]}) for other in ({}, *OTHERS)]
+    out["par_deux_mois"] = {}
+    for a in pd.date_range("2013-01-01", "2017-03-01", freq="2MS"):
+        start, end = str(a)[:10], str(a + pd.DateOffset(months=2) - pd.Timedelta("1D"))[:10]
+        try:
+            r = misaligned(scada, start, end, wake, north(start), RULE, 100)[0]
+        except KeyError:  # une machine à l'arrêt pendant ces deux mois
+            continue
+        out["par_deux_mois"][start[:7]] = {k: r[k] for k in short} | dict(machines={i: v["defaut"] for i, v in r["machines"].items()})
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out["critere_22"]))
 

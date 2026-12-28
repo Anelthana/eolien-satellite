@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 28 décembre 2026, version 1.5.1.
+Mis à jour le 28 décembre 2026, version 1.6.0.
 
 ## Objectif
 
@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 Branche `claude/vigilant-curie-a34xwr`, depuis le 28 décembre 2026, décidé par le responsable. **Ne pas toucher à ces points ailleurs.**
 
-1. **Préparer la 1.6.0**, acceptée d'avance, puis la pousser sur `main` avec une Release.
+1. ~~Préparer la 1.6.0~~ : **livrée**, voir « État actuel ».
 2. **Chercher de vraies machines mal alignées** : toute la France avec les images gratuites de l'IGN, puis la Wallonie, le nord de l'Allemagne et l'Espagne.
 3. **Remesurer** ce qui ne l'a été qu'avec la 1.3.0.
 4. **Comparer le satellite à des capteurs** : l'heure exacte des images SPOT de France est maintenant connue.
@@ -24,19 +24,20 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 
 ## État actuel
 
-- **Version 1.5.1 livrée** et fusionnée dans `main` ([demande n° 8](https://github.com/Anelthana/eolien/pull/8)) : les réseaux de la 1.5.0, avec de nouvelles marges.
+- **Version 1.6.0 livrée** sur `main` et en [Release](https://github.com/Anelthana/eolien/releases), avec l'accord du responsable. Mêmes réseaux et mêmes marges que la 1.5.1, donc **mêmes lectures** : tous les chiffres mesurés avec la 1.5 restent valables. `eolien offsets` retire le virage du vent (19 alertes au lieu de 32 en Amérique du Sud) ; dates, tableaux, fiches du fournisseur et fichiers de sortie sont contrôlés, avec une phrase claire au lieu d'une erreur Python. Une vingtaine de défauts trouvés par des relecteurs automatiques, tous reproduits, corrigés et testés (`CHANGELOG.md`).
 - **Marges d'erreur refaites** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq. Le 78 % venait surtout du bruit de l'annotation à l'œil.
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
 - **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 91 sources) : à lire avant de dire qu'il manque des données.
 - **Ce qui bloque, et pourquoi** : `docs/blocages.md`. En bref, le frein n'est plus le modèle : il manque des orientations ou des défauts connus au moment d'une image satellite, et assez de dates sur un même parc.
-- **Solutions aux deux premiers blocages** : `docs/solutions.md`. Onze essais, vingt critères écrits d'avance, treize manqués, tous publiés (`docs/protocole_solutions.md`).
+- **Solutions aux deux premiers blocages** : `docs/solutions.md`. Treize essais, vingt-deux critères écrits d'avance, quatorze manqués, tous publiés (`docs/protocole_solutions.md`).
   - *Trouver une machine mal alignée* : possible pour 10 à 15°, avec 10 à 20 dates gratuites, l'outil livré et `eolien offsets`. Mesuré sur deux continents : satellite CBERS-4A à 2 m en Amérique du Sud, photos d'avion annuelles aux Pays-Bas et en Flandre.
-  - *Aucun défaut prouvé.* Trois machines suspectes sur environ 2 200 : deux en Amérique du Sud, une en Allemagne.
-  - *Précision sur satellite fin* : deux images à moins de 5 minutes sont lues à 2,2° près (214 paires). Face à des capteurs, deux images Pléiades à 0,5 m donnent 8,4° sur six lectures : critère manqué, avec des nacelles en mouvement.
+  - **Un vrai défaut, prouvé avec l'aide de capteurs** (essai 13) : à La Haute Borne, les images de 2014 montraient les quatre machines 7° à gauche du vent ; la puissance le confirme sans image, 4 à 10° selon la méthode, et montre qu'il a été corrigé à l'automne 2014.
+  - *Aucun défaut prouvé par l'image seule.* Trois machines suspectes sur environ 2 200 : deux en Amérique du Sud, une en Allemagne.
+  - *Précision sur satellite fin* : deux images à moins de 5 minutes sont lues à 2,2° près (214 paires). Face à des capteurs, deux images Pléiades à 0,5 m donnent 8,4° sur six lectures, et deux vols d'avion 18,1° sur quatre : critères manqués, avec des nacelles en mouvement.
   - *Abandonné* : Sentinel-2 et VENµS (trop grossiers), comparer aux voisines plutôt qu'au parc (aucun gain en Europe), la triple comparaison.
 - **Une machine seule dans son image** (erreur trouvée par l'autre session sur la photo `0.576241, 49.80217`) : cause trouvée, et rare. Sur 587 machines de France tirées au sort, sans l'heure, 4 lectures fausses sur 514 acceptées : trois à l'envers, une sur des traces de tracteur. Ni la correction essayée ni le conseil `--off-nadir 0` n'en évitent une seule. Voir l'essai 9.
 - **Un exemple complet** avec de vraies images : `docs/exemple.md`, à refaire avec `scripts/73_example.py`. Ses 192 lectures sur photos aériennes ont toutes été contrôlées à l'œil par une IA : aucune fausse. Tout le parcours a été refait depuis un dépôt et une installation neufs.
-- **Les études sont dans `main`** depuis le 28 décembre 2026 (scripts 61 à 73, `docs/`, `results/`, tests), avec l'accord du responsable. Aucun réseau, aucune commande, aucune lecture livrée ne change par rapport à la 1.5.1.
+- **Les études sont dans `main`** depuis le 28 décembre 2026 (scripts 61 à 73, `docs/`, `results/`, tests), avec l'accord du responsable. Elles ont été faites avec la 1.5.1.
 - **Fonctionnement** : quatre petits réseaux, deux pour la machine, deux pour son ombre. Les deux lectures sont réunies ; si elles se contredisent, la machine part « à vérifier ».
 
 | Ce qui est mesuré avec les réseaux de la 1.5.0 et de la 1.5.1 | Résultat |
@@ -51,8 +52,8 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 | Machine seule, sans l'heure, France | 514 acceptées sur 587 ; 4 fausses, jugées à l'œil |
 | 877 endroits sans éolienne | 0 machine inventée ; 133 « à vérifier » |
 | Même machine, deux images satellite à moins de 5 minutes | 214 paires ; 2,2° en médiane ; aucune à l'envers |
-| Défaut ajouté à de vraies lectures, 10 à 19 dates, `eolien offsets` | Amérique du Sud : signalé dans 29 % des cas à 5°, 65 % à 10°, 91 % à 15° ; Pays-Bas et Flandre : 19, 64 et 95 % |
-| Alertes sans défaut ajouté | Amérique du Sud : 32 machines sur 381, 15 avec la correction essayée. Pays-Bas et Flandre : 42 sur 1 842 |
+| Défaut ajouté à de vraies lectures, 10 à 19 dates, `eolien offsets` de la 1.6.0 | Amérique du Sud : signalé dans 23 % des cas à 5°, 62 % à 10°, 92 % à 15° ; Pays-Bas et Flandre : 18, 63 et 94 % |
+| Alertes sans défaut ajouté, 1.6.0 | Amérique du Sud : 19 machines sur 381 (32 en 1.5.1). Pays-Bas et Flandre : 38 sur 1 842 (42) |
 | Marge à 90 %, nouvelles valeurs | laser estonien 96 % avec l'heure, 95 % sans ; cinquième essai 94 et 93 % ; monde, moitié contrôle : 92 % (85 à 96), bruit de l'œil retiré |
 
 Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, `docs/etude.md`.
@@ -63,8 +64,8 @@ Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, 
 
 Question du responsable, le 27 décembre 2026. Par ordre d'importance :
 
-1. **Un vrai défaut d'alignement, trouvé et prouvé.** C'est la promesse du projet.
-2. **Une mesure de vérité sur de vraies images satellite fines** : 24 lectures contre des capteurs, dont 6 manquées.
+1. **Un vrai défaut trouvé par l'image seule, puis prouvé.** C'est la promesse du projet. Celui de La Haute Borne est prouvé, mais il a fallu les capteurs du parc pour connaître le vent.
+2. **Une mesure de vérité sur de vraies images fines** : 28 lectures contre des capteurs. Les 10 à 0,5 m sont manquées, avec des nacelles en mouvement.
 3. **Un regard humain extérieur** : tout est vérifié par une IA, et personne d'autre n'a refait un essai.
 4. **Les supports** : seul l'exemple complet existe. Ni article ni diapositives pour l'instant : décision du responsable, 28 décembre 2026.
 
@@ -83,14 +84,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 
 **Peut se faire sans attendre**
 
-1. **Préparer la prochaine version**, la 1.6.0 (en cours). À la même occasion, publier une « Release » sur GitHub : la dernière est la 1.4.0, les 1.5.0 et 1.5.1 n'y sont pas.
-   - `eolien offsets` : retirer le virage du vent quand il est net : 19 alertes au lieu de 32 en Amérique du Sud, sans effet en terrain plat (essais 7 et 8). Fonctions prêtes dans `scripts/65_without_operator.py` ;
-   - messages clairs au lieu d'erreurs Python dans `offsets`, `sheet`, `--bands`, et quand un fichier manque ;
-   - une date sans heure est prise pour minuit UTC : la refuser ;
-   - `eolien find` sur une image prise de biais, sans l'angle de visée : mâts placés trop loin (28 m à 19,5°), et `run` refuse ensuite 20 machines sur 71. La colonne `misfit_m` le trahit : environ 25 m sur toutes les machines, contre 1 à 2 avec l'angle. Au moins prévenir, au mieux en déduire l'angle ;
-   - `--close-up` sans l'heure est ignoré sans le dire ;
-   - images à palette de couleurs ; planche de `eolien sheet` à moitié vide quand l'ombre n'est pas lue ;
-   - mémoire avec des images plus fines que 10 cm : environ 1 Go par processus à 8 cm, 3 Go à 5 cm (calculé, pas mesuré).
+1. **Pour une prochaine version** : `eolien find` sur une image prise de biais prévient, mais ne déduit pas encore l'angle de visée tout seul (la colonne `misfit_m` le permettrait).
 2. **Remesurer avec la 1.5** ce qui ne l'a été qu'avec la 1.3.0 : 40 pays, 99 images Maxar, `eolien find`, justesse de `--close-up`, vitesse. L'image du README a été lue par la 1.3.0.
 3. **Chercher un défaut sur plus de machines.** Il est rare : moins d'une machine sur cent à 15°. Reste de CBERS-4A (environ 3 000 machines), France (IGN), États-Unis (NAIP). Sites déjà ouverts.
 4. **Apprendre sur ce que l'inventaire a trouvé** (`docs/donnees.md`), sans rien acheter :

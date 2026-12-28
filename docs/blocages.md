@@ -31,7 +31,7 @@ Le frein n'est plus le modèle. **Il manque de la vérité** : des machines dont
 6. **Ce qui se répète d'une date à l'autre est petit** : 2,6°, et pas prouvé (au plus 3,9°, à 95 %). Le relief et les sillages y comptent aussi : un écart qui persiste n'est pas une preuve de défaut.
    *Depuis : mesuré sur 140 machines d'Amérique du Sud, 3,9° (1,9 à 5,7) ; en terrain plat, 3,6° au plus. C'est cela qui cache un défaut de 5°.*
 7. **Aucun cas connu pour vérifier.** Aucune donnée publique ne donne une machine dont le défaut est mesuré ([donnees.md](donnees.md)).
-   *Depuis : trois machines suspectes sur environ 2 200. Pour deux d'entre elles, ni le relief ni les sillages n'expliquent l'écart, mais aucune mesure au sol ne le confirme.*
+   *Depuis : trois machines suspectes sur environ 2 200. Pour deux d'entre elles, ni le relief ni les sillages n'expliquent l'écart, mais aucune mesure au sol ne le confirme. Un vrai défaut est prouvé à La Haute Borne, sur les quatre machines à la fois : lu sur les images de 2014, confirmé par la puissance ([solutions](solutions.md#un-vrai-défaut-confirmé-sans-image)).*
 
 Taille d'un défaut courant : selon un [fabricant d'appareils de mesure](https://www.nrgsystems.com/assets/resources/White-Paper-Wind-Iris-Operational-Applications.pdf), près de 30 % des campagnes trouvent plus de 6° (lu dans un extrait de recherche, document non ouvert).
 

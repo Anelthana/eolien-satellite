@@ -1,0 +1,923 @@
+{
+ "2014": {
+  "debut": "2014-06-09",
+  "fin": "2014-10-31",
+  "jours": 137,
+  "comparaisons": 28507,
+  "courbure": 1.28,
+  "moyenne": -4.3,
+  "intervalle_95": [
+   -6.3,
+   -2.9
+  ],
+  "machines": {
+   "R80711": {
+    "defaut": -4.1,
+    "intervalle_95": [
+     -6.3,
+     -2.4
+    ],
+    "girouette_moyenne": -0.5,
+    "maximum": -4.7,
+    "enregistrements": 8180
+   },
+   "R80790": {
+    "defaut": -4.5,
+    "intervalle_95": [
+     -6.3,
+     -3.0
+    ],
+    "girouette_moyenne": -0.4,
+    "maximum": -4.8,
+    "enregistrements": 7657
+   },
+   "R80721": {
+    "defaut": -4.2,
+    "intervalle_95": [
+     -6.4,
+     -2.5
+    ],
+    "girouette_moyenne": -0.5,
+    "maximum": -4.6,
+    "enregistrements": 7213
+   },
+   "R80736": {
+    "defaut": -4.5,
+    "intervalle_95": [
+     -7.7,
+     -1.9
+    ],
+    "girouette_moyenne": -0.4,
+    "maximum": -5.0,
+    "enregistrements": 7241
+   }
+  }
+ },
+ "2016-2017": {
+  "debut": "2015-12-10",
+  "fin": "2018-01-12",
+  "jours": 497,
+  "comparaisons": 122340,
+  "courbure": 2.06,
+  "moyenne": 0.5,
+  "intervalle_95": [
+   0.1,
+   1.0
+  ],
+  "machines": {
+   "R80711": {
+    "defaut": 0.6,
+    "intervalle_95": [
+     -0.2,
+     1.4
+    ],
+    "girouette_moyenne": -0.0,
+    "maximum": 0.6,
+    "enregistrements": 33170
+   },
+   "R80790": {
+    "defaut": 0.6,
+    "intervalle_95": [
+     0.1,
+     1.1
+    ],
+    "girouette_moyenne": -0.3,
+    "maximum": 0.4,
+    "enregistrements": 32125
+   },
+   "R80721": {
+    "defaut": 0.7,
+    "intervalle_95": [
+     0.1,
+     1.2
+    ],
+    "girouette_moyenne": -0.1,
+    "maximum": 0.5,
+    "enregistrements": 30333
+   },
+   "R80736": {
+    "defaut": 0.2,
+    "intervalle_95": [
+     -0.8,
+     1.1
+    ],
+    "girouette_moyenne": -0.1,
+    "maximum": 0.1,
+    "enregistrements": 30149
+   }
+  }
+ },
+ "2013": {
+  "debut": "2013-01-01",
+  "fin": "2013-12-31",
+  "jours": 343,
+  "comparaisons": 56380,
+  "courbure": 1.7,
+  "moyenne": -4.0,
+  "intervalle_95": [
+   -4.8,
+   -3.2
+  ],
+  "machines": {
+   "R80711": {
+    "defaut": -4.0,
+    "intervalle_95": [
+     -5.3,
+     -2.8
+    ],
+    "girouette_moyenne": -0.9,
+    "maximum": -4.9,
+    "enregistrements": 22691
+   },
+   "R80790": {
+    "defaut": -4.0,
+    "intervalle_95": [
+     -5.4,
+     -2.7
+    ],
+    "girouette_moyenne": -0.9,
+    "maximum": -4.9,
+    "enregistrements": 7079
+   },
+   "R80721": {
+    "defaut": -3.7,
+    "intervalle_95": [
+     -4.7,
+     -3.0
+    ],
+    "girouette_moyenne": -0.9,
+    "maximum": -4.6,
+    "enregistrements": 20785
+   },
+   "R80736": {
+    "defaut": -4.1,
+    "intervalle_95": [
+     -5.3,
+     -2.9
+    ],
+    "girouette_moyenne": -0.6,
+    "maximum": -4.7,
+    "enregistrements": 21047
+   }
+  }
+ },
+ "début 2014": {
+  "debut": "2014-01-01",
+  "fin": "2014-04-20",
+  "jours": 107,
+  "comparaisons": 26391,
+  "courbure": 1.51,
+  "moyenne": -3.5,
+  "intervalle_95": [
+   -5.1,
+   -2.4
+  ],
+  "machines": {
+   "R80711": {
+    "defaut": -3.2,
+    "intervalle_95": [
+     -5.0,
+     -1.6
+    ],
+    "girouette_moyenne": -0.8,
+    "maximum": -4.0,
+    "enregistrements": 7937
+   },
+   "R80790": {
+    "defaut": -3.6,
+    "intervalle_95": [
+     -5.1,
+     -2.4
+    ],
+    "girouette_moyenne": -0.8,
+    "maximum": -4.5,
+    "enregistrements": 7583
+   },
+   "R80721": {
+    "defaut": -3.7,
+    "intervalle_95": [
+     -5.8,
+     -1.9
+    ],
+    "girouette_moyenne": -1.2,
+    "maximum": -4.9,
+    "enregistrements": 7356
+   },
+   "R80736": {
+    "defaut": -3.4,
+    "intervalle_95": [
+     -6.2,
+     -1.2
+    ],
+    "girouette_moyenne": -0.6,
+    "maximum": -4.0,
+    "enregistrements": 7461
+   }
+  }
+ },
+ "2015": {
+  "debut": "2015-07-15",
+  "fin": "2015-11-20",
+  "jours": 126,
+  "comparaisons": 28676,
+  "courbure": 1.7,
+  "moyenne": 0.8,
+  "intervalle_95": [
+   -0.2,
+   2.0
+  ],
+  "machines": {
+   "R80711": {
+    "defaut": 0.1,
+    "intervalle_95": [
+     -1.5,
+     1.8
+    ],
+    "girouette_moyenne": 0.1,
+    "maximum": 0.2,
+    "enregistrements": 7936
+   },
+   "R80790": {
+    "defaut": 1.5,
+    "intervalle_95": [
+     0.2,
+     3.0
+    ],
+    "girouette_moyenne": 0.3,
+    "maximum": 1.8,
+    "enregistrements": 7844
+   },
+   "R80721": {
+    "defaut": 0.7,
+    "intervalle_95": [
+     -0.5,
+     1.8
+    ],
+    "girouette_moyenne": 0.1,
+    "maximum": 0.7,
+    "enregistrements": 7227
+   },
+   "R80736": {
+    "defaut": 0.8,
+    "intervalle_95": [
+     -1.5,
+     3.2
+    ],
+    "girouette_moyenne": 0.1,
+    "maximum": 0.9,
+    "enregistrements": 7050
+   }
+  }
+ },
+ "2016": {
+  "debut": "2015-12-10",
+  "fin": "2016-12-31",
+  "jours": 374,
+  "comparaisons": 91239,
+  "courbure": 2.05,
+  "moyenne": 0.6,
+  "intervalle_95": [
+   -0.0,
+   1.1
+  ],
+  "machines": {
+   "R80711": {
+    "defaut": 0.6,
+    "intervalle_95": [
+     -0.3,
+     1.4
+    ],
+    "girouette_moyenne": -0.0,
+    "maximum": 0.6,
+    "enregistrements": 24558
+   },
+   "R80790": {
+    "defaut": 0.5,
+    "intervalle_95": [
+     -0.1,
+     1.1
+    ],
+    "girouette_moyenne": -0.2,
+    "maximum": 0.2,
+    "enregistrements": 24080
+   },
+   "R80721": {
+    "defaut": 0.5,
+    "intervalle_95": [
+     -0.2,
+     1.2
+    ],
+    "girouette_moyenne": -0.1,
+    "maximum": 0.5,
+    "enregistrements": 22493
+   },
+   "R80736": {
+    "defaut": 0.5,
+    "intervalle_95": [
+     -0.4,
+     1.7
+    ],
+    "girouette_moyenne": -0.1,
+    "maximum": 0.4,
+    "enregistrements": 22339
+   }
+  }
+ },
+ "2017": {
+  "debut": "2017-01-01",
+  "fin": "2018-01-12",
+  "jours": 123,
+  "comparaisons": 31393,
+  "courbure": 2.09,
+  "moyenne": 0.4,
+  "intervalle_95": [
+   -0.5,
+   1.2
+  ],
+  "machines": {
+   "R80711": {
+    "defaut": 0.7,
+    "intervalle_95": [
+     -0.9,
+     2.1
+    ],
+    "girouette_moyenne": -0.0,
+    "maximum": 0.7,
+    "enregistrements": 8612
+   },
+   "R80790": {
+    "defaut": 1.1,
+    "intervalle_95": [
+     0.2,
+     2.0
+    ],
+    "girouette_moyenne": -0.3,
+    "maximum": 0.8,
+    "enregistrements": 8045
+   },
+   "R80721": {
+    "defaut": 1.1,
+    "intervalle_95": [
+     -0.2,
+     2.0
+    ],
+    "girouette_moyenne": -0.2,
+    "maximum": 0.8,
+    "enregistrements": 7840
+   },
+   "R80736": {
+    "defaut": -1.1,
+    "intervalle_95": [
+     -2.9,
+     0.7
+    ],
+    "girouette_moyenne": 0.2,
+    "maximum": -0.9,
+    "enregistrements": 7810
+   }
+  }
+ },
+ "critere_22": {
+  "a": true,
+  "changement": 4.8,
+  "changement_95": [
+   3.4,
+   7.0
+  ],
+  "b": true
+ },
+ "reglages_essayes": [
+  {
+   "reglage": {},
+   "avant septembre 2014": {
+    "comparaisons": 110015,
+    "moyenne": -4.0,
+    "intervalle_95": [
+     -4.6,
+     -3.5
+    ]
+   },
+   "depuis le 15 novembre 2014": {
+    "comparaisons": 212372,
+    "moyenne": 0.7,
+    "intervalle_95": [
+     0.3,
+     0.9
+    ]
+   }
+  },
+  {
+   "reglage": {
+    "low": 300
+   },
+   "avant septembre 2014": {
+    "comparaisons": 69527,
+    "moyenne": -2.1,
+    "intervalle_95": [
+     -2.7,
+     -1.7
+    ]
+   },
+   "depuis le 15 novembre 2014": {
+    "comparaisons": 135191,
+    "moyenne": 0.1,
+    "intervalle_95": [
+     -0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "reglage": {
+    "high": 900
+   },
+   "avant septembre 2014": {
+    "comparaisons": 89161,
+    "moyenne": -4.0,
+    "intervalle_95": [
+     -4.6,
+     -3.4
+    ]
+   },
+   "depuis le 15 novembre 2014": {
+    "comparaisons": 167075,
+    "moyenne": 0.6,
+    "intervalle_95": [
+     0.1,
+     0.9
+    ]
+   }
+  },
+  {
+   "reglage": {
+    "low": 600
+   },
+   "avant septembre 2014": {
+    "comparaisons": 29252,
+    "moyenne": -7.9,
+    "intervalle_95": [
+     -16.8,
+     -5.1
+    ]
+   },
+   "depuis le 15 novembre 2014": {
+    "comparaisons": 61334,
+    "moyenne": 1.9,
+    "intervalle_95": [
+     0.2,
+     3.7
+    ]
+   }
+  },
+  {
+   "reglage": {
+    "vane": 12.0
+   },
+   "avant septembre 2014": {
+    "comparaisons": 96145,
+    "moyenne": -3.6,
+    "intervalle_95": [
+     -4.4,
+     -3.0
+    ]
+   },
+   "depuis le 15 novembre 2014": {
+    "comparaisons": 193062,
+    "moyenne": 0.6,
+    "intervalle_95": [
+     0.2,
+     1.0
+    ]
+   }
+  },
+  {
+   "reglage": {
+    "vane": 30.0
+   },
+   "avant septembre 2014": {
+    "comparaisons": 110288,
+    "moyenne": -3.9,
+    "intervalle_95": [
+     -4.6,
+     -3.3
+    ]
+   },
+   "depuis le 15 novembre 2014": {
+    "comparaisons": 212825,
+    "moyenne": 0.6,
+    "intervalle_95": [
+     0.3,
+     0.9
+    ]
+   }
+  },
+  {
+   "reglage": {
+    "still": 10.0
+   },
+   "avant septembre 2014": {
+    "comparaisons": 121430,
+    "moyenne": -3.8,
+    "intervalle_95": [
+     -4.4,
+     -3.4
+    ]
+   },
+   "depuis le 15 novembre 2014": {
+    "comparaisons": 231014,
+    "moyenne": 0.7,
+    "intervalle_95": [
+     0.3,
+     0.9
+    ]
+   }
+  },
+  {
+   "reglage": {
+    "loss": 0.003
+   },
+   "avant septembre 2014": {
+    "comparaisons": 107040,
+    "moyenne": -4.0,
+    "intervalle_95": [
+     -4.7,
+     -3.5
+    ]
+   },
+   "depuis le 15 novembre 2014": {
+    "comparaisons": 207537,
+    "moyenne": 0.7,
+    "intervalle_95": [
+     0.3,
+     1.0
+    ]
+   }
+  },
+  {
+   "reglage": {
+    "bin": 10
+   },
+   "avant septembre 2014": {
+    "comparaisons": 110015,
+    "moyenne": -3.9,
+    "intervalle_95": [
+     -4.6,
+     -3.4
+    ]
+   },
+   "depuis le 15 novembre 2014": {
+    "comparaisons": 212372,
+    "moyenne": 0.7,
+    "intervalle_95": [
+     0.3,
+     0.9
+    ]
+   }
+  },
+  {
+   "reglage": {
+    "bin": 3
+   },
+   "avant septembre 2014": {
+    "comparaisons": 110015,
+    "moyenne": -3.9,
+    "intervalle_95": [
+     -4.5,
+     -3.4
+    ]
+   },
+   "depuis le 15 novembre 2014": {
+    "comparaisons": 212372,
+    "moyenne": 0.7,
+    "intervalle_95": [
+     0.3,
+     0.9
+    ]
+   }
+  }
+ ],
+ "par_deux_mois": {
+  "2013-01": {
+   "comparaisons": 13449,
+   "moyenne": -4.8,
+   "intervalle_95": [
+    -7.8,
+    -2.7
+   ],
+   "machines": {
+    "R80711": -4.3,
+    "R80790": -5.1,
+    "R80721": -4.7,
+    "R80736": -5.3
+   }
+  },
+  "2013-03": {
+   "comparaisons": 13254,
+   "moyenne": -5.3,
+   "intervalle_95": [
+    -9.6,
+    -3.4
+   ],
+   "machines": {
+    "R80711": -7.1,
+    "R80790": -2.7,
+    "R80721": -3.6,
+    "R80736": -8.0
+   }
+  },
+  "2013-11": {
+   "comparaisons": 10928,
+   "moyenne": -3.5,
+   "intervalle_95": [
+    -5.2,
+    -1.9
+   ],
+   "machines": {
+    "R80711": -1.6,
+    "R80790": -7.4,
+    "R80721": -2.2,
+    "R80736": -2.8
+   }
+  },
+  "2014-01": {
+   "comparaisons": 16136,
+   "moyenne": -2.5,
+   "intervalle_95": [
+    -4.5,
+    -1.0
+   ],
+   "machines": {
+    "R80711": -2.6,
+    "R80790": -3.6,
+    "R80721": -2.2,
+    "R80736": -1.4
+   }
+  },
+  "2014-03": {
+   "comparaisons": 11774,
+   "moyenne": -5.2,
+   "intervalle_95": [
+    -8.5,
+    -3.6
+   ],
+   "machines": {
+    "R80711": -4.7,
+    "R80790": -4.1,
+    "R80721": -5.7,
+    "R80736": -6.3
+   }
+  },
+  "2014-05": {
+   "comparaisons": 13063,
+   "moyenne": -4.1,
+   "intervalle_95": [
+    -6.0,
+    -2.8
+   ],
+   "machines": {
+    "R80711": -5.0,
+    "R80790": -4.0,
+    "R80721": -3.3,
+    "R80736": -4.0
+   }
+  },
+  "2014-07": {
+   "comparaisons": 12674,
+   "moyenne": -5.6,
+   "intervalle_95": [
+    -8.3,
+    -4.1
+   ],
+   "machines": {
+    "R80711": -6.4,
+    "R80790": -5.0,
+    "R80721": -4.5,
+    "R80736": -6.5
+   }
+  },
+  "2014-09": {
+   "comparaisons": 10770,
+   "moyenne": -2.2,
+   "intervalle_95": [
+    -6.8,
+    0.5
+   ],
+   "machines": {
+    "R80711": -0.0,
+    "R80790": -3.5,
+    "R80721": -3.9,
+    "R80736": -1.5
+   }
+  },
+  "2014-11": {
+   "comparaisons": 15497,
+   "moyenne": 1.4,
+   "intervalle_95": [
+    -0.1,
+    2.2
+   ],
+   "machines": {
+    "R80711": 1.5,
+    "R80790": 2.3,
+    "R80721": 1.2,
+    "R80736": 0.4
+   }
+  },
+  "2015-01": {
+   "comparaisons": 12398,
+   "moyenne": 1.8,
+   "intervalle_95": [
+    0.6,
+    2.9
+   ],
+   "machines": {
+    "R80711": 2.8,
+    "R80790": 1.0,
+    "R80721": 2.8,
+    "R80736": 0.6
+   }
+  },
+  "2015-03": {
+   "comparaisons": 14010,
+   "moyenne": 0.8,
+   "intervalle_95": [
+    -0.2,
+    2.0
+   ],
+   "machines": {
+    "R80711": 0.4,
+    "R80790": -0.1,
+    "R80721": 1.3,
+    "R80736": 1.6
+   }
+  },
+  "2015-05": {
+   "comparaisons": 11231,
+   "moyenne": 0.2,
+   "intervalle_95": [
+    -1.1,
+    1.3
+   ],
+   "machines": {
+    "R80711": 1.3,
+    "R80790": -1.0,
+    "R80721": 0.2,
+    "R80736": 0.1
+   }
+  },
+  "2015-07": {
+   "comparaisons": 9943,
+   "moyenne": 0.4,
+   "intervalle_95": [
+    -0.9,
+    1.5
+   ],
+   "machines": {
+    "R80711": 0.3,
+    "R80790": 1.3,
+    "R80721": -0.1,
+    "R80736": -0.0
+   }
+  },
+  "2015-09": {
+   "comparaisons": 14782,
+   "moyenne": 0.7,
+   "intervalle_95": [
+    -0.9,
+    2.6
+   ],
+   "machines": {
+    "R80711": -0.7,
+    "R80790": 0.8,
+    "R80721": 0.5,
+    "R80736": 2.2
+   }
+  },
+  "2015-11": {
+   "comparaisons": 18631,
+   "moyenne": -0.2,
+   "intervalle_95": [
+    -1.4,
+    1.1
+   ],
+   "machines": {
+    "R80711": -1.0,
+    "R80790": 0.0,
+    "R80721": -0.1,
+    "R80736": 0.4
+   }
+  },
+  "2016-01": {
+   "comparaisons": 18071,
+   "moyenne": 1.0,
+   "intervalle_95": [
+    -0.2,
+    1.9
+   ],
+   "machines": {
+    "R80711": 2.3,
+    "R80790": 1.1,
+    "R80721": 0.6,
+    "R80736": 0.2
+   }
+  },
+  "2016-03": {
+   "comparaisons": 14431,
+   "moyenne": 1.2,
+   "intervalle_95": [
+    -0.1,
+    2.1
+   ],
+   "machines": {
+    "R80711": 0.9,
+    "R80790": 0.9,
+    "R80721": 0.9,
+    "R80736": 2.0
+   }
+  },
+  "2016-05": {
+   "comparaisons": 11924,
+   "moyenne": 0.3,
+   "intervalle_95": [
+    -0.6,
+    1.0
+   ],
+   "machines": {
+    "R80711": 1.1,
+    "R80790": 1.0,
+    "R80721": -0.2,
+    "R80736": -0.5
+   }
+  },
+  "2016-07": {
+   "comparaisons": 9937,
+   "moyenne": -0.0,
+   "intervalle_95": [
+    -1.8,
+    1.4
+   ],
+   "machines": {
+    "R80711": -1.4,
+    "R80790": -1.4,
+    "R80721": 0.8,
+    "R80736": 1.9
+   }
+  },
+  "2016-09": {
+   "comparaisons": 13795,
+   "moyenne": 0.3,
+   "intervalle_95": [
+    -0.8,
+    1.4
+   ],
+   "machines": {
+    "R80711": -0.8,
+    "R80790": -0.9,
+    "R80721": 1.9,
+    "R80736": 1.0
+   }
+  },
+  "2016-11": {
+   "comparaisons": 15182,
+   "moyenne": 0.0,
+   "intervalle_95": [
+    -1.5,
+    2.5
+   ],
+   "machines": {
+    "R80711": -0.3,
+    "R80790": -0.7,
+    "R80721": 0.9,
+    "R80736": 0.3
+   }
+  },
+  "2017-01": {
+   "comparaisons": 13984,
+   "moyenne": 0.6,
+   "intervalle_95": [
+    -1.2,
+    1.9
+   ],
+   "machines": {
+    "R80711": -0.2,
+    "R80790": 0.4,
+    "R80721": 1.8,
+    "R80736": 0.4
+   }
+  },
+  "2017-03": {
+   "comparaisons": 14574,
+   "moyenne": 0.7,
+   "intervalle_95": [
+    -0.3,
+    1.7
+   ],
+   "machines": {
+    "R80711": 1.8,
+    "R80790": 2.0,
+    "R80721": 0.4,
+    "R80736": -1.3
+   }
+  }
+ }
+}

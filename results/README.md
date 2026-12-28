@@ -27,6 +27,8 @@ Aucune image ici : des lectures (une ligne par machine et par photo) et des bila
 | `perte_annuelle.json` | ce que coûte un défaut sur un an | 68 | idem |
 | `seule_*` | une machine seule dans son image, sans angle de visée ; `seule_oeil.csv` : 516 lectures de France jugées à l'œil par l'IA | 71 | idem |
 | `pleiades_haute_borne_*` | deux images Pléiades à 0,5 m face aux capteurs de La Haute Borne | 72 | idem |
+| `photo_haute_borne_*` | deux vols de 2014 face aux capteurs de La Haute Borne | 75 | idem |
+| `haute_borne_girouettes.json`, `haute_borne_openoa.json` | les quatre machines étaient mal alignées jusqu'à l'automne 2014 : puissance selon la girouette, sans image | 76, 77 | idem |
 | `donnees_*`, `satellogic_vues.csv` | inventaire des données gratuites | 60, 53 | [donnees](../docs/donnees.md) |
 
 **Fichiers d'origine, 24 décembre 2026.** Ils ne se refont qu'au commit `ab8704e` (version 1.2.0) :

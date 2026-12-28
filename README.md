@@ -14,7 +14,7 @@ Chaque éolienne est lue deux fois, **sur elle-même et dans son ombre**. Si les
 
 ## Résultats
 
-| Essai des réseaux actuels (1.5.0 et 1.5.1) | Résultat |
+| Essai des réseaux actuels (les mêmes depuis la 1.5.0) | Résultat |
 |---|---|
 | **50 pays**, 2 344 photos de 1 101 lieux, images de 0,3 à 0,6 m | **85 %** des machines lues et acceptées (72 % en Inde, 87 % ailleurs) ; environ 2 % d'erreurs franches (0,6 à 7,0 %) |
 | **Laser, Estonie**, photos aériennes ramenées à 0,5 m | 189 lectures acceptées sur 226 ; écart médian de **2,7°** ; 2 désaccords de plus de 30° |
@@ -23,10 +23,11 @@ Chaque éolienne est lue deux fois, **sur elle-même et dans son ombre**. Si les
 | **Laser, Californie**, 586 machines, dont beaucoup de petites | 454 acceptées ; écart médian de 7,3°, rotation entre la photo et le laser comprise ; 14 désaccords de sens |
 | **France**, machines en marche, images satellite de 1,5 m | 898 lectures acceptées sur 1 869 positions, dont beaucoup sans machine encore construite à la date de l'image ([détail](docs/blocages.md)) ; aucune erreur franche connue |
 | **Lieux sans éolienne**, 877 points | aucune machine inventée ; 15 % partent « à vérifier » au lieu de « aucune éolienne » |
-| **Capteurs des machines**, deux parcs français, images satellite | 18 lectures à 1,5 m : écart médian de 2,6° et de 3,5°. 6 lectures à 0,5 m, avec des nacelles en mouvement : 8,4°, **critère manqué** ([détail](docs/solutions.md#contre-des-capteurs--manqué)) |
+| **Capteurs des machines**, deux parcs français, images satellite | 18 lectures à 1,5 m : écart médian de 2,6° et de 3,5°. 10 lectures à 0,5 m, satellite et avion, avec des nacelles en mouvement : 8,4 et 18,1°, **critères manqués** ([détail](docs/solutions.md#contre-des-capteurs--manqué)) |
+| **Un vrai défaut d'alignement**, La Haute Borne, quatre machines | les images montraient les machines 7° à gauche du vent en 2014. La puissance le confirme sans image : 4 à 10° selon la méthode, corrigé à l'automne 2014 ([détail](docs/protocole_solutions.md#essai-13--les-machines-de-la-haute-borne-étaient-mal-alignées-en-2014)) |
 | **Une machine seule dans l'image, sans l'heure**, 587 machines de France tirées au sort | 514 lectures acceptées, dont 4 fausses à l'œil (0,8 % ; 0,3 à 2,0 %) : trois à l'envers, une sur des traces de tracteur |
 | **Deux images satellite à moins de 5 minutes**, 99 machines | 214 paires de lectures ; elles diffèrent de **2,2°** en médiane, jamais de plus de 30° |
-| **Défaut d'alignement ajouté** à de vraies lectures, 138 parcs : satellite à 2 m en Amérique du Sud, photos d'avion annuelles aux Pays-Bas et en Flandre | avec 10 à 19 dates, `eolien offsets` signale un défaut de 10° dans 65 et 64 % des cas, de 15° dans 91 et 95 %. Sans défaut ajouté, elle signale 32 machines sur 381, dont la moitié dans un parc où c'est le vent qui tourne, et 42 sur 1 842 |
+| **Défaut d'alignement ajouté** à de vraies lectures, 138 parcs : satellite à 2 m en Amérique du Sud, photos d'avion annuelles aux Pays-Bas et en Flandre | avec 10 à 19 dates, `eolien offsets` (1.6.0) signale un défaut de 10° dans 62 et 63 % des cas, de 15° dans 92 et 94 %. Sans défaut ajouté, elle signale 19 machines sur 381, et 38 sur 1 842 |
 
 Ces essais avaient des règles écrites d'avance, sauf la comparaison à la météo, les deux images à moins de 5 minutes et les défauts ajoutés en Amérique du Sud. Protocoles, résultats et réserves : [images libres](docs/protocole_libre.md), [laser](docs/protocole_laser.md), [solutions](docs/protocole_solutions.md). D'autres essais n'ont été faits qu'avec une version précédente :
 
@@ -81,7 +82,7 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 - **L'ombre compte** : sans heure de prise, ou avec un soleil bas, de la neige ou de la forêt, moins de machines sont acceptées, et quelques-unes sont lues à l'envers.
 - **La marge d'erreur annoncée à 90 % est juste, un peu large, et vérifiée surtout sur photos aériennes.** Refaite en décembre 2026 : 9,5 à 11,4°. Contre le laser, elle contient l'azimut dans 95 à 96 % des cas en Estonie, 93 à 94 % en Espagne, en Flandre, au Luxembourg et au Japon. Sur des photos satellite du monde, 92 % (85 à 96) une fois retiré le bruit de l'annotation à l'œil, 87 % sans le retirer ([détail](docs/protocole_marges.md)). Sur un autre capteur, contrôlez-la.
 - **`eolien find`** ne retrouve que 77 % des machines (mesuré en 1.3.0).
-- **Une seule image ne révèle pas un défaut d'alignement** : il en faut 10 à 20. Un défaut de 10 à 15° ressort alors le plus souvent ; un défaut de 5° reste caché, car sans défaut une machine s'écarte déjà d'environ 4° de son parc ([détail](docs/solutions.md)). Trois machines sont suspectes sur environ 2 200 ; aucun défaut trouvé n'est prouvé.
+- **Une seule image ne révèle pas un défaut d'alignement** : il en faut 10 à 20. Un défaut de 10 à 15° ressort alors le plus souvent ; un défaut de 5° reste caché, car sans défaut une machine s'écarte déjà d'environ 4° de son parc ([détail](docs/solutions.md)). Trois machines sont suspectes sur environ 2 200 ; aucun défaut trouvé par l'image seule n'est encore prouvé.
 
 ## Aller plus loin
 

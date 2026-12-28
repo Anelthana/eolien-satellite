@@ -69,19 +69,22 @@ def wind_prior(direction, speed):
     return von_mises(direction, float(np.interp(speed, [3, 6, 10], [45, 28, 20])))
 
 
-def resolve(P, yaw, wind=None, min_support=0.6, trust_image=0.9, outlier=0.15):
+def resolve(P, yaw, wind=None, min_support=0.6, trust_image=0.9, outlier=0.15, who=None):
     """Départage avant/arrière. ``P`` (n, 72), ``yaw`` angle lu dans l'image.
 
-    Une lecture nette (``trust_image`` de la masse du bon côté) n'est jamais retournée.
+    Une lecture nette (``trust_image`` de la masse du bon côté) n'est jamais retournée. ``who`` (n,) : numéro de la machine vue par chaque
+    lecture ; une machine listée deux fois ne vote qu'une fois.
     Renvoie un dictionnaire de colonnes."""
     P, yaw = np.asarray(P, float), np.asarray(yaw, float)
     n = len(P)
+    who = np.arange(n) if who is None else np.asarray(who)
+    first = np.isin(np.arange(n), np.unique(who, return_index=True)[1])
     front, back = mass(P, yaw), mass(P, yaw + 180)
     share = front / np.maximum(front + back, 1e-9)
     out, turned, cons, supp = yaw.copy(), np.zeros(n, bool), np.full(n, np.nan), np.zeros(n)
     prob = share.copy()
     for i in range(n):
-        others = np.arange(n) != i  # une machine ne vote pas pour elle-même
+        others = first & (who != who[i])  # une machine ne vote pas pour elle-même
         mu, s = consensus(P, ok=others)
         cons[i], supp[i] = mu, s
         prior = np.full(NB, 1.0 / NB)

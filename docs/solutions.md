@@ -1,13 +1,13 @@
 # Solutions aux points 1 et 2
 
-Recherche du 27 décembre 2026, sur les deux premiers blocages de [`blocages.md`](blocages.md). **L'outil livré n'a pas changé.** Critères écrits avant de mesurer, puis résultats un par un, échecs compris : [`protocole_solutions.md`](protocole_solutions.md).
+Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`blocages.md`](blocages.md). **L'outil livré n'a pas changé.** Critères écrits avant de mesurer, puis résultats un par un, échecs compris : [`protocole_solutions.md`](protocole_solutions.md).
 
 ## En bref
 
 | Question | Réponse | Ce qui manque encore |
 |---|---|---|
-| **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec des images gratuites : un satellite à 2 m en Amérique du Sud, des photos d'avion annuelles aux Pays-Bas et en Flandre. Même résultat sur les deux continents. Un défaut de 5° reste le plus souvent caché | un défaut **prouvé** : trois machines sont suspectes sur environ 2 200, aucune n'est confirmée |
-| **2. Prouver la précision sur satellite fin** | **Oui pour l'essentiel** : deux images de la même machine, prises à moins de 5 minutes, sont lues à 2,2° près en médiane (214 paires), jamais à l'envers | une erreur commune aux deux images ne se verrait pas. Le seul essai possible contre des capteurs est manqué : 8,4° sur six lectures, mais la vérité elle-même y était floue |
+| **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec des images gratuites : un satellite à 2 m en Amérique du Sud, des photos d'avion annuelles aux Pays-Bas et en Flandre. Même résultat sur les deux continents. Un défaut de 5° reste le plus souvent caché | un défaut **trouvé par l'image seule, puis prouvé** : trois machines sont suspectes sur environ 2 200, aucune n'est confirmée. Un vrai défaut est prouvé à La Haute Borne, mais avec l'aide des capteurs du parc (ci-dessous) |
+| **2. Prouver la précision sur satellite fin** | **Oui pour l'essentiel** : deux images de la même machine, prises à moins de 5 minutes, sont lues à 2,2° près en médiane (214 paires), jamais à l'envers | une erreur commune aux deux images ne se verrait pas. Les deux essais possibles contre des capteurs sont manqués : 8,4° sur six lectures, 18,1° sur quatre, mais la vérité elle-même y était floue |
 
 # Point 1 : trouver une machine mal alignée
 
@@ -27,7 +27,7 @@ Essai sur de vraies images de 138 parcs. On ajoute un défaut connu à une machi
 | Photos d'avion, Pays-Bas et Flandre (120 parcs) | 3 à 9 | 1 236 | 9 % | 35 % | 66 % |
 | | **10 à 19** | 606 | 19 % | **64 %** | **95 %** |
 
-- **Depuis la 1.6.0**, le virage du vent est retiré (solution 3) : avec 10 à 19 dates, 23, 62 et 92 % en Amérique du Sud, 18, 63 et 94 % en Europe, pour 19 alertes au lieu de 32, et 40 au lieu de 42. Les chiffres de ce tableau et des lignes suivantes sont ceux de la 1.5.1.
+- **Depuis la 1.6.0**, le virage du vent est retiré (solution 3) : avec 10 à 19 dates, 23, 62 et 92 % en Amérique du Sud, 18, 63 et 94 % en Europe, pour 19 alertes au lieu de 32, et 38 au lieu de 42. Les chiffres de ce tableau et des lignes suivantes sont ceux de la 1.5.1.
 - **Date utile** : machine acceptée, et parc bien d'accord ce jour-là. Les 83 machines qui en ont 20 ou plus sont toutes dans le désert d'Atacama, où le vent est souvent faible à l'heure du satellite : elles ne font donc guère mieux.
 - **Sans défaut ajouté**, la commande signale 32 machines sur 381 en Amérique du Sud. La moitié sont dans un seul parc, au Pérou, où c'est le vent qui tourne (solution 3). En Europe, où le terrain est plat, elle n'en signale que 42 sur 1 842.
 - **Pourquoi 5° restent cachés** : sans défaut connu, une machine d'Amérique du Sud s'écarte déjà durablement de son parc de 3,9° (1,9 à 5,7 à 95 %, 140 machines), et de 3,6° dans une seconde série de parcs (185 machines). Ajouter des dates n'y change pas grand-chose. En terrain plat, cet écart est plus petit (3,6° au plus, 1 012 machines) : c'est le manque de dates qui limite.
@@ -117,7 +117,7 @@ La recherche voit mal : avec 20 dates ou plus, elle trouve un saut de 20° une f
 | virage du vent retiré, quand il est net | 19 | 62 % | 92 % |
 | et rotor et ombre d'accord, lus séparément | **15** | 61 % | 90 % |
 
-Moitié moins d'alertes, presque autant de défauts retrouvés, mais réglé après coup sur ces mêmes parcs. **Rejugé en Europe, sur 120 parcs jamais lus : le premier garde-fou ne nuit pas** (40 alertes au lieu de 42, un point perdu sur les défauts de 10 et 15°). Il sert surtout en terrain accidenté. Le second n'a pas pu être rejugé : l'heure de ces photos n'est pas publiée, donc l'ombre n'est pas lue.
+Moitié moins d'alertes, presque autant de défauts retrouvés, mais réglé après coup sur ces mêmes parcs. **Rejugé en Europe, sur 120 parcs jamais lus : le premier garde-fou ne nuit pas** (38 alertes au lieu de 42, un point perdu sur les défauts de 10 et 15°). Il sert surtout en terrain accidenté. Le second n'a pas pu être rejugé : l'heure de ces photos n'est pas publiée, donc l'ombre n'est pas lue.
 **Le premier garde-fou est dans l'outil depuis la 1.6.0** (colonne `wind_turn_deg`). Le second n'y est pas.
 
 **Comparer chaque machine à ses voisines du même jour, plutôt qu'au parc : essayé, abandonné.** Prometteur en Amérique du Sud (20 points de mieux sur un défaut de 10°), sans aucun gain en Europe (`scripts/70_neighbours.py`).
@@ -138,6 +138,18 @@ Ils repassent tous les 2 à 5 jours. Un lecteur à part a été écrit pour eux 
 - **Piège découvert** : des points **sans éolienne** donnent aussi des lectures d'accord entre elles. « Les machines sont d'accord avec leur parc » ne prouve donc rien pour ce lecteur.
 
 Aucune publication trouvée sur la lecture de l'orientation avec ces deux satellites.
+
+## Un vrai défaut, confirmé sans image
+
+À La Haute Borne, un parc de quatre machines dont les capteurs sont publics, les images de 2014 montraient des nacelles tournées 7° à gauche du vent. Celles de 2016 et 2017 ne montraient plus rien. Était-ce un vrai défaut, ou une erreur de lecture ?
+
+**La puissance tranche, sans aucune image.** Une machine produit le plus face au vent. En comparant les quatre machines deux à deux, on trouve pour chacune l'angle de girouette où elle produit le plus. En 2014, il tombe à côté de l'angle où elle travaille : elles regardaient **4,3° à gauche du vent** (2,9 à 6,3). Règle écrite avant le calcul, tenue ([essai 13](protocole_solutions.md#essai-13--les-machines-de-la-haute-borne-étaient-mal-alignées-en-2014)).
+
+- Le défaut est là de 2013 à septembre 2014, sur les quatre machines, et disparaît entre octobre et novembre 2014. Quelqu'un a donc corrigé le réglage du parc.
+- Un outil public, OpenOA, trouve la même chose avec une autre méthode : −9,5° avant, +3,1° après.
+- La taille reste incertaine : 4 à 10° selon la méthode.
+
+**La limite** : les quatre machines étaient décalées ensemble. `eolien offsets`, qui compare une machine à son parc, n'aurait rien signalé. L'image donne la vraie direction de la nacelle ; il faut encore connaître celle du vent, ici grâce aux capteurs.
 
 # Point 2 : prouver la précision sur satellite fin
 
@@ -171,8 +183,9 @@ L'IGN publie deux mosaïques Pléiades, de 2013 et 2014, sans date. Le [catalogu
 
 - **Les règles étaient publiées avant d'ouvrir les capteurs, et le résultat est mauvais** : 8,4° de médiane.
 - **La vérité y était floue**, ce qu'on ne pouvait pas savoir d'avance : quatre nacelles sur six balayaient 21 à 57° pendant les vingt minutes autour de l'image, par vent faible. Les quatre lectures tombent dans l'arc balayé. Le pire écart vient d'une machine arrêtée, dont le capteur était décalé de 20°.
-- **Il reste un écart de 7,8° sans explication**, sur une nacelle immobile.
-- **Ce que ça change** : l'essai ne confirme pas la précision de 2,2°, et ne la contredit pas non plus. Il faudrait davantage d'images, par vent plus fort.
+- **L'écart de 7,8° sans explication, sur une nacelle immobile, en a maintenant une** : ce jour-là, les quatre machines regardaient 4 à 10° à gauche du vent ([essai 13](protocole_solutions.md#essai-13--les-machines-de-la-haute-borne-étaient-mal-alignées-en-2014)).
+- **Deuxième essai, sur des photos d'avion de 2014 : manqué aussi**, et pour la même raison. L'heure de vol, qui n'est pas publiée, a été retrouvée à quelques minutes près par l'ombre des mâts. Mais les quatre nacelles venaient de tourner de 25 à 52° par vent faible : 18,1° d'écart médian ([essai 12](protocole_solutions.md#essai-12--photos-davion-de-2014-face-aux-capteurs)).
+- **Ce que ça change** : ces essais ne confirment pas la précision de 2,2°, et ne la contredisent pas non plus. Il faudrait davantage d'images, par vent plus fort.
 
 ## Les autres voies
 

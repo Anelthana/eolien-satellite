@@ -356,18 +356,6 @@
      "ecart": -8.5
     },
     {
-     "parc": "034_085_vl",
-     "machine": 12,
-     "dates": 3,
-     "ecart": 19.6
-    },
-    {
-     "parc": "034_085_vl",
-     "machine": 16,
-     "dates": 5,
-     "ecart": 15.6
-    },
-    {
      "parc": "036_089_vl",
      "machine": 4,
      "dates": 3,
@@ -549,6 +537,11 @@
      "d_un_bout_a_l_autre": 9.4
     },
     {
+     "parc": "019_093_vl",
+     "machines": 9,
+     "d_un_bout_a_l_autre": 3.0
+    },
+    {
      "parc": "021_102_nl",
      "machines": 16,
      "d_un_bout_a_l_autre": 7.3
@@ -557,6 +550,11 @@
      "parc": "026_094_vl",
      "machines": 9,
      "d_un_bout_a_l_autre": 5.6
+    },
+    {
+     "parc": "029_134_nl",
+     "machines": 10,
+     "d_un_bout_a_l_autre": 7.2
     },
     {
      "parc": "030_133_nl",
@@ -574,14 +572,14 @@
      "d_un_bout_a_l_autre": 11.7
     },
     {
+     "parc": "034_085_vl",
+     "machines": 16,
+     "d_un_bout_a_l_autre": 15.7
+    },
+    {
      "parc": "036_139_nl",
      "machines": 31,
      "d_un_bout_a_l_autre": 15.3
-    },
-    {
-     "parc": "040_140_nl",
-     "machines": 9,
-     "d_un_bout_a_l_autre": 9.0
     },
     {
      "parc": "041_146_nl",

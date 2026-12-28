@@ -231,7 +231,7 @@ Les images disent donc : en 2014, ces machines regardaient environ 7° à gauche
 
 # Résultats
 
-Mesurés le 27 décembre 2026, après l'envoi du protocole. Sur vingt critères, treize sont manqués (1, 3, 5, 7, 10, 11, 13 à 18 et 20), six sont tenus, dont un sans valeur (2) et un qui n'a pas tenu la seconde fois (8), et un n'a pas pu être mesuré (19). Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur vingt-deux critères, quatorze sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20 et 21), sept sont tenus, dont un sans valeur (2) et un qui n'a pas tenu la seconde fois (8), et un n'a pas pu être mesuré (19). Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -246,7 +246,7 @@ Mesurés le 27 décembre 2026, après l'envoi du protocole. Sur vingt critères,
 | 9. Machines suspectes : ni relief, ni sillage | relief sous le quart de l'écart ; 10° sans sillage | les deux suspectes : relief 0,0° ; sans sillage, −15,3° et +12,2° | tenu |
 | 10. Un changement net d'écart | au moins une machine | aucune sur 157, puis aucune sur 185 | **manqué**, deux fois |
 | 11. Photos annuelles : lectures à moins de 20° du parc ; écart persistant répété | 8 sur 10 ; 3° | 85 % de 16 241 lectures, 86 parcs ; 3,2°, 83 parcs | première moitié tenue, seconde **manquée de peu** |
-| 12. Virage du vent retiré : pas plus d'alertes, presque autant de défauts | 5 points perdus au plus | 40 alertes au lieu de 42 ; 1 point perdu à 10° comme à 15° | tenu, mais sert peu en terrain plat |
+| 12. Virage du vent retiré : pas plus d'alertes, presque autant de défauts | 5 points perdus au plus | 38 alertes au lieu de 42 ; 1 point perdu à 10° comme à 15° | tenu, mais sert peu en terrain plat |
 | 13. Un défaut établi | au moins une machine | quatre machines examinées, aucune ne remplit tout | **manqué** |
 | 14. Un changement net d'écart | au moins une machine | deux sauts nets sur 606 machines, mais une voisine saute avec elles | **manqué** |
 | 15. Le laser confirme les écarts durables | pente au-dessus de 0, intervalle compris | 0,31 (−0,05 à 0,63), 205 machines, 28 parcs | **manqué de peu** |
@@ -255,6 +255,8 @@ Mesurés le 27 décembre 2026, après l'envoi du protocole. Sur vingt critères,
 | 18. Machine seule : dire que la photo est prise à la verticale | deux fois moins | les 4 mêmes | **manqué** |
 | 19. Machine d'Allemagne, sur des photos neuves | 3 dates, moins de 5 % de hasard | serveur injoignable | pas mesuré |
 | 20. Images satellite à 0,5 m, face aux capteurs | 5° de médiane, 15° au pire | 6 lectures : 8,4° de médiane, 17,8° au pire | **manqué** |
+| 21. Photos d'avion, face aux capteurs | 5° de médiane, 15° au pire | 4 lectures : 18,1° de médiane, 33,1° au pire ; les quatre nacelles tournaient | **manqué** |
+| 22. La Haute Borne : la puissance confirme le défaut lu sur les images | entre −3 et −15° en 2014 ; 3° plus près de zéro ensuite | −4,3° (−6,3 à −2,9) en 2014, puis +0,5° (0,1 à 1,0) | **tenu** : un vrai défaut, corrigé à l'automne 2014 |
 
 Fichiers : `results/grossier_*.csv` et `grossier_bilan.json` (`scripts/64_coarse_shadow.py`), `results/cbers_*` (`scripts/63_cbers.py`), `results/triple_lectures.csv` et `moment_bilan.json` (`scripts/62_same_moment.py`), `results/sans_exploitant_bilan.json` (`scripts/65_without_operator.py`), `results/annuel_*` (`scripts/67_yearly_photos.py` et `69_yearly_laser.py`), `results/voisines_bilan.json` (`scripts/70_neighbours.py`), `results/seule_*` (`scripts/71_single_machine.py`), `results/pleiades_haute_borne_*` (`scripts/72_pleiades_sensors.py`).
 
@@ -390,9 +392,10 @@ Le seuil de 20 % a été pris d'emblée, sans en essayer d'autre. Mais l'idée v
 | `eolien offsets` | Machines signalées | Défaut ajouté de 5° retrouvé, avec 10 à 19 dates (606 machines) | 10° | 15° | avec 3 à 9 dates (1 236 machines) |
 |---|---|---|---|---|---|
 | telle que livrée | 42 | 19 % | **64 %** | **95 %** | 9, 35 et 66 % |
-| virage du vent retiré | 40 | 18 % | 63 % | 94 % | 8, 33 et 65 % |
+| virage du vent retiré | 38 | 18 % | 63 % | 94 % | 8, 33 et 65 % |
 
-C'est le même résultat que sur CBERS-4A (65 et 91 %), sur un autre continent et avec d'autres images. Le virage du vent est net dans 11 parcs, de 6 à 16° d'un bout à l'autre.
+C'est le même résultat que sur CBERS-4A (65 et 91 %), sur un autre continent et avec d'autres images. Le virage du vent est net dans 13 parcs, de 3 à 16° d'un bout à l'autre.
+*Refait le 28 décembre : une machine très à l'écart ne fixe plus la pente. Les alertes passent de 40 à 38, les défauts retrouvés ne changent pas.*
 
 **Critère 13, les quatre machines examinées.** Aucune n'arrive au contrôle à l'œil.
 
@@ -464,6 +467,53 @@ Capteurs ouverts à 23 h 19 UTC, après le commit `9eb5988`, sans rien changer a
 - La vraie heure de prise change les lectures de 0,2° au plus. À cette heure-là, le soleil calculé est à moins de 2° de celui mesuré sur l'ombre.
 
 Le catalogue signale cinq autres jours de prise Pléiades sur ce parc pendant que les capteurs tournaient, avec peu de nuages : 15 mars, 16 et 17 juillet 2013, 11 juin 2015, 6 septembre 2016. Elles sont dans l'archive « Pléiades World Heritage » du CNES. Conditions lues le 27 décembre 2026 : usage non commercial, aucun prix annoncé, mais réservé aux membres d'un organisme adhérent de [DINAMIS](https://dinamis.data-terra.org/utilisateurs-eligibles/). Un particulier n'y a pas accès : l'essai s'arrête là.
+
+## Essai 12 : photos d'avion de 2014 face aux capteurs
+
+Capteurs ouverts à 3 h 55 UTC, après le commit `f62c74f`. Aucune lecture n'a changé.
+
+| Vol | Machine | Lu | Nacelle recalée | Écart | Direction de la nacelle pendant la demi-heure |
+|---|---|---|---|---|---|
+| 21 juin 2014, 14 h 31 UTC | R80721 | 46,7° | 59,5° | −12,8° | de 35 à 60° |
+| | R80736 | 32,3° | 359,2° | **+33,1°** | de 351 à 43° |
+| 26 septembre 2014, 10 h 20 UTC | R80711 | 294,6° | 271,1° | +23,5° | de 266 à 304° |
+| | R80790 | 293,7° | 304,0° | −10,3° | de 274 à 305° |
+
+**Critère 21 manqué** : quatre lectures acceptées, 18,1° d'écart médian, 33,1° au pire.
+
+**Pourquoi : la vérité était trop floue, encore une fois.** Par un vent de 3 à 4 m/s, les quatre machines venaient de tourner de 25 à 52°. Un enregistrement de dix minutes ne dit pas où était la nacelle à la seconde de la photo. Les quatre lectures tombent dans l'arc balayé. Regardées à l'œil, elles sont bonnes à quelques degrés près : le rotor est perpendiculaire à la direction lue, la nacelle derrière.
+
+**Ce que ça ne montre pas** : que l'outil lit juste sur ces photos. Les capteurs de ce parc ne peuvent pas le dire par vent faible, et il n'y a pas d'autre photo libre pendant qu'ils tournaient.
+
+## Essai 13 : les machines de La Haute Borne étaient mal alignées en 2014
+
+Calculé à 3 h 56 UTC, après le commit `4e42dd4`, sans rien changer à la règle (`results/haute_borne_girouettes.json`).
+
+| Période | Défaut moyen des quatre machines (95 %) | R80711 | R80790 | R80721 | R80736 |
+|---|---|---|---|---|---|
+| 2013 | −4,0° (−4,8 à −3,2) | −4,0° | −4,0° | −3,7° | −4,1° |
+| janvier à avril 2014 | −3,5° (−5,1 à −2,4) | −3,2° | −3,6° | −3,7° | −3,4° |
+| **9 juin au 31 octobre 2014** | **−4,3° (−6,3 à −2,9)** | −4,1° | −4,5° | −4,2° | −4,5° |
+| 15 juillet au 20 novembre 2015 | +0,8° (−0,2 à 2,0) | +0,1° | +1,5° | +0,7° | +0,8° |
+| **10 décembre 2015 au 12 janvier 2018** | **+0,5° (0,1 à 1,0)** | +0,6° | +0,6° | +0,7° | +0,2° |
+
+**Critère 22 tenu, ses deux moitiés.** Le changement vaut 4,8° (3,4 à 7,0). Les quatre machines regardaient à gauche du vent, puis plus du tout. De deux mois en deux mois, le défaut est présent jusqu'en septembre-octobre 2014 et a disparu en novembre-décembre : quelqu'un a corrigé le réglage du parc à l'automne 2014.
+
+**Contre-épreuve avec un outil public.** [OpenOA](https://github.com/NREL/OpenOA), du laboratoire américain NREL, mesure le désalignement par une autre méthode, et prend justement ce parc comme exemple. Lancé sans rien y changer (`scripts/77_openoa_check.py`), il trouve −9,5° avant le 10 octobre 2014 (de −7,6 à −12,9° selon la machine), puis +3,1° depuis décembre 2014 (de +2,6 à +3,5°). Son exemple publié mélange les deux époques, et le défaut n'y apparaît pas.
+
+| Méthode | 2014 | Ensuite |
+|---|---|---|
+| Images, face aux nacelles calées par les sillages | −7,0° (3 machines) | −2,0° en 2016, +0,6° en 2017 |
+| Puissance, machines comparées deux à deux | −4,3° | +0,5° |
+| Puissance, OpenOA | −9,5° | +3,1° |
+
+**Ce qui est établi** : un vrai défaut d'alignement, commun aux quatre machines, corrigé à l'automne 2014. Les images l'ont montré les premières, avec le bon signe.
+
+**Ce qui ne l'est pas :**
+- *La taille exacte.* Entre 4 et 10° selon la méthode. Regardé après coup avec dix réglages du calcul : −2,1 à −7,9° avant, +0,1 à +1,9° après. Le signe et la disparition ne dépendent d'aucun d'eux, la taille si.
+- *Les images seules n'auraient rien dit.* Les quatre machines étaient décalées ensemble : `eolien offsets` compare une machine à son parc et n'aurait rien signalé. Il a fallu les capteurs du parc pour connaître la direction du vent.
+- *2015 ne colle pas.* Les images donnent −6,2°, sur deux machines à l'arrêt, alors que la puissance ne voit plus de défaut. Inexpliqué.
+- *Trois machines immobiles en 2014, c'est peu.* L'idée est venue en regardant ces écarts ; seule la preuve par la puissance était prévue d'avance.
 
 ## Écarts au protocole
 

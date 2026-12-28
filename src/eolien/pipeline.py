@@ -466,19 +466,23 @@ def _unproven(rows, shift, n, s):
     return [f"aucune machine vue pour {', '.join(lost)}, cherchée à {math.hypot(*shift):.0f} m du pied d'après l'angle de visée annoncé, invérifiable avec si peu de machines : essayez l'azimut opposé (--view-azimuth {(s.view_azimuth + 180) % 360:.0f}), ou --no-metadata"]
 
 
-def _twins(rows, todo):
-    """Une machine ne compte qu'une fois : si deux positions mènent au même moyeu, la plus proche la garde et l'autre part en vérification.
-    Renvoie les avertissements."""
-    seen = [(rows[i]["hub_offset_m"], i, x + rows[i]["hub_east_m"], y + rows[i]["hub_north_m"])
-            for i, x, y in todo if rows[i]["status"] in ("ok", "review") and rows[i]["yaw_deg"] is not None]
-    kept, n = [], 0
-    for _, i, x, y in sorted(seen):
-        owner = next((k for k, u, v in kept if math.hypot(x - u, y - v) < SAME), None)
-        if owner is None:
+def _owners(rows, spots):
+    """{position: celle à qui revient son moyeu}. Si deux positions mènent au même moyeu, la plus proche le garde. ``spots`` : (ligne, x, y)."""
+    kept, out = [], {}
+    for _, i, x, y in sorted((rows[i]["hub_offset_m"], i, x + rows[i]["hub_east_m"], y + rows[i]["hub_north_m"]) for i, x, y in spots):
+        out[i] = next((k for k, u, v in kept if math.hypot(x - u, y - v) < SAME), i)
+        if out[i] == i:
             kept.append((i, x, y))
-            continue
-        r, n = rows[i], n + 1
-        r["status"], r["reasons"] = "review", " ; ".join(filter(None, [f"même machine que {rows[owner]['id']}", r["reasons"]]))
+    return out
+
+
+def _twins(rows, todo):
+    """Une machine ne compte qu'une fois : la position qui n'est pas la plus proche du moyeu part en vérification. Renvoie les avertissements."""
+    owner = _owners(rows, [q for q in todo if rows[q[0]]["status"] in ("ok", "review") and rows[q[0]]["yaw_deg"] is not None])
+    double = [i for i, k in owner.items() if k != i]
+    for i in double:
+        rows[i].update(status="review", reasons=" ; ".join(filter(None, [f"même machine que {rows[owner[i]]['id']}", rows[i]["reasons"]])))
+    n = len(double)
     return [f"positions qui mènent à une machine déjà attribuée à une autre : {n} ; doublon dans la liste, ou machine démontée ?"] if n else []
 
 
@@ -640,9 +644,11 @@ def _finish(rows, keep, P, interval, s, to_grid, doubt, blind=False, tilted=Fals
     if s.wind_from is not None:
         wind = wind_prior(s.wind_from + north.mean(), s.wind_speed or 0.0)
     lab = group_sites([rows[i]["lon"] for i in keep], [rows[i]["lat"] for i in keep], s.site_radius_km)
+    owner = _owners(rows, [(i, *to_grid.transform(rows[i]["lon"], rows[i]["lat"])) for i in keep])
+    who = np.array([owner[i] for i in keep])
     for g in np.unique(lab):
         j = np.where(lab == g)[0]
-        c = resolve(P[j], yaw[j], wind)
+        c = resolve(P[j], yaw[j], wind, who=who[j])
         for a, k in enumerate(j):
             r, turned = rows[keep[k]], bool(c["turned"][a]) and s.use_context
             grid = c["yaw"][a] if turned else yaw[k]

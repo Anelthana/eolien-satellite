@@ -483,7 +483,7 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 
 ## Limites
 
-- **Peu de vérité terrain sur satellite** : deux parcs français et 18 lectures de capteurs, presque toujours machines à l'arrêt ou vent faible. Les mesures laser (Estonie, Espagne surtout) portent sur des photos d'avion. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
+- **Peu de vérité terrain sur satellite** : deux parcs français et 24 lectures de capteurs, presque toujours machines à l'arrêt ou vent faible. Les mesures laser (Estonie, Espagne surtout) portent sur des photos d'avion. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
 - **Une erreur franche reste possible** : zéro sur 256 lectures jugées est compatible avec un taux réel de 1 %. Un mât dont le rotor n'est pas encore monté, pales au sol, peut être lu comme une éolienne complète.
 - **Petites machines à mât en treillis, images floues** : 28 % des machines ne sont pas acceptées en Inde (1.5.0), et le contrôle à l'œil y est moins sûr aussi.
 - **Sans heure de prise, pas d'ombre** : la machine est lue seule, avec moins de lectures acceptées et plus d'erreurs. Soleil trop bas, neige, forêt ou relief : même effet.
