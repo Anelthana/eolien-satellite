@@ -3,7 +3,7 @@
     python scripts/86_us_suspects.py laser --work us         # relevés 3DEP de toutes les machines -> results/usa_laser.csv.gz
     python scripts/86_us_suspects.py bilan                   # sans image -> results/usa_suspectes.csv et usa_bilan.json
     python scripts/86_us_suspects.py relief                  # relief autour des machines retenues -> results/usa_relief.csv
-    python scripts/80_blind_eye.py ...                       # contrôle à l'œil des machines retenues -> results/usa_oeil.csv et .json, puis « bilan » une seconde fois
+    python scripts/86_us_suspects.py cibles --work us        # machines à regarder à l'œil -> us/cibles.csv, pour 80_blind_eye.py -> results/usa_oeil.csv et .json, puis « bilan » une seconde fois
 
   Laser : USGS 3D Elevation Program, domaine public, dépôt usgs-lidar-public d'Amazon.
   Relief : Copernicus DEM GLO-30, © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni par l'Union européenne et l'ESA.
@@ -404,6 +404,20 @@ def hill(sheet, r):
     return lasting(model - np.nanmedian(np.where(empty, 0.0, model), 0), sheet.xy)[0]
 
 
+def cibles(a, beside=3):
+    """À regarder à l'œil : chaque machine qui remplit déjà toutes les autres conditions, et ses plus proches voisines lues le même jour."""
+    q, t, d, url = pd.read_csv(SUSPECTS), pd.read_csv(MACHINES).set_index("id"), usable(pd.read_csv(READINGS)), pd.read_csv(a.work / "prises.csv").set_index(["feuille", "jour"]).url
+    rows = []
+    for m in q[q.retenue & q.photos_tenues & q.laser_tenu & q.relief_tenu].itertuples():
+        for day, g in d[d.feuille == m.feuille].groupby("jour"):
+            g = g.set_index("id")
+            if m.id in g.index:
+                far = np.hypot((t.lon[g.index] - t.lon[m.id]) * np.cos(np.radians(t.lat[m.id])), t.lat[g.index] - t.lat[m.id]).sort_values(kind="stable")
+                rows += [dict(source="naip", parc=m.feuille, machine=i, role="suspecte" if i == m.id else "voisine", groupe=m.id, photo=url[m.feuille, day], jour=day, lon=t.lon[i], lat=t.lat[i], lu=g.lu[i]) for i in [m.id, *far.index.drop(m.id)[:beside]]]
+    pd.DataFrame(rows).to_csv(a.work / "cibles.csv", index=False)
+    print(len(rows), "vignettes,", len({r["groupe"] for r in rows}), "machines")
+
+
 def bilan(a):
     t, d, e = pd.read_csv(MACHINES).set_index("id"), pd.read_csv(READINGS), deviations(pd.read_csv(LASER), pd.read_csv(MACHINES).set_index("id"))
     seen, lots, every, lucky, sheet = together(e), {}, [], [], {}
@@ -463,9 +477,9 @@ def bilan(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["laser", "bilan", "relief"])
+    ap.add_argument("etape", choices=["laser", "bilan", "relief", "cibles"])
     ap.add_argument("--work", type=Path, default=Path("us"))
     ap.add_argument("--processus", type=int, default=8)
     ap.add_argument("--essai", action="store_true", help="seulement les feuilles de mise au point, écrites dans --work")
     A = ap.parse_args()
-    dict(laser=laser, bilan=bilan, relief=relief)[A.etape](A)
+    dict(laser=laser, bilan=bilan, relief=relief, cibles=cibles)[A.etape](A)
