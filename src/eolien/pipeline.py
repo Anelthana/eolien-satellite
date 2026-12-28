@@ -30,6 +30,7 @@ from .tables import number, read_table, read_text, tidy
 log = logging.getLogger("eolien")
 UNSURE = "résultats à vérifier"
 HIDDEN = "sol invisible : nuage, brume, neige ou eau"
+BLANK = "image blanche à cet endroit : bord que le fichier ne déclare pas, ou sol trop clair"
 MIN_SUPPORT, MIN_LEAD = 0.35, 0.1  # inclinaison commune : part des machines qui la suivent, avance sur la rivale
 GROUND = 1.1  # sinus de l'angle de visée au sol / au satellite, entre 450 et 770 km d'altitude : la Terre est ronde
 SMALL = 80.0  # moyeu, en mètres : une machine annoncée plus haute n'est pas relue en gros plan
@@ -414,9 +415,7 @@ def process_scene(scene, positions, engine: Engine | None = None, s: Settings | 
                 rep.warnings.append("gros plan demandé, mais sans effet : " + (f"image trop grossière ({sc.g:.2f} m par pixel, {s.max_gsd / s.close_up:.2f} au plus)" if shadows else "il ne sert qu'avec l'ombre, donc avec l'heure de prise"))
         rep.warnings += _far(rows, shift) + _twins(rows, todo) + _unproven(rows, shift, len(todo), s)
         sc.v.close()
-    veiled = sum(r["reasons"] == HIDDEN for r in rows)
-    if veiled:
-        rep.warnings.append(f"{HIDDEN} sur {veiled} position{'s' * (veiled > 1)} : une machine peut s'y trouver")
+    rep.warnings += _veiled(rows)
     for r in rows:
         r["acquired"] = utc(s.acquired)
         rep.counts[r["status"]] = rep.counts.get(r["status"], 0) + 1
@@ -499,6 +498,26 @@ def hidden(im, gsd, half_m=45.0):
     return bool(np.median(y) > 90 and np.median(b.max(2) - b.min(2)) < 25 and np.percentile(detail, 90) < 6)
 
 
+def blank(im, gsd):
+    """Du blanc pur et uni, sur 10 m et plus, couvre-t-il un cinquième du milieu de cette vignette ? Même mesure que l'absence de données dans ``_Scene.chip``.
+
+    C'est un bord d'image que le fichier ne déclare pas, ou un sol saturé : une machine blanche ne s'y verrait pas."""
+    n, k = im.shape[0], max(3, round(10 / gsd))
+    white = (im[n // 2 - n // 6:n // 2 + n // 6, n // 2 - n // 6:n // 2 + n // 6].min(2) >= 250).astype(np.uint8)
+    return bool(cv2.morphologyEx(white, cv2.MORPH_OPEN, np.ones((k, k), np.uint8)).mean() > 0.2)
+
+
+def _veiled(rows):
+    """Combien de positions au sol caché, et par quoi."""
+    n = {why: sum(r["reasons"] == why for r in rows) for why in (HIDDEN, BLANK)}
+    return [f"{why}, sur {k} position{'s' * (k > 1)} : une machine peut s'y trouver" for why, k in n.items() if k]
+
+
+def veil(im, gsd):
+    """Ce qui empêche de dire que cet endroit est vide, ou None."""
+    return HIDDEN if hidden(im, gsd) else BLANK if blank(im, gsd) else None
+
+
 def _look(rows, sc, engine, s, shift, part, heights, zoom=1.0):
     """Lit un paquet de machines, et leur ombre si ``heights`` est donné. Renvoie {ligne: probabilités d'azimut} pour celles que l'on voit."""
     read, veiled = _read(rows, sc, engine, s, shift, part, zoom)
@@ -508,7 +527,7 @@ def _look(rows, sc, engine, s, shift, part, heights, zoom=1.0):
         if rows[i]["presence"] >= s.low_presence or i in shade:
             out[i] = _merge(rows[i], p, shade.get(i))
         elif i in veiled:
-            rows[i]["status"], rows[i]["reasons"] = "review", HIDDEN
+            rows[i]["status"], rows[i]["reasons"] = "review", veiled[i]
         else:
             rows[i]["status"], rows[i]["reasons"] = "no_turbine", "aucune éolienne visible"
     return out
@@ -564,7 +583,7 @@ def _place(rows: list[dict], sc, rep):
 
 
 def _read(rows, sc, engine, s, shift, todo, zoom=1.0):
-    """Lit un paquet de machines : présence et moyeu dans ``rows``. Renvoie ({ligne: probabilités d'azimut}, lignes au sol invisible)."""
+    """Lit un paquet de machines : présence et moyeu dans ``rows``. Renvoie ({ligne: probabilités d'azimut}, {ligne: ce qui cache le sol})."""
     idx, ims = [], []
     for i, x, y in todo:
         im = sc.chip(x + shift[0], y + shift[1], s.half_m)  # centrée sur le moyeu attendu
@@ -574,13 +593,13 @@ def _read(rows, sc, engine, s, shift, todo, zoom=1.0):
             idx.append(i)
             ims.append(im)
     if not ims:
-        return {}, set()
+        return {}, {}
     q, out = engine.predict(ims, sc.g * zoom), {}
     for i, h, pres, p in zip(idx, q["hub"], q["presence"], q["probs"], strict=True):
         r, (de, dn) = rows[i], sc.metres(h, ims[0].shape[0])
         r["presence"], r["hub_east_m"], r["hub_north_m"] = float(pres), shift[0] + de, shift[1] + dn
         out[i] = p
-    return out, {i for i, im in zip(idx, ims, strict=True) if rows[i]["presence"] < s.low_presence and hidden(im, sc.g)}
+    return out, {i: why for i, im in zip(idx, ims, strict=True) if rows[i]["presence"] < s.low_presence and (why := veil(im, sc.g))}
 
 
 def _read_shadow(rows, sc, engine, s, todo, heights, zoom=1.0):

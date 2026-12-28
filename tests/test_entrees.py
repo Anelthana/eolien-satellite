@@ -10,7 +10,7 @@ from eolien import pipeline
 from eolien.cli import main
 from eolien.fusion import diff
 from eolien.metadata import read_metadata
-from eolien.pipeline import HIDDEN, hidden, process_scene, read_positions
+from eolien.pipeline import BLANK, HIDDEN, blank, hidden, process_scene, read_positions
 from eolien.selftest import SCENE, make_scene
 from eolien.sun import parse_time
 
@@ -84,6 +84,30 @@ def test_bord_sans_donnees(tmp_path, kind, void):
     alter(f, lambda a: np.where(np.arange(a.shape[2])[None, None] > 1140, void, a.astype(kind)), nodata=void)
     rows, _ = read(f, truth)
     assert [r["status"] for r in rows] == ["ok", "ok", "outside"] * 3
+
+
+def test_blanc_pur():
+    """Un bord blanc est reconnu ; une pale saturée, une neige claire ou un blanc loin du centre, non."""
+    ground = np.random.default_rng(0).integers(90, 140, (380, 380, 3)).astype(np.uint8)
+    border, blade, far = ground.copy(), ground.copy(), ground.copy()
+    border[:, 200:], blade[185:195, 100:280], far[:, 300:] = 255, 255, 255
+    assert blank(border, 0.5) and not any(blank(im, 0.5) for im in (ground, blade, far, np.full((380, 380, 3), 240, np.uint8)))
+
+
+@pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")
+@pytest.mark.parametrize("inside", [25, 40])
+def test_bord_blanc_non_declare(tmp_path, inside):
+    """Bord blanc que le fichier ne déclare pas, à 25 ou 40 m du mât : la machine cachée est « à vérifier », jamais absente."""
+    from pyproj import Transformer
+    f = tmp_path / "s.tif"
+    truth = make_scene(f, bare=(2, 5, 8))  # sans ombre : rien ne la trahit
+    with rasterio.open(f) as src:
+        x, _ = Transformer.from_crs(4326, src.crs, always_xy=True).transform(truth[2][1], truth[2][2])
+        edge = round((x - src.bounds.left - inside) / src.res[0])
+    alter(f, lambda a: np.where(np.arange(a.shape[2])[None, None] > edge, 255, a).astype("uint8"))
+    rows, rep = read(f, truth)
+    assert [r["status"] for r in rows] == ["ok", "ok", "review"] * 3 and all(r["reasons"] in (BLANK, HIDDEN) for r in rows[2::3])
+    assert any("une machine peut s'y trouver" in w for w in rep.warnings)
 
 
 @pytest.mark.skipif(not HAS_MODELS, reason="modèles ONNX absents")

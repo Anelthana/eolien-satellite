@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Proposé pour une 1.6.1, pas encore livré
+
+- **Une machine tout près d'un bord d'image blanc, non déclaré comme vide, n'est plus dite absente** : elle part « à vérifier ». Aucune lecture acceptée ne change ; 2 des 796 « aucune éolienne visible » deviennent « à vérifier », toutes deux sur un sol vraiment blanc (`docs/protocole_corrections.md`). Seulement sur la branche `claude/vigilant-curie-a34xwr` : le numéro de version et la livraison attendent l'accord du responsable.
+
 ## Études faites depuis la 1.6.0
 
 **L'outil ne change pas.** Seuls les études, les textes, les scripts (74, 78 à 84) et les tests sont nouveaux.
