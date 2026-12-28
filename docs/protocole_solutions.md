@@ -1032,6 +1032,10 @@ Le 6 janvier 2024, par vent de nord-est, elle est à 6° de ses voisines ; le le
 
 **Ce que cela n'établit pas.** La cause : personne n'a mesuré au sol. Le relief et les sillages, calculés, ne l'expliquent pas (`docs/solutions.md`, solution 3), mais une cause très locale reste possible. L'écart existait déjà en 2017 : on ne voit donc aucun changement de réglage. Google Earth sur le web donne le mois, pas le jour.
 
+**Ce qui est connu du parc** (recherche du 28 décembre 2026, d'après des résumés de moteur de recherche : ces sites sont fermés à la machine de calcul). C'est Sierra Gorda Este, à Enel : 56 machines Gamesa G114 de 2 MW, en service depuis décembre 2016. [The Wind Power](https://thewindpower.net/windfarm_en_23068.php) le place à 22° 52′ 11,8″ S ; 68° 57′ 44″ O, à moins de 2 km de la machine, et nos positions donnent aussi 56 machines dans ce secteur.
+**Aucun document public trouvé ne parle d'une panne ou d'un mauvais réglage de cette machine**, ni ne dit le contraire. Des erreurs fixes de −7° et de +5° ont été mesurées au laser sur deux machines d'autres parcs ([Energies, 2024](https://www.mdpi.com/1996-1073/17/24/6381)) : le phénomène existe, mais 10 à 15° serait un gros cas.
+**Parmi les 26 machines du parc lues avec CBERS-4A** (calcul fait après coup, écart au parc) : elle est à −17°, la suivante à +12°, la moitié à 3° ou moins.
+
 ## Essai 17, résultat : les États-Unis
 
 **Aucune machine mal alignée n'est établie.** 26 684 machines et 8 718 prises de vue ; 18 900 machines ont assez de dates pour être jugées. Le laser en a mesuré 22 358 (`results/usa_bilan.json`, `results/usa_suspectes.csv`).
