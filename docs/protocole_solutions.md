@@ -259,6 +259,49 @@ Publiés aussi : le nombre de machines que le hasard ferait retenir (à chaque d
 
 Publié sans critère, puisque l'ombrage a déjà été vu : l'écart au laser de la machine du critère 24, à côté de celui des machines ordinaires. **Une seule date au laser ne prouve ni ne réfute un défaut** : sans aucun défaut, une machine s'écarte déjà de ses voisines de 9 à 13°.
 
+## Essai 16 : la machine de Wallonie sur les images de Google Earth
+
+Écrit le 28 décembre 2026 à 10 h 21 UTC, avant toute lecture. Demandé par le responsable.
+
+- **Images** : celles que Google Earth montre à différentes dates. Elles sont seulement regardées, dans un navigateur : ni copiées en masse, ni redistribuées.
+- **Machines** : les cinq du groupe de la machine 5 du parc 049_0027 (n° 3 à 7), sous des lettres tirées au sort. **Le lecteur ne sait pas laquelle est suspecte.** La clé est dans `data/google_earth_cle.csv` : ne pas la donner au lecteur.
+- **Lecture** : à l'œil, nord en haut, vue à la verticale, la direction vers laquelle regarde le rotor, au plus à 10° près.
+- **Dates écartées** : une image de la même année que l'une de nos photos, où les cinq machines regardent dans les mêmes directions à 10° près. C'est la même photo.
+- **Écart** : la direction de la machine 5 moins la direction médiane des machines 3, 4 et 6. Pas de la 7, qui penche de l'autre côté. Une date compte si ces trois-là sont lues et à moins de 30° les unes des autres.
+
+28. **L'écart est retrouvé sur d'autres images** : au moins 4 dates neuves, +7° ou plus en moyenne, du même côté sur 80 % des dates. À +3° ou moins, il est démenti. Entre les deux, ou avec moins de dates, rien n'est tranché.
+
+## Essai 17 : États-Unis, des photos d'avion sur 15 ans et un laser pour contrôler
+
+Écrit le 28 décembre 2026 à 10 h 21 UTC, avant toute lecture des feuilles jugées. But, donné par le responsable : **une vraie éolienne mal alignée, prouvée, à montrer en exemple.**
+
+**Pourquoi là.** Le programme public NAIP photographie chaque État tous les un à trois ans depuis 2010. L'État américain a aussi relevé presque tout le pays au laser, avec l'heure de chaque point. Photos et laser sont dans le domaine public : on pourra les montrer.
+
+- **Machines** : l'inventaire public américain (USWTDB, janvier 2019), rotor de 60 m ou plus.
+- **Feuilles** : la tuile de la photo, 6 km sur 7, la même chaque année. Une photo compte pour une machine si elle est prise après l'année de son installation. Une feuille est gardée si 6 machines au moins ont 7 dates.
+- **Deux lots**, lus tous les deux quel que soit le résultat du premier. Lot 1 : Iowa, Illinois, Minnesota, Dakota du Nord et du Sud, Wisconsin, plats et souvent photographiés ; 405 feuilles, 8 195 machines. Lot 2 : les autres États ; 702 feuilles, 18 573 machines.
+- **Mise au point, hors jugement** : les feuilles 511_1613, 562_1584, 597_1575 et 651_1390 (Texas, Oklahoma, Kansas, Indiana). Elles ont montré que l'outil accepte 97 % des lectures, que donner l'heure n'apporte rien ici, et qu'une machine s'écarte de 12° d'une date à l'autre : en été, à midi, le vent tourne beaucoup.
+- **Lecture** : l'outil livré (1.6.1), réglages d'origine, sans l'heure. Les photos à 30 cm sont lues à 60 cm.
+
+**Les suspectes.** Une lecture sert si `eolien offsets` la garderait, et si 5 machines de la feuille servent ce jour-là. L'écart de chaque date est divisé par la dispersion du jour (4° au moins) et borné à 2,5 fois elle. L'écart durable est la moyenne pesée par ces dispersions, virage du vent retiré comme dans la commande livrée. Ce calcul a été choisi sur nos anciennes données (Pays-Bas, Flandre, Wallonie, Mecklembourg), où il retrouve un peu plus de défauts ajoutés que la moyenne simple.
+Le hasard est mesuré en redistribuant, chaque jour, les écarts entre les machines de la feuille (200 tirages). Une machine est **suspecte** si elle a au moins 5 dates utiles, un écart durable de 10° ou plus, et si la liste entière ne contient pas plus de 10 % de machines dues au hasard (Benjamini-Hochberg, lot par lot).
+
+**Le laser**, relevés 3DEP de l'USGS, après l'installation de la machine. Orientation de chaque passage : la mesure du troisième essai laser, avec le contrôle de stabilité du cinquième. Écart au laser : la direction de la machine moins la direction médiane des autres machines à moins de 5 km, mesurées le même jour à 30 minutes près, s'il y en a au moins 4 et si 6 sur 10 sont à moins de 20° de cette médiane. Au-delà de 45°, la mesure ne compte pas. Un jour compte pour un.
+
+29. **Le laser confirme les suspectes.** L'écart au laser, compté du côté de l'écart des photos, vaut en moyenne au moins la moitié de celui des photos, et son intervalle à 95 % (feuilles tirées au sort) ne contient pas zéro. Les deux lots réunis.
+30. **Un exemple établi.** Au moins une machine remplit tout :
+    - suspecte, avec 12° ou plus, 7 dates utiles ou plus, et le même côté sur 85 % des dates ;
+    - 10° de plus que chacune de ses deux plus proches voisines lues ;
+    - 10° ou plus sur les dates où aucune machine n'est en amont, avec 3 dates au moins ;
+    - 7° ou plus du même côté par vent d'est et par vent d'ouest, avec 2 dates au moins chacun ;
+    - 7° ou plus du même côté à l'œil et à l'aveugle, sur des vignettes mélangées et tournées au hasard ;
+    - un relief qui n'explique pas le quart de l'écart ;
+    - **7° ou plus du même côté au laser**, en moyenne sur les jours mesurés.
+
+    Le nombre de machines que le hasard ferait passer est publié. Il doit rester sous 0,1.
+
+**Ce que cela ne prouvera pas** : que le défaut existe encore aujourd'hui, ni combien d'électricité il a coûté. Un parc rénové entre-temps a changé de nacelles. Et personne n'aura mesuré la machine au sol.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
