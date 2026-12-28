@@ -1,0 +1,36 @@
+date,source,lettre,direction,sur
+2015-09-29,Maxar Technologies,A,,non
+2015-09-29,Maxar Technologies,B,30,oui
+2015-09-29,Maxar Technologies,C,80,oui
+2015-09-29,Maxar Technologies,D,75,oui
+2015-09-29,Maxar Technologies,E,70,oui
+2015-09-30,Maxar Technologies,A,,non
+2015-09-30,Maxar Technologies,B,75,non
+2015-09-30,Maxar Technologies,C,85,non
+2015-09-30,Maxar Technologies,D,75,non
+2015-09-30,Maxar Technologies,E,85,non
+2015-10-01,non indiquée,A,,non
+2015-10-01,non indiquée,B,45,oui
+2015-10-01,non indiquée,C,55,oui
+2015-10-01,non indiquée,D,55,oui
+2015-10-01,non indiquée,E,60,oui
+2020-05-21,non indiquée,A,250,oui
+2020-05-21,non indiquée,B,175,oui
+2020-05-21,non indiquée,C,235,oui
+2020-05-21,non indiquée,D,260,oui
+2020-05-21,non indiquée,E,165,oui
+2023-05-04,Maxar Technologies,A,165,oui
+2023-05-04,Maxar Technologies,B,0,oui
+2023-05-04,Maxar Technologies,C,150,oui
+2023-05-04,Maxar Technologies,D,165,oui
+2023-05-04,Maxar Technologies,E,170,oui
+2024-05-01,Airbus,A,30,oui
+2024-05-01,Airbus,B,20,oui
+2024-05-01,Airbus,C,20,oui
+2024-05-01,Airbus,D,10,oui
+2024-05-01,Airbus,E,15,oui
+2025-08-13,Airbus,A,260,oui
+2025-08-13,Airbus,B,240,oui
+2025-08-13,Airbus,C,235,oui
+2025-08-13,Airbus,D,210,oui
+2025-08-13,Airbus,E,265,oui

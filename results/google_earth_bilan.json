@@ -1,0 +1,42 @@
+{
+ "dates": [
+  {
+   "date": "2015-09-29",
+   "ecart": null,
+   "ecartee": "machine 5 non lue"
+  },
+  {
+   "date": "2015-09-30",
+   "ecart": null,
+   "ecartee": "machine 5 non lue"
+  },
+  {
+   "date": "2015-10-01",
+   "ecart": null,
+   "ecartee": "machine 5 non lue"
+  },
+  {
+   "date": "2020-05-21",
+   "ecart": null,
+   "ecartee": "machines 3, 4 et 6 à plus de 30° les unes des autres"
+  },
+  {
+   "date": "2023-05-04",
+   "ecart": null,
+   "ecartee": "machines 3, 4 et 6 à plus de 30° les unes des autres"
+  },
+  {
+   "date": "2024-05-01",
+   "ecart": 10.0,
+   "ecartee": null
+  },
+  {
+   "date": "2025-08-13",
+   "ecart": 20.0,
+   "ecartee": null
+  }
+ ],
+ "dates_utiles": 2,
+ "moyenne": 15.0,
+ "verdict": "rien n'est tranché"
+}

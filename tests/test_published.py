@@ -164,6 +164,12 @@ def test_suspect_in_wallonia():
     assert round(float(np.mean(apart)), 1) == 10.3  # face aux machines 3, 4 et 6, sans la voisine qui penche de l'autre côté
 
 
+def test_google_earth():
+    new = script("88_google_earth").bilan()
+    assert new == published("google_earth_bilan.json")
+    assert [q["ecart"] for q in new["dates"] if q["ecart"] is not None] == [10.0, 20.0] and new["verdict"] == "rien n'est tranché"
+
+
 @pytest.mark.parametrize("name", ["france", "pays"])
 def test_blind_eye(name):
     """Contrôles à l'œil, à l'aveugle : les bilans se refont depuis une ligne par vignette, et chaque position est celle de la machine."""

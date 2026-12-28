@@ -29,6 +29,7 @@ Une éolienne près de Ciney, en Wallonie (50,281731 ; 5,058271), sur des photos
 - **Sa plus proche voisine, à 510 m, penche de l'autre côté** : −11° sur 12 dates. Le parc proche n'a que cinq machines : chacune des deux grossit l'écart de l'autre. Face aux trois autres seulement, il reste 10°.
 - L'écart est plus petit depuis 2024 : 3, 10 et 3° sur les trois dernières photos.
 - Un relevé laser, un seul jour de mars 2022, ne le montre pas (+1°).
+- Relue à l'aveugle sur Google Earth, elle penche du même côté aux deux seules dates utilisables (+10 et +20°). Il en fallait quatre : [rien n'est tranché](protocole_solutions.md#essai-16-résultat--la-machine-de-wallonie-sur-google-earth).
 - Personne n'a contrôlé cette machine au sol.
 
 Toutes les conditions et leurs mesures : [essai 14](protocole_solutions.md#essai-14-résultat--la-wallonie-et-le-mecklembourg-poméranie).
@@ -237,7 +238,7 @@ L'IGN publie deux mosaïques Pléiades, de 2013 et 2014, sans date. Le [catalogu
 
 **Rien ici ne dépend d'un exploitant.** Deux choses dépendent du responsable :
 
-1. **Regarder la machine de Wallonie et les deux suspectes** d'Amérique du Sud dans Google Earth Pro : ses anciennes images donneraient d'autres dates.
+1. **Regarder les deux suspectes d'Amérique du Sud** dans Google Earth : ses anciennes images donneraient d'autres dates. C'est fait pour la machine de Wallonie, sans trancher.
 2. **S'il a un lien avec une école, une université ou un service public** : demander si l'organisme adhère à DINAMIS. Aucun prix n'est annoncé, et cela ouvre toutes les archives Pléiades.
 
 Le reste peut se faire sans attendre : le reste de CBERS-4A (environ 3 000 machines) et les États-Unis. La France, la Wallonie et le Mecklembourg sont faits. Plus on regarde de machines, plus on a de chances d'en trouver une dont le défaut se prouve. Le défaut à chercher est rare : moins d'une machine sur cent à 15°.

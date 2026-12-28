@@ -335,7 +335,7 @@ Le hasard est mesuré en redistribuant, chaque jour, les écarts entre les machi
 
 # Résultats
 
-Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur vingt-sept critères, dix-huit sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, et 25 à 27), huit sont tenus, dont un sans valeur (2) et un qui n'a pas tenu la seconde fois (8), et un n'a pas pu être mesuré (19). Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur vingt-huit critères jugés, dix-huit sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, et 25 à 27), huit sont tenus, dont un sans valeur (2) et un qui n'a pas tenu la seconde fois (8), un n'a pas pu être mesuré (19) et un ne tranche rien (28). Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -673,6 +673,23 @@ Autre leçon, sur l'outil : sur la photo de 2024, une machine ordinaire du même
 
 **Critère 27 manqué de peu.** Les deux relevés donnent une tache sur 296 vignettes sur 500, mais la règle n'en garde que 70, et 16 écarts seulement une fois exigés trois voisines d'accord. Avec 15 machines de plus, la pente passe de 0,31 à 0,28, et l'intervalle touche encore zéro (−0,03 à 0,55).
 Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. Les points bruts du laser feraient mieux ; ils ne sont pas essayés ici.
+
+## Essai 16, résultat : la machine de Wallonie sur Google Earth
+
+**Critère 28 : rien n'est tranché.** Deux dates utiles seulement, pour quatre demandées (`scripts/88_google_earth.py`, `results/google_earth_bilan.json`). Lecture à l'aveugle par Claude dans Chrome, sur l'ordinateur du responsable : sept dates, cinq machines.
+
+| Date | Machine 5, face aux machines 3, 4 et 6 | |
+|---|---|---|
+| 1er mai 2024 | **+10°** | compte |
+| 13 août 2025 | **+20°** | compte, de justesse : les trois autres sont à 30° les unes des autres, la limite |
+| 21 mai 2020 | | écartée : les trois autres sont à 70° les unes des autres |
+| 4 mai 2023 | | écartée : la machine 4 est lue à l'opposé des autres |
+| 29 et 30 septembre, 1er octobre 2015 | | machine 5 absente de l'image |
+
+- **Les deux dates vont dans le sens attendu**, celui de nos photos (+10° face à ces trois machines). Deux dates peuvent l'être par hasard une fois sur deux.
+- **Le lecteur n'a pas inventé** : il a laissé vide la machine 5 en 2015. Nos photos la montrent à partir de 2016 seulement, ce qu'il ne savait pas.
+- **Après coup, contre notre idée** : en 2023, si la machine 4 a été lue à l'envers, l'écart de la machine 5 serait de −5°.
+- **Après coup aussi** : la machine 7 penche de nouveau de l'autre côté, de 10 et 30°.
 
 ## Écarts au protocole
 
