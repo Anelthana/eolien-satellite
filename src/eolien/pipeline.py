@@ -467,9 +467,10 @@ def _unproven(rows, shift, n, s):
 
 
 def _owners(rows, spots):
-    """{position: celle à qui revient son moyeu}. Si deux positions mènent au même moyeu, la plus proche le garde. ``spots`` : (ligne, x, y)."""
+    """{position: celle à qui revient son moyeu}. Si deux positions mènent au même moyeu, la plus proche le garde ; la première, tant que la distance n'est pas calculée.
+    Sans moyeu connu, la position en tient lieu. ``spots`` : (ligne, x, y)."""
     kept, out = [], {}
-    for _, i, x, y in sorted((rows[i]["hub_offset_m"], i, x + rows[i]["hub_east_m"], y + rows[i]["hub_north_m"]) for i, x, y in spots):
+    for _, i, x, y in sorted((rows[i]["hub_offset_m"] or 0.0, i, x + (rows[i]["hub_east_m"] or 0.0), y + (rows[i]["hub_north_m"] or 0.0)) for i, x, y in spots):
         out[i] = next((k for k, u, v in kept if math.hypot(x - u, y - v) < SAME), i)
         if out[i] == i:
             kept.append((i, x, y))
