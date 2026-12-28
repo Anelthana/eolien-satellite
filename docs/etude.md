@@ -379,8 +379,8 @@ Copernicus les réserve aux services européens, autorités publiques et projets
 | [SpaceEye-T](https://registry.opendata.aws/st-open-data), 2025 et 2026 | 25 cm | un parc de 75 machines en République dominicaine à 5 dates de mai 2026 ; jusqu'à 29 à Baotou (Chine) à 10 dates ; quelques machines ailleurs | idem ; environ 20 Go par scène |
 
 - **Satellogic, premier regard** : sur 600 vues tirées au sort (une par machine d'abord), 451 montrent une éolienne à l'outil et 374 sont acceptées. Sur les douze autres regardées à l'œil, aucune éolienne n'est visible : mer vide, ville, montagne, sans doute des machines construites depuis ou très petites. L'ombre et la machine s'écartent de 3,7° en médiane, et de plus de 30° dans 24 cas sur 351. Ce n'est pas une mesure de précision : aucune vérité physique n'accompagne ces images.
-- **SpaceEye-T** : emprises et aperçu d'une scène vérifiés, les 75 machines y sont, une partie sous un voile de nuages. Lu ensuite à 5 dates, à 0,5 m : 324 lectures acceptées sur 374 positions, aucune à plus de 45° de la direction commune du parc ([détail et réserves](protocole_libre.md)).
-- **Résultat du nouvel apprentissage** : six critères tenus sur six. 3,9 points de machines acceptées en plus dans le monde, à justesse égale, et beaucoup plus de petites machines lues. Livré dans la 1.5.0 ([protocole](protocole_libre.md)).
+- **SpaceEye-T** : emprises et aperçu d'une scène vérifiés, les 75 machines y sont, une partie sous un voile de nuages. Lu ensuite à 5 dates, à 0,5 m : 322 lectures acceptées sur 374 positions, aucune à plus de 45° de la direction commune du parc ([détail et réserves](protocole_libre.md)).
+- **Résultat du nouvel apprentissage** : six critères tenus sur six. 3,2 points de machines acceptées en plus dans le monde, à justesse égale, et beaucoup plus de petites machines lues. Livré dans la 1.5.0 ([protocole](protocole_libre.md)).
 - **Intérêt** : apprendre sur du vrai satellite sans restriction d'usage, l'ombre servant d'étiquette, et juger l'outil sur deux satellites jamais vus.
 
 Écartés : TinyWT (10 m, trop grossier), Umbra (radar). [Airbus Wind Turbines](https://huggingface.co/datasets/isp-uv-es/satin-airbus-wind-turbines-taco), réservé à un usage non commercial, est redevenu utilisable le 27 décembre 2026 ([règle](donnees.md#les-droits)). Inventaire : `scripts/53_open_satellite.py`, `results/satellogic_vues.csv`.
@@ -500,10 +500,10 @@ SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km
 ## Limites
 
 - **Peu de vérité terrain sur satellite** : deux parcs français et 24 lectures de capteurs, presque toujours machines à l'arrêt ou vent faible. Les mesures laser (Estonie, Espagne surtout) portent sur des photos d'avion. Tout le reste est annoté par Claude, à l'aveugle (répétabilité 1,8° en médiane sur les images fines) : une partie des 3 à 4° d'écart vient donc de l'annotation.
-- **Une erreur franche reste possible** : zéro sur 256 lectures jugées est compatible avec un taux réel de 1 %. Un mât dont le rotor n'est pas encore monté, pales au sol, peut être lu comme une éolienne complète.
-- **Petites machines à mât en treillis, images floues** : 28 % des machines ne sont pas acceptées en Inde (1.5.0), et le contrôle à l'œil y est moins sûr aussi.
+- **Une erreur franche reste possible** : une sur 322 lectures jugées dans l'examen des 40 pays, ce qui est compatible avec un taux réel de 1 %. Un mât dont le rotor n'est pas encore monté, pales au sol, peut être lu comme une éolienne complète.
+- **Petites machines à mât en treillis, images floues** : en Inde, 28 % des machines ne sont pas acceptées dans l'examen de la 1.5.0, 36 % dans celui des 40 pays, et le contrôle à l'œil y est moins sûr aussi.
 - **Sans heure de prise, pas d'ombre** : la machine est lue seule, avec moins de lectures acceptées et plus d'erreurs. Soleil trop bas, neige, forêt ou relief : même effet.
-- **Capteurs vérifiés** : WorldView-2 et 3, GeoEye-1, SPOT, et un peu QuickBird (80 images). Pléiades n'a été vérifié qu'avec la version précédente. Les autres restent à vérifier.
+- **Capteurs vérifiés** : WorldView-2 et 3, GeoEye-1, SPOT, et un peu QuickBird (80 images). Pléiades : six lectures face à des capteurs, 8,4° d'écart médian, critère manqué ([solutions.md](solutions.md#contre-des-capteurs--manqué)). Les autres restent à vérifier.
 - **Positions supposées connues**, à une trentaine de mètres près. La recherche sans liste est à l'essai.
 - **L'azimut du rotor n'est pas le désalignement au vent.** Une machine en marche s'écarte de ses voisines d'une dizaine de degrés sans défaut. Pour voir un défaut de 5°, il faut une vingtaine de dates pour une machine suivie seule, et 40 à 60 quand on surveille tout un parc sans fausse alerte (`eolien offsets`). Mesuré depuis sur de vraies séries de dates : 10 à 15° ressortent, 5° restent cachés ([solutions.md](solutions.md)).
 - **Réseaux « monde »** : une partie de leurs images d'apprentissage ne peut être copiée que pour un usage non commercial [18]. À réserver à cet usage.
@@ -515,7 +515,7 @@ Rien ici ne demande d'acheter une image. Liste complète et ordre : [`PASSATION.
 1. **Prouver un défaut d'alignement** avec des photos refaites chaque année ou un satellite gratuit ([solutions.md](solutions.md)).
 2. **Apprendre sur du vrai satellite fin.** Fait en partie avec la 1.5.0, sur des images à 1 m. Il reste 1 179 vues datées à 75 cm ou mieux, gratuites pour un usage non commercial, ce que le projet accepte ([donnees.md](donnees.md)). Les réseaux obtenus porteraient la mention « non commercial ».
 3. **Rendre la recherche sans liste utilisable seule** : abaisser le seuil de confirmation là où l'ombre est cachée, et mesurer sur les 1 123 lieux de test que la commande n'a pas encore lus.
-4. **Comparer à des capteurs sur satellite, machines en marche** : seules des images payantes tombent aux bonnes dates (voir « Autres mesures publiques examinées »). Utile seulement si un jury l'exige.
+4. **Comparer à des capteurs sur satellite, machines en marche** : essayé avec les images gratuites de l'IGN, à La Haute Borne : dix lectures à 0,5 m, critères manqués ([solutions.md](solutions.md#contre-des-capteurs--manqué)). Il faudrait d'autres dates, par vent plus fort : archives du CNES, fermées aux particuliers, ou images payantes.
 
 ## Travaux voisins
 

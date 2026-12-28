@@ -1,0 +1,27 @@
+{
+ "toutes_les_dates": {
+  "satellite": {
+   "lectures": 62123,
+   "a_moins_de_20": 0.851,
+   "a_l_envers": 0.022
+  },
+  "avion": {
+   "lectures": 28473,
+   "a_moins_de_20": 0.795,
+   "a_l_envers": 0.039
+  }
+ },
+ "zones_d_apprentissage": {
+  "machines": 6773,
+  "dedans": 5193,
+  "satellite_dehors": {
+   "lectures": 12877,
+   "a_moins_de_20": 0.892,
+   "a_l_envers": 0.01
+  }
+ },
+ "a_une_condition_pres": {
+  "machines": 3,
+  "par_hasard": 1.06
+ }
+}

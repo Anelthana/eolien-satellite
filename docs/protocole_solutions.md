@@ -205,9 +205,9 @@ Sans critère : la machine n° 20 du même parc (50,92631 ; 6,28133), +15° dans
 
 Écrit le 28 décembre 2026 à 3 h 56 UTC, après l'essai 12 et **avant tout calcul sur les girouettes**.
 
-**L'idée.** Le nord de chaque nacelle est calé par les sillages, donc sur la direction du *vent*. Si une machine regarde toujours un peu à côté du vent, ce calage cache son défaut. L'image, elle, donne la vraie direction de la nacelle. L'écart entre l'image et la nacelle calée est donc le défaut d'alignement, s'il y en a un. Or cet écart n'est pas centré sur zéro. Pour les nacelles restées immobiles (2° au plus entre les deux enregistrements qui encadrent l'image), les tables déjà publiées donnent :
+**L'idée.** Le nord de chaque nacelle est calé par les sillages, donc sur la direction du *vent*. Si une machine regarde toujours un peu à côté du vent, ce calage cache son défaut. L'image, elle, donne la vraie direction de la nacelle. L'écart entre l'image et la nacelle calée est donc le défaut d'alignement, s'il y en a un. Or cet écart n'est pas centré sur zéro. Pour les nacelles restées immobiles (2° au plus entre les deux enregistrements qui encadrent l'image), les tables déjà publiées donnent (relecture du 28 décembre : en 2014, ce sont trois lectures sur **deux** machines, et non trois machines) :
 
-| Année | Écarts, un par machine immobile | Moyenne |
+| Année | Écarts, un par lecture | Moyenne |
 |---|---|---|
 | 2014 | −6,7 ; −6,5 ; −7,8 | −7,0° |
 | 2015 | −5,0 ; −7,4 | −6,2° |
@@ -248,7 +248,7 @@ Publiés aussi : le nombre de machines que le hasard ferait retenir (à chaque d
 
 ## Essai 15 : le laser wallon, un second appareil
 
-Écrit le 28 décembre 2026 à 8 h 45 UTC, **après** les résultats de l'essai 14 et avant de mesurer quoi que ce soit au laser. Déjà vu, à l'œil et sans mesure : l'ombrage du laser sur les cinq machines groupées du parc 049_0027, celui de la machine qui remplit les conditions du critère 24. Aucun autre parc.
+Écrit le 28 décembre 2026 à 8 h 36 UTC, **après** les résultats de l'essai 14 et avant de mesurer quoi que ce soit au laser. Déjà vu, à l'œil et sans mesure : l'ombrage du laser sur les cinq machines groupées du parc 049_0027, celui de la machine qui remplit les conditions du critère 24. Aucun autre parc.
 
 - **Données** : l'altitude de surface de toute la Wallonie, mesurée au laser par avion en 2021-2022 (tous les 50 cm, jour et heure connus) et en 2013-2014 (tous les mètres). Service public de Wallonie, CC BY 4.0. La nacelle y fait une tache allongée, bien plus haute que le champ.
 - **Mesure** (`scripts/83_wallonia_laser.py`) : les points à plus de 30 m au-dessus du sol, à moins de 25 m de la position connue ; la plus grande tache, limitée à 10 m autour de son centre ; son grand axe est celui de la nacelle. La mesure est gardée si la tache couvre 15 à 150 m² et si elle est au moins 1,8 fois plus longue que large. L'avant et l'arrière ne se distinguent pas : tout est compté à 180° près.
@@ -294,9 +294,9 @@ Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur vingt-s
 | 22. La Haute Borne : la puissance confirme le défaut lu sur les images | entre −3 et −15° en 2014 ; 3° plus près de zéro ensuite | −4,3° (−6,3 à −2,9) en 2014, puis +0,5° (0,1 à 1,0) | **tenu** : un vrai défaut, corrigé à l'automne 2014 |
 | 23. Wallonie et Mecklembourg : les images se lisent | 8 lectures sur 10 à moins de 20° ; écart répété à 3° près | 84 % de 7 053 lectures, 87 parcs ; 3,6°, 15 parcs | première moitié tenue, seconde **manquée** |
 | 24. Un défaut établi | au moins une machine | **une machine de Wallonie remplit toutes les conditions**, contrôle à l'œil compris : +13° sur 10 dates. Le hasard en donnerait 0,01 | **tenu** |
-| 25. Un changement net d'écart | au moins une machine | un saut de 15,8° sur 19 machines, qui ne tient pas sans les dates de sillage | **manqué** |
+| 25. Un changement net d'écart | au moins une machine | un saut de 15,8° sur 19 machines ; trop peu de dates sans machine en amont pour le vérifier | **manqué** |
 | 26. Une machine signalée comme disparue l'est vraiment | la moitié | 5 sur 14 | **manqué** |
-| 27. Le laser wallon retrouve les écarts durables | pente au-dessus de 0, intervalle compris | 0,28 (−0,03 à 0,55), 220 machines, 31 parcs ; la Wallonie n'en apporte que 15 | **manqué de peu** |
+| 27. Le laser wallon retrouve les écarts durables | pente au-dessus de 0, intervalle compris | 0,28 (−0,03 à 0,55), 220 machines, 31 parcs. La Wallonie n'en apporte que 15 et, seule, ne dit rien : 0,08 (−9,49 à 0,36) | **manqué de peu** |
 
 Fichiers : `results/grossier_*.csv` et `grossier_bilan.json` (`scripts/64_coarse_shadow.py`), `results/cbers_*` (`scripts/63_cbers.py`), `results/triple_lectures.csv` et `moment_bilan.json` (`scripts/62_same_moment.py`), `results/sans_exploitant_bilan.json` (`scripts/65_without_operator.py`), `results/annuel_*` (`scripts/67_yearly_photos.py` et `69_yearly_laser.py`), `results/voisines_bilan.json` (`scripts/70_neighbours.py`), `results/seule_*` (`scripts/71_single_machine.py`), `results/pleiades_haute_borne_*` (`scripts/72_pleiades_sensors.py`).
 
@@ -537,23 +537,23 @@ Calculé à 3 h 56 UTC, après le commit `4e42dd4`, sans rien changer à la règ
 | 15 juillet au 20 novembre 2015 | +0,8° (−0,2 à 2,0) | +0,1° | +1,5° | +0,7° | +0,8° |
 | **10 décembre 2015 au 12 janvier 2018** | **+0,5° (0,1 à 1,0)** | +0,6° | +0,6° | +0,7° | +0,2° |
 
-**Critère 22 tenu, ses deux moitiés.** Le changement vaut 4,8° (3,4 à 7,0). Les quatre machines regardaient à gauche du vent, puis plus du tout. De deux mois en deux mois, le défaut est présent jusqu'en septembre-octobre 2014 et a disparu en novembre-décembre : quelqu'un a corrigé le réglage du parc à l'automne 2014.
+**Critère 22 tenu, ses deux moitiés.** Le changement vaut 4,8° (3,4 à 7,0). Les quatre machines regardaient à gauche du vent, puis plus du tout. De deux mois en deux mois, le défaut est présent jusqu'en septembre-octobre 2014 et a disparu en novembre-décembre. L'explication la plus simple est une correction du réglage à l'automne 2014 ; aucun document public ne le dit.
 
 **Contre-épreuve avec un outil public.** [OpenOA](https://github.com/NREL/OpenOA), du laboratoire américain NREL, mesure le désalignement par une autre méthode, et prend justement ce parc comme exemple. Lancé sans rien y changer (`scripts/77_openoa_check.py`), il trouve −9,5° avant le 10 octobre 2014 (de −7,6 à −12,9° selon la machine), puis +3,1° depuis décembre 2014 (de +2,6 à +3,5°). Son exemple publié mélange les deux époques, et le défaut n'y apparaît pas.
 
 | Méthode | 2014 | Ensuite |
 |---|---|---|
-| Images, face aux nacelles calées par les sillages | −7,0° (3 machines) | −2,0° en 2016, +0,6° en 2017 |
+| Images, face aux nacelles calées par les sillages | −7,0° (3 lectures, 2 machines) | −2,0° en 2016, +0,6° en 2017 |
 | Puissance, machines comparées deux à deux | −4,3° | +0,5° |
 | Puissance, OpenOA | −9,5° | +3,1° |
 
-**Ce qui est établi** : un vrai défaut d'alignement, commun aux quatre machines, corrigé à l'automne 2014. Les images l'ont montré les premières, avec le bon signe.
+**Ce qui est établi, par la puissance** : un vrai défaut d'alignement, commun aux quatre machines, disparu à l'automne 2014. Les images en avaient donné l'idée, avec le bon signe, sur deux machines.
 
 **Ce qui ne l'est pas :**
 - *La taille exacte.* Entre 4 et 10° selon la méthode. Regardé après coup avec dix réglages du calcul : −2,1 à −7,9° avant, +0,1 à +1,9° après. Le signe et la disparition ne dépendent d'aucun d'eux, la taille si.
 - *Les images seules n'auraient rien dit.* Les quatre machines étaient décalées ensemble : `eolien offsets` compare une machine à son parc et n'aurait rien signalé. Il a fallu les capteurs du parc pour connaître la direction du vent.
 - *2015 ne colle pas.* Les images donnent −6,2°, sur deux machines à l'arrêt, alors que la puissance ne voit plus de défaut. Inexpliqué.
-- *Trois machines immobiles en 2014, c'est peu.* L'idée est venue en regardant ces écarts ; seule la preuve par la puissance était prévue d'avance.
+- *Trois lectures de 2014, sur deux machines immobiles, c'est peu.* Les autres tournaient, et s'écartaient de +2 à +33°. L'idée est venue en regardant ces écarts ; seule la preuve par la puissance était prévue d'avance.
 
 ## Essai 14, résultat : la Wallonie et le Mecklembourg-Poméranie
 
@@ -576,8 +576,8 @@ Calculé à 3 h 56 UTC, après le commit `4e42dd4`, sans rien changer à la règ
 | Machines que le hasard ferait retenir | — | 0,01 |
 
 - **La lecture est juste.** Sur les 48 vignettes mélangées et tournées au hasard, l'œil et l'outil sont d'accord à 1,5° près (`results/pays_oeil.csv`).
-- **Le terrain ne l'explique pas.** Le calcul de relief de l'essai 6 donne 0,1° d'écart en moyenne, 0,9° au plus.
-- **Sa voisine, la machine 7, penche de l'autre côté** : −11,2° sur 12 dates. Il lui manque 0,1° par vent d'ouest (6,9° au lieu de 7) pour remplir elle aussi les conditions.
+- **Le terrain ne l'explique pas.** Le calcul de relief de l'essai 6 donne 0,1° d'écart en moyenne, 0,9° au plus (`results/pays_relief.csv`).
+- **Sa plus proche voisine, la machine 7, à 510 m, penche de l'autre côté** : −11,2° sur 12 dates. La commande livrée la signale aussi. Jusqu'en 2021, seules les cinq machines du groupe sont lues : chacune des deux grossit donc l'écart de l'autre. Face aux machines 3, 4 et 6 seulement, l'écart de la machine 5 tombe à **+10,3°**. Il lui manque 0,1° par vent d'ouest (6,9° au lieu de 7) pour remplir elle aussi les conditions.
 - **L'écart semble plus petit depuis 2024** : 10 à 22° de 2016 à 2023, 3 à 10° sur les trois photos suivantes. Trop peu de dates pour le dire.
 - **Le laser du 4 mars 2022 ne le montre pas** : +1° ce jour-là pour la machine 5, −9° pour la machine 7 (essai 15). Un seul jour ne tranche pas.
 

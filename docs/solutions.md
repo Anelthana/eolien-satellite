@@ -1,12 +1,12 @@
 # Solutions aux points 1 et 2
 
-Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`blocages.md`](blocages.md). **L'outil livré n'a pas changé.** Critères écrits avant de mesurer, puis résultats un par un, échecs compris : [`protocole_solutions.md`](protocole_solutions.md).
+Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`blocages.md`](blocages.md). Une seule idée est passée dans l'outil : depuis la 1.6.0, `eolien offsets` retire le virage du vent. Critères écrits avant de mesurer, puis résultats un par un, échecs compris : [`protocole_solutions.md`](protocole_solutions.md).
 
 ## En bref
 
 | Question | Réponse | Ce qui manque encore |
 |---|---|---|
-| **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec des images gratuites : un satellite à 2 m en Amérique du Sud, des photos d'avion annuelles aux Pays-Bas et en Flandre. Même résultat sur les deux continents. Un défaut de 5° reste le plus souvent caché | **une vérification au sol.** Sur environ 10 700 machines revues, [une seule](#la-machine-qui-remplit-toutes-les-conditions), en Wallonie, remplit toutes les conditions écrites d'avance ; trois autres sont suspectes. Un vrai défaut est prouvé à La Haute Borne, mais avec l'aide des capteurs du parc (ci-dessous) |
+| **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec des images gratuites : un satellite à 2 m en Amérique du Sud, des photos d'avion annuelles aux Pays-Bas et en Flandre. Même résultat sur les deux continents. Un défaut de 5° reste le plus souvent caché. **Une alerte n'est pas un défaut** : le seul contrôle indépendant, en France, est manqué (62 % des machines signalées par satellite sont du même côté vues d'avion, pour 50 % par hasard) | **une vérification au sol.** Sur environ 10 700 machines, dont 4 250 vues à assez de dates, [une seule](#la-machine-qui-remplit-toutes-les-conditions), en Wallonie, remplit toutes les conditions écrites d'avance ; trois autres sont suspectes. Un vrai défaut est prouvé à La Haute Borne, mais avec l'aide des capteurs du parc (ci-dessous) |
 | **2. Prouver la précision sur satellite fin** | **Oui pour l'essentiel** : deux images de la même machine, prises à moins de 5 minutes, sont lues à 2,2° près en médiane (214 paires), jamais à l'envers | une erreur commune aux deux images ne se verrait pas. Les deux essais possibles contre des capteurs sont manqués : 8,4° sur six lectures, 18,1° sur quatre, mais la vérité elle-même y était floue |
 
 # Point 1 : trouver une machine mal alignée
@@ -19,12 +19,19 @@ Une seule image ne dit rien : sans défaut, une machine s'écarte déjà de ses 
 
 Une éolienne près de Ciney, en Wallonie (50,281731 ; 5,058271), sur des photos d'avion gratuites de 2016 à 2026 :
 
-- **Elle est tournée de 13° par rapport à son parc**, toujours du même côté, sur 10 dates. C'est 14° de plus que ses deux voisines.
-- L'écart reste quand aucune machine n'est en amont, et par vent d'est comme par vent d'ouest. Le relief n'expliquerait que 0,1°.
+- **Elle est tournée de 13° par rapport à son parc**, toujours du même côté, sur 10 dates.
+- L'écart reste quand aucune machine n'est en amont, et par vent d'est comme par vent d'ouest. Le relief n'expliquerait que 0,1° (0,9° au plus).
 - **À l'œil et à l'aveugle, sur 48 vignettes mélangées, on le retrouve : 10°.** L'œil et l'outil sont d'accord à 1,5° près.
 - Le hasard ferait retenir 0,01 machine dans cette recherche.
 
-**Ce n'est pas encore une preuve.** Personne n'a contrôlé cette machine au sol. Un relevé laser, un seul jour de mars 2022, ne montre pas l'écart (+1°). Et il semble plus petit depuis 2024. Toutes les conditions et leurs mesures : [essai 14](protocole_solutions.md#essai-14-résultat--la-wallonie-et-le-mecklembourg-poméranie).
+**C'est une suspecte, pas une preuve :**
+
+- **Sa plus proche voisine, à 510 m, penche de l'autre côté** : −11° sur 12 dates. Le parc proche n'a que cinq machines : chacune des deux grossit l'écart de l'autre. Face aux trois autres seulement, il reste 10°.
+- L'écart est plus petit depuis 2024 : 3, 10 et 3° sur les trois dernières photos.
+- Un relevé laser, un seul jour de mars 2022, ne le montre pas (+1°).
+- Personne n'a contrôlé cette machine au sol.
+
+Toutes les conditions et leurs mesures : [essai 14](protocole_solutions.md#essai-14-résultat--la-wallonie-et-le-mecklembourg-poméranie).
 
 ## Les autres défauts : pales arrachées, machines disparues
 
@@ -57,7 +64,7 @@ Essai sur de vraies images de 138 parcs. On ajoute un défaut connu à une machi
 - **Depuis la 1.6.0**, le virage du vent est retiré (solution 3) : avec 10 à 19 dates, 23, 62 et 92 % en Amérique du Sud, 18, 63 et 94 % en Europe, pour 19 alertes au lieu de 32, et 38 au lieu de 42. Les chiffres de ce tableau et des lignes suivantes sont ceux de la 1.5.1.
 - **Date utile** : machine acceptée, et parc bien d'accord ce jour-là. Les 83 machines qui en ont 20 ou plus sont toutes dans le désert d'Atacama, où le vent est souvent faible à l'heure du satellite : elles ne font donc guère mieux.
 - **Sans défaut ajouté**, la commande signale 32 machines sur 381 en Amérique du Sud. La moitié sont dans un seul parc, au Pérou, où c'est le vent qui tourne (solution 3). En Europe, où le terrain est plat, elle n'en signale que 42 sur 1 842.
-- **Pourquoi 5° restent cachés** : sans défaut connu, une machine d'Amérique du Sud s'écarte déjà durablement de son parc de 3,9° (1,9 à 5,7 à 95 %, 140 machines), et de 3,6° dans une seconde série de parcs (185 machines). Ajouter des dates n'y change pas grand-chose. En terrain plat, cet écart est plus petit (3,6° au plus, 1 012 machines) : c'est le manque de dates qui limite.
+- **Pourquoi 5° restent cachés** : sans défaut connu, une machine d'Amérique du Sud s'écarte déjà durablement de son parc de 3,9° (1,9 à 5,7 à 95 %, 140 machines), et de 3,6° dans une seconde série de parcs (185 machines). Ajouter des dates n'y change pas grand-chose. En terrain plat, cet écart est plus petit (3,6° au plus, 1 012 machines ; 1,8° en France) : c'est le manque de dates qui limite.
 - **Un gros défaut est aussi celui qui coûte** : voir le tableau suivant.
 - **Réserve** : cet essai a été ajouté au protocole après coup. La règle de la commande, elle, n'a pas été touchée.
 
@@ -113,7 +120,7 @@ Essayé aux Pays-Bas et en Flandre, sur 1 988 machines et 30 séries de photos (
 | **Pays-Bas** | [photos d'avion annuelles](https://data.overheid.nl/en/dataset/54436-luchtfoto-beeldmateriaal-2024-25cm-rgb-open-data), 25 cm ou mieux | jusqu'à 15 séries, de 2016 à 2026 | 4 355 | **essayé** |
 | **Flandre** | [photos d'avion annuelles](https://www.vlaanderen.be/datavindplaats/catalogus/orthofotomozaiek-middenschalig-winteropnamen), 25 cm puis 15 cm | 15 séries, de 2012 à 2026 | 1 200 | **essayé** |
 | **France** | [IGN](https://cartes.gouv.fr/) : satellite SPOT à 1,5 m, une image par an ; Pléiades ; photos d'avion à 0,2 m tous les 3 ou 4 ans | 10 dates utiles en moyenne par machine : 7 satellite, 3 avion | 11 005 | **essayé** : 589 parcs, 6 776 machines, [aucun défaut établi](protocole_france.md) |
-| **Wallonie** | [photos d'avion](https://geoservices.wallonie.be/), 17 séries de 2006 à 2026 | jusqu'à 13 | 292 dans les parcs d'au moins 8 | **essayé** : une machine remplit toutes les conditions |
+| **Wallonie** | [photos d'avion](https://geoservices.wallonie.be/), 17 séries de 2006 à 2026 | 12 utiles au plus | 292 dans les parcs d'au moins 8 | **essayé** : une machine remplit toutes les conditions |
 | **Mecklembourg-Poméranie, Allemagne** | [photos d'avion](https://www.geodaten-mv.de/), une série par an, chacune sur une partie du pays | 8 à 10 séries par parc | 1 573 dans les parcs d'au moins 8 | **essayé** |
 | **États-Unis** | [NAIP](https://naip-usdaonline.hub.arcgis.com/), 0,6 m, tous les 2 ou 3 ans, heure exacte | 5 à 7 ; en Indiana, 3 de plus sur 1 676 machines ([photos de l'État](https://registry.opendata.aws/in-imagery/), comptées) | 77 689 | ouvert, à faire |
 | **Rhénanie-du-Nord, Allemagne** | [photos d'avion depuis 1970](https://ckan.open.nrw.de/dataset/83e1e09a-d42e-4fe8-95c7-0ea2b6822957), 10 cm depuis 2014 | à compter | à compter | le serveur ne répond pas à la machine de calcul |
@@ -169,11 +176,11 @@ Aucune publication trouvée sur la lecture de l'orientation avec ces deux satell
 
 ## Un vrai défaut, confirmé sans image
 
-À La Haute Borne, un parc de quatre machines dont les capteurs sont publics, les images de 2014 montraient des nacelles tournées 7° à gauche du vent. Celles de 2016 et 2017 ne montraient plus rien. Était-ce un vrai défaut, ou une erreur de lecture ?
+À La Haute Borne, un parc de quatre machines dont les capteurs sont publics, trois lectures de 2014, sur deux machines à l'arrêt, les montraient tournées 7° à gauche du vent. Celles de 2016 et 2017 ne montraient presque plus rien (−2,0 et +0,6°). Était-ce un vrai défaut, ou une erreur de lecture ?
 
 **La puissance tranche, sans aucune image.** Une machine produit le plus face au vent. En comparant les quatre machines deux à deux, on trouve pour chacune l'angle de girouette où elle produit le plus. En 2014, il tombe à côté de l'angle où elle travaille : elles regardaient **4,3° à gauche du vent** (2,9 à 6,3). Règle écrite avant le calcul, tenue ([essai 13](protocole_solutions.md#essai-13-résultat--les-machines-de-la-haute-borne-étaient-mal-alignées-en-2014)).
 
-- Le défaut est là de 2013 à septembre 2014, sur les quatre machines, et disparaît entre octobre et novembre 2014. Quelqu'un a donc corrigé le réglage du parc.
+- Le défaut est là de 2013 à septembre 2014, sur les quatre machines, et disparaît entre octobre et novembre 2014. L'explication la plus simple est une correction du réglage ; aucun document public ne le dit.
 - Un outil public, OpenOA, trouve la même chose avec une autre méthode : −9,5° avant, +3,1° après.
 - La taille reste incertaine : 4 à 10° selon la méthode.
 

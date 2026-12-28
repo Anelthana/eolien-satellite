@@ -208,6 +208,8 @@ def bilan(d=None, draws=2000):
     near = p[p.minutes <= 5]
     out["cinq_minutes"] = dict(paires=len(near), machines=int(near.groupby(["source", "machine"]).ngroups), a_l_envers=int((near.lecture.abs() > 90).sum()), plus_de_30=int((near.lecture.abs() > 30).sum()),
                                ecart_median=round(float(near.lecture.abs().median()), 1))
+    away = near[~near.apprise.astype(bool)]  # images d'endroits où les réseaux n'ont rien appris
+    out["cinq_minutes_hors_apprentissage"] = dict(paires=len(away), machines=int(away.groupby(["source", "machine"]).ngroups), ecart_median=round(float(away.lecture.abs().median()), 1))
     turn = near[(near.source == "Maxar") & (near.lecture.abs() > 5)]
     out["machines_en_train_de_tourner"] = [dict(secondes=round(r.minutes * 60), rotor=round(r.rotor, 1), ombre=round(r.ombre, 1)) for r in turn.itertuples()]
     out["triple_comparaison"] = triple()

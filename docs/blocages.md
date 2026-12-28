@@ -29,9 +29,9 @@ Le frein n'est plus le modèle. **Il manque de la vérité** : des machines dont
    *Depuis : un satellite gratuit à 2 m, CBERS-4A, en donne au moins 10 à environ 3 300 machines d'Amérique du Sud, et l'outil le lit. Aux Pays-Bas et en Flandre, les photos d'avion annuelles en donnent au moins 10 d'utiles à 606 machines sur 1 988.*
 5. **Le vent ne peut pas servir de référence.** ERA5 s'écarte de 7,4° en médiane de la direction du parc entier. Et si tout le parc a le même défaut, le comparer à lui-même ne montre rien.
 6. **Ce qui se répète d'une date à l'autre est petit** : 2,6°, et pas prouvé (au plus 3,9°, à 95 %). Le relief et les sillages y comptent aussi : un écart qui persiste n'est pas une preuve de défaut.
-   *Depuis : mesuré sur 140 machines d'Amérique du Sud, 3,9° (1,9 à 5,7) ; en terrain plat, 3,6° au plus. C'est cela qui cache un défaut de 5°.*
+   *Depuis : mesuré sur 140 machines d'Amérique du Sud, 3,9° (1,9 à 5,7) ; en terrain plat, 3,6° au plus ; en France, 1,8°. En Amérique du Sud, c'est cela qui cache un défaut de 5° ; ailleurs, c'est surtout le manque de dates.*
 7. **Aucun cas connu pour vérifier.** Aucune donnée publique ne donne une machine dont le défaut est mesuré ([donnees.md](donnees.md)).
-   *Depuis : sur environ 10 700 machines revues, une seule remplit toutes nos conditions, en Wallonie, et trois autres sont suspectes. Aucune mesure au sol ne les confirme. Un vrai défaut est prouvé à La Haute Borne, sur les quatre machines à la fois : lu sur les images de 2014, confirmé par la puissance ([solutions](solutions.md#un-vrai-défaut-confirmé-sans-image)).*
+   *Depuis : sur environ 10 700 machines, dont 4 250 vues à assez de dates, une seule remplit toutes nos conditions, en Wallonie, et trois autres sont suspectes. Aucune mesure au sol ne les confirme. Un vrai défaut est prouvé à La Haute Borne, sur les quatre machines à la fois, par la puissance ; trois lectures de 2014, sur deux d'entre elles, l'avaient laissé voir ([solutions](solutions.md#un-vrai-défaut-confirmé-sans-image)).*
 
 Taille d'un défaut courant : selon un [fabricant d'appareils de mesure](https://www.nrgsystems.com/assets/resources/White-Paper-Wind-Iris-Operational-Applications.pdf), près de 30 % des campagnes trouvent plus de 6° (lu dans un extrait de recherche, document non ouvert).
 

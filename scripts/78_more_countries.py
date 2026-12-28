@@ -2,10 +2,12 @@
 
     python scripts/78_more_countries.py lire --turbines turbines.parquet       # télécharge et lit -> results/pays_parcs.csv et pays_lectures.csv.gz
     python scripts/78_more_countries.py voisines --turbines turbines.parquet   # machines à moins de 1 500 m -> results/pays_voisines.csv
+    python scripts/78_more_countries.py relief                                 # relief autour de la machine retenue -> results/pays_relief.csv
     python scripts/78_more_countries.py bilan                                  # sans image -> results/pays_bilan.json
     python scripts/78_more_countries.py disparues                              # sans image -> results/pays_disparues.json
 
   Wallonie : Service public de Wallonie, CC BY 4.0. Mecklembourg-Poméranie : © GeoBasis-DE/M-V 2025. Photos non redistribuées ici.
+  Relief : Copernicus DEM GLO-30, © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni par l'Union européenne et l'ESA.
   Une série d'un parc lue est gardée dans --work : un arrêt ne fait rien perdre, relancer la même commande suffit.
 """
 import argparse
@@ -22,6 +24,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from eolien.fusion import diff
+
 ROOT = Path(__file__).resolve().parents[1]
 FARMS, READINGS, NEAR, REPORT = (ROOT / "results" / f for f in ("pays_parcs.csv", "pays_lectures.csv.gz", "pays_voisines.csv", "pays_bilan.json"))
 SOURCES = {
@@ -32,6 +36,7 @@ SOURCES = {
 BOX = dict(wl=(2.8, 6.45, 49.45, 50.85), mv=(10.55, 14.45, 53.05, 54.75))  # longitudes et latitudes ; hors du pays, la photo est vide
 CELL, LEAST = 4000, 8  # côté d'une case (m) ; machines par parc
 TRIAL = {("wl", "024_0035"), ("wl", "053_0035"), ("mv", "076_1494"), ("mv", "065_1494")}  # cases de mise au point, tirées au sort, hors jugement
+KEPT, SLOPES = ("049_0027", 5), ROOT / "results" / "pays_relief.csv"  # la machine retenue par le critère 24, et le relief autour d'elle
 ASKED = dict(wl=(10, 3), mv=(7, 2))  # dates utiles, et dates de chaque côté du vent, pour un défaut établi
 Y = None
 
@@ -202,6 +207,32 @@ def by_chance(w, y, farms, near, draws=100, seed=0):
     return round(kept / draws, 2)
 
 
+def relief(a):
+    """Relief autour des cinq machines groupées du parc de la machine retenue (critère 24), avec le calcul de l'essai 6."""
+    w, d = yearly().sibling("65_without_operator"), pd.read_csv(READINGS, dtype=dict(photo=str))
+    g = d[(d.source == "wl") & (d.parc == KEPT[0]) & (d.m >= 3)].drop_duplicates("m").sort_values("m")
+    lon, lat = g.lon.mean(), g.lat.mean()
+    h = w.ground(lon, lat)
+    fields = (h, np.hypot(*np.gradient(h, w.STEP)), *w.flow(h))
+    j, i = (np.rint(q / w.STEP + w.SIDE / 2).astype(int) for q in ((g.lat - lat) * 110570, (g.lon - lon) * 111320 * np.cos(np.radians(lat))))
+    v = [f[j, i] for f in fields]
+    pd.DataFrame(dict(parc=KEPT[0], m=g.m, altitude=v[0].round(), pente=v[1].round(3), a=v[2].round(4), b=v[3].round(4), acceleration=v[4].round(3))).to_csv(SLOPES, index=False)
+
+
+def on_slopes(who=None):
+    """Pour chaque date : l'écart de la machine aux autres du groupe, tel que lu, et tel que le relief seul le donnerait."""
+    who = KEPT[1] if who is None else who
+    y, d, r = yearly(), pd.read_csv(READINGS, dtype=dict(photo=str)), pd.read_csv(SLOPES).set_index("m")
+    w, rows = y.sibling("65_without_operator"), []
+    for name, g in d[(d.source == "wl") & (d.parc == KEPT[0]) & (d.statut == "ok") & (d.m >= 3)].groupby("photo"):
+        q = g.set_index("m")
+        if who in q.index and len(q) >= 4:
+            wind, rest = float((q.lu - q.ecart_outil).iloc[0]) % 360, q.index.drop(who)
+            bent = {m: float(w.bend(r.loc[m], wind)) for m in q.index}
+            rows.append(dict(photo=name, vent=round(wind), lu=round(float(np.median(diff(q.lu[who], q.lu[rest].to_numpy()))), 1), relief=round(bent[who] - float(np.median([bent[m] for m in rest])), 2)))
+    return pd.DataFrame(rows)
+
+
 def lasting(w, farms, y):
     """Combien de machines à 10 dates ou plus ont un écart durable d'au moins 5, 10 et 15°, virage du vent retiré."""
     size = []
@@ -215,7 +246,7 @@ def lasting(w, farms, y):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["lire", "voisines", "bilan", "disparues"])
+    ap.add_argument("etape", choices=["lire", "voisines", "relief", "bilan", "disparues"])
     ap.add_argument("--turbines", type=Path, help="positions des éoliennes (id, lon, lat)")
     ap.add_argument("--work", type=Path, default=Path("pays"))
     ap.add_argument("--processus", type=int, default=6)
@@ -226,4 +257,4 @@ if __name__ == "__main__":
         REPORT.write_text(json.dumps(B, indent=1, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
         print(json.dumps(B, indent=1, ensure_ascii=False))
     else:
-        dict(lire=lire, voisines=voisines, disparues=disparues)[A.etape](A)
+        dict(lire=lire, voisines=voisines, relief=relief, disparues=disparues)[A.etape](A)

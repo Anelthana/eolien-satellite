@@ -222,6 +222,11 @@
   "plus_de_30": 0,
   "ecart_median": 2.2
  },
+ "cinq_minutes_hors_apprentissage": {
+  "paires": 50,
+  "machines": 29,
+  "ecart_median": 2.1
+ },
  "machines_en_train_de_tourner": [
   {
    "secondes": 25,

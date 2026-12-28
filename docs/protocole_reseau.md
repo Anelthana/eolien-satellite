@@ -6,7 +6,7 @@
 
 ## Pourquoi
 
-Les réseaux livrés ont appris sur des simulations, sur des annotations à l'œil et sur leurs propres lectures corrigées. Jamais sur une orientation mesurée. Le laser aérien en donne maintenant : `data/laser_points_orientations.csv`, part « apprentissage ». Sur ces photos, le réseau livré est à 2,6° du laser pour la machine et à 5,3° pour l'ombre, en médiane. Le laser lui-même est à 0,2° près.
+Les réseaux livrés ont appris sur des simulations, sur des annotations à l'œil et sur leurs propres lectures corrigées. Jamais sur une orientation mesurée. Le laser aérien en donne maintenant : `data/laser_points_orientations.csv`, part « apprentissage ». Sur ces photos, le réseau livré est à 2,6° du laser pour la machine et à 5,3° pour l'ombre, en médiane. Le laser a lui-même du bruit : deux passages sur la même machine diffèrent de 3° en médiane, rotation entre les deux comprise (46 couples, `results/laser_points_bilan.json`).
 
 ## Ce qui change, ce qui ne change pas
 
@@ -62,7 +62,8 @@ Cinquième essai laser, outil entier, avec l'heure. 437 machines ; comparaison s
 - **Il disparaît là où la vérité est la plus nette.** Quand le laser passe à moins de 4 minutes de la photo (138 machines), les réseaux livrés sont à 2,1° et les candidats à 2,7 et 2,6°. Tout le gain vient des couples séparés de 4 à 10 minutes, où la machine a pu tourner entre-temps. Regardé après coup.
 - La validation croisée du candidat 2 a été arrêtée avant la fin : l'autre essai était déjà manqué.
 
-**Ce qu'on apprend : la précision de l'angle n'est plus le frein.** Une partie des 2,5° n'est pas une erreur de l'outil. Plus le laser est proche de la photo, plus les réseaux livrés s'en approchent :
+**Ce que cela suggère, sans l'établir : la précision de l'angle n'est peut-être plus le frein.** Une partie des 2,5° viendrait de la machine, qui tourne entre la photo et le laser. Plus les deux sont proches, plus les réseaux livrés le sont aussi, mais la différence reste dans le hasard : 0,5° entre moins et plus de 4 minutes (−0,55 à 1,1 à 95 %).
+
 
 | Temps entre la photo et le laser | Machines | Écart médian |
 |---|---|---|
@@ -71,7 +72,7 @@ Cinquième essai laser, outil entier, avec l'heure. 437 machines ; comparaison s
 | 4 à 7 minutes | 150 | 2,4° |
 | 7 à 10 minutes | 98 | 2,75° |
 
-Un prochain apprentissage gagnera donc plus à faire accepter les machines refusées (une sur quatre dans l'examen mondial) qu'à affiner l'angle.
+Un prochain apprentissage gagnerait donc sans doute plus à faire accepter les machines refusées (une sur quatre dans l'examen mondial) qu'à affiner l'angle.
 
 ## Limites connues d'avance
 

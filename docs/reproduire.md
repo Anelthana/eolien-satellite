@@ -324,6 +324,7 @@ python scripts/74_france.py lire --work france
 python scripts/74_france.py vols                      # le jour de vol de chaque photo d'avion
 python scripts/74_france.py relief
 python scripts/74_france.py bilan
+python scripts/74_france.py relecture                 # chiffres ajoutés après la relecture
 python scripts/74_france.py disparues                 # machines lues longtemps, puis plus vues
 python scripts/82_known_accidents.py communes         # la commune de chaque machine, par le géocodeur de l'IGN
 python scripts/82_known_accidents.py bilan            # les accidents publics (data/accidents_eoliennes.csv) face aux lectures
@@ -334,6 +335,7 @@ Wallonie et Mecklembourg-Poméranie, une photo d'avion par an ou presque :
 ```bash
 python scripts/78_more_countries.py lire --turbines turbines.parquet --work pays
 python scripts/78_more_countries.py voisines --turbines turbines.parquet
+python scripts/78_more_countries.py relief               # relief autour de la machine suspecte
 python scripts/78_more_countries.py bilan
 python scripts/78_more_countries.py disparues
 python scripts/83_wallonia_laser.py lire              # modèle d'altitude wallon, 1 minute 30

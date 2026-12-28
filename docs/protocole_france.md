@@ -68,7 +68,7 @@ Programme : `scripts/74_france.py`.
 
 ## Suite : trois machines à une condition près
 
-Écrit le 28 décembre 2026 à 6 h 30 UTC. Vu avant d'écrire : le tri du critère 4. Aucune machine ne remplit les six conditions chiffrées. **Trois en remplissent cinq**, et la sixième leur manque faute d'une date, pas parce que des images se contredisent. Pas vu : aucune mesure laser, aucun regard à l'œil, le relief non plus.
+Écrit le 28 décembre 2026 à 6 h 26 UTC. Vu avant d'écrire : le tri du critère 4. Aucune machine ne remplit les six conditions chiffrées. **Trois en remplissent cinq**, et la sixième leur manque faute d'une date, pas parce que des images se contredisent. Pas vu : aucune mesure laser, aucun regard à l'œil, le relief non plus.
 
 | Machine | Satellite SPOT | Photos d'avion | Ce qui manque |
 |---|---|---|---|
@@ -85,7 +85,7 @@ Pour trancher, une troisième mesure, sans image et sans réseau : **le laser a�
 
 ## Ajout : les machines qui disparaissent des images
 
-Écrit le 28 décembre 2026 à 6 h 45 UTC, **après** avoir vu une seule histoire, celle qui en donne l'idée, et avant de compter les autres. La machine retenue par le critère 5 (48.154358 ; 1.892672) reste figée d'avril 2020 à avril 2021, puis l'outil ne la voit plus du tout en 2022 et 2023, et la relit normalement en 2024. Une machine sans rotor, ou démontée, est un défaut que l'image montre sans calcul d'angle.
+Écrit le 28 décembre 2026 à 6 h 30 UTC, **après** avoir vu une seule histoire, celle qui en donne l'idée, et avant de compter les autres. La machine retenue par le critère 5 (48.154358 ; 1.892672) reste figée d'avril 2020 à avril 2021, puis l'outil ne la voit plus du tout en 2022 et 2023, et la relit normalement en 2024. Une machine sans rotor, ou démontée, est un défaut que l'image montre sans calcul d'angle.
 
 Une machine est **« disparue »** si, dans l'ordre des dates :
 
@@ -97,7 +97,7 @@ Elle est **« revenue »** si elle est relue ensuite, **« partie »** sinon. Co
 
 ### Vérification par les accidents publics
 
-Écrit le 28 décembre 2026 à 6 h 40 UTC. Vu avant d'écrire : la liste des 13 machines que la règle ci-dessus sort, et, par une recherche sur Internet, que deux d'entre elles sont des accidents connus (Bouin, tombée pendant la tempête Carmen le 1er janvier 2018 ; La Limouzinière, incendie du 3 janvier 2019). Pas vu : l'inventaire officiel des accidents, ni ce que l'outil lit aux autres endroits de cet inventaire.
+Écrit le 28 décembre 2026 à 6 h 32 UTC. Vu avant d'écrire : la liste des 13 machines que la règle ci-dessus sort, et, par une recherche sur Internet, que deux d'entre elles sont des accidents connus (Bouin, tombée pendant la tempête Carmen le 1er janvier 2018 ; La Limouzinière, incendie du 3 janvier 2019). Pas vu : l'inventaire officiel des accidents, ni ce que l'outil lit aux autres endroits de cet inventaire.
 
 L'État tient une base publique des accidents industriels (ARIA), reprise dans les études de dangers. Elle donne une vérité indépendante, avec une date. Deux mesures :
 
@@ -110,28 +110,33 @@ L'inventaire complet ne s'ouvre pas depuis la machine de calcul. La liste utilis
 
 ## Résultats
 
-Écrits le 28 décembre 2026. Chiffres : `results/france_bilan.json`, `france_laser.json`, `france_disparues.json`, `france_presence.json`, `france_oeil.json`, `france_accidents.json`. Lu : 589 parcs, 6 776 machines, 128 057 vues de 2013 à 2026, dont 70 950 lectures utiles.
+Écrits le 28 décembre 2026. Chiffres : `results/france_bilan.json`, `france_laser.json`, `france_disparues.json`, `france_presence.json`, `france_oeil.json`, `france_accidents.json`, `france_relecture.json`. Lu : 589 parcs, 6 776 machines, 128 057 vues, de 2008 à 2026 pour les photos d'avion et depuis 2013 pour le satellite, dont 70 950 lectures utiles.
 
 **En deux phrases : aucune éolienne mal alignée n'est établie. En revanche, l'outil trouve tout seul des machines cassées ou démontées, et les accidents publics le confirment.**
 
 | Critère | Résultat | Tenu |
 |---|---|---|
-| 1. Les images se lisent (80 % à moins de 20° du parc) | satellite 89 %, Pléiades 90 %, avion 86 % | **oui** |
+| 1. Les images se lisent (80 % à moins de 20° du parc, aux dates où il est d'accord avec lui-même) | satellite 89 %, Pléiades 89 %, avion 87 % | **oui** |
 | 2. L'écart durable est réel et propre à la machine | covariance 3,1 (intervalle de 1,9 à 4,3) ; part commune avec la voisine : 0 | **oui** |
 | 3. L'avion confirme les alertes du satellite (80 % du même côté, moitié de l'écart) | 62 % du même côté, 16 % de l'écart | non |
 | 4. Au moins une machine mal alignée | aucune ; trois à une condition près | non |
 | 5. Au moins une machine ne suit plus le vent | une, à Santilly, mais sur une seule photo fine au lieu de deux | non |
 | 6. Au moins une machine change de réglage | aucune sur 4 311 testées | non |
 
+**Deux réserves sur le critère 1**, ajoutées à la relecture (`scripts/74_france.py relecture`) :
+
+- Il ne compte que les dates où le parc est d'accord avec lui-même : 79 % des lectures satellite acceptées. À toutes les dates où 4 machines sont acceptées, avec la méthode des essais 3, 8 et 14 de [`protocole_solutions.md`](protocole_solutions.md), on trouve **85 % pour le satellite** (2 % à l'envers) et **79,5 % pour l'avion** (4 % à l'envers).
+- 5 193 machines sur 6 773 sont dans des zones où les réseaux ont appris. Ailleurs, le satellite donne la même chose : 89 % de 12 877 lectures.
+
 ### Mal alignées : rien d'établi
 
 - **L'écart durable existe, mais il est petit** : son écart-type est de 1,8° d'une machine à l'autre. Un défaut de 10° ou plus est donc rare, et 82 machines signalées par le satellite seul sont surtout du hasard : vues d'avion, elles ne gardent que 16 % de leur écart.
 - **Le tri est sévère.** Un défaut de 15° ajouté à de vraies lectures n'est retrouvé que 16 fois sur 100, un défaut de 10°, 4 fois sur 100. Ne rien trouver ne prouve donc pas qu'il n'y a rien. Par hasard, le tri retient 0,05 machine.
-- **Les trois machines à une condition près ne sont pas tranchées.** Le laser de l'IGN donne +4,1° à la première (49.901863 ; 1.979168) : du même côté que les images, mais sous les 7° demandés, et les machines ordinaires du même parc s'écartent autant ce jour-là (4,6°, médiane). Il ne mesure pas assez de machines dans les deux autres parcs. À la troisième, sa mesure, trop incertaine pour compter, va même dans l'autre sens.
+- **Les trois machines à une condition près ne sont pas tranchées, et le hasard en donnerait une** (1,06, photos d'avion échangées entre machines d'un même parc). Le laser de l'IGN donne +4,1° à la première (49.901863 ; 1.979168) : du même côté que les images, mais sous les 7° demandés, et les machines ordinaires du même parc s'écartent autant ce jour-là (4,6°, médiane). Il ne mesure pas assez de machines dans les deux autres parcs. À la deuxième, sa mesure, trop incertaine pour compter, va même dans l'autre sens.
 
 ### Ne suit plus le vent : Santilly
 
-La machine 48.154358 ; 1.892672 (Eure-et-Loir) regarde à 132, 133 et 134° en avril 2020, juin 2020 et avril 2021, pendant que son parc tourne de 122°. À l'œil, à l'aveugle, sur la photo de juin 2020 : 132,8°, quand quatre de ses voisines sont entre 39 et 64°. Le critère demandait deux photos fines : il n'y en a qu'une, il n'est donc pas tenu. **La suite le dit mieux que lui** : en 2022 l'outil ne voit plus la machine, et la photo de mai 2023 montre une fondation neuve, vide. Une machine est de nouveau là en août 2024. Pourquoi elle a été remplacée, aucune source trouvée ne le dit.
+La machine 48.154358 ; 1.892672 (Eure-et-Loir) regarde à 132, 133 et 134° en avril 2020, juin 2020 et avril 2021, pendant que son parc tourne de 122°. À l'œil, à l'aveugle, sur la photo de juin 2020 : 132,8°, quand quatre des cinq autres machines regardées sont entre 39 et 64° ; la cinquième, sa voisine, est à 203°. Le critère demandait deux photos fines : il n'y en a qu'une, il n'est donc pas tenu. **La suite le dit mieux que lui** : en 2022 l'outil ne voit plus la machine, et la photo de mai 2023 montre une fondation neuve, vide. Une machine est de nouveau là en août 2024. Pourquoi elle a été remplacée, aucune source trouvée ne le dit.
 
 ### Machines disparues
 
@@ -162,6 +167,6 @@ Sur les 32 accidents de la liste, 27 peuvent être jugés. **L'outil voit une ma
 - Une machine brûlée garde souvent ses pales pendant des mois : un incendie non vu n'est pas une erreur de lecture.
 - Sur l'ensemble de l'étude, une machine manque ainsi sur 3,3 % des images. Avec deux images par accident, le hasard en donnerait environ deux sur 27.
 - La liste n'est pas l'inventaire complet, et l'idée est née d'un cas déjà vu (Santilly) : c'est un résultat à refaire ailleurs, pas une performance garantie.
-- La base donne la commune, pas la machine. Que la machine manquante soit bien celle de l'accident n'est prouvé que là où l'œil l'a vérifié.
+- La base donne la commune, pas la machine. Que la machine manquante soit bien celle de l'accident n'est prouvé que là où l'œil l'a vérifié : 4 fois sur 12.
 
 **À retenir pour qui utilise l'outil** : une image gratuite par an suffit à voir qu'une machine manque ; elle ne suffit pas à prouver un décalage de 10°.

@@ -13,6 +13,7 @@ import pytest
 
 from eolien import offsets
 from eolien.engine import Engine
+from eolien.fusion import diff
 from eolien.selftest import selftest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,6 +100,10 @@ def test_france_lost_machines():
     assert (len(d), again) == (old["vues"], old["prises_republiees"])
     assert france.lost(d, places) == published("france_disparues.json")
     assert script("82_known_accidents").count(d) == published("france_accidents.json")
+    again, side = published("france_relecture.json"), france.taught(places)
+    seen = d.drop_duplicates(["parc", "m"])
+    assert (len(seen), int(side.loc[list(zip(seen.parc, seen.m, strict=True))].sum())) == (again["zones_d_apprentissage"]["machines"], again["zones_d_apprentissage"]["dedans"])
+    assert again["a_une_condition_pres"]["machines"] == 3  # à peine plus que le hasard, qui en donnerait une
 
 
 def test_wallonia_and_mecklenburg():
@@ -112,6 +117,24 @@ def test_wallonia_and_mecklenburg():
     assert json.loads(json.dumps(more.lost())) == published("pays_disparues.json")
     laser = published("pays_laser.json")
     assert json.loads(json.dumps(script("83_wallonia_laser").bilan())) == laser and not laser["critere_27"]["tenu"]
+
+
+def test_suspect_in_wallonia():
+    """Les réserves écrites sur la machine de Wallonie : elle penche encore sans sa voisine, moins depuis 2024, et le relief n'y est pour rien."""
+    more = script("78_more_countries")
+    slope = more.on_slopes()
+    assert len(slope) == 10 and abs(slope.relief.mean()) < 0.15 and slope.relief.abs().max() < 0.9
+    d = pd.read_csv(more.READINGS, dtype=dict(photo=str))
+    ok = more.yearly().usable(more.dated(d))
+    ok = ok[(ok.source == "wl") & (ok.parc.str.startswith("049_0027"))]
+    mine = ok[ok.m == 5].set_index("photo").ecart_outil
+    assert (len(mine), round(mine.mean(), 1), [round(v, 1) for v in mine[-3:]]) == (10, 13.0, [2.7, 9.8, 3.2])
+    other = ok[ok.m == 7].ecart_outil
+    assert (len(other), round(other.mean(), 1)) == (12, -11.2)
+    read = d[(d.source == "wl") & (d.parc == "049_0027") & (d.statut == "ok")].pivot_table(index="photo", columns="m", values="lu").loc[mine.index]
+    turn = np.exp(1j * np.radians(read[[3, 4, 6]]))
+    apart = [diff(a, np.degrees(np.angle(np.nanmean(z)))) for a, z in zip(read[5], turn.to_numpy(), strict=True)]
+    assert round(float(np.mean(apart)), 1) == 10.3  # face aux machines 3, 4 et 6, sans la voisine qui penche de l'autre côté
 
 
 @pytest.mark.parametrize("name", ["france", "pays"])
@@ -136,6 +159,10 @@ def test_same_moment():
         assert a.pop("une_lecture_95") == pytest.approx(b.pop("une_lecture_95"), abs=0.5)  # tirage au sort
     assert new == old
     assert not old["triple_comparaison"]["a_un_degre_pres"]  # critère 7 manqué : méthode non utilisée
+    laser = pd.read_csv(ROOT / "results/triple_lectures.csv")  # docs/exploitation.md : machine et ombre à plus de 30° l'une de l'autre
+    laser = laser.dropna(subset=["rotor", "ombre"])
+    split, wrong = np.abs(diff(laser.rotor.to_numpy(), laser.ombre.to_numpy())) > 30, np.abs(diff(laser.lu.to_numpy(), laser.laser.to_numpy())) > 30
+    assert (split.sum(), wrong[split].sum()) == (48, 5) and 0.02 < wrong[~split].mean() < 0.03
 
 
 def test_cbers():

@@ -76,7 +76,7 @@ eolien run 2022-07-30.tif --positions trouvees.csv --out sans_liste/
 
 L'outil parcourt 124 km² et trouve 73 éoliennes. Toutes sont sur la carte publique OpenStreetMap. Celle-ci en a deux de plus : elles sont coupées par le bord de l'image. Les 73 sont ensuite lues et acceptées.
 
-- **C'est un cas favorable.** Sur 150 images de test, cette commande retrouve 86 % des machines, et 3 % de celles qu'elle annonce sont fausses.
+- **C'est un cas favorable.** Sur 480 images de test, cette commande retrouve 89 % des machines que `run` lit avec leur position, et au moins 4 % de celles qu'elle annonce sont fausses.
 - **L'angle de visée compte.** Ce satellite regardait de biais, à 19,5°. Sans la fiche du fournisseur, `find` place les mâts 28 m trop loin, et `run` n'accepte plus que 51 machines sur 71.
 
 ## 4. Lire neuf années du même parc

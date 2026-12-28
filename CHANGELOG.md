@@ -5,11 +5,12 @@
 **L'outil ne change pas.** Seuls les études, les textes, les scripts (74, 78 à 84) et les tests sont nouveaux.
 
 - **Toute la France**, 589 parcs et 6 776 machines sur les images gratuites de l'IGN (`docs/protocole_france.md`) : aucune machine mal alignée n'est établie. En revanche, l'outil signale 13 machines disparues, dont 6 confirmées à l'œil, et voit une machine manquer après 12 accidents publics sur 27.
-- **Wallonie et Mecklembourg-Poméranie**, 120 parcs (`docs/protocole_solutions.md`, essais 14 et 15) : une machine de Wallonie remplit toutes les conditions écrites d'avance pour un défaut d'alignement, la première du projet. Aucune mesure au sol ne la confirme, et un relevé laser d'un seul jour ne montre pas l'écart.
+- **Wallonie et Mecklembourg-Poméranie**, 120 parcs (`docs/protocole_solutions.md`, essais 14 et 15) : une machine de Wallonie remplit toutes les conditions écrites d'avance pour un défaut d'alignement, la première du projet. C'est une suspecte, pas une preuve : sa plus proche voisine penche de l'autre côté, l'écart est plus petit depuis 2024, un relevé laser d'un seul jour ne le montre pas, et aucune mesure au sol n'existe.
 - **Nouveaux réseaux, appris sur des orientations mesurées au laser : essai manqué** (`docs/protocole_reseau.md`). 6 à 9 % de mieux au lieu de 10, et le gain n'est pas sûr. La réserve laser reste fermée.
 - **Remesuré avec la 1.6.0** : 75 % des machines acceptées dans l'essai des 40 pays (68 % en 1.3.0), une erreur franche sur 322 lectures jugées ; 25 éoliennes par seconde au lieu de 20 ; `eolien find` retrouve 86 % des machines au lieu de 77 %, mais 7 de ses 229 trouvailles sont fausses au lieu d'une sur 142.
 - **`eolien find` sur 330 autres lieux** (`docs/protocole_corrections.md`) : 91 % des machines retrouvées, 19 fausses sur 483. Une règle pour écarter les fausses a été essayée et abandonnée : elle retirait aussi 10 vraies machines.
 - **`--close-up` refait avec la 1.6.0** : 77 machines repêchées sur 2 344 photos au lieu de 113, car il y a moins de refus au départ. Toujours aucune erreur franche.
+- **Textes relus par un relecteur automatique indépendant**, chiffres recalculés : vingt passages corrigés, surtout des phrases trop sûres d'elles. Les principaux : une alerte de `eolien offsets` n'est pas un défaut (62 % seulement sont du même côté vues d'avion, 50 % par hasard) ; la plupart des machines de France sont dans des zones d'apprentissage (ailleurs, même résultat) ; à La Haute Borne, l'image n'avait vu que deux machines sur quatre.
 - **À savoir** : un bord d'image blanc, non déclaré comme vide, peut faire dire qu'une machine est absente (`docs/exploitation.md`). La correction est prête et contrôlée, mais pas livrée : elle attend l'accord du responsable (`docs/protocole_corrections.md`).
 
 ## 1.6.0
@@ -48,9 +49,9 @@ Ces défauts ont été cherchés par trois relecteurs automatiques indépendants
 - `docs/exemple.md` : un exemple complet, avec de vraies images, de l'image satellite à la machine à inspecter. Ses 192 lectures sur photos aériennes ont toutes été contrôlées à l'œil, sans erreur trouvée. À refaire avec `scripts/73_example.py`.
 - `docs/blocages.md` : ce que l'outil ne sait pas encore faire, et le vrai problème derrière chaque point. Chiffres refaits par `scripts/61_blockers.py`.
 - `docs/solutions.md` et `docs/protocole_solutions.md` : solutions aux deux premiers points. Treize essais, vingt-deux critères écrits d'avance, quatorze manqués. Scripts 62 à 65, 67 à 72 et 75 à 77.
-    - **Un vrai défaut d'alignement**, à La Haute Borne : les images de 2014 montraient les quatre machines 7° à gauche du vent. La puissance le confirme sans image (4 à 10° selon la méthode, dont celle d'un outil public), et montre qu'il a été corrigé à l'automne 2014.
+    - **Un vrai défaut d'alignement**, à La Haute Borne : trois lectures de 2014, sur deux des quatre machines, les montraient 7° à gauche du vent. La puissance le confirme sans image pour les quatre (4 à 10° selon la méthode, dont celle d'un outil public), et montre qu'il a disparu à l'automne 2014.
     - Avec 10 à 20 dates d'images gratuites, `eolien offsets` retrouve le plus souvent un défaut de 10 à 15° : satellite à 2 m en Amérique du Sud (18 parcs), photos d'avion annuelles aux Pays-Bas et en Flandre (120 parcs). Trois machines suspectes sur environ 2 200, aucune confirmée.
-    - Deux images à moins de 5 minutes sont lues à 2,2° près. Contre des capteurs, sur deux images Pléiades à 0,5 m : 8,4° ; sur deux vols d'avion : 18,1°. Critères manqués, avec des nacelles en mouvement.
+    - Deux images à moins de 5 minutes sont lues à 2,2° près. Contre des capteurs, sur deux images Pléiades à 0,5 m : 8,4° ; sur deux vols d'avion : 18,1°. Critères manqués ; huit nacelles sur dix tournaient.
     - Une machine seule dans l'image, sans l'heure : 4 lectures fausses sur 514 acceptées.
     - Ce que rapporte une machine réalignée : environ 1 à 3 % de production par an pour 10° (calcul, pas mesure).
 - `docs/etude.md` : l'outil comparé à la météo seule, face au laser. Script 66.

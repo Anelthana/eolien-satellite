@@ -5,6 +5,7 @@
     python scripts/74_france.py vols                    # jour de vol des photos d'avion de chaque parc -> results/france_vols.csv
     python scripts/74_france.py relief                  # relief autour des parcs qui ont une candidate -> results/france_relief.csv
     python scripts/74_france.py bilan                   # sans image -> results/france_bilan.json
+    python scripts/74_france.py relecture               # sans image, ce que la relecture a demandé d'ajouter -> results/france_relecture.json
 
   Satellite SPOT 6 et 7 (1,5 m, une mosaïque par an), Pléiades (0,5 m) et photos d'avion (lues à 0,25 m) : IGN, Licence Ouverte, par data.geopf.fr. Images non redistribuées ici.
   Une mosaïque ne dit pas l'heure de prise. Elle est retrouvée en comparant l'image aux aperçus publics des prises SPOT de l'année, sur https://catalogue-dinamis.data-terra.org/
@@ -489,8 +490,8 @@ def both_kinds(farms, draws=4000):
                 ecart_type_durable=round(float(np.sqrt(max(a, 0))), 1), part_commune_avec_la_voisine=round(b / a, 2), part_commune_95=[round(float(v), 2) for v in np.quantile(tries[:, 1] / tries[:, 0], (0.025, 0.975))])
 
 
-def by_chance(farms, draws=200):
-    """Critère 4, sauf le relief et l'œil, quand chaque machine reçoit les photos d'avion d'une autre du même parc : nombre moyen de machines retenues."""
+def by_chance(farms, draws=200, met=6):
+    """Critère 4, sauf le relief et l'œil, quand chaque machine reçoit les photos d'avion d'une autre du même parc : nombre moyen de machines qui remplissent ``met`` conditions sur six."""
     rng, n = np.random.default_rng(0), 0
     for f in farms:
         found = {i: r for i, r in f.alerts(f.gaps).items() if abs(r["offset_deg"]) >= 10}
@@ -502,7 +503,7 @@ def by_chance(farms, draws=200):
                 other[q] = np.roll(q, 1)  # chacune reçoit celles d'une autre, jamais les siennes
                 gaps = f.gaps.copy()
                 gaps[:, plane] = f.gaps[np.ix_(other, plane)]
-                n += sum(all(f.sieve(i, r, gaps)["conditions"].values()) for i, r in found.items())
+                n += sum(sum(f.sieve(i, r, gaps)["conditions"].values()) == met for i, r in found.items())
     return round(n / draws, 2)
 
 
@@ -675,6 +676,35 @@ def bilan(added=True):
     return out
 
 
+def taught(places):
+    """Machines des zones d'apprentissage des réseaux : même découpage du pays que scripts/27_fetch_ign.py, où un parc entier est d'un seul côté."""
+    known, zone = pd.read_csv(ROOT / "data" / "ign_turbines.csv"), sibling("27_fetch_ign").split
+    side = known.parc.map({n: zone(g.lon.median(), g.lat.median()) for n, g in known.groupby("parc")}).to_numpy()
+    x, y = known.lon.to_numpy() * 111320 * np.cos(np.radians(46.5)), known.lat.to_numpy() * 110540
+    near = [int(np.argmin((x - a) ** 2 + (y - b) ** 2)) for a, b in zip(places.lon * 111320 * np.cos(np.radians(46.5)), places.lat * 110540)]
+    return pd.Series(side[near] == "train", pd.MultiIndex.from_frame(places[["parc", "m"]]))
+
+
+def relecture(a=None):
+    """Trois questions du relecteur, après les résultats : le chiffre du critère 1 avec la méthode des autres essais, puis hors des zones d'apprentissage ; et ce que vaut « à une condition près »."""
+    w, c = sibling("65_without_operator"), sibling("63_cbers")
+    d, ok, places, _ = load()
+    share = lambda v: dict(lectures=len(v), a_moins_de_20=round(float((v < 20).mean()), 3), a_l_envers=round(float((v > 90).mean()), 3))  # noqa: E731
+    every = {}
+    for kind, least in (("satellite", 6), ("avion", 3)):
+        farms = [c.readable(g) for _, g in d[d.sorte == kind].groupby("parc")]
+        every[kind] = share(pd.concat([c.persistent(g)[2].abs() for g in farms if g.t.nunique() >= least]))
+    known = taught(places)
+    seen = d.drop_duplicates(["parc", "m"])[["parc", "m"]]
+    sure = d[(d.statut == "ok") & (d.accord >= 0.8) & (d.sorte == "satellite")]
+    away = ~known.loc[list(zip(sure.parc, sure.m))].to_numpy()
+    farms, _ = candidates(w, ok, places)
+    big = [(f, i, r) for f in farms for i, r in f.alerts(f.gaps).items() if abs(r["offset_deg"]) >= 10]
+    met = [sum(f.sieve(i, r, f.gaps)["conditions"].values()) for f, i, r in big]
+    return dict(toutes_les_dates=every, zones_d_apprentissage=dict(machines=len(seen), dedans=int(known.loc[list(zip(seen.parc, seen.m))].sum()), satellite_dehors=share(sure.ecart_outil.abs()[away])),
+                a_une_condition_pres=dict(machines=sum(n == 5 for n in met), par_hasard=by_chance(farms, met=5)))
+
+
 class Beside:
     """Directions des machines voisines, calculées à la demande : se lit comme le tableau ``near`` du script 67."""
 
@@ -700,7 +730,7 @@ class Beside:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["prises", "lire", "vols", "relief", "bilan", "disparues"])
+    ap.add_argument("etape", choices=["prises", "lire", "vols", "relief", "bilan", "relecture", "disparues"])
     ap.add_argument("--work", type=Path, default=Path("france"))
     ap.add_argument("--processus", type=int, default=6)
     ap.add_argument("--essai", action="store_true", help="seulement les parcs de mise au point")
@@ -708,5 +738,7 @@ if __name__ == "__main__":
     if A.etape == "bilan":
         REPORT.write_text(json.dumps(bilan(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(REPORT)
+    elif A.etape == "relecture":
+        REPORT.with_name("france_relecture.json").write_text(json.dumps(relecture(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     else:
         dict(prises=prises, lire=lire, vols=vols, relief=relief, disparues=disparues)[A.etape](A)

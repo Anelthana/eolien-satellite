@@ -30,11 +30,11 @@ Aucune image ici : des lectures (une ligne par machine et par photo) et des bila
 | `pleiades_haute_borne_*` | deux images Pléiades à 0,5 m face aux capteurs de La Haute Borne | 72 | idem |
 | `photo_haute_borne_*` | deux vols de 2014 face aux capteurs de La Haute Borne | 75 | idem |
 | `haute_borne_girouettes.json`, `haute_borne_openoa.json` | les quatre machines étaient mal alignées jusqu'à l'automne 2014 : puissance selon la girouette, sans image | 76, 77 | idem |
-| `france_lectures.csv.gz`, `france_machines.csv`, `france_vols.csv`, `france_bilan.json` | toute la France : 128 057 vues de 6 776 machines | 74 | [protocole_france](../docs/protocole_france.md) |
+| `france_lectures.csv.gz`, `france_machines.csv`, `france_vols.csv`, `france_bilan.json`, `france_relecture.json` | toute la France : 128 057 vues de 6 776 machines ; et ce que la relecture a demandé de recalculer | 74 | [protocole_france](../docs/protocole_france.md) |
 | `france_disparues.json`, `france_presence.*` | machines signalées comme disparues, et leur contrôle à l'œil, à l'aveugle | 74, 80 | idem |
 | `france_oeil.*`, `france_laser.*` | les trois machines les plus proches des conditions : à l'œil, puis au laser de l'IGN | 80, 81 | idem |
 | `france_communes.csv`, `france_accidents.json` | les accidents publics se voient-ils sur les images ? | 82 | idem |
-| `pays_*` | Wallonie et Mecklembourg-Poméranie : lectures, voisines, bilan, machines disparues, contrôles à l'œil ; `pays_laser.*` : modèle d'altitude wallon | 78, 80, 83 | [essais 14 et 15](../docs/protocole_solutions.md) |
+| `pays_*` | Wallonie et Mecklembourg-Poméranie : lectures, voisines, bilan, machines disparues, contrôles à l'œil ; `pays_laser.*` : modèle d'altitude wallon ; `pays_relief.csv` : relief autour de la machine suspecte | 78, 80, 83 | [essais 14 et 15](../docs/protocole_solutions.md) |
 | `vitesse_1.6.0.json` | vitesse, mêmes images pour la 1.3.0 et la 1.6.0 | commande de `eolien run` | [mode d'emploi](../docs/exploitation.md) |
 | `donnees_*`, `satellogic_vues.csv` | inventaire des données gratuites | 60, 53 | [donnees](../docs/donnees.md) |
 
