@@ -840,6 +840,31 @@ Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. L
 
 **Limites connues d'avance.** Une seule image satellite par an : beaucoup d'arrêts tomberont entre deux images. Une éolienne en panne peut rester libre de tourner avec le vent : un arrêt non vu n'est pas une erreur de lecture. Les rapports ne sont publics que depuis 2022.
 
+## Essai 22 : une éolienne arrêtée, vue sur une seule image
+
+Écrit le 28 décembre 2026 à 18 h 07 UTC, **après** avoir vu les lectures de l'essai 21, mais avant d'ouvrir les images et avant le calcul du critère 42.
+
+**Ce qui est déjà vu.** L'essai 21 demandait deux images pendant l'arrêt : il n'y en a presque jamais deux. Sur une seule image, trois éoliennes nommées par l'État ne regardent pas comme leurs voisines :
+
+| Éolienne | Image | Lue à | Ses voisines |
+|---|---|---|---|
+| Beaucaire n° 3, arrêtée du 13 février au 23 avril 2024 | 21 mars 2024 | 172° | 24 à 32° |
+| Beaucaire n° 5, pale tombée le 11 février 2024 | 21 mars 2024 | 303° | 24 à 32° |
+| Framerville E15, nacelle brûlée le 22 mars 2024 | 24 juin 2024 | 289° | 29 à 65° |
+
+**Une machine de travers** : elle est lue à plus de 40° de la moyenne des autres machines de son parc, sur la même prise de vue ; ces autres sont trois au moins, d'accord à 0,8.
+
+**L'œil** : les trois machines et leurs voisines, sur ces images, tournées au sort, sans nom, mélangées à des vignettes d'autres parcs. Une machine est confirmée si l'œil la lit à moins de 20° de l'outil, et à plus de 40° de la moyenne des voisines lues à l'œil (deux au moins, d'accord entre elles à moins de 30°).
+
+**Des parcs que nous n'avons pas regardés ainsi** : les accidents de la base ARIA et de `data/accidents_georisques.csv`, dans les parcs suivis. Pour chacun, la première image datée après l'accident et la dernière avant, à 18 mois au plus. On compare la part de machines de travers. Une image dont on ne connaît que l'année ne compte pas. Les dix accidents nouveaux de l'essai 21 ne comptent pas : leurs lectures sont déjà vues.
+
+| Critère | Tenu si |
+|---|---|
+| 41. Deux exemples établis | deux éoliennes au moins, dans deux parcs, confirmées à l'œil et désignées par l'État (position officielle à moins de 150 m) |
+| 42. Pas un hasard | sur les autres parcs accidentés, la part de machines de travers est plus grande après qu'avant (test exact des signes, d'un seul côté, moins de 5 %), dix parcs jugeables au moins ; sinon : non mesuré |
+
+**Le critère 41 est jugé sur des cas choisis parce qu'ils étaient frappants.** Il établit des exemples, pas une fréquence. Seul le 42 dit si c'est la règle ou l'exception.
+
 ## Essai 17, résultat : les États-Unis
 
 **Aucune machine mal alignée n'est établie.** 26 684 machines et 8 718 prises de vue ; 18 900 machines ont assez de dates pour être jugées. Le laser en a mesuré 22 358 (`results/usa_bilan.json`, `results/usa_suspectes.csv`).
