@@ -1005,6 +1005,14 @@ Un saut de production a bien d'autres causes : pale réparée, bridage pour le b
 
 **Seconde étape, avec les photos aériennes danoises.** Elle demande une clé, au nom du responsable. Sa règle sera écrite quand on saura quelles photos existent, avant d'en lire une seule : les machines qui sautent, des machines témoins sans saut, toutes lues sans savoir lesquelles.
 
+### Essai 27, résultat de la première étape
+
+**Critère 48 : tenu.** Sur 526 machines jugées, en 85 groupes, 39 montent d'un coup de 4 % ou plus face à leurs voisines, et 50 descendent (`results/danemark_sauts.csv`, `results/danemark_bilan.json`). Il fallait cinq hausses.
+
+- **La méthode voit surtout les gros défauts** : elle retrouve 13 % des sauts ajoutés de 3 %, 36 % de ceux de 5 %, 64 % de ceux de 8 %. Un défaut de 10° coûte 3 à 5 % : on en manquera plus de la moitié.
+- **Beaucoup de ces hausses ont sans doute une autre cause.** Elles vont de 5 à 31 %, et les plus fortes dépassent ce que coûte un défaut de 15°. Dans cinq groupes, deux ou trois machines montent le même mois ou à deux mois près : cela fait penser à un bridage levé.
+- **Ce n'est donc pas une liste de défauts**, mais une liste d'endroits où regarder les photos.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.

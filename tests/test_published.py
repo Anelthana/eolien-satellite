@@ -227,6 +227,16 @@ def test_brazil():
     assert max(late["5"]["vent_du_nord"]["avant"]) == 5 and min(late["5"]["vent_du_nord"]["depuis"]) == 17.1
 
 
+def test_danish_power():
+    """Essai 27 : le tri publié se refait, et un saut de 15 % ajouté à une production bruitée se retrouve à sa date."""
+    d, m, old = script("97_danish_power"), pd.read_csv(ROOT / "results/danemark_sauts.csv"), published("danemark_bilan.json")
+    kept = d.keep(m.hasard.to_numpy(), m.saut.to_numpy())
+    assert (kept == m.retenu).all() and [len(m), kept.sum(), (kept & (m.saut > 0)).sum()] == [old["machines"], old["retenus"], old["hausses"]] == [526, 89, 39]
+    rng = np.random.default_rng(1)
+    at, jump, p = d.one(0.04 * rng.normal(size=47) + 0.05 * np.sin(np.arange(47) / 12 * 2 * np.pi) + np.where(np.arange(47) >= 25, 0.14, 0), rng)
+    assert abs(at - 25) <= 1 and abs(jump - 0.14) < 0.04 and p < 0.01
+
+
 def test_state_files():
     """Essais 21 et 22 : les bilans se refont, et les trois éoliennes en panne regardent ailleurs que leurs voisines."""
     state, one = published("etats_bilan.json"), published("une_image_bilan.json")

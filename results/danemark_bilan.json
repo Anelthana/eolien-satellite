@@ -1,0 +1,17 @@
+{
+ "machines": 526,
+ "groupes": 85,
+ "mois": [
+  "2023-01",
+  "2026-11"
+ ],
+ "retenus": 89,
+ "hausses": 39,
+ "baisses": 50,
+ "seuil": 0.009,
+ "sauts_ajoutes_vus": {
+  "3": 0.13,
+  "5": 0.36,
+  "8": 0.64
+ }
+}
