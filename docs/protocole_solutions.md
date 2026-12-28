@@ -363,6 +363,52 @@ Donne-moi à la fin un seul tableau CSV, une ligne par date et par éolienne :
 date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 ```
 
+## Essai 19 : trois machines américaines, sur d'autres images
+
+Écrit le 28 décembre 2026 à 15 h 15 UTC. Les deux lots de l'essai 17 sont jugés, aucune machine n'y est établie. Trois sont revues parce que leur écart ressort encore face à leurs plus proches voisines, un choix fait après coup : **Hoosier** en Indiana (n° 3027658), **Rocky Ridge** en Oklahoma (n° 3041275) et **Ensign** au Kansas (n° 3038267). Aucune des images ci-dessous n'a encore été regardée.
+
+33. **Hoosier sur les photos de l'Indiana.** L'État publie ses propres photos du comté de Benton, de 2013, 2018 et 2023 (CC0). Lecture par l'outil 1.6.1, réglages d'origine. Écart : sa direction moins la médiane des machines de même hauteur à moins de 5 km, quatre au moins, lectures acceptées avec un accord de 0,8 ou plus. **Retrouvé** : deux dates utiles au moins, toutes du côté négatif, −8° ou plus loin de zéro en moyenne. **Démenti** : moyenne au-dessus de −3°. Entre les deux, rien n'est tranché. Une date à moins de trois jours d'une de nos photos ne compte pas.
+34. **Les trois machines sur Google Earth.** Chacune avec ses quatre plus proches voisines, toutes de même hauteur, sous des lettres tirées au sort (`data/google_earth_cle_usa.csv`, à ne pas donner au lecteur). Mêmes règles que le critère 32 : cinq dates neuves au moins, une médiane de 8° ou plus du côté attendu (négatif pour Hoosier et Rocky Ridge, positif pour Ensign), ce côté sur 80 % des dates. Démenti si la médiane est à moins de 3° de ce côté.
+
+**Hoosier ne sera montrée comme un exemple que si les deux critères la retrouvent.** Même alors, il faudra dire que le laser du 7 avril 2018 ne montre pas l'écart. Les deux autres n'ont pas de photos d'État ni de laser : Google Earth seul ne suffira pas à en faire un exemple.
+
+Message donné au lecteur, tel quel, dans une conversation neuve qui n'a pas lu le dépôt :
+
+```
+Ouvre Google Earth dans le navigateur : https://earth.google.com/web/
+Je veux connaître la direction de quinze éoliennes, en trois groupes de cinq, à plusieurs dates. Regarde seulement, ne télécharge rien. Finis un groupe avant de passer au suivant.
+
+Groupe 1
+A : https://earth.google.com/web/@40.721092,-87.258194,236a,300d,35y,0h,0t,0r
+B : https://earth.google.com/web/@40.725094,-87.263992,236a,300d,35y,0h,0t,0r
+C : https://earth.google.com/web/@40.710194,-87.254593,236a,300d,35y,0h,0t,0r
+D : https://earth.google.com/web/@40.726593,-87.258698,236a,300d,35y,0h,0t,0r
+E : https://earth.google.com/web/@40.718891,-87.255592,236a,300d,35y,0h,0t,0r
+
+Groupe 2
+F : https://earth.google.com/web/@35.082195,-98.942894,501a,300d,35y,0h,0t,0r
+G : https://earth.google.com/web/@35.082092,-98.952393,501a,300d,35y,0h,0t,0r
+H : https://earth.google.com/web/@35.077793,-98.957993,501a,300d,35y,0h,0t,0r
+I : https://earth.google.com/web/@35.084095,-98.949493,501a,300d,35y,0h,0t,0r
+J : https://earth.google.com/web/@35.081493,-98.945694,501a,300d,35y,0h,0t,0r
+
+Groupe 3
+K : https://earth.google.com/web/@37.630592,-100.26619,841a,300d,35y,0h,0t,0r
+L : https://earth.google.com/web/@37.630493,-100.253693,841a,300d,35y,0h,0t,0r
+M : https://earth.google.com/web/@37.630592,-100.259995,841a,300d,35y,0h,0t,0r
+N : https://earth.google.com/web/@37.630695,-100.278694,841a,300d,35y,0h,0t,0r
+O : https://earth.google.com/web/@37.630592,-100.272392,841a,300d,35y,0h,0t,0r
+
+1. Affiche les images historiques (icône d'horloge, ou menu Affichage). Garde le nord en haut et la vue bien à la verticale.
+2. Pour chaque date depuis 2010, regarde les cinq éoliennes du groupe l'une après l'autre. Prends toutes les dates où elles se voient, une dizaine si possible.
+3. Zoome assez pour bien voir la nacelle, le petit bloc blanc allongé en haut du mât. Les pales sont à un bout de ce bloc. Note vers où regarde le rotor : l'angle qui va de l'arrière de la nacelle vers les pales. 0 = haut de l'écran (nord), 90 = droite (est), 180 = bas, 270 = gauche. Donne-le à 5° près.
+4. Ne prends pas le mât ni l'ombre pour la nacelle. Si tu hésites entre deux sens opposés, écris « non » dans la dernière colonne.
+5. Si on ne voit pas la machine, laisse vide. N'invente rien, et ne cherche pas à rendre les réponses pareilles : c'est leurs différences qui m'intéressent.
+
+Donne-moi à la fin un seul tableau CSV, une ligne par date et par éolienne :
+date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
+```
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
