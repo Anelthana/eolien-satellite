@@ -2,6 +2,8 @@
 
     python scripts/80_blind_eye.py planches --cibles cibles.csv --work oeil     # planches de vignettes mélangées, et leur clé
     python scripts/80_blind_eye.py juger --work oeil --out results/france_oeil  # après lecture : regards.csv (vignette, direction, sur) -> .csv et .json
+    python scripts/80_blind_eye.py planches --presence ...                      # machines disparues : images droites, sans rose ; regards.csv (vignette, etat)
+    python scripts/80_blind_eye.py presence --work oeil --out ...               # etat : pales, sans_pales, mat, rien ou illisible
 
   cibles.csv : source (ign, wl ou mv), parc, machine, role (suspecte, voisine ou ordinaire), groupe, photo, lon, lat, lu (direction lue par l'outil).
 Chaque vignette est tournée d'un angle tiré au sort et porte une rose de repères. Qui regarde ne sait ni quelle machine est suspecte, ni où est le nord, ni ce que l'outil a lu.
@@ -60,14 +62,18 @@ def rose(im, name):
             at = round(c + (r + 13) * s - 13), round(c - (r + 13) * k + 6)
             cv2.putText(im, str(a), at, cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 4)
             cv2.putText(im, str(a), at, cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
+    return label(im, name)
+
+
+def label(im, name):
     cv2.putText(im, name, (4, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 5)
     cv2.putText(im, name, (4, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
     return im
 
 
 def planches(a):
-    d = pd.read_csv(a.cibles).sample(frac=1, random_state=a.graine).reset_index(drop=True)
-    d["tourne"] = np.random.default_rng(a.graine).uniform(0, 360, len(d)).round(1)
+    d = pd.read_csv(a.cibles, dtype=dict(parc=str)).sample(frac=1, random_state=a.graine).reset_index(drop=True)
+    d["tourne"] = 0.0 if a.presence else np.random.default_rng(a.graine).uniform(0, 360, len(d)).round(1)
     a.work.mkdir(parents=True, exist_ok=True)
     kept, sheet = [], []
 
@@ -86,7 +92,7 @@ def planches(a):
         M = cv2.getRotationMatrix2D((c, c), -r.tourne, s)
         M[:, 2] += SIZE / 2 - c
         name = f"V{len(kept) + 1:03d}"
-        sheet.append(rose(cv2.warpAffine(im, M, (SIZE, SIZE), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT), name))
+        sheet.append((label if a.presence else rose)(cv2.warpAffine(im, M, (SIZE, SIZE), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT), name))
         kept.append(r._asdict() | dict(vignette=name))
     flush()
     pd.DataFrame(kept).drop(columns="Index").to_csv(a.work / "cle.csv", index=False)
@@ -95,7 +101,7 @@ def planches(a):
 
 def juger(a):
     """L'œil contre l'outil, puis l'écart de chaque machine à la médiane de ses voisines, photo par photo, d'après l'œil seul."""
-    d = pd.read_csv(a.work / "cle.csv").merge(pd.read_csv(a.work / "regards.csv"), on="vignette", how="left")
+    d = pd.read_csv(a.work / "cle.csv", dtype=dict(parc=str)).merge(pd.read_csv(a.work / "regards.csv"), on="vignette", how="left")
     d["oeil"] = (d.direction - d.tourne) % 360
     d["outil_moins_oeil"] = diff(d.lu, d.oeil).round(1)
     seen, rows = d[d.direction.notna() & (d.sur > 0)], []
@@ -114,12 +120,22 @@ def juger(a):
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
+def presence(a):
+    """Ce que l'œil voit à la place des machines : une ligne par vignette, et le compte par rôle."""
+    d = pd.read_csv(a.work / "cle.csv", dtype=dict(parc=str)).merge(pd.read_csv(a.work / "regards.csv"), on="vignette", how="left")
+    d.drop(columns=["tourne"]).to_csv(f"{a.out}.csv", index=False)
+    out = {role: dict(vignettes=len(g), etats=g.etat.fillna("illisible").value_counts().to_dict()) for role, g in d.groupby("role")}
+    Path(f"{a.out}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["planches", "juger"])
+    ap.add_argument("etape", choices=["planches", "juger", "presence"])
     ap.add_argument("--cibles", type=Path)
     ap.add_argument("--work", type=Path, default=Path("oeil"))
     ap.add_argument("--graine", type=int, default=0)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--presence", action="store_true", help="planches : images droites et sans rose, pour dire seulement ce qu'on voit")
     A = ap.parse_args()
-    dict(planches=planches, juger=juger)[A.etape](A)
+    dict(planches=planches, juger=juger, presence=presence)[A.etape](A)

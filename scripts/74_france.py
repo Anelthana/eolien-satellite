@@ -549,6 +549,45 @@ def stuck(name, places, d):
     return out
 
 
+def vanished(parc, g):
+    """Machines lues trois fois au moins, puis absentes de deux images de suite, à six mois d'écart au moins, où quatre voisines sur cinq sont vues."""
+    days, machines = np.unique(g.t), np.unique(g.m)
+    st = g.pivot_table(index="m", columns="t", values="statut", aggfunc="first").reindex(index=machines, columns=days).to_numpy(object)
+    seen, read, out = np.isin(st, ["ok", "review"]), st == "ok", []
+    known = np.cumsum(read, 1) - read  # lectures d'avant chaque image
+    judged = np.isin(st, ["ok", "review", "no_turbine"]) & (known >= 1)
+
+    def good(i, k):
+        o = np.flatnonzero(judged[:, k] & (np.arange(len(machines)) != i))
+        return len(o) >= 4 and seen[o, k].mean() >= 0.8
+    for i, m in enumerate(machines):
+        k = 0
+        while k < len(days):
+            if st[i, k] != "no_turbine" or known[i, k] < 3:
+                k += 1
+                continue
+            end = next((j for j in range(k, len(days)) if read[i, j]), len(days))
+            away = [j for j in range(k, end) if st[i, j] == "no_turbine" and good(i, j)]
+            if len(away) >= 2 and (pd.Timestamp(days[away[-1]][:10]) - pd.Timestamp(days[away[0]][:10])).days >= 182:
+                before = np.flatnonzero(read[i, :away[0]])
+                out.append(dict(parc=parc, machine=int(m), derniere_lecture=days[before[-1]][:10], absente_de=days[away[0]][:10], absente_a=days[away[-1]][:10], images=[days[j].split(" ", 1)[1] for j in away],
+                                lectures_avant=len(before), relectures=int(read[i, away[-1]:].sum()), relue_le=days[end][:10] if end < len(days) else None))
+            k = end
+    return out
+
+
+def disparues(a):
+    """Machines qui manquent sur les images : -> results/france_disparues.json, et à côté les voisines à montrer à l'œil avec elles."""
+    d, _, places, _ = load()
+    at = places.set_index(["parc", "m"])
+    rows = [r | dict(id=at.loc[(r["parc"], r["machine"]), "id"], lon=round(float(at.loc[(r["parc"], r["machine"]), "lon"]), 6), lat=round(float(at.loc[(r["parc"], r["machine"]), "lat"]), 6))
+            for parc, g in d.groupby("parc") for r in vanished(parc, g)]
+    judged = d[d.statut == "ok"].groupby(["parc", "m"]).size()
+    out = dict(machines_lues_3_fois=int((judged >= 3).sum()), machines=len({(r["parc"], r["machine"]) for r in rows}), revenues=sum(r["relectures"] > 0 for r in rows), periodes=rows)
+    (ROOT / "results" / "france_disparues.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print({k: v for k, v in out.items() if k != "periodes"})
+
+
 def load():
     """Lectures datées, sans prise en double ; et leur part utile, avec la direction du parc."""
     yearly = sibling("67_yearly_photos")
@@ -657,7 +696,7 @@ class Beside:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["prises", "lire", "vols", "relief", "bilan"])
+    ap.add_argument("etape", choices=["prises", "lire", "vols", "relief", "bilan", "disparues"])
     ap.add_argument("--work", type=Path, default=Path("france"))
     ap.add_argument("--processus", type=int, default=6)
     ap.add_argument("--essai", action="store_true", help="seulement les parcs de mise au point")
@@ -666,4 +705,4 @@ if __name__ == "__main__":
         REPORT.write_text(json.dumps(bilan(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(REPORT)
     else:
-        dict(prises=prises, lire=lire, vols=vols, relief=relief)[A.etape](A)
+        dict(prises=prises, lire=lire, vols=vols, relief=relief, disparues=disparues)[A.etape](A)

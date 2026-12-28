@@ -1,0 +1,277 @@
+{
+ "machines_lues_3_fois": 6605,
+ "machines": 13,
+ "revenues": 14,
+ "periodes": [
+  {
+   "parc": "102_1",
+   "machine": 0,
+   "derniere_lecture": "2022-07-01",
+   "absente_de": "2022-07-12",
+   "absente_a": "2024-04-14",
+   "images": [
+    "SPOT.2022",
+    "SPOT.2024"
+   ],
+   "lectures_avant": 8,
+   "relectures": 1,
+   "relue_le": "2024-07-08",
+   "id": "2adebff9-790d-3ff5-b7b6-0146482546ef",
+   "lon": 2.676004,
+   "lat": 42.919147
+  },
+  {
+   "parc": "1105_1",
+   "machine": 5,
+   "derniere_lecture": "2013-07-01",
+   "absente_de": "2013-07-13",
+   "absente_a": "2014-05-16",
+   "images": [
+    "SPOT.2013",
+    "SPOT.2014"
+   ],
+   "lectures_avant": 3,
+   "relectures": 16,
+   "relue_le": "2015-09-27",
+   "id": "a565a7ab-bb32-3ba5-b6f9-75bc87919a26",
+   "lon": 1.698379,
+   "lat": 49.688202
+  },
+  {
+   "parc": "151_1",
+   "machine": 2,
+   "derniere_lecture": "2018-06-30",
+   "absente_de": "2019-07-01",
+   "absente_a": "2020-07-01",
+   "images": [
+    "PLEIADES.2019",
+    "PLEIADES.2020"
+   ],
+   "lectures_avant": 5,
+   "relectures": 6,
+   "relue_le": "2021-07-01",
+   "id": "5c4672ff-97d9-305b-b5e6-c4953967f19e",
+   "lon": 2.791538,
+   "lat": 43.294369
+  },
+  {
+   "parc": "154_1",
+   "machine": 27,
+   "derniere_lecture": "2018-07-04",
+   "absente_de": "2021-08-14",
+   "absente_a": "2025-06-11",
+   "images": [
+    "SPOT.2021",
+    "SPOT.2024",
+    "SPOT.2025"
+   ],
+   "lectures_avant": 6,
+   "relectures": 1,
+   "relue_le": "2025-07-01",
+   "id": "1eb290f2-d8dc-3cb5-acfe-9bec8ee0af37",
+   "lon": 2.887432,
+   "lat": 43.034496
+  },
+  {
+   "parc": "165_1",
+   "machine": 8,
+   "derniere_lecture": "2013-07-06",
+   "absente_de": "2014-03-13",
+   "absente_a": "2016-06-28",
+   "images": [
+    "SPOT.2014",
+    "SPOT.2016"
+   ],
+   "lectures_avant": 3,
+   "relectures": 3,
+   "relue_le": "2016-07-01",
+   "id": "13d80e9e-af75-3bb4-ab46-ee54a38a04d0",
+   "lon": 2.845318,
+   "lat": 43.735126
+  },
+  {
+   "parc": "165_1",
+   "machine": 8,
+   "derniere_lecture": "2016-07-01",
+   "absente_de": "2019-05-31",
+   "absente_a": "2020-06-24",
+   "images": [
+    "SPOT.2019",
+    "SPOT.2020"
+   ],
+   "lectures_avant": 4,
+   "relectures": 2,
+   "relue_le": "2020-06-26",
+   "id": "13d80e9e-af75-3bb4-ab46-ee54a38a04d0",
+   "lon": 2.845318,
+   "lat": 43.735126
+  },
+  {
+   "parc": "165_1",
+   "machine": 8,
+   "derniere_lecture": "2020-06-26",
+   "absente_de": "2021-06-10",
+   "absente_a": "2022-06-18",
+   "images": [
+    "SPOT.2021",
+    "ORTHOPHOTOS2022"
+   ],
+   "lectures_avant": 5,
+   "relectures": 1,
+   "relue_le": "2023-08-17",
+   "id": "13d80e9e-af75-3bb4-ab46-ee54a38a04d0",
+   "lon": 2.845318,
+   "lat": 43.735126
+  },
+  {
+   "parc": "217_1",
+   "machine": 1,
+   "derniere_lecture": "2016-07-01",
+   "absente_de": "2017-04-17",
+   "absente_a": "2018-07-23",
+   "images": [
+    "SPOT.2017",
+    "SPOT.2018"
+   ],
+   "lectures_avant": 4,
+   "relectures": 3,
+   "relue_le": "2019-07-16",
+   "id": "954156ec-4f02-3a8d-8ee9-3667b828fd38",
+   "lon": 4.74822,
+   "lat": 44.448605
+  },
+  {
+   "parc": "299_1",
+   "machine": 1,
+   "derniere_lecture": "2017-07-01",
+   "absente_de": "2018-06-23",
+   "absente_a": "2020-04-09",
+   "images": [
+    "SPOT.2018",
+    "PLEIADES.2018",
+    "PLEIADES.2019",
+    "SPOT.2019",
+    "ORTHOPHOTOS2019",
+    "SPOT.2020"
+   ],
+   "lectures_avant": 10,
+   "relectures": 11,
+   "relue_le": "2021-04-21",
+   "id": "001ef95b-313f-3691-b929-2a32390be469",
+   "lon": -2.051418,
+   "lat": 46.946236
+  },
+  {
+   "parc": "302_1",
+   "machine": 14,
+   "derniere_lecture": "2022-05-31",
+   "absente_de": "2023-06-05",
+   "absente_a": "2024-04-12",
+   "images": [
+    "SPOT.2023",
+    "SPOT.2024"
+   ],
+   "lectures_avant": 14,
+   "relectures": 2,
+   "relue_le": "2025-04-30",
+   "id": "4c467e41-be7b-3101-a20e-0cdef2cca222",
+   "lon": -1.76239,
+   "lat": 46.883259
+  },
+  {
+   "parc": "383_1",
+   "machine": 7,
+   "derniere_lecture": "2019-08-22",
+   "absente_de": "2020-05-18",
+   "absente_a": "2023-07-06",
+   "images": [
+    "SPOT.2020",
+    "SPOT.2021",
+    "SPOT.2023"
+   ],
+   "lectures_avant": 10,
+   "relectures": 2,
+   "relue_le": "2024-08-01",
+   "id": "5270fb55-924b-3e2d-aea3-40f9b68a727c",
+   "lon": -2.538312,
+   "lat": 47.575001
+  },
+  {
+   "parc": "398_1",
+   "machine": 4,
+   "derniere_lecture": "2018-06-30",
+   "absente_de": "2019-04-12",
+   "absente_a": "2020-05-27",
+   "images": [
+    "SPOT.2019",
+    "SPOT.2020",
+    "ORTHOPHOTOS2020"
+   ],
+   "lectures_avant": 7,
+   "relectures": 7,
+   "relue_le": "2021-07-17",
+   "id": "bc73ba95-2f02-3a1e-b324-36a47aada81a",
+   "lon": -1.6371,
+   "lat": 46.990044
+  },
+  {
+   "parc": "712_1",
+   "machine": 3,
+   "derniere_lecture": "2021-05-28",
+   "absente_de": "2022-07-10",
+   "absente_a": "2026-07-01",
+   "images": [
+    "SPOT.2022",
+    "SPOT.2023",
+    "ORTHOPHOTOS2023",
+    "SPOT.2024",
+    "SPOT.2025",
+    "ORTHOPHOTOS.RVB-EXPRESS.2026"
+   ],
+   "lectures_avant": 12,
+   "relectures": 0,
+   "relue_le": null,
+   "id": "9e7c7adc-4c02-3cd8-b3e8-b64872387eaa",
+   "lon": 2.036437,
+   "lat": 46.989635
+  },
+  {
+   "parc": "738_1",
+   "machine": 3,
+   "derniere_lecture": "2021-04-24",
+   "absente_de": "2022-04-22",
+   "absente_a": "2023-06-07",
+   "images": [
+    "SPOT.2022",
+    "ORTHOPHOTOS2023",
+    "SPOT.2023"
+   ],
+   "lectures_avant": 12,
+   "relectures": 2,
+   "relue_le": "2024-08-22",
+   "id": "2353c328-7db9-3ff4-b677-7b5f674c50bf",
+   "lon": 1.892672,
+   "lat": 48.154358
+  },
+  {
+   "parc": "870_11",
+   "machine": 14,
+   "derniere_lecture": "2018-05-06",
+   "absente_de": "2019-07-02",
+   "absente_a": "2022-04-21",
+   "images": [
+    "SPOT.2019",
+    "ORTHOPHOTOS2019",
+    "SPOT.2020",
+    "SPOT.2021",
+    "ORTHOPHOTOS2022"
+   ],
+   "lectures_avant": 4,
+   "relectures": 4,
+   "relue_le": "2023-04-04",
+   "id": "f7635f76-ade5-34d9-968c-425acde4c960",
+   "lon": 4.062732,
+   "lat": 48.667191
+  }
+ ]
+}
