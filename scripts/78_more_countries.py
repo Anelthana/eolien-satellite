@@ -3,6 +3,7 @@
     python scripts/78_more_countries.py lire --turbines turbines.parquet       # télécharge et lit -> results/pays_parcs.csv et pays_lectures.csv.gz
     python scripts/78_more_countries.py voisines --turbines turbines.parquet   # machines à moins de 1 500 m -> results/pays_voisines.csv
     python scripts/78_more_countries.py bilan                                  # sans image -> results/pays_bilan.json
+    python scripts/78_more_countries.py disparues                              # sans image -> results/pays_disparues.json
 
   Wallonie : Service public de Wallonie, CC BY 4.0. Mecklembourg-Poméranie : © GeoBasis-DE/M-V 2025. Photos non redistribuées ici.
   Une série d'un parc lue est gardée dans --work : un arrêt ne fait rien perdre, relancer la même commande suffit.
@@ -148,6 +149,24 @@ def voisines(a):
     Y.voisines(a)
 
 
+def lost(readings=READINGS):
+    """Critère 26 : la règle des machines disparues de l'étude sur la France, telle quelle ; une série sans jour de vol est placée au 1er juillet, ou au 1er avril pour un printemps."""
+    d = dated(pd.read_csv(readings, dtype=dict(photo=str)))
+    year = np.where(d.source == "mv", d.photo.str[3:], d.photo.str[:4])
+    d["t"] = [f"{y}-{'04' if q.endswith('PRINTEMPS') else '07'}-01 {q}" for y, q in zip(year, d.photo, strict=True)]
+    at = d.drop_duplicates(["parc", "m"]).set_index(["parc", "m"])
+    rows = [r | dict(id=str(at.id[(r["parc"], r["machine"])]), lon=round(float(at.lon[(r["parc"], r["machine"])]), 6), lat=round(float(at.lat[(r["parc"], r["machine"])]), 6))
+            for parc, g in d.groupby("parc") for r in sibling("74_france").vanished(parc, g)]
+    read = d[d.statut == "ok"].groupby(["parc", "m"]).size()
+    return dict(machines_lues_3_fois=int((read >= 3).sum()), machines=len({(r["parc"], r["machine"]) for r in rows}), periodes=rows)
+
+
+def disparues(a):
+    out = lost()
+    (ROOT / "results" / "pays_disparues.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print({k: v for k, v in out.items() if k != "periodes"})
+
+
 def bilan(readings=READINGS, near=NEAR, added=True):
     """Critères 23 à 25, avec les calculs de l'essai 8."""
     y, w = yearly(), sibling("65_without_operator")
@@ -196,7 +215,7 @@ def lasting(w, farms, y):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["lire", "voisines", "bilan"])
+    ap.add_argument("etape", choices=["lire", "voisines", "bilan", "disparues"])
     ap.add_argument("--turbines", type=Path, help="positions des éoliennes (id, lon, lat)")
     ap.add_argument("--work", type=Path, default=Path("pays"))
     ap.add_argument("--processus", type=int, default=6)
@@ -207,4 +226,4 @@ if __name__ == "__main__":
         REPORT.write_text(json.dumps(B, indent=1, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
         print(json.dumps(B, indent=1, ensure_ascii=False))
     else:
-        dict(lire=lire, voisines=voisines)[A.etape](A)
+        dict(lire=lire, voisines=voisines, disparues=disparues)[A.etape](A)

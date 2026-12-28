@@ -328,6 +328,15 @@ def mixed(old, new, share):
     return net.eval()
 
 
+def several(kind, truth, memory, a, seed):
+    """``--fois`` apprentissages partis du même réseau, avec d'autres tirages, puis la moyenne de leurs poids."""
+    net = None
+    for i in range(a.fois):
+        new = tune(kind, truth, memory, a.pas, a.lr, seed + 100 * i, a.coeurs)
+        net = new if net is None else mixed(net, new, 1 / (i + 1))
+    return net
+
+
 def told(gap):
     g = np.abs(gap)
     return dict(n=len(g), mediane=round(float(np.median(g)), 2), moyenne=round(float(np.minimum(g, 30).mean()), 2), a_moins_de_5=round(float((g < 5).mean()), 3), a_moins_de_10=round(float((g < 10).mean()), 3), plus_de_30=int((g > 30).sum()))
@@ -363,7 +372,7 @@ def croiser(a):
         names, G = ["livre"] + [f"nouveau_{m:g}" for m in a.melanges], []
         for k in range(a.parts):
             mine = rows[part[rows] == k]
-            new = tune(kind, *packs(a, kind, part != k), a.pas, a.lr, k, a.coeurs)
+            new = several(kind, *packs(a, kind, part != k), a, k)
             G.append(np.array([gaps(n, whole, mine)[0] for n in [old] + [mixed(old, new, m) for m in a.melanges]]))
             table.append(pd.DataFrame(dict(sorte=kind, part=k, id=whole.d.id.to_numpy()[mine], **dict(zip(names, G[-1].round(2), strict=True)))))
             print(kind, "part", k, {n: told(v) for n, v in zip(names, G[-1], strict=True)}, flush=True)
@@ -379,7 +388,7 @@ def apprendre(a):
     import torch
     a.out.mkdir(parents=True, exist_ok=True)
     for k, kind in enumerate(a.sortes):
-        new = tune(kind, *packs(a, kind), a.pas, a.lr, a.graine + k, a.coeurs)
+        new = several(kind, *packs(a, kind), a, a.graine + k)
         torch.save(mixed(delivered(kind), new, a.melanges[-1]).state_dict(), a.out / f"{KINDS[kind][0]}.pt")
 
 
@@ -400,6 +409,7 @@ if __name__ == "__main__":
     ap.add_argument("--machines", type=Path, default=ROOT / "results/france_machines.csv")
     ap.add_argument("--sortes", nargs="+", default=["machine", "ombre"])
     ap.add_argument("--pas", type=int, default=600)
+    ap.add_argument("--fois", type=int, default=1, help="nombre d'apprentissages dont on moyenne les poids")
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--melanges", type=float, nargs="+", default=[1.0], help="part du nouveau réseau dans la moyenne des poids ; « apprendre » prend la dernière")
     ap.add_argument("--parts", type=int, default=FOLDS)

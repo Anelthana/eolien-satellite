@@ -1,0 +1,9 @@
+{
+ "photos": 172,
+ "machines": 1098,
+ "coeurs": 4,
+ "processeur": "Intel Xeon, 2,3 GHz",
+ "commande": "eolien run --manifest lot.csv --workers 4 --threads 1",
+ "secondes": {"1.3.0": [55.6], "1.6.0": [46.1, 43.5]},
+ "machines_par_seconde": {"1.3.0": 20, "1.6.0": 25}
+}

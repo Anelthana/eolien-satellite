@@ -1,0 +1,43 @@
+source,parc,machine,role,groupe,photo,lon,lat,lu,vignette,etat,note
+mv,098_1490_mv,18,ordinaire,098_1490_mv,rgb2025,13.42068,53.804169,85.1,V001,pales,
+mv,058_1493_mv,4,disparue,058_1493_mv,rgb2022,10.960971,53.842163,,V002,pales,rotor effacé en partie par le traitement de la photo ; ses trois pales se voient dans l'ombre
+mv,058_1493_mv,4,avant,058_1493_mv,rgb2016,10.960971,53.842163,79.9,V003,rien,"une machine avec ses pales, 50 m plus au nord"
+wl,073_0028_wl,7,disparue,073_0028_wl,2026_PRINTEMPS,6.397128,50.321594,,V004,mat,"chantier : un tronçon debout, trois couchés, une grue"
+mv,060_1487_mv,3,avant,060_1487_mv,rgb2020,11.117534,53.626942,352.4,V005,pales,
+mv,105_1482_mv,11,disparue,105_1482_mv,rgb2023,13.813362,53.508808,,V006,illisible,hors de la photo
+mv,095_1500_mv,13,disparue,095_1500_mv,rgb2024,13.208552,54.143494,,V007,sans_pales,"l'ombre montre le mât et la nacelle, sans pales"
+mv,075_1478_mv,0,ordinaire,075_1478_mv,rgb2025,11.997811,53.335899,26.1,V008,pales,
+mv,075_1478_mv,24,avant,075_1478_mv,rgb2011,12.031154,53.325592,325.7,V009,pales,
+mv,094_1496_mv,9,disparue,094_1496_mv,rgb2024,13.138228,53.995602,,V010,sans_pales,"l'ombre montre le mât et la nacelle, sans pales"
+mv,107_1480_mv,6,disparue,107_1480_mv,rgb2023,13.959124,53.450481,,V011,pales,
+mv,060_1487_mv,7,ordinaire,060_1487_mv,rgb2025,11.123499,53.628029,267.0,V012,pales,
+mv,094_1496_mv,7,ordinaire,094_1496_mv,rgb2024,13.134512,54.011436,183.6,V013,sans_pales,l'ombre s'arrête au bout du mât
+mv,094_1505_mv,7,disparue,094_1505_mv,rgb2024,13.140274,54.345356,,V014,sans_pales,l'ombre montre une nacelle et un seul bout de pale
+mv,058_1493_mv,8,ordinaire,058_1493_mv,rgb2022,10.963039,53.83749,146.2,V015,pales,
+mv,060_1487_mv,9,avant,060_1487_mv,rgb2022,11.125516,53.62442,81.1,V016,pales,
+mv,087_1501_mv,1,disparue,087_1501_mv,rgb2024,12.676594,54.163418,,V017,sans_pales,"l'ombre montre une grosse nacelle, sans pales"
+mv,060_1487_mv,7,ordinaire,060_1487_mv,rgb2025,11.123499,53.628029,267.0,V018,pales,
+mv,092_1498_mv,7,ordinaire,092_1498_mv,rgb2021,12.999012,54.088356,78.1,V019,pales,
+mv,060_1487_mv,3,disparue,060_1487_mv,rgb2025,11.117534,53.626942,,V020,pales,"rotor invisible sur la photo, vu par la tranche dans l'ombre"
+mv,094_1505_mv,7,avant,094_1505_mv,rgb2013,13.140274,54.345356,356.8,V021,pales,
+mv,075_1478_mv,24,disparue,075_1478_mv,rgb2025,12.031154,53.325592,,V022,illisible,hors de la photo
+mv,092_1498_mv,1,avant,092_1498_mv,rgb2015,12.987714,54.089817,289.9,V023,pales,
+mv,105_1482_mv,11,avant,105_1482_mv,rgb2014,13.813362,53.508808,163.7,V024,pales,
+wl,073_0028_wl,4,ordinaire,073_0028_wl,2026_PRINTEMPS,6.384994,50.319866,227.9,V025,pales,
+mv,106_1480_mv,7,avant,106_1480_mv,rgb2012,13.90078,53.449936,145.6,V026,pales,
+wl,073_0028_wl,7,avant,073_0028_wl,2023_ETE,6.397128,50.321594,167.3,V027,pales,
+mv,106_1480_mv,11,ordinaire,106_1480_mv,rgb2023,13.90571,53.459614,47.5,V028,pales,
+mv,087_1501_mv,1,avant,087_1501_mv,rgb2019,12.676594,54.163418,94.7,V029,pales,
+mv,094_1505_mv,3,ordinaire,094_1505_mv,rgb2024,13.137125,54.34473,102.4,V030,pales,
+mv,098_1490_mv,8,disparue,098_1490_mv,rgb2025,13.397572,53.799702,,V031,mat,aucune pale autour du mât ; le bout de l'ombre tombe dans les arbres
+mv,098_1490_mv,8,avant,098_1490_mv,rgb2021,13.397572,53.799702,145.4,V032,pales,
+mv,107_1480_mv,6,avant,107_1480_mv,rgb2018,13.959124,53.450481,108.4,V033,pales,
+mv,060_1487_mv,9,disparue,060_1487_mv,rgb2025,11.125516,53.62442,,V034,illisible,photo faite de plusieurs prises : ombre et pales en morceaux
+mv,106_1480_mv,7,disparue,106_1480_mv,rgb2023,13.90078,53.449936,,V035,illisible,hors de la photo
+mv,095_1500_mv,13,avant,095_1500_mv,rgb2019,13.208552,54.143494,25.1,V036,pales,"trois pales dans l'ombre ; sur la photo, elles sont décalées par le traitement"
+mv,095_1500_mv,9,ordinaire,095_1500_mv,rgb2024,13.196122,54.167305,233.8,V037,pales,
+mv,107_1480_mv,9,ordinaire,107_1480_mv,rgb2023,13.96161,53.459038,2.9,V038,pales,
+mv,105_1482_mv,35,ordinaire,105_1482_mv,rgb2023,13.845877,53.520977,23.5,V039,pales,
+mv,087_1501_mv,6,ordinaire,087_1501_mv,rgb2024,12.682658,54.167896,104.4,V040,pales,
+mv,094_1496_mv,9,avant,094_1496_mv,rgb2021,13.138228,53.995602,139.9,V041,pales,
+mv,092_1498_mv,1,disparue,092_1498_mv,rgb2021,12.987714,54.089817,,V042,pales,
