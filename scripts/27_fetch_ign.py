@@ -18,8 +18,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pandas as pd
-import requests
-from requests.adapters import HTTPAdapter
 
 URL, UA = "https://data.geopf.fr/wms-r", "eolien-research"
 KEEP_OUT = [(2.80, 49.84), (5.59, 48.45)]  # SMARTEOLE, La Haute Borne : réservés à la validation par capteurs
@@ -57,6 +55,8 @@ if __name__ == "__main__":
     ap.add_argument("--rate", type=float, default=12)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    import requests  # ici seulement : les tests n'ont besoin que de ``split``
+    from requests.adapters import HTTPAdapter
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     T, C = pd.read_csv(a.turbines), pd.read_csv(a.coverage).set_index("parc")
