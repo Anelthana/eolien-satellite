@@ -987,6 +987,24 @@ Donne-moi à la fin un seul tableau CSV, une ligne par date et par éolienne :
 date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 ```
 
+## Essai 27 : prouver un défaut de réglage par la production publique, au Danemark
+
+Écrit le 28 décembre 2026 à 20 h 52 UTC, avant de chercher le moindre saut. Déjà vu, et rien d'autre : le nombre de machines, et la variation d'un mois à l'autre (4 % en valeur courante).
+
+**L'idée.** Le terrain ne change pas d'un coup. Si une machine de travers se redresse au moment où sa production remonte, c'est que son réglage a été corrigé. L'État danois publie la production mensuelle de chaque éolienne mesurée seule : aucun exploitant n'est nécessaire.
+
+**Première étape, sans image** (`scripts/97_danish_power.py`) :
+
+- **Machines** : 500 kW ou plus, au moins 40 mois mesurés depuis janvier 2023, dans des groupes d'au moins 4 du même modèle, à moins de 700 m l'une de l'autre.
+- **Mesure** : production du mois face à la médiane des autres du groupe. Un mois où la machine fait moins de 60 % de son niveau habituel est une panne : écarté.
+- **Saut** : la date qui sépare le mieux un avant et un après, 10 mois au moins de chaque côté, saison déduite. Le hasard est imité en retirant les restes par blocs de six mois.
+
+48. **Au moins cinq machines sautent de 4 % ou plus vers le haut**, avec 5 % de fausses découvertes au plus sur toutes les machines.
+
+Un saut de production a bien d'autres causes : pale réparée, bridage pour le bruit, arbres coupés, compteur. **Il ne prouve rien seul.**
+
+**Seconde étape, avec les photos aériennes danoises.** Elle demande une clé, au nom du responsable. Sa règle sera écrite quand on saura quelles photos existent, avant d'en lire une seule : les machines qui sautent, des machines témoins sans saut, toutes lues sans savoir lesquelles.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.

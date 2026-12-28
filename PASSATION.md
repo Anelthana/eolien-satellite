@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| **Compléments demandés par le responsable** : chercher d'autres exemples sur le reste de CBERS-4A (essai 25, 86 parcs, lecture lancée) ; lire la suspecte d'Allemagne sur Google Earth (essai 26, on attend le tableau) ; Windows et Mac. Le Chili est fait | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
+| **Compléments demandés par le responsable** : chercher d'autres exemples sur le reste de CBERS-4A (essai 25, 86 parcs, lecture lancée) ; lire la suspecte d'Allemagne sur Google Earth (essai 26, on attend le tableau) ; production publique du Danemark (essai 27, première étape). Le Chili, Windows et Mac sont faits | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
 
 Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant. **Fait avec La Haute Borne** : un graphique et des images avant et après l'automne 2014 (`docs/solutions.md`, « Un vrai défaut, confirmé sans image » ; `scripts/90_haute_borne_example.py`). La preuve vient des capteurs, pas de l'image. **Fait aussi avec le Chili** (essai 23, `docs/chili_ecarts.png`) : une éolienne tournée de 10 à 15°, trouvée par l'image et confirmée par d'autres images. Il manque la cause, faute de mesure au sol. Pour une **machine en panne**, c'est fait cinq fois : Santilly, Greneville-en-Beauce, Beaucaire (deux machines) et Framerville. L'image à montrer : `docs/arretees_france.jpg`.
 
