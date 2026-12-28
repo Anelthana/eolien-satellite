@@ -60,11 +60,13 @@ Aucune autre valeur ne change dans les 877 scènes. Les deux endroits signalés 
 
 Ce que le contrôle apprend, après coup :
 
-- **La cause était mal comprise.** Dans presque tous les cas, le moyeu annoncé n'est pas celui d'une machine : c'est un croisement de chemins, un bord de route, un bâtiment. L'ombre, elle, est bien celle d'une machine
-  voisine. 17 des 19 fausses sont en Inde, une en Chine, une au Japon.
+- **La cause était mal comprise**, et la règle visait donc à côté. Le moyeu annoncé n'est celui d'une machine dans aucun des 19 cas : c'est un croisement de chemins, un bord de route, un bâtiment.
+  L'ombre qui le confirme est celle d'un arbre ou d'un buisson, ou une route sombre, dans 17 cas ; celle d'une vraie machine dans 2 seulement. Les 7 fausses d'avant, revues de la même façon, donnent la
+  même chose : aucun vrai moyeu, une seule vraie ombre.
+- 17 des 19 nouvelles sont en Inde, une en Chine, une au Japon.
 - **Un moyeu inventé se voit** : sa vraisemblance est de 0,58 en médiane, contre 0,97 pour les vraies. Un seuil seul ne suffit pas : sur les images d'apprentissage, exiger 0,3 retire 10 des 40 machines annoncées
   loin de toute position connue, et 6 des 580 autres.
-- **La piste** : montrer au réseau qui cherche les moyeux des croisements de chemins, des pylônes et des bâtiments pris pour des machines.
+- **La piste** : montrer aux deux réseaux qui cherchent, celui des moyeux et celui des ombres, ce qui les trompe ici : croisements de chemins, pylônes et bâtiments pour l'un, arbres isolés pour l'autre.
 - **Le taux de `find` est mieux connu.** Avec les 150 lieux d'avant : 26 fausses sur 712 machines annoncées, soit **3,7 %** ; 505 machines retrouvées sur 565, soit **89 %**.
 
 Les 34 cas ont été jugés à l'œil par une IA, avant de voir quelle règle les annonçait. Données : `results/find_annonces.csv`, `find_positions.csv`, `find_regles.json` ; script 84.

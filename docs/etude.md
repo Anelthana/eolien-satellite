@@ -448,9 +448,9 @@ En Inde, 29 des 66 machines refusées le sont parce que les réseaux n'en voient
 | fausses machines confirmées, pour 10 km² | au plus 1 | 0,3 (une seule) | 0,3 (une seule) | **2,3** (7 sur 229 confirmées) |
 | vraies machines absentes de la liste publique | | 3 | 6 | 5 |
 
-La 1.6.0 rate une machine sur sept au lieu d'une sur quatre ou cinq, mais se trompe plus souvent : ses réseaux, refaits en 1.5.0, voient plus de machines peu nettes. Les sept fausses sont toutes dans le sud de l'Inde, dans des parcs serrés, où le moyeu d'une machine et l'ombre d'une autre s'alignent par hasard. **Aucun des deux objectifs n'est tenu** : la commande sert à contrôler une liste, pas à la remplacer. Jugé à l'œil, un cas par un cas : `results/recherche_1.6.0.json`.
+La 1.6.0 rate une machine sur sept au lieu d'une sur quatre ou cinq, mais se trompe plus souvent : ses réseaux, refaits en 1.5.0, voient plus de machines peu nettes. Les sept fausses sont toutes dans le sud de l'Inde, dans des parcs serrés : un croisement de chemins ou un coin de champ y passe pour un moyeu, et l'ombre d'un arbre le confirme par hasard. **Aucun des deux objectifs n'est tenu** : la commande sert à contrôler une liste, pas à la remplacer. Jugé à l'œil, un cas par un cas : `results/recherche_1.6.0.json`.
 
-**Refait sur 330 autres lieux, 64,3 km²** : 90,9 % retrouvées (341 sur 375), 3,0 fausses pour 10 km² (19 sur 483). Ensemble, sur 480 lieux : 89 % retrouvées, 3,7 % de fausses parmi les machines annoncées. Cette fois, le moyeu annoncé est presque toujours un croisement de chemins, un bord de route ou un bâtiment, confirmé par l'ombre d'une voisine. Une règle fondée sur la hauteur des machines a été essayée, puis abandonnée : 3 fausses retirées, mais 10 vraies ([protocole](protocole_corrections.md)).
+**Refait sur 330 autres lieux, 64,3 km²** : 90,9 % retrouvées (341 sur 375), 3,0 fausses pour 10 km² (19 sur 483). Ensemble, sur 480 lieux : 89 % retrouvées, 3,7 % de fausses parmi les machines annoncées. Cette fois, le moyeu annoncé est un croisement de chemins, un bord de route ou un bâtiment, confirmé par l'ombre d'un arbre dans 17 cas sur 19. Une règle fondée sur la hauteur des machines a été essayée, puis abandonnée : 3 fausses retirées, mais 10 vraies ([protocole](protocole_corrections.md)).
 
 ## Contrôles sans annotation
 
