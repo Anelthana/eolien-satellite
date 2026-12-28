@@ -1,0 +1,64 @@
+{
+ "vignettes": 6,
+ "lisibles": 6,
+ "outil_contre_oeil": {
+  "mediane": 1.2,
+  "plus_de_30": 0
+ },
+ "machines": [
+  {
+   "groupe": "santilly",
+   "parc": "738_1",
+   "machine": 1,
+   "role": "ordinaire",
+   "photos": 1,
+   "ecart_median": -20.9,
+   "meme_cote": 1.0
+  },
+  {
+   "groupe": "santilly",
+   "parc": "738_1",
+   "machine": 2,
+   "role": "voisine",
+   "photos": 1,
+   "ecart_median": -25.0,
+   "meme_cote": 1.0
+  },
+  {
+   "groupe": "santilly",
+   "parc": "738_1",
+   "machine": 3,
+   "role": "suspecte",
+   "photos": 1,
+   "ecart_median": 69.0,
+   "meme_cote": 1.0
+  },
+  {
+   "groupe": "santilly",
+   "parc": "738_1",
+   "machine": 5,
+   "role": "ordinaire",
+   "photos": 1,
+   "ecart_median": 0.3,
+   "meme_cote": 1.0
+  },
+  {
+   "groupe": "santilly",
+   "parc": "738_1",
+   "machine": 6,
+   "role": "ordinaire",
+   "photos": 1,
+   "ecart_median": -0.3,
+   "meme_cote": 1.0
+  },
+  {
+   "groupe": "santilly",
+   "parc": "738_1",
+   "machine": 7,
+   "role": "voisine",
+   "photos": 1,
+   "ecart_median": 138.9,
+   "meme_cote": 1.0
+  }
+ ]
+}

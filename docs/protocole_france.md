@@ -107,3 +107,61 @@ L'État tient une base publique des accidents industriels (ARIA), reprise dans l
 À l'œil, quand aucune photo d'avion ne couvre la période d'absence, on montre la plus fine des images disponibles (Pléiades, sinon SPOT).
 
 L'inventaire complet ne s'ouvre pas depuis la machine de calcul. La liste utilisée, `data/accidents_eoliennes.csv`, est donc celle des 32 événements de ce type que des recherches sur le site de la base ARIA ont donnés avec leur date et leur commune (deux sans numéro, tirés d'études de dangers qui citent la base) ; elle est écrite avant de regarder ce que l'outil lit à ces endroits, sauf pour les communes des 13 machines. Une pale cassée en morceaux ne compte pas : seulement une pale tombée.
+
+## Résultats
+
+Écrits le 28 décembre 2026. Chiffres : `results/france_bilan.json`, `france_laser.json`, `france_disparues.json`, `france_presence.json`, `france_oeil.json`, `france_accidents.json`. Lu : 589 parcs, 6 776 machines, 128 057 vues de 2013 à 2026, dont 70 950 lectures utiles.
+
+**En deux phrases : aucune éolienne mal alignée n'est établie. En revanche, l'outil trouve tout seul des machines cassées ou démontées, et les accidents publics le confirment.**
+
+| Critère | Résultat | Tenu |
+|---|---|---|
+| 1. Les images se lisent (80 % à moins de 20° du parc) | satellite 89 %, Pléiades 90 %, avion 86 % | **oui** |
+| 2. L'écart durable est réel et propre à la machine | covariance 3,1 (intervalle de 1,9 à 4,3) ; part commune avec la voisine : 0 | **oui** |
+| 3. L'avion confirme les alertes du satellite (80 % du même côté, moitié de l'écart) | 62 % du même côté, 16 % de l'écart | non |
+| 4. Au moins une machine mal alignée | aucune ; trois à une condition près | non |
+| 5. Au moins une machine ne suit plus le vent | une, à Santilly, mais sur une seule photo fine au lieu de deux | non |
+| 6. Au moins une machine change de réglage | aucune sur 4 311 testées | non |
+
+### Mal alignées : rien d'établi
+
+- **L'écart durable existe, mais il est petit** : son écart-type est de 1,8° d'une machine à l'autre. Un défaut de 10° ou plus est donc rare, et 82 machines signalées par le satellite seul sont surtout du hasard : vues d'avion, elles ne gardent que 16 % de leur écart.
+- **Le tri est sévère.** Un défaut de 15° ajouté à de vraies lectures n'est retrouvé que 16 fois sur 100, un défaut de 10°, 4 fois sur 100. Ne rien trouver ne prouve donc pas qu'il n'y a rien. Par hasard, le tri retient 0,05 machine.
+- **Les trois machines à une condition près ne sont pas tranchées.** Le laser de l'IGN donne +4,1° à la première (49.901863 ; 1.979168) : du même côté que les images, mais sous les 7° demandés, et les machines ordinaires du même parc s'écartent autant ce jour-là (4,6°, médiane). Il ne mesure pas assez de machines dans les deux autres parcs. À la troisième, sa mesure, trop incertaine pour compter, va même dans l'autre sens.
+
+### Ne suit plus le vent : Santilly
+
+La machine 48.154358 ; 1.892672 (Eure-et-Loir) regarde à 132, 133 et 134° en avril 2020, juin 2020 et avril 2021, pendant que son parc tourne de 122°. À l'œil, à l'aveugle, sur la photo de juin 2020 : 132,8°, quand quatre de ses voisines sont entre 39 et 64°. Le critère demandait deux photos fines : il n'y en a qu'une, il n'est donc pas tenu. **La suite le dit mieux que lui** : en 2022 l'outil ne voit plus la machine, et la photo de mai 2023 montre une fondation neuve, vide. Une machine est de nouveau là en août 2024. Pourquoi elle a été remplacée, aucune source trouvée ne le dit.
+
+### Machines disparues
+
+![Cinq éoliennes, chacune sur trois photos : debout, puis manquante, puis reconstruite, sauf la dernière.](france_disparues.jpg)
+
+*Images : IGN, ORTHO-SAT et BD ORTHO, Licence Ouverte. De haut en bas : avant, pendant l'absence, dernière photo.*
+
+La règle sort 13 machines sur 6 605. À l'œil, à l'aveugle :
+
+| Verdict | Machines |
+|---|---|
+| **Six vraiment disparues** | Bouin, La Limouzinière, Froidfond, Ambon, Santilly, Saint-Georges-sur-Arnon |
+| Deux probables, vues seulement par satellite (une ombre de mât sans rotor) | Donzère, Portel-des-Corbières |
+| Cinq fausses alertes | Barre, Oupia, Semoine : la position du fichier est fausse de 40 à 55 m ; Lannoy-Cuillère, Tuchan : la machine est là |
+
+Quatre des six sont des accidents de la base publique ARIA : Bouin (mât brisé pendant la tempête Carmen, 1er janvier 2018), La Limouzinière (incendie, 3 janvier 2019), Froidfond (incendie, 9 mars 2023) et Ambon (incendie, 25 juin 2019 ; la nacelle brûlée se voit sur la photo d'août 2019, que l'outil lit encore, et la machine manque en 2020). Rien de public trouvé pour Santilly et Saint-Georges-sur-Arnon, où la fondation est vide depuis 2022 et toujours en 2026.
+
+### Des accidents vers l'outil
+
+Sur les 32 accidents de la liste, 27 peuvent être jugés. **L'outil voit une machine manquer après 12 d'entre eux** ; dans les mêmes parcs, sur les 18 mois d'avant, cela n'arrive qu'à 1 sur 26.
+
+| Accident | Vus | Jugés |
+|---|---|---|
+| Machine tombée | 2 | 2 |
+| Rotor ou pales tombés | 3 | 8 |
+| Incendie en haut | 7 | 17 |
+
+- Une machine brûlée garde souvent ses pales pendant des mois : un incendie non vu n'est pas une erreur de lecture.
+- Sur l'ensemble de l'étude, une machine manque ainsi sur 3,3 % des images. Avec deux images par accident, le hasard en donnerait environ deux sur 27.
+- La liste n'est pas l'inventaire complet, et l'idée est née d'un cas déjà vu (Santilly) : c'est un résultat à refaire ailleurs, pas une performance garantie.
+- La base donne la commune, pas la machine. Que la machine manquante soit bien celle de l'accident n'est prouvé que là où l'œil l'a vérifié.
+
+**À retenir pour qui utilise l'outil** : une image gratuite par an suffit à voir qu'une machine manque ; elle ne suffit pas à prouver un décalage de 10°.

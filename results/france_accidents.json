@@ -1,0 +1,526 @@
+{
+ "accidents": 32,
+ "dans_un_parc_suivi": 28,
+ "jugeables": 27,
+ "vus": {
+  "effondrement": [
+   2,
+   2
+  ],
+  "incendie": [
+   7,
+   17
+  ],
+  "pale": [
+   2,
+   6
+  ],
+  "rotor": [
+   1,
+   2
+  ]
+ },
+ "temoin_avant": [
+  1,
+  26
+ ],
+ "images_de_l_etude": 9484,
+ "part_des_images_avec_une_absente": 0.033,
+ "detail": [
+  {
+   "aria": "44831",
+   "date": "2014-01-09",
+   "commune": "Antheny",
+   "type": "incendie",
+   "machines_suivies": 5,
+   "images_apres": 1,
+   "vu": false,
+   "images_avant": 0,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "45960",
+   "date": "2014-11-14",
+   "commune": "Saint-Cirgues-en-Montagne",
+   "type": "pale",
+   "machines_suivies": 9,
+   "images_apres": 1,
+   "vu": true,
+   "images_avant": 1,
+   "temoin": false,
+   "absentes": {
+    "237_1 2015-08-28T10:20:13Z SPOT.2015": [
+     0
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": "53862",
+   "date": "2015-04-05",
+   "commune": "Roquetaillade-et-Conilhac",
+   "type": "pale",
+   "machines_suivies": 28,
+   "images_apres": 3,
+   "vu": false,
+   "images_avant": 1,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "47062",
+   "date": "2015-08-24",
+   "commune": "Santilly",
+   "type": "incendie",
+   "machines_suivies": 8,
+   "images_apres": 2,
+   "vu": true,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {
+    "738_1 2016-06-09T10:21:58Z SPOT.2016": [
+     4
+    ],
+    "738_1 2016-07-01 ORTHOPHOTOS2016": [
+     4
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": "47377",
+   "date": "2015-11-10",
+   "commune": "Ménil-la-Horgne",
+   "type": "rotor",
+   "machines_suivies": 3,
+   "images_apres": 1,
+   "vu": false,
+   "images_avant": 3,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "47680",
+   "date": "2016-02-08",
+   "commune": "Dinéault",
+   "type": "pale",
+   "machines_suivies": 4,
+   "images_apres": 2,
+   "vu": true,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {
+    "469_1 2016-03-18T10:59:54Z SPOT.2016": [
+     6
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": "47763",
+   "date": "2016-03-07",
+   "commune": "Calanhel",
+   "type": "pale",
+   "machines_suivies": 6,
+   "images_apres": 2,
+   "vu": false,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "48426",
+   "date": "2016-08-10",
+   "commune": "Hescamps",
+   "type": "incendie",
+   "machines_suivies": 7,
+   "images_apres": 2,
+   "vu": false,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": null,
+   "date": "2016-08-18",
+   "commune": "Dargies",
+   "type": "incendie",
+   "machines_suivies": 11,
+   "images_apres": 2,
+   "vu": false,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "49104",
+   "date": "2017-01-12",
+   "commune": "Tuchan",
+   "type": "rotor",
+   "machines_suivies": 13,
+   "images_apres": 3,
+   "vu": true,
+   "images_avant": 3,
+   "temoin": true,
+   "absentes": {
+    "102_1 2017-04-10T10:26:08Z SPOT.2017": [
+     14
+    ],
+    "102_1 2018-07-04T10:16:00Z SPOT.2018": [
+     14,
+     17
+    ]
+   },
+   "absentes_avant": {
+    "102_1 2015-10-14T10:09:13Z SPOT.2015": [
+     8,
+     10,
+     17
+    ]
+   }
+  },
+  {
+   "aria": "49151",
+   "date": "2017-01-18",
+   "commune": "Nurlu",
+   "type": "pale",
+   "machines_suivies": 11,
+   "images_apres": 0,
+   "vu": false,
+   "images_avant": 0,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "49746",
+   "date": "2017-06-06",
+   "commune": "Allonnes",
+   "type": "incendie",
+   "machines_suivies": 13,
+   "images_apres": 1,
+   "vu": false,
+   "images_avant": 3,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "50913",
+   "date": "2018-01-01",
+   "commune": "Bouin",
+   "type": "effondrement",
+   "machines_suivies": 8,
+   "images_apres": 3,
+   "vu": true,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {
+    "299_1 2018-06-23T10:49:18Z SPOT.2018": [
+     1
+    ],
+    "299_1 2018-07-01 PLEIADES.2018": [
+     1
+    ],
+    "299_1 2019-07-01 PLEIADES.2019": [
+     1
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": "51675",
+   "date": "2018-06-01",
+   "commune": "Marsanne",
+   "type": "incendie",
+   "machines_suivies": 8,
+   "images_apres": 2,
+   "vu": true,
+   "images_avant": 1,
+   "temoin": false,
+   "absentes": {
+    "255_1 2018-07-23T10:18:24Z SPOT.2018": [
+     4
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": "51681",
+   "date": "2018-06-05",
+   "commune": "Aumelas",
+   "type": "incendie",
+   "machines_suivies": 18,
+   "images_apres": 4,
+   "vu": false,
+   "images_avant": 3,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "52641",
+   "date": "2018-09-28",
+   "commune": "Sauveterre",
+   "type": "incendie",
+   "machines_suivies": 0,
+   "images_apres": 0,
+   "vu": false,
+   "images_avant": 0,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "52558",
+   "date": "2018-11-06",
+   "commune": "Guigneville",
+   "type": "effondrement",
+   "machines_suivies": 7,
+   "images_apres": 2,
+   "vu": true,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {
+    "743_2 2019-06-30T10:34:07Z SPOT.2019": [
+     11
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": "52838",
+   "date": "2019-01-03",
+   "commune": "La Limouzinière",
+   "type": "incendie",
+   "machines_suivies": 6,
+   "images_apres": 3,
+   "vu": true,
+   "images_avant": 1,
+   "temoin": false,
+   "absentes": {
+    "398_1 2019-04-12T10:44:20Z SPOT.2019": [
+     4
+    ],
+    "398_1 2020-05-20T10:37:34Z SPOT.2020": [
+     4
+    ],
+    "398_1 2020-05-27 ORTHOPHOTOS2020": [
+     4
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": null,
+   "date": "2019-01-20",
+   "commune": "Roussas",
+   "type": "incendie",
+   "machines_suivies": 12,
+   "images_apres": 3,
+   "vu": false,
+   "images_avant": 1,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "53010",
+   "date": "2019-01-23",
+   "commune": "Boutavent",
+   "type": "effondrement",
+   "machines_suivies": 0,
+   "images_apres": 0,
+   "vu": false,
+   "images_avant": 0,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "53139",
+   "date": "2019-01-30",
+   "commune": "Roquetaillade-et-Conilhac",
+   "type": "pale",
+   "machines_suivies": 28,
+   "images_apres": 3,
+   "vu": false,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "53857",
+   "date": "2019-06-18",
+   "commune": "Quesnoy-sur-Airaines",
+   "type": "incendie",
+   "machines_suivies": 15,
+   "images_apres": 1,
+   "vu": false,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "53860",
+   "date": "2019-06-25",
+   "commune": "Ambon",
+   "type": "incendie",
+   "machines_suivies": 7,
+   "images_apres": 3,
+   "vu": true,
+   "images_avant": 1,
+   "temoin": false,
+   "absentes": {
+    "383_1 2020-05-18T10:52:23Z SPOT.2020": [
+     7
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": "55133",
+   "date": "2020-02-29",
+   "commune": "Boisbergues",
+   "type": "incendie",
+   "machines_suivies": 0,
+   "images_apres": 0,
+   "vu": false,
+   "images_avant": 0,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "55294",
+   "date": "2020-03-24",
+   "commune": "Flavin",
+   "type": "incendie",
+   "machines_suivies": 8,
+   "images_apres": 2,
+   "vu": false,
+   "images_avant": 3,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "58412",
+   "date": "2021-12-03",
+   "commune": "La Souterraine",
+   "type": "pale",
+   "machines_suivies": 0,
+   "images_apres": 0,
+   "vu": false,
+   "images_avant": 0,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "59413",
+   "date": "2022-04-20",
+   "commune": "Saint-Germainmont",
+   "type": "incendie",
+   "machines_suivies": 10,
+   "images_apres": 2,
+   "vu": true,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {
+    "1311_1 2023-04-04T10:17:28Z SPOT.2023": [
+     5
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": "59013",
+   "date": "2022-04-30",
+   "commune": "Roquetaillade-et-Conilhac",
+   "type": "pale",
+   "machines_suivies": 28,
+   "images_apres": 3,
+   "vu": false,
+   "images_avant": 3,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "59533",
+   "date": "2022-08-22",
+   "commune": "Coole",
+   "type": "incendie",
+   "machines_suivies": 39,
+   "images_apres": 1,
+   "vu": false,
+   "images_avant": 3,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "60363",
+   "date": "2023-03-09",
+   "commune": "Froidfond",
+   "type": "incendie",
+   "machines_suivies": 3,
+   "images_apres": 2,
+   "vu": true,
+   "images_avant": 2,
+   "temoin": false,
+   "absentes": {
+    "302_1 2023-06-05T10:42:14Z SPOT.2023": [
+     14
+    ],
+    "302_1 2024-04-12T10:38:48Z SPOT.2024": [
+     14
+    ]
+   },
+   "absentes_avant": {}
+  },
+  {
+   "aria": "60413",
+   "date": "2023-03-20",
+   "commune": "Châtenay",
+   "type": "incendie",
+   "machines_suivies": 3,
+   "images_apres": 3,
+   "vu": false,
+   "images_avant": 1,
+   "temoin": false,
+   "absentes": {},
+   "absentes_avant": {}
+  },
+  {
+   "aria": "62120",
+   "date": "2024-03-28",
+   "commune": "Derval",
+   "type": "incendie",
+   "machines_suivies": 16,
+   "images_apres": 3,
+   "vu": true,
+   "images_avant": 1,
+   "temoin": false,
+   "absentes": {
+    "425_1 2025-04-11T10:42:14Z SPOT.2025": [
+     0
+    ],
+    "425_1 2025-05-15 ORTHOPHOTOS.BDORTHO": [
+     0
+    ]
+   },
+   "absentes_avant": {}
+  }
+ ]
+}

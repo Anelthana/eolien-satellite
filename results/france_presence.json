@@ -1,0 +1,25 @@
+{
+ "avant": {
+  "vignettes": 13,
+  "etats": {
+   "pales": 10,
+   "rien": 3
+  }
+ },
+ "disparue": {
+  "vignettes": 13,
+  "etats": {
+   "rien": 6,
+   "mat": 5,
+   "pales": 2
+  }
+ },
+ "ordinaire": {
+  "vignettes": 13,
+  "etats": {
+   "pales": 11,
+   "illisible": 1,
+   "rien": 1
+  }
+ }
+}
