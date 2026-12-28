@@ -65,3 +65,20 @@ Programme : `scripts/74_france.py`.
 - Une machine arrêtée peut l'être volontairement : entretien, bridage, fin de vie. L'étude dit « ne suit plus le vent », pas « en panne ».
 - Les photos d'avion sont des mosaïques : deux machines d'un parc peuvent avoir été vues à des minutes d'écart.
 - Les réseaux de l'outil ont été entraînés en partie sur des images SPOT et Pléiades de l'IGN, avec pour réponse leur propre lecture de la machine et de l'ombre. Cela ne peut pas créer un décalage propre à une machine, mais rend la lecture du satellite un peu trop sûre d'elle.
+
+## Suite : trois machines à une condition près
+
+Écrit le 28 décembre 2026 à 6 h 30 UTC. Vu avant d'écrire : le tri du critère 4. Aucune machine ne remplit les six conditions chiffrées. **Trois en remplissent cinq**, et la sixième leur manque faute d'une date, pas parce que des images se contredisent. Pas vu : aucune mesure laser, aucun regard à l'œil, le relief non plus.
+
+| Machine | Satellite SPOT | Photos d'avion | Ce qui manque |
+|---|---|---|---|
+| 49.901863 ; 1.979168 | +14,6° sur 8 dates | +13,3° sur 2 dates | une date d'avion |
+| 44.688044 ; 4.570879 | −12,8° sur 8 dates | −14,0° sur 5 dates | une date par vent d'ouest |
+| 48.200607 ; 3.543127 | −13,7° sur 10 dates | −21,4° sur 2 dates | une date d'avion |
+
+Pour trancher, une troisième mesure, sans image et sans réseau : **le laser aérien de l'IGN (LiDAR HD)**, qui a survolé presque toute la France une fois depuis 2021. Le code et les seuils sont ceux des essais laser précédents (`scripts/46_laser_truth.py`, `48_laser_us_data.py`, `49_laser_us_exam.py`), sans aucun réglage.
+
+- **Ce qui est mesuré** : la direction de chaque machine du parc, passage par passage. L'écart de la machine suspecte est pris à la médiane des autres machines du parc mesurées dans l'heure, le même jour, trois au moins.
+- **Défaut établi** si le laser donne au moins 7° du même côté (moyenne des jours de vol, s'il y en a plusieurs), si le relief explique moins d'un quart de l'écart, et si le contrôle à l'œil, à l'aveugle, donne au moins 7° du même côté.
+- **Infirmé** si le laser donne moins de 3° ou l'autre côté. **Non tranché** entre les deux, ou si le laser ne mesure pas la machine.
+- Un seul vol est une seule date : une machine ordinaire peut s'y trouver par hasard à 7° de ses voisines. On publiera donc aussi la part des autres machines des trois parcs qui dépassent 7° ce jour-là, et le nombre de machines « à une condition près » que donne le hasard, photos d'avion échangées entre machines d'un même parc.
