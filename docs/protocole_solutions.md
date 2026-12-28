@@ -598,6 +598,8 @@ Calculé à 3 h 56 UTC, après le commit `4e42dd4`, sans rien changer à la règ
 En France, la même règle donnait 6 machines sur 13. Deux leçons. **Tout près d'un bord blanc, l'outil peut dire « aucune éolienne »** si le fichier ne déclare pas cette valeur (`nodata`) : le script ne la déclarait pas ([mode d'emploi](exploitation.md)). Et les photos allemandes récentes effacent ou découpent des rotors, à cause du traitement qui redresse les hauteurs.
 Autre leçon, sur l'outil : sur la photo de 2024, une machine ordinaire du même parc est lue et acceptée alors que ses pales ne se voient pas.
 
+**L'Espagne et la Basse-Saxe n'ont pas été lues.** Leurs photos publiques n'ont que 7 et 4 dates environ là où nous avons regardé : trop peu pour les 10 dates demandées.
+
 ## Essai 15 : le laser wallon
 
 **Critère 27 manqué de peu.** Les deux relevés donnent une tache sur 296 vignettes sur 500, mais la règle n'en garde que 70, et 16 écarts seulement une fois exigés trois voisines d'accord. Avec 15 machines de plus, la pente passe de 0,31 à 0,28, et l'intervalle touche encore zéro (−0,03 à 0,55).

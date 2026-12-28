@@ -11,14 +11,12 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 Branche `claude/vigilant-curie-a34xwr`, depuis le 28 décembre 2026, décidé par le responsable. **Ne pas toucher à ces points ailleurs.**
 
-1. ~~Préparer la 1.6.0~~ : **livrée**, voir « État actuel ».
-2. **Chercher de vraies machines mal alignées** : toute la France avec les images gratuites de l'IGN (lecture en cours), puis la Wallonie et le Mecklembourg (règle écrite : essai 14 de `docs/protocole_solutions.md`), et l'Espagne si le temps le permet.
-3. **Remesurer** ce qui ne l'a été qu'avec la 1.3.0.
-4. **Comparer le satellite à des capteurs** : l'heure exacte des images SPOT de France est maintenant connue.
-5. **Entraîner un nouveau réseau** sur les orientations mesurées au laser. La réserve ne sera ouverte que si le candidat est nettement meilleur aux essais, une seule fois, règle écrite avant.
-6. **Faire relire tout le code** par des relecteurs automatiques indépendants.
+1. **Finir de remesurer** ce qui ne l'a été qu'avec la 1.3.0 : il reste `--close-up`.
+2. **Relecture finale des textes** par un relecteur automatique indépendant.
 
-Accords donnés pour la nuit du 28 décembre 2026 : pousser sur `main` ce qui est testé ; livrer la 1.6.0 ; livrer la 1.7.0 seulement si le nouveau réseau tient tous les critères écrits d'avance ; lancer des assistants en parallèle.
+Fini cette nuit-là : la 1.6.0, la recherche de machines mal alignées en France, en Wallonie et au Mecklembourg, la comparaison aux capteurs sur satellite SPOT, le nouveau réseau (manqué), la relecture du code.
+
+Accords donnés pour la nuit du 28 décembre 2026 : pousser sur `main` ce qui est testé ; livrer la 1.6.0 (fait) ; livrer la 1.7.0 seulement si le nouveau réseau tenait tous les critères écrits d'avance (**il ne les tient pas : pas de 1.7.0**) ; lancer des assistants en parallèle.
 
 Avant de commencer autre chose, regarder aussi les autres branches (commande dans « Pièges connus »).
 
@@ -29,15 +27,19 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
 - **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 96 sources) : à lire avant de dire qu'il manque des données.
 - **Ce qui bloque, et pourquoi** : `docs/blocages.md`. En bref, le frein n'est plus le modèle : il manque des orientations ou des défauts connus au moment d'une image satellite, et assez de dates sur un même parc.
-- **Solutions aux deux premiers blocages** : `docs/solutions.md`. Treize essais, vingt-deux critères écrits d'avance, quatorze manqués, tous publiés (`docs/protocole_solutions.md`).
-  - *Trouver une machine mal alignée* : possible pour 10 à 15°, avec 10 à 20 dates gratuites, l'outil livré et `eolien offsets`. Mesuré sur deux continents : satellite CBERS-4A à 2 m en Amérique du Sud, photos d'avion annuelles aux Pays-Bas et en Flandre.
+- **Solutions aux deux premiers blocages** : `docs/solutions.md`. Quinze essais, vingt-sept critères écrits d'avance, dix-huit manqués, tous publiés (`docs/protocole_solutions.md`).
+  - *Trouver une machine mal alignée* : possible pour 10 à 15°, avec 10 à 20 dates gratuites, l'outil livré et `eolien offsets`. Mesuré sur deux continents : satellite CBERS-4A à 2 m en Amérique du Sud ; photos d'avion annuelles aux Pays-Bas, en Flandre, en Wallonie et au Mecklembourg.
+  - **Une machine de Wallonie remplit toutes les conditions écrites d'avance** (essai 14) : 50,281731 ; 5,058271, tournée de 13° par rapport à son parc sur 10 dates, retrouvée à l'œil et à l'aveugle (10°). C'est la première. **Pas une preuve** : aucune mesure au sol, un relevé laser d'un seul jour (4 mars 2022) donne +1°, et l'écart semble plus petit depuis 2024.
   - **Un vrai défaut, prouvé avec l'aide de capteurs** (essai 13) : à La Haute Borne, les images de 2014 montraient les quatre machines 7° à gauche du vent ; la puissance le confirme sans image, 4 à 10° selon la méthode, et montre qu'il a été corrigé à l'automne 2014.
-  - *Aucun défaut prouvé par l'image seule.* Trois machines suspectes sur environ 2 200 : deux en Amérique du Sud, une en Allemagne.
+  - *Aucun défaut prouvé par l'image seule.* Sur environ 10 700 machines revues, trois autres sont suspectes : deux en Amérique du Sud, une en Allemagne.
+  - **Les machines cassées ou démontées se voient mieux** : 11 disparitions confirmées à l'œil en France, en Wallonie et au Mecklembourg, sur 27 signalées ; 12 accidents publics sur 27 vus en France.
   - *Précision sur satellite fin* : deux images à moins de 5 minutes sont lues à 2,2° près (214 paires). Face à des capteurs, deux images Pléiades à 0,5 m donnent 8,4° sur six lectures, et deux vols d'avion 18,1° sur quatre : critères manqués, avec des nacelles en mouvement.
   - *Abandonné* : Sentinel-2 et VENµS (trop grossiers), comparer aux voisines plutôt qu'au parc (aucun gain en Europe), la triple comparaison.
 - **Une machine seule dans son image** (erreur trouvée par l'autre session sur la photo `0.576241, 49.80217`) : cause trouvée, et rare. Sur 587 machines de France tirées au sort, sans l'heure, 4 lectures fausses sur 514 acceptées : trois à l'envers, une sur des traces de tracteur. Ni la correction essayée ni le conseil `--off-nadir 0` n'en évitent une seule. Voir l'essai 9.
 - **Un exemple complet** avec de vraies images : `docs/exemple.md`, à refaire avec `scripts/73_example.py`. Ses 192 lectures sur photos aériennes ont toutes été contrôlées à l'œil par une IA : aucune fausse. Tout le parcours a été refait depuis un dépôt et une installation neufs.
 - **Les études sont dans `main`** depuis le 28 décembre 2026 (scripts 61 à 73, `docs/`, `results/`, tests), avec l'accord du responsable. Elles ont été faites avec la 1.5.1.
+- **Toute la France est lue** (`docs/protocole_france.md`) : 589 parcs, 6 776 machines, 128 057 vues de 2013 à 2026, avec les images gratuites de l'IGN. Deux critères tenus sur six : les images se lisent (89 % des lectures satellite à moins de 20° du parc), mais aucune machine mal alignée n'est établie.
+- **Nouveaux réseaux : essai manqué** (`docs/protocole_reseau.md`). Appris sur les orientations du laser et sur 10 813 photos de machines voisines, ils gagnent 6 à 9 % au lieu de 10, et ce gain n'est pas sûr. La réserve laser reste fermée. À retenir : la précision de l'angle n'est plus le frein ; ce qui manque, ce sont les machines refusées, une sur quatre dans l'examen mondial.
 - **Fonctionnement** : quatre petits réseaux, deux pour la machine, deux pour son ombre. Les deux lectures sont réunies ; si elles se contredisent, la machine part « à vérifier ».
 
 | Ce qui est mesuré avec les réseaux de la 1.5.0 et de la 1.5.1 | Résultat |
@@ -58,13 +60,20 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 
 Détail et réserves : `docs/protocole_libre.md`. Vue d'ensemble : `README.md`, `docs/etude.md`.
 
-**Pas remesuré avec la 1.5.0** : examen des 40 pays (1.3.0), 99 images Maxar, `eolien find`, justesse de `--close-up`, vitesse.
+Refait avec la 1.6.0 sur les photos des anciens examens :
+
+| | 1.3.0 | 1.6.0 |
+|---|---|---|
+| 40 pays, 2 664 photos : machines acceptées ; erreurs franches parmi les lectures jugées | 68 % ; 0 sur 256 | 75 % ; 1 sur 322 |
+| 99 images Maxar : acceptées ; à moins de 10° ; dans la marge à 90 % | 80 ; 95 % ; 80 % | 79 ; 92 % ; 95 % |
+| `eolien find`, 150 images : machines retrouvées ; fausses | 77 % ; 1 sur 142 | 86 % ; **7 sur 229** |
+| Vitesse, 4 cœurs | 20 par seconde | 25 par seconde |
 
 ## Ce qui manque pour une présentation très sérieuse
 
 Question du responsable, le 27 décembre 2026. Par ordre d'importance :
 
-1. **Un vrai défaut trouvé par l'image seule, puis prouvé.** C'est la promesse du projet. Celui de La Haute Borne est prouvé, mais il a fallu les capteurs du parc pour connaître le vent.
+1. **Un vrai défaut trouvé par l'image seule, puis prouvé.** C'est la promesse du projet. Une machine de Wallonie remplit toutes les conditions, mais rien au sol ne le confirme. Celui de La Haute Borne est prouvé, mais il a fallu les capteurs du parc pour connaître le vent.
 2. **Une mesure de vérité sur de vraies images fines** : 28 lectures contre des capteurs. Les 10 à 0,5 m sont manquées, avec des nacelles en mouvement.
 3. **Un regard humain extérieur** : tout est vérifié par une IA, et personne d'autre n'a refait un essai.
 4. **Les supports** : seul l'exemple complet existe. Ni article ni diapositives pour l'instant : décision du responsable, 28 décembre 2026.
@@ -76,7 +85,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 **Dépend du responsable**
 
 0. **Publier la Release 1.6.0** : ouvrir [ce formulaire déjà rempli](https://github.com/Anelthana/eolien/releases/new?tag=v1.6.0&target=main&title=1.6.0), coller la partie « 1.6.0 » de `CHANGELOG.md`, cliquer sur « Publish release ». La dernière publiée est la 1.4.0. Facultatif : le code de `main` est complet sans elle.
-1. **Regarder les machines suspectes** dans Google Earth Pro, à plusieurs dates : −22,88479 ; −68,96099 (Chili), −30,27080 ; −50,79615 (Brésil), et 50,93105 ; 6,27254 (Allemagne, aussi sur [TIM-online](https://www.tim-online.nrw.de/)). La question : est-elle tournée autrement que ses voisines, toujours du même côté ?
+1. **Regarder les machines suspectes** dans Google Earth Pro, à plusieurs dates : **50,281731 ; 5,058271 (Wallonie, la plus solide)**, −22,88479 ; −68,96099 (Chili), −30,27080 ; −50,79615 (Brésil), et 50,93105 ; 6,27254 (Allemagne, aussi sur [TIM-online](https://www.tim-online.nrw.de/)). La question : est-elle tournée autrement que ses voisines, toujours du même côté ?
 2. **Faire vérifier un échantillon par des personnes.** Une centaine de vignettes suffirait pour commencer.
 3. **Rendre le dépôt public** (Settings → General → Change visibility), avec une description et des sujets. Avant : regarder quelles informations personnelles l'historique git contient, et décider quoi en faire.
 4. **Garder les images et les vérités laser** hors de la machine de calcul, effacée après chaque session : Zenodo, 50 Go gratuits, à son nom.
@@ -86,11 +95,13 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 **Peut se faire sans attendre**
 
 1. **Pour une prochaine version** : `eolien find` sur une image prise de biais prévient, mais ne déduit pas encore l'angle de visée tout seul (la colonne `misfit_m` le permettrait).
-2. **Remesurer avec la 1.5** ce qui ne l'a été qu'avec la 1.3.0 : 40 pays, 99 images Maxar, `eolien find`, justesse de `--close-up`, vitesse. L'image du README a été lue par la 1.3.0.
-3. **Chercher un défaut sur plus de machines.** Il est rare : moins d'une machine sur cent à 15°. Reste de CBERS-4A (environ 3 000 machines), France (IGN), États-Unis (NAIP). Sites déjà ouverts.
+2. **Deux défauts trouvés cette nuit, pas corrigés**, car ils changeraient des statuts, donc une nouvelle version :
+   - **un bord d'image blanc, non déclaré comme vide**, est pris pour du sol. En plein blanc la machine est « à vérifier » ; tout près du bord elle est dite absente. Trois fausses disparitions sur quatorze en viennent (essai 14). Voir `Scene.empty` dans `src/eolien/pipeline.py`. En attendant : `gdal_edit.py -a_nodata 255` ;
+   - **`eolien find` réunit parfois le moyeu d'une machine et l'ombre d'une autre** dans les parcs serrés d'Inde : 7 fausses sur 229. Quatre ont une hauteur de moyeu bien plus grande que leurs voisines : la règle `vouched` de `src/eolien/search.py` devrait les écarter. Les cas sont dans `results/recherche_1.6.0.json`.
+3. **Chercher un défaut sur plus de machines.** Il est rare : moins d'une machine sur cent à 15°. Reste de CBERS-4A (environ 3 000 machines), États-Unis (NAIP). Sites déjà ouverts. France, Wallonie et Mecklembourg sont faits. L'Espagne et la Basse-Saxe n'ont que 4 à 7 dates par endroit : trop peu.
 4. **Apprendre sur ce que l'inventaire a trouvé** (`docs/donnees.md`), sans rien acheter :
    - du vrai satellite fin : `data/satellite_vues.csv`, 1 179 vues de 696 machines, à annoter. Usage non commercial, donc des réseaux à part. Écarter celles marquées `deja_examinee` ;
-   - de vraies orientations : `data/laser_points_orientations.csv`, 982 machines d'Espagne et des Canaries, dont 734 avec la photo du même instant. Écarter celles dont `ecart_passages` dépasse 10°. Les photos se refont avec `scripts/59_laser_points.py`.
+   - de vraies orientations : `data/laser_points_orientations.csv`, 982 machines d'Espagne et des Canaries, dont 734 avec la photo du même instant. **Essayé, sans gain sûr** (`docs/protocole_reseau.md`). Écarter celles dont `ecart_passages` dépasse 10°. Les photos se refont avec `scripts/59_laser_points.py`.
    Le juge est prêt : la **réserve** de 1 447 machines, jamais ouverte. Elle ne sert qu'une fois : la garder pour une version candidate, règle écrite avant.
 5. **Finir les marges d'erreur** : `--close-up` et `models/monde/`. Piste : l'écart entre la machine et son ombre prédit sans doute mieux l'erreur que la netteté.
 6. **Accepter davantage de machines.** Au cinquième essai, 53 refus sur 458 avec l'heure, dont 30 lectures justes à 10° près. Surtout les petites machines et les versants (Canaries, Japon).
