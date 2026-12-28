@@ -27,7 +27,7 @@ from eolien.fusion import diff
 ROOT = Path(__file__).resolve().parents[1]
 MACHINES, READINGS, SUSPECTS, LASER, RELIEF, EYE, REPORT = (ROOT / "results" / f for f in ("usa_machines.csv.gz", "usa_lectures.csv.gz", "usa_suspectes.csv", "usa_laser.csv.gz", "usa_relief.csv", "usa_oeil.csv", "usa_bilan.json"))
 FLOOR, CAP, LEAST, SIZE, SHARE = 4.0, 2.5, 5, 10.0, 0.10  # dispersion du jour au moins (°) ; écart borné ; dates utiles ; écart durable (°) ; part du hasard dans la liste
-DRAWS, AROUND, SOON = 200, 5000.0, 30  # tirages ; voisines pour le laser : à moins de tant de mètres et de minutes
+DRAWS, AROUND, SOON, STABLE = 200, 5000.0, 30, 4.0  # tirages ; voisines pour le laser : à moins de tant de mètres et de minutes ; direction stable (°)
 FAR, CLEAN = 8.0, 0.05  # candidate du laser, et machine établie : écart au moins (°) ; part du hasard parmi les machines établies
 SURE, MANY, SAME = 12.0, 7, 0.85  # un exemple : écart durable (°) ; dates utiles ; part des dates du même côté
 APART, CLEAR, EACH, WAKE_DEG, HILL = 10.0, 3, 7.0, 20, 0.25  # de plus que les voisines (°) ; dates sans machine en amont ; écart par vent d'est, par vent d'ouest, à l'œil et au laser (°) ; en amont à tant de degrés près ; part du relief
@@ -276,11 +276,58 @@ def survey(job):
     return json.loads(kept.read_text(encoding="utf-8"))
 
 
+def facing(X):
+    """Direction du rotor d'après les points d'un passage (est, nord, hauteur au moyeu) : le calcul de ``fit`` dans 49_laser_us_exam.py, trois fois plus vite, à 0,05° près."""
+    from scipy.optimize import minimize
+    X = X if len(X) <= 1500 else X[np.random.default_rng(0).choice(len(X), 1500, replace=False)]
+    dz = X[:, 2]
+    d = X[:, :2] - np.median(X[np.abs(dz) < 4][:, :2], 0)
+    r = np.hypot(np.hypot(*d.T), dz)
+    size = np.percentile(r, 98)
+    e = max(0.35, 0.03 * size)
+    w = np.clip(r / size - 0.12, 0, 1) * ~((np.hypot(*d.T) < 0.12 * size) & (dz < -0.08 * size))  # sans le mât ; les bouts de pale pèsent le plus
+    k = w > 0
+    if k.sum() < 12:
+        return None
+    dk, zk, w = d[k], dz[k], w[k] / w.sum()
+
+    def loss(p):
+        return 20 * max(0, abs(p[2]) - 0.16) - (w * np.exp(-((dk @ np.array([np.sin(p[0]), np.cos(p[0])]) - p[1] + np.tan(p[2]) * zk) / e) ** 2)).sum()
+    offs, best = np.arange(-0.3 * size, 0.31 * size, e), []
+    for a in np.radians(np.arange(0, 180, 4)):
+        u = dk @ np.array([np.sin(a), np.cos(a)])
+        for t in (-0.09, 0, 0.09):
+            v = -(np.exp(-((((u + np.tan(t) * zk)[None] - offs[:, None]) / e) ** 2)) @ w)
+            best += [(v[j], a, offs[j], t) for j in np.argsort(v)[:4]]
+    step = np.array([[0, 0, 0], [0.05, 0, 0], [0, e, 0], [0, 0, 0.05]])
+    a, o, _ = min((minimize(loss, q[1:], method="Nelder-Mead", options=dict(initial_simplex=np.array(q[1:]) + step, xatol=1e-4, fatol=1e-5, maxiter=250)) for q in sorted(best)[:4]), key=lambda z: z.fun).x
+    u, y = d @ np.array([np.sin(a), np.cos(a)]) - o, d @ np.array([np.cos(a), -np.sin(a)])
+    flat = np.abs(dz) < 0.08 * size
+    j = flat & (np.abs(u) > 0.05 * size) & (np.abs(y) < 0.4 * size)
+    axis = np.median(y[j if j.sum() >= 5 else flat]) if flat.any() else 0
+    n = u[(np.abs(y - axis) < 0.09 * size) & (dz > -0.06 * size) & (dz < 0.1 * size)]
+    return float(np.degrees(a + np.pi * (np.percentile(n, 96) > -np.percentile(n, 4))) % 360) if len(n) >= 8 else None
+
+
+def steady(kept):
+    """Le contrôle de stabilité du cinquième essai laser : de combien la direction bouge (écart quadratique) quand elle est refaite huit fois sur des points retirés au sort."""
+    out = kept.with_suffix(".jeu")
+    if not out.exists():
+        rows, points, play = json.loads(kept.read_text(encoding="utf-8")), np.load(kept.with_suffix(".npz")), []
+        for r in rows:
+            q, rng = points[f"{r['id']}_{r['passage']}"].astype(float), np.random.default_rng(0)
+            again = [facing(q[rng.integers(0, len(q), len(q))]) for _ in range(8)]
+            play.append(round(float(np.sqrt(np.mean([180**2 if v is None else diff(v, r["azimut"]) ** 2 for v in again]))), 2))
+        out.with_suffix(".tmp2").write_text(json.dumps(play), encoding="utf-8")
+        out.with_suffix(".tmp2").replace(out)
+    return json.loads(out.read_text(encoding="utf-8"))
+
+
 def laser(a):
     """Toutes les machines des feuilles, relevé par relevé."""
     p, t = sibling("85_united_states"), pd.read_csv(MACHINES).set_index("id")
     want = surveys(a.work, t)
-    want = want[want.feuille.isin(set(p.TRIAL) if a.essai else set(p.lot(t, 1)) | set(p.lot(t, 2)))]
+    want = want[want.feuille.isin(set(p.TRIAL) if a.essai else {f for k in (a.lot or (1, 2)) for f in p.lot(t, k)})]
     kept, spots = a.work / "mesures", t.reset_index()[["id", "lon", "lat"]].set_index("id")
     kept.mkdir(exist_ok=True)
     jobs = {(q, f): (str(kept / f"{q}__{f}.json"), q, spots.loc[g.id].reset_index().sort_values(["lat", "lon"]).to_dict("records")) for (q, f), g in want.groupby(["projet", "feuille"]) if len(g) >= LEAST}
@@ -303,7 +350,10 @@ def laser(a):
                 print("relevé perdu :", k, str(f.exception())[:160], flush=True)
             else:
                 rows += [dict(projet=k[0], feuille=k[1]) | r for r in f.result()]
+        done = [k for k, j in jobs.items() if Path(j[0]).exists()]
+        play = {(*k, r["id"], r["passage"]): v for k, q in zip(done, ex.map(steady, [Path(jobs[k][0]) for k in done], chunksize=2), strict=True) for r, v in zip(json.loads(Path(jobs[k][0]).read_text(encoding="utf-8")), q, strict=True)}
     d = pd.DataFrame(rows).sort_values(["feuille", "projet", "utc", "id"])
+    d["jeu"] = [play[k] for k in zip(d.projet, d.feuille, d.id, d.passage, strict=True)]
     d.drop(columns="passage").to_csv(LASER if not a.essai else a.work / "essai.csv", index=False)
     d.to_csv(a.work / "passages.csv", index=False)
     print(len(d), "passages mesurés,", d.id.nunique(), "machines ;", round(time.time() - start), "s", flush=True)
@@ -313,6 +363,7 @@ def laser(a):
 
 def deviations(d, t):
     """Écart au laser de chaque passage : la direction de la machine moins la médiane des autres, à moins de 5 km et de 30 minutes ; puis une ligne par machine et par jour."""
+    d = d[d.jeu <= STABLE]
     d = d.assign(when=pd.to_datetime(d.utc, format="ISO8601")).sort_values(["id", "when"]).reset_index(drop=True)
     again = (d.id == d.id.shift()) & ((d.when - d.when.shift()).dt.total_seconds() < 10)  # un même passage publié dans deux relevés
     d, rows = d[~again], []
@@ -480,6 +531,7 @@ if __name__ == "__main__":
     ap.add_argument("etape", choices=["laser", "bilan", "relief", "cibles"])
     ap.add_argument("--work", type=Path, default=Path("us"))
     ap.add_argument("--processus", type=int, default=8)
+    ap.add_argument("--lot", type=int, nargs="*", choices=[1, 2], help="laser : un seul lot")
     ap.add_argument("--essai", action="store_true", help="seulement les feuilles de mise au point, écrites dans --work")
     A = ap.parse_args()
     dict(laser=laser, bilan=bilan, relief=relief, cibles=cibles)[A.etape](A)

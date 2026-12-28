@@ -342,6 +342,18 @@ python scripts/83_wallonia_laser.py lire              # modèle d'altitude wallo
 python scripts/83_wallonia_laser.py bilan
 ```
 
+États-Unis (essai 17) : 26 684 machines, sept photos d'avion ou plus chacune, et le laser public. Environ quatre heures de calcul sur quatre cœurs ; relançable, rien n'est perdu en cas d'arrêt. Il faut `laspy` et `lazrs`.
+
+```bash
+python scripts/85_united_states.py feuilles --work us             # machines et dates de prise, deux minutes
+python scripts/85_united_states.py lire --work us --lot 1
+python scripts/85_united_states.py lire --work us --lot 2
+python scripts/86_us_suspects.py laser --work us
+python scripts/86_us_suspects.py bilan                            # sans image, trois minutes
+python scripts/86_us_suspects.py relief
+python scripts/86_us_suspects.py cibles --work us                 # les vignettes à regarder à l'œil, puis « bilan » de nouveau
+```
+
 Contrôle à l'œil des machines retenues, à l'aveugle. `cibles.csv` liste les machines suspectes, leurs voisines et des machines ordinaires ; qui regarde remplit `oeil/regards.csv` (vignette, direction, sur) sans ouvrir `oeil/cle.csv`.
 
 ```bash

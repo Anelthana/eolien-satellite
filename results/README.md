@@ -35,6 +35,7 @@ Aucune image ici : des lectures (une ligne par machine et par photo) et des bila
 | `france_oeil.*`, `france_laser.*` | les trois machines les plus proches des conditions : à l'œil, puis au laser de l'IGN | 80, 81 | idem |
 | `france_communes.csv`, `france_accidents.json` | les accidents publics se voient-ils sur les images ? | 82 | idem |
 | `pays_*` | Wallonie et Mecklembourg-Poméranie : lectures, voisines, bilan, machines disparues, contrôles à l'œil ; `pays_laser.*` : modèle d'altitude wallon ; `pays_relief.csv` : relief autour de la machine suspecte | 78, 80, 83 | [essais 14 et 15](../docs/protocole_solutions.md) |
+| `usa_*` | États-Unis : machines, lectures des photos d'avion, passages du laser, machines retenues, relief, contrôle à l'œil, bilan | 85, 86, 80 | [essai 17](../docs/protocole_solutions.md) |
 | `vitesse_1.6.0.json` | vitesse, mêmes images pour la 1.3.0 et la 1.6.0 | commande de `eolien run` | [mode d'emploi](../docs/exploitation.md) |
 | `donnees_*`, `satellogic_vues.csv` | inventaire des données gratuites | 60, 53 | [donnees](../docs/donnees.md) |
 

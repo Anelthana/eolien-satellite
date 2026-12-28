@@ -71,7 +71,7 @@ def test_une_machine_en_amont_retire_la_date(us):
 
 
 def flight(machines, stamp="2018-03-01T10:{:02d}:00", survey="P"):
-    return [dict(projet=survey, feuille="0_0", id=i, utc=stamp.format(k), azimut=a % 360) for k, (i, a) in enumerate(machines.items())]
+    return [dict(projet=survey, feuille="0_0", id=i, utc=stamp.format(k), azimut=a % 360, jeu=0.5) for k, (i, a) in enumerate(machines.items())]
 
 
 def test_l_ecart_au_laser_se_compte_contre_les_voisines_du_meme_passage(us):
@@ -82,8 +82,24 @@ def test_l_ecart_au_laser_se_compte_contre_les_voisines_du_meme_passage(us):
     assert 6 not in e.index  # à 120° des autres : à l'arrêt ou mal mesurée
     twice = us.deviations(pd.concat([d, d.assign(projet="Q")]), t)
     assert (twice.passages == 1).all()  # le même vol, publié deux fois, compte une fois
+    shaky = us.deviations(d.assign(jeu=np.where(d.id == 5, 9.0, 0.5)), t)
+    assert 5 not in set(shaky.id)  # direction instable
     late = us.deviations(pd.DataFrame(flight({0: 0.0, 1: 0.0, 2: 0.0, 5: 13.0}) + flight({3: 0.0, 4: 0.0}, "2018-03-01T14:{:02d}:00")), t)
     assert late.empty  # trop peu de voisines dans la demi-heure
+
+
+def test_la_mesure_rapide_du_laser_est_celle_de_l_examen(us):
+    """Un rotor de trois pales et sa nacelle, en points : même direction que ``fit`` de 49_laser_us_exam.py, et la bonne."""
+    pytest.importorskip("scipy")
+    exam, rng = load("49_laser_us_exam"), np.random.default_rng(2)
+    for facing in (20.0, 200.0, 305.0):
+        r, b = rng.uniform(1, 45, 240), np.radians(rng.choice([10, 130, 250], 240))
+        blades = np.c_[r * np.sin(b), np.zeros(240), r * np.cos(b)]  # à droite, en avant, en haut
+        nacelle = np.c_[rng.uniform(-1.5, 1.5, 80), rng.uniform(-9, 0, 80), rng.uniform(-1.5, 1.5, 80)]
+        p, a = np.r_[blades, nacelle] + rng.normal(0, 0.1, (320, 3)), np.radians(facing)
+        q = np.c_[p[:, 0] * np.cos(a) + p[:, 1] * np.sin(a), -p[:, 0] * np.sin(a) + p[:, 1] * np.cos(a), p[:, 2]]
+        own = us.facing(q)
+        assert abs(us.diff(own, facing)) < 2 and abs(us.diff(own, exam.fit(q, 0.0)["azimut"])) < 0.2
 
 
 def test_les_candidates_du_laser_que_les_photos_etablissent(us):
