@@ -38,6 +38,8 @@ L'outil 1.6.0 et le candidat lisent les mêmes images, dans les mêmes condition
 
 *Corrigé le 28 décembre à 5 h 20 UTC, avant qu'un candidat existe et sans rien avoir ouvert : le critère 5 devait reprendre l'essai estonien, mais les serveurs de l'Estonie sont fermés à notre machine de calcul. Les cent parcs français le remplacent ; les 99 images Maxar ont été ajoutées au critère 6. À 6 h 20, toujours avant tout candidat : l'apprentissage par les voisines a été ajouté, car un premier essai croisé sur le laser seul ne gagnait rien de sûr (réseau de la machine : 2,4° puis 2,5° ; ombre : mieux dans une part, moins bien dans l'autre).*
 
+*À 7 h 35, premiers chiffres des essais. Validation croisée, trois parts sur cinq, laser et 3 658 photos de machines voisines, 400 pas : réseau de la machine 2,68 → 2,47° en moyenne des trois parts, réseau de l'ombre 5,11 → 4,67°. Cinquième essai laser, outil entier, avec un premier candidat (600 pas) : 2,46 → 2,25° sur les 384 machines acceptées par les deux, 392 machines acceptées dans les deux cas. C'est 8 à 9 % de mieux, sous les 10 % demandés : la réserve reste fermée. Suite : davantage de photos de voisines et un apprentissage plus long.*
+
 **Tous tenus : la 1.7.0 est livrée.** Un seul manque : l'outil garde ses réseaux, et le résultat est publié tel quel.
 
 ## Limites connues d'avance

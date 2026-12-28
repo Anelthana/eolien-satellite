@@ -11,6 +11,7 @@ Pour ne rien oublier de ce que l'outil sait déjà, les images sans vérité ser
 """
 import argparse
 import copy
+import http.client
 import importlib.util
 import json
 import time
@@ -159,7 +160,7 @@ def fetched(job):
         x, y = (np.array([v]) for v in france.mercator(w["lon"], w["lat"]))
         try:
             return france.picture(layer, x[0], y[0], half, round(2 * half / gsd), kind), x, y, half, gsd
-        except OSError:
+        except (OSError, http.client.HTTPException):
             return None, x, y, half, gsd
     with ThreadPoolExecutor(8) as ex:
         for w, (chip, x, y, half, gsd) in zip(job["rows"], ex.map(ask, job["rows"]), strict=True):
