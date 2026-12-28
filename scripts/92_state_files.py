@@ -138,7 +138,7 @@ def juger(a=None):
     e = pd.read_csv(ROOT / "data" / "etats_georisques.csv", dtype=str)
     past, inside = sibling("82_known_accidents"), lambda t, lo, hi: lo <= pd.Timestamp(t[:10]) <= hi
     rows, rng = [], np.random.default_rng(21)
-    for r in e[e.sorte == "accident"].itertuples():
+    for r in e[(e.sorte == "accident") & e.parc.notna()].itertuples():
         day, side = pd.Timestamp(r.debut), dict(avant={}, apres={})
         for t, gone in past.missing(d[d.parc == r.parc]).items():
             gap = (pd.Timestamp(t[:10]) - day).days / 30.44

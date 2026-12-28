@@ -829,6 +829,15 @@ Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. L
 | 39. Les accidents se voient | une machine manque après plus souvent qu'avant (test exact apparié, moins de 5 %), sur dix accidents jugeables au moins ; sinon : non mesuré |
 | 40. Les arrêts longs se voient | la part de paires « même direction » est plus grande pendant l'arrêt que hors de l'arrêt (test exact, moins de 5 %), sur dix machines jugeables au moins, comptées une fois chacune ; sinon : non mesuré |
 
+**La liste, écrite avant de regarder les images** (`data/etats_georisques.csv`, 28 décembre 2026) : 16 accidents nouveaux, dont 10 dans des parcs suivis ; 18 arrêts longs, dont 10 où une éolienne au moins est située. Les autres sont gardés dans la liste, sans mesure.
+
+- **Lecture réelle** : 2 771 phrases ont été gardées par le filtre. Un second tri par mots en a retenu 746, lues par l'IA ; les autres ne l'ont pas été une à une. Une recherche à part (« arrêté depuis… », « jusqu'en… ») a porté sur tous les textes : elle a retrouvé l'arrêt du Causse d'Aumelas, que la règle des trois documents avait écarté.
+- **Dates prudentes** : « de juin 2024 à février 2025 » devient du 30 juin 2024 au 1er février 2025.
+- **Positions** : elles viennent des arrêtés publiés, ou du point officiel du parc quand toutes ses éoliennes sont concernées. Aumelas : 31 éoliennes d'après l'État, 31 dans notre liste.
+- **Doutes notés d'avance** : à Auchay-sur-Vendée, le redémarrage était « progressif » ; ce cas ne compte pas comme désigné. À Bernagues, le parc était déjà arrêté le jour par périodes depuis 2020 : le témoin hors période peut donc être faussé. À Roussas (Claves), le feu est resté en bas des mâts.
+- **Écartés** : arrêts de jour pour les oiseaux, parcs arrêtés pour être remplacés (Léhaucourt, Lislet, Omissy, Fiennes, Salses-le-Château), arrêts sans fin connue (Anoux, Amanty, Fresnes-en-Saulnois, Derval, Fitou), départ de feu éteint dans une armoire (Tigny-Noyelle), petit morceau de pale (Peux-et-Couffouleux), accidents de 2026.
+- **Déjà certain** : avec 10 cas situés de chaque sorte, dont plusieurs dans le même parc, les critères 39 et 40 ont peu de chances d'être mesurables. Le critère 38 reste ouvert.
+
 **Limites connues d'avance.** Une seule image satellite par an : beaucoup d'arrêts tomberont entre deux images. Une éolienne en panne peut rester libre de tourner avec le vent : un arrêt non vu n'est pas une erreur de lecture. Les rapports ne sont publics que depuis 2022.
 
 ## Essai 17, résultat : les États-Unis
