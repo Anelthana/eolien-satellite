@@ -190,7 +190,7 @@ eolien run scene.tif --positions parc.csv --models runs/poids140 --out runs/r140
   `scripts/49_laser_us_exam.py` le font encore, l'un pour repérer des doublons, l'autre pour regrouper des voisines et dater la photo : effet non mesuré.
 - **Des lectures d'accord entre elles ne prouvent pas qu'elles sont justes.** Sur Sentinel-2 et VENµS, des points sans éolienne s'accordent aussi. Toujours lire des points vides, et comparer au vent.
 - **Un script qui télécharge puis calcule à plusieurs** doit lancer ses processus à neuf (`spawn`). Sinon il se bloque sans message : c'est arrivé avec `scripts/64_coarse_shadow.py`, corrigé.
-- **`scipy` n'est pas installé sur GitHub** : un script appelé par les tests ne doit pas l'importer en tête de fichier.
+- **`scipy` et `requests` ne sont pas installés sur GitHub** : un script appelé par les tests ne doit pas les importer en tête de fichier.
 - **Recopier des annotations à la main crée des erreurs** : c'est arrivé trois fois. Les écrire une seule fois, dans un fichier.
 - En Californie, la photo et le laser ont 1 h 30 d'écart en moyenne : cet essai juge le sens, pas la précision en degrés.
 - Dans les fichiers `results/libre_*`, `v150` est la 1.5.0, et `candidate` la première version, **non livrée**.
