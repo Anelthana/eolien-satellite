@@ -35,3 +35,36 @@ versions les annonce : toutes les machines confirmées à plus de 60 m d'une pos
 2. Part retrouvée des machines que `run` accepte avec leur position : au plus **1 point** de moins qu'avec la 1.6.0.
 
 Si l'un des critères manque, le résultat est publié et la correction n'est pas proposée telle quelle.
+
+# Résultats, 28 décembre 2026
+
+## 1. Bord blanc : deux critères tenus sur deux
+
+| Critère | Seuil | Mesuré |
+|---|---|---|
+| 1. Lectures acceptées qui changent | aucune | **0 sur 1 439** |
+| 2. « Aucune éolienne visible » devenues « à vérifier » | 1 % au plus | **0,25 %** : 2 sur 796 |
+
+Aucune autre valeur ne change dans les 877 scènes. Les deux endroits signalés ont bien un sol saturé, tout blanc.
+
+**La correction est prête, sur la branche `claude/vigilant-curie-a34xwr`.** Elle change des statuts : elle demande donc une nouvelle version, et l'accord du responsable.
+
+## 2. Fausses machines de `find` : zéro critère tenu sur deux
+
+| Critère | Seuil | 1.6.0 | Avec la règle |
+|---|---|---|---|
+| 1. Fausses machines pour 10 km² | moins qu'avant, et 1 au plus | 2,95 (19 sur 483) | **2,49 (16 sur 470) : manqué** |
+| 2. Machines retrouvées, sur 375 lues avec leur position | 1 point de moins au plus | 341, soit 90,9 % | **337, soit 89,9 % : manqué**, de peu (1,07 point) |
+
+**La règle est abandonnée.** Elle retire 3 fausses machines et 10 vraies. Sur 64 km² et 330 lieux neufs, elle n'a pas l'effet vu à l'apprentissage.
+
+Ce que le contrôle apprend, après coup :
+
+- **La cause était mal comprise.** Dans presque tous les cas, le moyeu annoncé n'est pas celui d'une machine : c'est un croisement de chemins, un bord de route, un bâtiment. L'ombre, elle, est bien celle d'une machine
+  voisine. 17 des 19 fausses sont en Inde, une en Chine, une au Japon.
+- **Un moyeu inventé se voit** : sa vraisemblance est de 0,58 en médiane, contre 0,97 pour les vraies. Un seuil seul ne suffit pas : sur les images d'apprentissage, exiger 0,3 retire 10 des 40 machines annoncées
+  loin de toute position connue, et 6 des 580 autres.
+- **La piste** : montrer au réseau qui cherche les moyeux des croisements de chemins, des pylônes et des bâtiments pris pour des machines.
+- **Le taux de `find` est mieux connu.** Avec les 150 lieux d'avant : 26 fausses sur 712 machines annoncées, soit **3,7 %** ; 505 machines retrouvées sur 565, soit **89 %**.
+
+Les 34 cas ont été jugés à l'œil par une IA, avant de voir quelle règle les annonçait. Données : `results/find_annonces.csv`, `find_positions.csv`, `find_regles.json` ; script 84.

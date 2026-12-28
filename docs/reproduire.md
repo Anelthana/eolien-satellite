@@ -205,6 +205,10 @@ $X comparer ; $X planches                                              # puis an
 $X relire --jugements j1.csv                                           # second regard : j2.csv, puis au besoin un troisième
 $X taux --jugements j1.csv j2.csv
 $X chercher --tirage 150                                               # recherche sans positions
+F="python scripts/84_find_pairs.py"                                    # deux règles pour la recherche, sur 330 autres lieux : docs/protocole_corrections.md
+$F relever --work data/monde --lectures sorties/monde --out regles
+$F juger --work data/monde --lectures sorties/monde --out regles       # planches, puis annoter à l'aveugle : j.csv
+$F bilan --annonces regles/annonces.csv --positions regles/positions.csv --surface regles/surface.json --jugements j.csv --out regles
 
 # duels : photos neuves où deux versions diffèrent de 8 à 30°, chacune lue par sa propre commande
 Y="python scripts/42_world_exam.py --work data/monde --sorties v120=sorties/monde_v120 rc2=sorties/monde --out duels"

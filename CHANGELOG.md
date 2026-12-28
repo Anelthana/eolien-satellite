@@ -2,14 +2,15 @@
 
 ## Études faites depuis la 1.6.0
 
-**L'outil ne change pas.** Seuls les études, les textes, les scripts (74, 78 à 83) et les tests sont nouveaux.
+**L'outil ne change pas.** Seuls les études, les textes, les scripts (74, 78 à 84) et les tests sont nouveaux.
 
 - **Toute la France**, 589 parcs et 6 776 machines sur les images gratuites de l'IGN (`docs/protocole_france.md`) : aucune machine mal alignée n'est établie. En revanche, l'outil signale 13 machines disparues, dont 6 confirmées à l'œil, et voit une machine manquer après 12 accidents publics sur 27.
 - **Wallonie et Mecklembourg-Poméranie**, 120 parcs (`docs/protocole_solutions.md`, essais 14 et 15) : une machine de Wallonie remplit toutes les conditions écrites d'avance pour un défaut d'alignement, la première du projet. Aucune mesure au sol ne la confirme, et un relevé laser d'un seul jour ne montre pas l'écart.
 - **Nouveaux réseaux, appris sur des orientations mesurées au laser : essai manqué** (`docs/protocole_reseau.md`). 6 à 9 % de mieux au lieu de 10, et le gain n'est pas sûr. La réserve laser reste fermée.
 - **Remesuré avec la 1.6.0** : 75 % des machines acceptées dans l'essai des 40 pays (68 % en 1.3.0), une erreur franche sur 322 lectures jugées ; 25 éoliennes par seconde au lieu de 20 ; `eolien find` retrouve 86 % des machines au lieu de 77 %, mais 7 de ses 229 trouvailles sont fausses au lieu d'une sur 142.
+- **`eolien find` sur 330 autres lieux** (`docs/protocole_corrections.md`) : 91 % des machines retrouvées, 19 fausses sur 483. Une règle pour écarter les fausses a été essayée et abandonnée : elle retirait aussi 10 vraies machines.
 - **`--close-up` refait avec la 1.6.0** : 77 machines repêchées sur 2 344 photos au lieu de 113, car il y a moins de refus au départ. Toujours aucune erreur franche.
-- **À savoir** : un bord d'image blanc, non déclaré comme vide, peut faire dire qu'une machine est absente (`docs/exploitation.md`).
+- **À savoir** : un bord d'image blanc, non déclaré comme vide, peut faire dire qu'une machine est absente (`docs/exploitation.md`). La correction est prête et contrôlée, mais pas livrée : elle attend l'accord du responsable (`docs/protocole_corrections.md`).
 
 ## 1.6.0
 

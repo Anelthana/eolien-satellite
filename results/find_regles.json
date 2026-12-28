@@ -1,0 +1,26 @@
+{
+ "avant": {
+  "confirmees": 483,
+  "fausses": 19,
+  "illisibles": 0,
+  "fausses_pour_10_km2": 2.95,
+  "retrouvees": 341,
+  "part_retrouvee": 0.9093
+ },
+ "apres": {
+  "confirmees": 470,
+  "fausses": 16,
+  "illisibles": 0,
+  "fausses_pour_10_km2": 2.49,
+  "retrouvees": 337,
+  "part_retrouvee": 0.8987
+ },
+ "images": 330,
+ "km2": 64.3,
+ "positions_lues": 375,
+ "retirees": {
+  "vraie": 10,
+  "fausse": 3,
+  "illisible": 0
+ }
+}

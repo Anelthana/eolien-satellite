@@ -67,6 +67,16 @@ def test_close_up_again():
     assert len(q.merge(eye[eye.etat == "ok"], on=["file", "id", "azimut"])) == len(q) and (q.annotation == "1.6.0").sum() == 29
 
 
+def test_find_pairs(tmp_path):
+    """Deux règles pour « eolien find » : le bilan se refait depuis les annonces jugées, et la règle d'avant est bien celle de l'outil."""
+    s, r = script("84_find_pairs"), ROOT / "results"
+    assert s.bilan(Namespace(annonces=r / "find_annonces.csv", positions=r / "find_positions.csv", surface=r / "find_surface.json", jugements=None, out=tmp_path)) == published("find_regles.json")
+    from eolien.search import vouched
+    for pairs in ({0: (0.95, 80), 1: (0.9, 85), 2: (0.5, 160)}, {0: (0.95, 80), 1: (0.9, 85), 2: (0.9, 160)}, {2: (0.5, 160)}, {}):
+        assert s.before(pairs) == vouched(pairs)
+    assert s.after({0: (0.95, 80), 1: (0.9, 85), 2: (0.9, 160)}) == {0, 1}
+
+
 def test_open_exam():
     new, old = script("57_open_exam").bilan(pd.read_csv(ROOT / "results/libre_lectures.csv")), published("libre_bilan_1.5.0.json")
     for v in ("avant", "apres"):

@@ -11,10 +11,9 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 Branche `claude/vigilant-curie-a34xwr`, depuis le 28 décembre 2026, décidé par le responsable. **Ne pas toucher à ces points ailleurs.**
 
-1. **Finir de remesurer** ce qui ne l'a été qu'avec la 1.3.0 : il reste `--close-up`.
-2. **Relecture finale des textes** par un relecteur automatique indépendant.
+**Relecture finale des textes** par un relecteur automatique indépendant.
 
-Fini cette nuit-là : la 1.6.0, la recherche de machines mal alignées en France, en Wallonie et au Mecklembourg, la comparaison aux capteurs sur satellite SPOT, le nouveau réseau (manqué), la relecture du code.
+Fini cette nuit-là : la 1.6.0, la recherche de machines mal alignées en France, en Wallonie et au Mecklembourg, la comparaison aux capteurs sur satellite SPOT, le nouveau réseau (manqué), tout ce qui datait de la 1.3.0 remesuré, la relecture du code.
 
 Accords donnés pour la nuit du 28 décembre 2026 : pousser sur `main` ce qui est testé ; livrer la 1.6.0 (fait) ; livrer la 1.7.0 seulement si le nouveau réseau tenait tous les critères écrits d'avance (**il ne les tient pas : pas de 1.7.0**) ; lancer des assistants en parallèle.
 
@@ -67,6 +66,8 @@ Refait avec la 1.6.0 sur les photos des anciens examens :
 | 40 pays, 2 664 photos : machines acceptées ; erreurs franches parmi les lectures jugées | 68 % ; 0 sur 256 | 75 % ; 1 sur 322 |
 | 99 images Maxar : acceptées ; à moins de 10° ; dans la marge à 90 % | 80 ; 95 % ; 80 % | 79 ; 92 % ; 95 % |
 | `eolien find`, 150 images : machines retrouvées ; fausses | 77 % ; 1 sur 142 | 86 % ; **7 sur 229** |
+| `eolien find`, 330 autres lieux | | 91 % ; **19 sur 483** |
+| `--close-up 1.7`, 2 344 photos : machines repêchées ; erreurs franches parmi elles | 113 ; 0 (avec la 1.4.0) | 77 ; 0 |
 | Vitesse, 4 cœurs | 20 par seconde | 25 par seconde |
 
 ## Ce qui manque pour une présentation très sérieuse
@@ -95,9 +96,11 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 **Peut se faire sans attendre**
 
 1. **Pour une prochaine version** : `eolien find` sur une image prise de biais prévient, mais ne déduit pas encore l'angle de visée tout seul (la colonne `misfit_m` le permettrait).
-2. **Deux défauts trouvés cette nuit, pas corrigés**, car ils changeraient des statuts, donc une nouvelle version :
-   - **un bord d'image blanc, non déclaré comme vide**, est pris pour du sol. En plein blanc la machine est « à vérifier » ; tout près du bord elle est dite absente. Trois fausses disparitions sur quatorze en viennent (essai 14). Voir `Scene.empty` dans `src/eolien/pipeline.py`. En attendant : `gdal_edit.py -a_nodata 255` ;
-   - **`eolien find` réunit parfois le moyeu d'une machine et l'ombre d'une autre** dans les parcs serrés d'Inde : 7 fausses sur 229. Quatre ont une hauteur de moyeu bien plus grande que leurs voisines : la règle `vouched` de `src/eolien/search.py` devrait les écarter. Les cas sont dans `results/recherche_1.6.0.json`.
+2. **Une correction prête, pas livrée : le bord blanc.** Une machine tout près d'un bord d'image blanc, non déclaré comme vide, est dite absente ; elle sera « à vérifier ». Contrôlée, deux critères tenus sur deux
+   (`docs/protocole_corrections.md`). Elle est dans le dernier commit de la branche `claude/vigilant-curie-a34xwr`, **pas dans `main`** : elle change des statuts, donc une version 1.6.1, à faire accepter par le responsable.
+   En attendant : `gdal_edit.py -a_nodata 255`.
+   **Fausses machines de `eolien find`**, environ 4 sur 100 annoncées : une règle sur la hauteur a été essayée et abandonnée (3 fausses retirées, 10 vraies perdues). Le moyeu annoncé est presque toujours un croisement de
+   chemins ou un bâtiment. La piste : les montrer au réseau comme contre-exemples. Les cas sont dans `results/find_annonces.csv`.
 3. **Chercher un défaut sur plus de machines.** Il est rare : moins d'une machine sur cent à 15°. Reste de CBERS-4A (environ 3 000 machines), États-Unis (NAIP). Sites déjà ouverts. France, Wallonie et Mecklembourg sont faits. L'Espagne et la Basse-Saxe n'ont que 4 à 7 dates par endroit : trop peu.
 4. **Apprendre sur ce que l'inventaire a trouvé** (`docs/donnees.md`), sans rien acheter :
    - du vrai satellite fin : `data/satellite_vues.csv`, 1 179 vues de 696 machines, à annoter. Usage non commercial, donc des réseaux à part. Écarter celles marquées `deja_examinee` ;
