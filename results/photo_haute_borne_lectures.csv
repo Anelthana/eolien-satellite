@@ -1,0 +1,5 @@
+turbine,utc,soleil_azimut,ecart_des_heures_min,statut,azimut_lu,demi_intervalle_90,machine,ombre,confiance,statut_sans_heure,azimut_sans_heure,raisons
+R80721,2014-06-21T14:30:35,249.63,5.5,ok,46.7,9.5,48.6,43.7,0.998,ok,48.6,
+R80736,2014-06-21T14:30:35,248.23,5.5,ok,32.3,9.5,33.0,31.4,0.999,ok,33.0,
+R80711,2014-09-26T10:19:30,157.08,4.3,ok,294.6,9.5,293.3,295.9,0.997,ok,293.3,
+R80790,2014-09-26T10:19:30,158.38,4.3,ok,293.7,9.5,292.9,294.0,0.998,ok,292.9,

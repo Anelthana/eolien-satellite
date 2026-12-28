@@ -192,7 +192,7 @@ Sans critère : la machine n° 20 du même parc (50,92631 ; 6,28133), +15° dans
 
 ## Essai 12 : photos d'avion de 2014 face aux capteurs
 
-Écrit le 28 décembre 2026 à 3 h 58 UTC, avant d'ouvrir la moindre mesure des capteurs pour ces deux dates. L'IGN publie le jour de vol de ses photos (graphe de mosaïquage). Les quatre machines de La Haute Borne ont été photographiées en 2014, pendant que leurs capteurs mesuraient : R80721 et R80736 le 21 juin, R80711 et R80790 le 26 septembre.
+Écrit le 28 décembre 2026 à 3 h 52 UTC, avant d'ouvrir la moindre mesure des capteurs pour ces deux dates. L'IGN publie le jour de vol de ses photos (graphe de mosaïquage). Les quatre machines de La Haute Borne ont été photographiées en 2014, pendant que leurs capteurs mesuraient : R80721 et R80736 le 21 juin, R80711 et R80790 le 26 septembre.
 
 - **Images** : flux `ORTHOIMAGERY.ORTHOPHOTOS2014`, demandé à 0,5 m par pixel. Les réseaux de l'outil n'ont jamais appris sur cette zone (`KEEP_OUT` dans `scripts/27_fetch_ign.py`).
 - **Heure** : elle n'est pas publiée. Elle est retrouvée par la direction de l'ombre des mâts, qui tourne de 14 à 20° par heure ce jour-là : un tiers de degré vaut une minute. Mesurée machine par machine, puis moyennée par vol ; si les deux machines d'un vol donnent des heures à plus de 6 minutes d'écart, l'essai s'arrête là.
