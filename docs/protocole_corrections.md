@@ -1,7 +1,7 @@
 # Deux corrections proposées : protocole
 
 Écrit et poussé avant la mesure de contrôle. Les règles et les critères ne changent plus ensuite.
-Ces corrections ne sont pas dans la 1.6.0 : elles attendent l'accord du responsable.
+Ces corrections ne sont pas dans la 1.6.0. La première est livrée dans la 1.6.1, la seconde est abandonnée.
 
 ## 1. Bord blanc
 
@@ -47,7 +47,7 @@ Si l'un des critères manque, le résultat est publié et la correction n'est pa
 
 Aucune autre valeur ne change dans les 877 scènes. Les deux endroits signalés ont bien un sol saturé, tout blanc.
 
-**La correction est prête, sur la branche `claude/vigilant-curie-a34xwr`.** Elle change des statuts : elle demande donc une nouvelle version, et l'accord du responsable.
+**La correction est livrée dans la 1.6.1**, le 28 décembre 2026, avec l'accord du responsable.
 
 ## 2. Fausses machines de `find` : zéro critère tenu sur deux
 

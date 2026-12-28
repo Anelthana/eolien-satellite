@@ -1,6 +1,6 @@
 [project]
 name = "eolien"
-version = "1.6.0"
+version = "1.6.1"
 description = "Estimation de l'orientation des éoliennes à partir d'imagerie satellitaire et aérienne"
 requires-python = ">=3.11"
 license = "MIT"

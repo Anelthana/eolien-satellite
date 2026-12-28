@@ -1,12 +1,15 @@
 # Journal des versions
 
-## Proposé pour une 1.6.1, pas encore livré
+## 1.6.1
 
-- **Une machine tout près d'un bord d'image blanc, non déclaré comme vide, n'est plus dite absente** : elle part « à vérifier ». Aucune lecture acceptée ne change ; 2 des 796 « aucune éolienne visible » deviennent « à vérifier », toutes deux sur un sol vraiment blanc (`docs/protocole_corrections.md`). Seulement sur la branche `claude/vigilant-curie-a34xwr` : le numéro de version et la livraison attendent l'accord du responsable.
+Mêmes réseaux, mêmes directions et mêmes marges que la 1.6.0. **Une seule chose change** : ce que l'outil dit d'une machine cachée par un bord d'image blanc. Les chiffres mesurés avec la 1.6.0 restent valables.
 
-## Études faites depuis la 1.6.0
+### Corrigé
+- **Une machine tout près d'un bord d'image blanc, que le fichier ne déclare pas comme vide, n'est plus dite absente** : elle part « à vérifier », motif « image blanche à cet endroit ». Beaucoup de services de cartes donnent de tels bords. Contrôlé sur 877 scènes, règle et critères écrits avant : aucune lecture acceptée ne change, et 2 des 796 « aucune éolienne visible » deviennent « à vérifier », toutes deux sur un sol vraiment blanc (`docs/protocole_corrections.md`).
 
-**L'outil ne change pas.** Seuls les études, les textes, les scripts (74, 78 à 84) et les tests sont nouveaux.
+### Études faites depuis la 1.6.0
+
+Nouveaux scripts (74, 78 à 84), textes et tests.
 
 - **Toute la France**, 589 parcs et 6 776 machines sur les images gratuites de l'IGN (`docs/protocole_france.md`) : aucune machine mal alignée n'est établie. En revanche, l'outil signale 13 machines disparues, dont 6 confirmées à l'œil : les six sont des accidents officiels, retrouvés dans les dossiers de l'État. L'une d'elles, brûlée, avait été vue bloquée dans la même direction pendant un an. Il voit aussi une machine manquer après 12 accidents publics sur 27.
 - **Wallonie et Mecklembourg-Poméranie**, 120 parcs (`docs/protocole_solutions.md`, essais 14 et 15) : une machine de Wallonie remplit toutes les conditions écrites d'avance pour un défaut d'alignement, la première du projet. C'est une suspecte, pas une preuve : sa plus proche voisine penche de l'autre côté, l'écart est plus petit depuis 2024, un relevé laser d'un seul jour ne le montre pas, et aucune mesure au sol n'existe.
@@ -15,7 +18,6 @@
 - **`eolien find` sur 330 autres lieux** (`docs/protocole_corrections.md`) : 91 % des machines retrouvées, 19 fausses sur 483. Une règle pour écarter les fausses a été essayée et abandonnée : elle retirait aussi 10 vraies machines.
 - **`--close-up` refait avec la 1.6.0** : 77 machines repêchées sur 2 344 photos au lieu de 113, car il y a moins de refus au départ. Toujours aucune erreur franche.
 - **Textes relus par un relecteur automatique indépendant**, chiffres recalculés : vingt passages corrigés, surtout des phrases trop sûres d'elles. Les principaux : une alerte de `eolien offsets` n'est pas un défaut (62 % seulement sont du même côté vues d'avion, 50 % par hasard) ; la plupart des machines de France sont dans des zones d'apprentissage (ailleurs, même résultat) ; à La Haute Borne, l'image n'avait vu que deux machines sur quatre.
-- **À savoir** : un bord d'image blanc, non déclaré comme vide, peut faire dire qu'une machine est absente (`docs/exploitation.md`). La correction est prête et contrôlée, mais pas livrée : elle attend l'accord du responsable (`docs/protocole_corrections.md`).
 
 ## 1.6.0
 

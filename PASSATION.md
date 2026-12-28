@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 28 décembre 2026, version 1.6.0.
+Mis à jour le 28 décembre 2026, version 1.6.1.
 
 ## Objectif
 
@@ -9,17 +9,21 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 ## En cours
 
-**Rien.** Tout ce qui était prévu pour la nuit du 28 décembre 2026 est fini et poussé.
+| Tâche | Branche | Depuis |
+|---|---|---|
+| **Vérifier la machine suspecte de Wallonie sur les images de Google Earth** (essai 16 de `docs/protocole_solutions.md`). Demande un ordinateur avec Claude dans Chrome : cette session n'en a pas | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
+| **Trouver une éolienne mal alignée à montrer en exemple**, puis la prouver : États-Unis, photos d'avion de plusieurs années et laser de l'État (essai 17) | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
 
-Fini cette nuit-là : la 1.6.0, la recherche de machines mal alignées en France, en Wallonie et au Mecklembourg, la comparaison aux capteurs sur satellite SPOT, le nouveau réseau (manqué), tout ce qui datait de la 1.3.0 remesuré, la relecture du code, puis celle des textes : vingt passages corrigés après avoir refait chaque calcul.
+Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant.
 
-Accords donnés pour la nuit du 28 décembre 2026 : pousser sur `main` ce qui est testé ; livrer la 1.6.0 (fait) ; livrer la 1.7.0 seulement si le nouveau réseau tenait tous les critères écrits d'avance (**il ne les tient pas : pas de 1.7.0**) ; lancer des assistants en parallèle.
+Accords donnés le 28 décembre 2026 : pousser sur `main` ce qui est testé ; livrer la 1.6.0 et la 1.6.1 (fait) ; lancer des assistants en parallèle. La 1.7.0 n'était acceptée que si le nouveau réseau tenait tous ses critères : il ne les tient pas.
 
 Avant de commencer autre chose, regarder aussi les autres branches (commande dans « Pièges connus »).
 
 ## État actuel
 
-- **Version 1.6.0 livrée** sur `main` le 28 décembre 2026, avec l'accord du responsable. La page « Release » de GitHub reste à créer : les sessions Claude Code n'en ont pas le droit (voir « Dépend du responsable »). Mêmes réseaux et mêmes marges que la 1.5.1, donc **mêmes lectures** : tous les chiffres mesurés avec la 1.5 restent valables. `eolien offsets` retire le virage du vent (19 alertes au lieu de 32 en Amérique du Sud) ; dates, tableaux, fiches du fournisseur et fichiers de sortie sont contrôlés, avec une phrase claire au lieu d'une erreur Python. Une vingtaine de défauts trouvés par des relecteurs automatiques, tous reproduits, corrigés et testés (`CHANGELOG.md`).
+- **Version 1.6.1 livrée** sur `main` le 28 décembre 2026, avec l'accord du responsable : une machine cachée par un bord d'image blanc est « à vérifier », et non plus dite absente. Rien d'autre ne change. La page « Release » de GitHub reste à créer : les sessions Claude Code n'en ont pas le droit (voir « Dépend du responsable »).
+- **Version 1.6.0**, livrée la même nuit. Mêmes réseaux et mêmes marges que la 1.5.1, donc **mêmes lectures** : tous les chiffres mesurés avec la 1.5 restent valables. `eolien offsets` retire le virage du vent (19 alertes au lieu de 32 en Amérique du Sud) ; dates, tableaux, fiches du fournisseur et fichiers de sortie sont contrôlés, avec une phrase claire au lieu d'une erreur Python. Une vingtaine de défauts trouvés par des relecteurs automatiques, tous reproduits, corrigés et testés (`CHANGELOG.md`).
 - **Marges d'erreur refaites** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq. Le 78 % venait surtout du bruit de l'annotation à l'œil.
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
 - **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 96 sources) : à lire avant de dire qu'il manque des données.
@@ -84,7 +88,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 
 **Dépend du responsable**
 
-0. **Publier la Release 1.6.0** : ouvrir [ce formulaire déjà rempli](https://github.com/Anelthana/eolien/releases/new?tag=v1.6.0&target=main&title=1.6.0), coller la partie « 1.6.0 » de `CHANGELOG.md`, cliquer sur « Publish release ». La dernière publiée est la 1.4.0. Facultatif : le code de `main` est complet sans elle.
+0. **Publier la Release 1.6.1** : ouvrir [ce formulaire déjà rempli](https://github.com/Anelthana/eolien/releases/new?tag=v1.6.1&target=main&title=1.6.1), coller les parties « 1.6.1 » et « 1.6.0 » de `CHANGELOG.md`, cliquer sur « Publish release ». La dernière publiée est la 1.4.0. Refusé aux sessions Claude Code dans le cloud, même à la demande du responsable (28 décembre 2026) ; possible avec Claude dans Chrome, sur son ordinateur. Facultatif : le code de `main` est complet sans elle.
 1. **Regarder les machines suspectes** dans Google Earth Pro, à plusieurs dates : **50,281731 ; 5,058271 (Wallonie, la plus solide)**, −22,88479 ; −68,96099 (Chili), −30,27080 ; −50,79615 (Brésil), et 50,93105 ; 6,27254 (Allemagne, aussi sur [TIM-online](https://www.tim-online.nrw.de/)). La question : est-elle tournée autrement que ses voisines, toujours du même côté ?
 2. **Faire vérifier un échantillon par des personnes.** Une centaine de vignettes suffirait pour commencer.
 3. **Rendre le dépôt public** (Settings → General → Change visibility), avec une description et des sujets. Avant : regarder quelles informations personnelles l'historique git contient, et décider quoi en faire.
@@ -96,10 +100,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 
 0. **Chercher toutes les machines arrêtées de France, et les vérifier dans les dossiers de l'État.** La piste la plus prometteuse : les lectures sont déjà dans `results/france_lectures.csv.gz`, et Géorisques donne les arrêtés d'accident de chaque parc. Écrire la règle avant : Santilly et Saint-Georges-sur-Arnon sont déjà vus.
 1. **Pour une prochaine version** : `eolien find` sur une image prise de biais prévient, mais ne déduit pas encore l'angle de visée tout seul (la colonne `misfit_m` le permettrait).
-2. **Une correction prête, pas livrée : le bord blanc.** Une machine tout près d'un bord d'image blanc, non déclaré comme vide, est dite absente ; elle sera « à vérifier ». Contrôlée, deux critères tenus sur deux
-   (`docs/protocole_corrections.md`). Elle est dans le commit `ac2b022` de la branche `claude/vigilant-curie-a34xwr`, **pas dans `main`** : elle change des statuts, donc une version 1.6.1, à faire accepter par le responsable.
-   En attendant : `gdal_edit.py -a_nodata 255`.
-   **Fausses machines de `eolien find`**, environ 4 sur 100 annoncées : une règle sur la hauteur a été essayée et abandonnée (3 fausses retirées, 10 vraies perdues). Le moyeu annoncé est un croisement de
+2. **Fausses machines de `eolien find`**, environ 4 sur 100 annoncées : une règle sur la hauteur a été essayée et abandonnée (3 fausses retirées, 10 vraies perdues). Le moyeu annoncé est un croisement de
    chemins ou un bâtiment, et l'ombre, celle d'un arbre. Deux pistes, pas contrôlées : les montrer aux réseaux comme contre-exemples ; ou réunir en une seule note la netteté du moyeu, la présence de l'ombre et leur écart.
    Il reste 769 lieux de test jamais lus pour juger. Les cas sont dans `results/find_annonces.csv`.
 3. **Chercher un défaut sur plus de machines.** Il est rare : moins d'une machine sur cent à 15°. Reste de CBERS-4A (environ 3 000 machines), États-Unis (NAIP). Sites déjà ouverts. France, Wallonie et Mecklembourg sont faits. L'Espagne et la Basse-Saxe n'ont que 4 à 7 dates par endroit : trop peu.
