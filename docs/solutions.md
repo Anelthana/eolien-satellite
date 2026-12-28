@@ -42,7 +42,8 @@ Ceux-là se voient bien mieux qu'un mauvais réglage. Une machine lue plusieurs 
 | France | 6 605 | 13 | **6**, et 2 probables |
 | Wallonie et Mecklembourg | 1 235 | 14 | **5**, et 1 probable |
 
-- **En France, quatre des six sont des accidents publics** : Bouin (tombée en 2018), La Limouzinière, Froidfond, Ambon. Une cinquième, à Santilly, est restée bloquée un an dans la même direction avant de disparaître.
+- **En France, les six sont des accidents officiels** : Bouin (tombée en 2018), La Limouzinière, Froidfond et Ambon (incendies), Saint-Georges-sur-Arnon (pale disloquée en 2021), Santilly (incendie en décembre 2019).
+- **À Santilly, la panne se voit avant la disparition** : la machine brûlée regarde dans la même direction sur trois images, d'avril 2020 à avril 2021, pendant que le parc tourne. Sa position officielle est à 1 m de celle que l'outil signale. C'est la première machine à l'arrêt trouvée par les images seules, puis confirmée par un document. Réserve : la règle écrite d'avance demandait deux photos fines, il n'y en a qu'une.
 - **Dans l'autre sens**, sur 27 accidents publics vérifiables en France, 12 se voient sur les images qui suivent. Les mêmes images d'avant l'accident ne donnent qu'une alerte sur 26.
 - **Une alerte sur deux est fausse** : position mal relevée, bord de photo, ou rotor effacé par le traitement de l'image. Il faut donc regarder chaque machine signalée.
 
