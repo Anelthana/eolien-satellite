@@ -190,6 +190,17 @@ Sans critère : la machine n° 20 du même parc (50,92631 ; 6,28133), +15° dans
 - *Le calage a bougé fin avril 2014*, de 4 à 7° selon la machine, au milieu de la période déjà publiée (décembre 2013 à octobre 2014). Le recalage est donc refait par le même programme sur deux périodes stables : du 22 avril 2013 au 20 avril 2014 pour la première image, du 9 juin au 31 octobre 2014 pour la seconde. Le critère se juge là-dessus. Le résultat avec le calage déjà publié est donné à côté ; s'il ne donne pas le même verdict en 2014, le critère est dit « non tranché ».
 - *R80790 était à l'arrêt d'avril à décembre 2013.* Sa nacelle est mesurée, mais son nord ne se vérifie qu'avant (janvier à mars 2013) et après l'arrêt. Celui d'après sert de référence ; l'écart avec celui d'avant est publié.
 
+## Essai 12 : photos d'avion de 2014 face aux capteurs
+
+Écrit le 28 décembre 2026 à 3 h 58 UTC, avant d'ouvrir la moindre mesure des capteurs pour ces deux dates. L'IGN publie le jour de vol de ses photos (graphe de mosaïquage). Les quatre machines de La Haute Borne ont été photographiées en 2014, pendant que leurs capteurs mesuraient : R80721 et R80736 le 21 juin, R80711 et R80790 le 26 septembre.
+
+- **Images** : flux `ORTHOIMAGERY.ORTHOPHOTOS2014`, demandé à 0,5 m par pixel. Les réseaux de l'outil n'ont jamais appris sur cette zone (`KEEP_OUT` dans `scripts/27_fetch_ign.py`).
+- **Heure** : elle n'est pas publiée. Elle est retrouvée par la direction de l'ombre des mâts, qui tourne de 14 à 20° par heure ce jour-là : un tiers de degré vaut une minute. Mesurée machine par machine, puis moyennée par vol ; si les deux machines d'un vol donnent des heures à plus de 6 minutes d'écart, l'essai s'arrête là.
+- **Lecture** : l'outil livré, réglages d'origine, avec cette heure. Une lecture sans l'heure est donnée à côté, sans critère. Les lectures sont publiées avant l'ouverture des capteurs.
+- **Vérité** : direction de la nacelle, interpolée entre les deux enregistrements de 10 minutes qui encadrent la prise, moins le décalage du nord déjà publié pour la période du 9 juin au 31 octobre 2014 (`results/pleiades_haute_borne_nord.json`).
+
+21. **L'outil lit juste sur photo d'avion, face aux capteurs.** Quatre lectures acceptées sur quatre, écart médian de 5° au plus, aucune à plus de 15°. Une machine qui a tourné de plus de 15° entre les deux enregistrements est signalée, pas retirée.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.

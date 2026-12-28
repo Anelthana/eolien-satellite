@@ -27,6 +27,7 @@ Essai sur de vraies images de 138 parcs. On ajoute un défaut connu à une machi
 | Photos d'avion, Pays-Bas et Flandre (120 parcs) | 3 à 9 | 1 236 | 9 % | 35 % | 66 % |
 | | **10 à 19** | 606 | 19 % | **64 %** | **95 %** |
 
+- **Depuis la 1.6.0**, le virage du vent est retiré (solution 3) : avec 10 à 19 dates, 23, 62 et 92 % en Amérique du Sud, 18, 63 et 94 % en Europe, pour 19 alertes au lieu de 32, et 40 au lieu de 42. Les chiffres de ce tableau et des lignes suivantes sont ceux de la 1.5.1.
 - **Date utile** : machine acceptée, et parc bien d'accord ce jour-là. Les 83 machines qui en ont 20 ou plus sont toutes dans le désert d'Atacama, où le vent est souvent faible à l'heure du satellite : elles ne font donc guère mieux.
 - **Sans défaut ajouté**, la commande signale 32 machines sur 381 en Amérique du Sud. La moitié sont dans un seul parc, au Pérou, où c'est le vent qui tourne (solution 3). En Europe, où le terrain est plat, elle n'en signale que 42 sur 1 842.
 - **Pourquoi 5° restent cachés** : sans défaut connu, une machine d'Amérique du Sud s'écarte déjà durablement de son parc de 3,9° (1,9 à 5,7 à 95 %, 140 machines), et de 3,6° dans une seconde série de parcs (185 machines). Ajouter des dates n'y change pas grand-chose. En terrain plat, cet écart est plus petit (3,6° au plus, 1 012 machines) : c'est le manque de dates qui limite.
@@ -117,7 +118,7 @@ La recherche voit mal : avec 20 dates ou plus, elle trouve un saut de 20° une f
 | et rotor et ombre d'accord, lus séparément | **15** | 61 % | 90 % |
 
 Moitié moins d'alertes, presque autant de défauts retrouvés, mais réglé après coup sur ces mêmes parcs. **Rejugé en Europe, sur 120 parcs jamais lus : le premier garde-fou ne nuit pas** (40 alertes au lieu de 42, un point perdu sur les défauts de 10 et 15°). Il sert surtout en terrain accidenté. Le second n'a pas pu être rejugé : l'heure de ces photos n'est pas publiée, donc l'ombre n'est pas lue.
-Ce n'est pas dans l'outil livré : il faut une nouvelle version, donc l'accord du responsable.
+**Le premier garde-fou est dans l'outil depuis la 1.6.0** (colonne `wind_turn_deg`). Le second n'y est pas.
 
 **Comparer chaque machine à ses voisines du même jour, plutôt qu'au parc : essayé, abandonné.** Prometteur en Amérique du Sud (20 points de mieux sur un défaut de 10°), sans aucun gain en Europe (`scripts/70_neighbours.py`).
 
@@ -185,10 +186,9 @@ L'IGN publie deux mosaïques Pléiades, de 2013 et 2014, sans date. Le [catalogu
 
 # La suite
 
-**Rien ici ne dépend d'un exploitant.** Trois choses dépendent du responsable :
+**Rien ici ne dépend d'un exploitant.** Deux choses dépendent du responsable :
 
-1. **Accepter une nouvelle version** de `eolien offsets`, avec le virage du vent retiré : utile en terrain accidenté, sans effet ailleurs.
-2. **Regarder les deux suspectes** d'Amérique du Sud dans Google Earth Pro.
-3. **S'il a un lien avec une école, une université ou un service public** : demander si l'organisme adhère à DINAMIS. Aucun prix n'est annoncé, et cela ouvre toutes les archives Pléiades.
+1. **Regarder les deux suspectes** d'Amérique du Sud dans Google Earth Pro.
+2. **S'il a un lien avec une école, une université ou un service public** : demander si l'organisme adhère à DINAMIS. Aucun prix n'est annoncé, et cela ouvre toutes les archives Pléiades.
 
 Le reste peut se faire sans attendre : le reste de CBERS-4A (environ 3 000 machines), la France et les États-Unis. Plus on regarde de machines, plus on a de chances d'en trouver une dont le défaut se prouve. Le défaut à chercher est rare : moins d'une machine sur cent à 15°.

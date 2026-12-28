@@ -10,7 +10,7 @@ Le poste dominant est l'achat d'images, pas le calcul.
 
 ## Résultats de la version livrée et des précédentes
 
-La **1.5.1** est la version livrée : les réseaux, directions et statuts de la 1.5.0, avec des marges d'erreur refaites ([`protocole_marges.md`](protocole_marges.md)).
+La **1.6.0** est la version livrée : les réseaux, directions et statuts de la 1.5.0, avec les marges d'erreur refaites de la 1.5.1 ([`protocole_marges.md`](protocole_marges.md)) et un `eolien offsets` qui ne prend plus un vent qui tourne pour des machines mal réglées.
 
 La **1.5.0** garde les réseaux et les règles de la 1.4.0, avec un apprentissage de plus, sur des images satellite et aériennes libres de droits. Son examen, contre la 1.4.0 sur les mêmes fichiers, est dans [`protocole_libre.md`](protocole_libre.md) : 3,2 points de machines acceptées en plus dans le monde, à justesse égale. Les essais ci-dessous, sauf mention contraire, ont été faits avec les versions indiquées et n'ont pas été refaits.
 
