@@ -246,6 +246,19 @@ Publiés aussi : le nombre de machines que le hasard ferait retenir (à chaque d
 
 26. **Une machine signalée comme disparue l'est vraiment.** Ajouté le 28 décembre 2026 à 7 h UTC, après les résultats de la [France](protocole_france.md) et avant de voir un seul chiffre sur ces deux régions. La règle de l'étude sur la France est appliquée sans changement (`vanished`, dans `scripts/74_france.py`). À l'œil et à l'aveugle, au moins la moitié des machines signalées sont confirmées : visibles sur une photo d'avant, elles manquent, ou n'ont plus de pales, pendant l'absence. Une machine démontée pour être remplacée compte comme vraie : l'image dit qu'elle manque, pas pourquoi.
 
+## Essai 15 : le laser wallon, un second appareil
+
+Écrit le 28 décembre 2026 à 8 h 45 UTC, **après** les résultats de l'essai 14 et avant de mesurer quoi que ce soit au laser. Déjà vu, à l'œil et sans mesure : l'ombrage du laser sur les cinq machines groupées du parc 049_0027, celui de la machine qui remplit les conditions du critère 24. Aucun autre parc.
+
+- **Données** : l'altitude de surface de toute la Wallonie, mesurée au laser par avion en 2021-2022 (tous les 50 cm, jour et heure connus) et en 2013-2014 (tous les mètres). Service public de Wallonie, CC BY 4.0. La nacelle y fait une tache allongée, bien plus haute que le champ.
+- **Mesure** (`scripts/83_wallonia_laser.py`) : les points à plus de 30 m au-dessus du sol, à moins de 25 m de la position connue ; la plus grande tache, limitée à 10 m autour de son centre ; son grand axe est celui de la nacelle. La mesure est gardée si la tache couvre 15 à 150 m² et si elle est au moins 1,8 fois plus longue que large. L'avant et l'arrière ne se distinguent pas : tout est compté à 180° près.
+- **Écart au laser** : l'axe de la machine moins l'axe médian des autres machines du parc, s'il y en a au moins 3 et si 6 sur 10 sont d'accord à 20° près, comme pour l'essai 8. En 2021-2022, les autres machines doivent avoir été survolées le même jour, à 30 minutes près. Au-delà de 40° d'écart, la mesure ne compte pas.
+- **Écart sur les photos** : la moyenne des dates utiles, pour les machines qui en ont au moins 6. (10 aux Pays-Bas, mais la Wallonie n'a que 19 machines à 10 dates.)
+
+27. **Le laser retrouve les écarts durables des photos.** Les machines de Wallonie et celles des Pays-Bas (critère 15, manqué de peu) sont réunies : la pente de l'écart au laser selon l'écart sur les photos est positive, et son intervalle à 95 % (parcs tirés au sort) ne contient pas zéro. Publiée aussi pour la Wallonie seule.
+
+Publié sans critère, puisque l'ombrage a déjà été vu : l'écart au laser de la machine du critère 24, à côté de celui des machines ordinaires. **Une seule date au laser ne prouve ni ne réfute un défaut** : sans aucun défaut, une machine s'écarte déjà de ses voisines de 9 à 13°.
+
 ## Ce que ces essais ne prouveront pas
 
 - Qu'un écart persistant est un défaut : le relief et le sillage des voisines dévient aussi le vent.
