@@ -99,11 +99,8 @@ def planches(a):
     print(len(kept), "vignettes")
 
 
-def juger(a):
+def directions(d):
     """L'œil contre l'outil, puis l'écart de chaque machine à la médiane de ses voisines, photo par photo, d'après l'œil seul."""
-    d = pd.read_csv(a.work / "cle.csv", dtype=dict(parc=str)).merge(pd.read_csv(a.work / "regards.csv"), on="vignette", how="left")
-    d["oeil"] = (d.direction - d.tourne) % 360
-    d["outil_moins_oeil"] = diff(d.lu, d.oeil).round(1)
     seen, rows = d[d.direction.notna() & (d.sur > 0)], []
     for (group, photo), g in seen.groupby(["groupe", "photo"]):
         for r in g.itertuples():
@@ -112,19 +109,30 @@ def juger(a):
                 v = diff(r.oeil, others.oeil.to_numpy())
                 rows.append(dict(groupe=group, parc=r.parc, machine=r.machine, role=r.role, photo=photo, ecart_oeil=round(float(np.median(v)), 1)))
     e = pd.DataFrame(rows)
-    out = dict(vignettes=len(d), lisibles=len(seen), outil_contre_oeil=dict(mediane=round(float(seen.outil_moins_oeil.abs().median()), 1), plus_de_30=int((seen.outil_moins_oeil.abs() > 30).sum())),
-               machines=[dict(groupe=g, parc=p, machine=int(m), role=r, photos=len(q), ecart_median=round(float(q.ecart_oeil.median()), 1), meme_cote=round(float((np.sign(q.ecart_oeil) == np.sign(q.ecart_oeil.median())).mean()), 2))
-                         for (g, p, m, r), q in e.groupby(["groupe", "parc", "machine", "role"])])
-    d.drop(columns=["tourne"]).round(1).to_csv(f"{a.out}.csv", index=False)
+    return dict(vignettes=len(d), lisibles=len(seen), outil_contre_oeil=dict(mediane=round(float(seen.outil_moins_oeil.abs().median()), 1), plus_de_30=int((seen.outil_moins_oeil.abs() > 30).sum())),
+                machines=[dict(groupe=g, parc=p, machine=int(m), role=r, photos=len(q), ecart_median=round(float(q.ecart_oeil.median()), 1), meme_cote=round(float((np.sign(q.ecart_oeil) == np.sign(q.ecart_oeil.median())).mean()), 2))
+                          for (g, p, m, r), q in e.groupby(["groupe", "parc", "machine", "role"])])
+
+
+def juger(a):
+    d = pd.read_csv(a.work / "cle.csv", dtype=dict(parc=str)).merge(pd.read_csv(a.work / "regards.csv"), on="vignette", how="left")
+    d["oeil"] = ((d.direction - d.tourne) % 360).round(1)
+    d["outil_moins_oeil"] = diff(d.lu, d.oeil).round(1)
+    out = directions(d)
+    d.drop(columns=["tourne"]).to_csv(f"{a.out}.csv", index=False)
     Path(f"{a.out}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
+def states(d):
+    """Ce que l'œil voit à la place des machines, compté par rôle."""
+    return {role: dict(vignettes=len(g), etats=g.etat.fillna("illisible").value_counts().to_dict()) for role, g in d.groupby("role")}
+
+
 def presence(a):
-    """Ce que l'œil voit à la place des machines : une ligne par vignette, et le compte par rôle."""
     d = pd.read_csv(a.work / "cle.csv", dtype=dict(parc=str)).merge(pd.read_csv(a.work / "regards.csv"), on="vignette", how="left")
     d.drop(columns=["tourne"]).to_csv(f"{a.out}.csv", index=False)
-    out = {role: dict(vignettes=len(g), etats=g.etat.fillna("illisible").value_counts().to_dict()) for role, g in d.groupby("role")}
+    out = states(d)
     Path(f"{a.out}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=1))
 

@@ -21,25 +21,28 @@ Chaque éolienne est lue deux fois, **sur elle-même et dans son ombre**. Si les
 | **Laser, Espagne, Canaries, Flandre, Luxembourg et Japon**, machines jamais vues, photos aériennes ramenées à 0,5 m | 405 lectures acceptées sur 458 ; écart médian de **2,5°** ; 3 désaccords de plus de 30°, où la photo donne raison à l'outil |
 | **Face à la météo seule**, 594 lectures des deux essais laser ci-dessus | l'outil est à **2,7°** du laser, la direction du vent au même moment (modèle ERA5) à 16,2° ([détail](docs/etude.md#limage-fait-elle-mieux-que-la-météo-)) |
 | **Laser, Californie**, 586 machines, dont beaucoup de petites | 454 acceptées ; écart médian de 7,3°, rotation entre la photo et le laser comprise ; 14 désaccords de sens |
-| **France**, machines en marche, images satellite de 1,5 m | 898 lectures acceptées sur 1 869 positions, dont beaucoup sans machine encore construite à la date de l'image ([détail](docs/blocages.md)) ; aucune erreur franche connue |
+| **Toute la France**, 589 parcs, 6 776 machines, images satellite de 1,5 m et photos aériennes de l'IGN | 89 % des 50 453 lectures satellite sont à moins de 20° de la direction du parc ; 1 % sont à l'envers ([détail](docs/protocole_france.md)) |
 | **Lieux sans éolienne**, 877 points | aucune machine inventée ; 15 % partent « à vérifier » au lieu de « aucune éolienne » |
 | **Capteurs des machines**, deux parcs français, images satellite | 18 lectures à 1,5 m : écart médian de 2,6° et de 3,5°. 10 lectures à 0,5 m, satellite et avion, avec des nacelles en mouvement : 8,4 et 18,1°, **critères manqués** ([détail](docs/solutions.md#contre-des-capteurs--manqué)) |
 | **Un vrai défaut d'alignement**, La Haute Borne, quatre machines | les images montraient les machines 7° à gauche du vent en 2014. La puissance le confirme sans image : 4 à 10° selon la méthode, corrigé à l'automne 2014 ([détail](docs/protocole_solutions.md#essai-13--les-machines-de-la-haute-borne-étaient-mal-alignées-en-2014)) |
+| **Une machine mal alignée trouvée par l'image seule**, photos d'avion de Wallonie, 2016 à 2026 | une machine remplit toutes les conditions écrites d'avance : tournée de 13° par rapport à son parc sur 10 dates, vérifiée à l'œil et à l'aveugle. C'est la seule, et **personne ne l'a contrôlée au sol** ([détail](docs/protocole_solutions.md#essai-14--la-wallonie-et-le-mecklembourg-poméranie)) |
+| **Machines cassées ou démontées**, France | 13 machines signalées comme disparues, 6 confirmées à l'œil. Sur 27 accidents publics vérifiables, 12 se voient ; un seul parc sur 26 a la même alerte avant l'accident ([détail](docs/protocole_france.md)) |
 | **Une machine seule dans l'image, sans l'heure**, 587 machines de France tirées au sort | 514 lectures acceptées, dont 4 fausses à l'œil (0,8 % ; 0,3 à 2,0 %) : trois à l'envers, une sur des traces de tracteur |
 | **Deux images satellite à moins de 5 minutes**, 99 machines | 214 paires de lectures ; elles diffèrent de **2,2°** en médiane, jamais de plus de 30° |
 | **Défaut d'alignement ajouté** à de vraies lectures, 138 parcs : satellite à 2 m en Amérique du Sud, photos d'avion annuelles aux Pays-Bas et en Flandre | avec 10 à 19 dates, `eolien offsets` (1.6.0) signale un défaut de 10° dans 62 et 63 % des cas, de 15° dans 92 et 94 %. Sans défaut ajouté, elle signale 19 machines sur 381, et 38 sur 1 842 |
 
-Ces essais avaient des règles écrites d'avance, sauf la comparaison à la météo, les deux images à moins de 5 minutes et les défauts ajoutés en Amérique du Sud. Protocoles, résultats et réserves : [images libres](docs/protocole_libre.md), [laser](docs/protocole_laser.md), [solutions](docs/protocole_solutions.md). D'autres essais n'ont été faits qu'avec une version précédente :
+Ces essais avaient des règles écrites d'avance, sauf la comparaison à la météo, les deux images à moins de 5 minutes et les défauts ajoutés en Amérique du Sud. Protocoles, résultats et réserves : [images libres](docs/protocole_libre.md), [laser](docs/protocole_laser.md), [France](docs/protocole_france.md), [solutions](docs/protocole_solutions.md). Les essais de la 1.3.0, refaits avec la 1.6.0 sur les mêmes photos :
 
-| Essai de la version 1.3.0 | Résultat |
-|---|---|
-| **40 pays**, 2 664 photos de 1 235 machines (79 % en Inde et en Chine), images de 0,3 à 0,6 m | 68 % lues et acceptées ; **aucune erreur franche** sur 256 lectures vérifiées (taux réel : moins de 1,3 %) |
-| | **96 %** des lectures vérifiées à moins de 10° de la référence ; écart médian de 3,5° |
-| **France**, machines en marche, images de 1,5 m | **aucune erreur franche trouvée** parmi 892 lectures acceptées, sur 508 machines et 35 images (taux réel : moins de 0,7 %) |
-| **99 images Maxar** prises après des catastrophes | 92 % des lectures à moins de 10° |
-| **Vitesse** | environ 19 éoliennes par seconde sur 4 cœurs |
+| Essai | 1.3.0 | 1.6.0 |
+|---|---|---|
+| **40 pays**, 2 664 photos de 1 235 machines (79 % en Inde et en Chine), images de 0,3 à 0,6 m : machines acceptées | 68 % | **75 %** |
+| Erreurs franches parmi les lectures jugées | aucune sur 256 (taux réel : moins de 1,3 %) | **une sur 322**, une machine lue à l'envers (taux réel : moins de 1,2 %) |
+| Lectures jugées à moins de 10° de la référence ; écart médian | 96 % ; 3,5° | 95 % ; 3,3° |
+| **99 images Maxar** prises après des catastrophes : lectures acceptées ; à moins de 10° | 80 ; 95 % | 79 ; 92 % |
+| Mêmes images : la marge annoncée à 90 % contient la référence | 80 % des cas | **95 %** |
+| **Vitesse** sur 4 cœurs, mêmes 1 098 machines | 20 éoliennes par seconde | **25** |
 
-Erreur franche : plus de 30° d'écart, ou pas d'éolienne à cet endroit. Les taux réels sont des maximums, à 95 % de confiance. En France, la plupart des lectures ont été contrôlées par le vent : seules celles qui s'en écartaient, et un échantillon des autres, ont été regardées à l'œil (45 sur 892). Aucune de ces images n'a servi à l'apprentissage. Les règles des deux grands essais ont été écrites avant de les lire, et leurs taux se recalculent depuis les fichiers de ce dépôt.
+Erreur franche : plus de 30° d'écart, ou pas d'éolienne à cet endroit. Les taux réels sont des maximums, à 95 % de confiance. Aucune de ces images n'a servi à l'apprentissage. Les règles des grands essais ont été écrites avant de les lire, et leurs taux se recalculent depuis les fichiers de ce dépôt.
 
 ## Démarrer
 
@@ -81,8 +84,8 @@ Les réseaux ont appris sur des scènes simulées en 3D, puis sur de vraies mach
 - **Les nuages** : une machine sous un nuage épais est signalée « à vérifier », pas absente. Un voile partiel peut encore tromper le programme.
 - **L'ombre compte** : sans heure de prise, ou avec un soleil bas, de la neige ou de la forêt, moins de machines sont acceptées, et quelques-unes sont lues à l'envers.
 - **La marge d'erreur annoncée à 90 % est juste, un peu large, et vérifiée surtout sur photos aériennes.** Refaite en décembre 2026 : 9,5 à 11,4°. Contre le laser, elle contient l'azimut dans 95 à 96 % des cas en Estonie, 93 à 94 % en Espagne, en Flandre, au Luxembourg et au Japon. Sur des photos satellite du monde, 92 % (85 à 96) une fois retiré le bruit de l'annotation à l'œil, 87 % sans le retirer ([détail](docs/protocole_marges.md)). Sur un autre capteur, contrôlez-la.
-- **`eolien find`** ne retrouve que 77 % des machines (mesuré en 1.3.0).
-- **Une seule image ne révèle pas un défaut d'alignement** : il en faut 10 à 20. Un défaut de 10 à 15° ressort alors le plus souvent ; un défaut de 5° reste caché, car sans défaut une machine s'écarte déjà d'environ 4° de son parc ([détail](docs/solutions.md)). Trois machines sont suspectes sur environ 2 200 ; aucun défaut trouvé par l'image seule n'est encore prouvé.
+- **`eolien find`** retrouve 86 % des machines (77 % en 1.3.0), mais 7 des 229 qu'elle annonce n'existent pas à cet endroit (1 sur 142 en 1.3.0), toutes dans des parcs serrés d'Inde.
+- **Une seule image ne révèle pas un défaut d'alignement** : il en faut 10 à 20. Un défaut de 10 à 15° ressort alors le plus souvent ; un défaut de 5° reste caché, car sans défaut une machine s'écarte déjà d'environ 4° de son parc ([détail](docs/solutions.md)). Sur environ 10 700 machines revues, une seule remplit toutes nos conditions, et trois autres sont suspectes. Aucune n'a été contrôlée au sol.
 
 ## Aller plus loin
 

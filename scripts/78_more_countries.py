@@ -168,7 +168,7 @@ def disparues(a):
 
 
 def bilan(readings=READINGS, near=NEAR, added=True):
-    """Critères 23 à 25, avec les calculs de l'essai 8."""
+    """Critères 23 à 25, avec les calculs de l'essai 8. ``added`` : avec les défauts ajoutés et la part du hasard, le plus long du calcul."""
     y, w = yearly(), sibling("65_without_operator")
     c, near, every = w.sibling("63_cbers"), pd.read_csv(near), pd.read_csv(readings, dtype=dict(photo=str))
     d = dated(every)
@@ -186,7 +186,7 @@ def bilan(readings=READINGS, near=NEAR, added=True):
     ok = ok.assign(farm=((ok.lu - ok.ecart_outil) % 360).groupby([ok.parc, ok.t]).transform("median"))
     farms = {k: g for k, g in ok.groupby("parc") if g.m.nunique() >= 4}
     tables = [y.table(g) for g in farms.values()]
-    out["critere_24"] = dict(machines=sum((y.look_closer(w, k, g, near, *ASKED[k[-2:]]) for k, g in farms.items()), []), par_hasard=by_chance(w, y, farms, near))
+    out["critere_24"] = dict(machines=sum((y.look_closer(w, k, g, near, *ASKED[k[-2:]]) for k, g in farms.items()), []), par_hasard=by_chance(w, y, farms, near) if added else None)
     out["critere_25"] = y.changed(w, farms, near, y.Changes(tables))
     out["ecarts_durables"] = lasting(w, farms, y)
     return out

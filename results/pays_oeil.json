@@ -1,0 +1,55 @@
+{
+ "vignettes": 48,
+ "lisibles": 48,
+ "outil_contre_oeil": {
+  "mediane": 1.5,
+  "plus_de_30": 0
+ },
+ "machines": [
+  {
+   "groupe": "049_0027_wl",
+   "parc": "049_0027_wl",
+   "machine": 3,
+   "role": "voisine",
+   "photos": 9,
+   "ecart_median": -0.3,
+   "meme_cote": 0.56
+  },
+  {
+   "groupe": "049_0027_wl",
+   "parc": "049_0027_wl",
+   "machine": 4,
+   "role": "voisine",
+   "photos": 10,
+   "ecart_median": -5.0,
+   "meme_cote": 0.6
+  },
+  {
+   "groupe": "049_0027_wl",
+   "parc": "049_0027_wl",
+   "machine": 5,
+   "role": "suspecte",
+   "photos": 10,
+   "ecart_median": 9.8,
+   "meme_cote": 0.9
+  },
+  {
+   "groupe": "049_0027_wl",
+   "parc": "049_0027_wl",
+   "machine": 6,
+   "role": "voisine",
+   "photos": 9,
+   "ecart_median": 1.5,
+   "meme_cote": 0.56
+  },
+  {
+   "groupe": "049_0027_wl",
+   "parc": "049_0027_wl",
+   "machine": 7,
+   "role": "voisine",
+   "photos": 10,
+   "ecart_median": -10.6,
+   "meme_cote": 0.8
+  }
+ ]
+}

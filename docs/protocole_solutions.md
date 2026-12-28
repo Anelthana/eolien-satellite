@@ -266,7 +266,7 @@ Publié sans critère, puisque l'ombrage a déjà été vu : l'écart au laser d
 
 # Résultats
 
-Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur vingt-deux critères, quatorze sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20 et 21), sept sont tenus, dont un sans valeur (2) et un qui n'a pas tenu la seconde fois (8), et un n'a pas pu être mesuré (19). Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur vingt-sept critères, dix-huit sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, et 25 à 27), huit sont tenus, dont un sans valeur (2) et un qui n'a pas tenu la seconde fois (8), et un n'a pas pu être mesuré (19). Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -292,6 +292,11 @@ Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur vingt-d
 | 20. Images satellite à 0,5 m, face aux capteurs | 5° de médiane, 15° au pire | 6 lectures : 8,4° de médiane, 17,8° au pire | **manqué** |
 | 21. Photos d'avion, face aux capteurs | 5° de médiane, 15° au pire | 4 lectures : 18,1° de médiane, 33,1° au pire ; les quatre nacelles tournaient | **manqué** |
 | 22. La Haute Borne : la puissance confirme le défaut lu sur les images | entre −3 et −15° en 2014 ; 3° plus près de zéro ensuite | −4,3° (−6,3 à −2,9) en 2014, puis +0,5° (0,1 à 1,0) | **tenu** : un vrai défaut, corrigé à l'automne 2014 |
+| 23. Wallonie et Mecklembourg : les images se lisent | 8 lectures sur 10 à moins de 20° ; écart répété à 3° près | 84 % de 7 053 lectures, 87 parcs ; 3,6°, 15 parcs | première moitié tenue, seconde **manquée** |
+| 24. Un défaut établi | au moins une machine | **une machine de Wallonie remplit toutes les conditions**, contrôle à l'œil compris : +13° sur 10 dates. Le hasard en donnerait 0,01 | **tenu** |
+| 25. Un changement net d'écart | au moins une machine | un saut de 15,8° sur 19 machines, qui ne tient pas sans les dates de sillage | **manqué** |
+| 26. Une machine signalée comme disparue l'est vraiment | la moitié | 5 sur 14 | **manqué** |
+| 27. Le laser wallon retrouve les écarts durables | pente au-dessus de 0, intervalle compris | 0,28 (−0,03 à 0,55), 220 machines, 31 parcs ; la Wallonie n'en apporte que 15 | **manqué de peu** |
 
 Fichiers : `results/grossier_*.csv` et `grossier_bilan.json` (`scripts/64_coarse_shadow.py`), `results/cbers_*` (`scripts/63_cbers.py`), `results/triple_lectures.csv` et `moment_bilan.json` (`scripts/62_same_moment.py`), `results/sans_exploitant_bilan.json` (`scripts/65_without_operator.py`), `results/annuel_*` (`scripts/67_yearly_photos.py` et `69_yearly_laser.py`), `results/voisines_bilan.json` (`scripts/70_neighbours.py`), `results/seule_*` (`scripts/71_single_machine.py`), `results/pleiades_haute_borne_*` (`scripts/72_pleiades_sensors.py`).
 
@@ -549,6 +554,54 @@ Calculé à 3 h 56 UTC, après le commit `4e42dd4`, sans rien changer à la règ
 - *Les images seules n'auraient rien dit.* Les quatre machines étaient décalées ensemble : `eolien offsets` compare une machine à son parc et n'aurait rien signalé. Il a fallu les capteurs du parc pour connaître la direction du vent.
 - *2015 ne colle pas.* Les images donnent −6,2°, sur deux machines à l'arrêt, alors que la puissance ne voit plus de défaut. Inexpliqué.
 - *Trois machines immobiles en 2014, c'est peu.* L'idée est venue en regardant ces écarts ; seule la preuve par la puissance était prévue d'avance.
+
+## Essai 14 : la Wallonie et le Mecklembourg-Poméranie
+
+120 parcs gardés sur 132, 1 698 machines, 17 356 lectures, 8 182 acceptées (`results/pays_*`, `scripts/78_more_countries.py`).
+
+**Critère 23, première moitié tenue, seconde manquée.** 84 % des lectures sont à moins de 20° de leur parc. Mais l'écart durable ne se retrouve qu'à 3,6° près d'une moitié des dates à l'autre.
+
+**Défauts ajoutés, avec la commande livrée** : à 10 dates ou plus, 21 % de ceux de 5° sont signalés, 63 % de ceux de 10°, 92 % de ceux de 15° (19 machines). De 3 à 9 dates : 8, 32 et 63 % (798 machines). C'est ce qu'on avait trouvé en Amérique du Sud, aux Pays-Bas et en Flandre.
+
+**Critère 24 tenu : une machine remplit toutes les conditions écrites d'avance.** C'est la première : aucune n'y arrivait aux Pays-Bas, en Flandre ni en France. Machine 5 du parc 049_0027 (50,281731 ; 5,058271), près de Ciney, en Wallonie.
+
+| Condition | Demandé | Obtenu |
+|---|---|---|
+| Écart à son parc | 10°, 10 dates | **+13,0°**, 10 dates |
+| Écart de plus que ses deux voisines | 10° | 14,3° |
+| Même côté | 85 % des dates | 100 % |
+| Sans machine en amont | 10°, 3 dates | +13,8°, 6 dates |
+| Par vent d'est, par vent d'ouest | 7° du même côté, 3 dates chacun | +17,6° (7 dates), +10,3° (3 dates) |
+| À l'œil, à l'aveugle | 7° du même côté | **+9,8°**, 10 dates |
+| Machines que le hasard ferait retenir | — | 0,01 |
+
+- **La lecture est juste.** Sur les 48 vignettes mélangées et tournées au hasard, l'œil et l'outil sont d'accord à 1,5° près (`results/pays_oeil.csv`).
+- **Le terrain ne l'explique pas.** Le calcul de relief de l'essai 6 donne 0,1° d'écart en moyenne, 0,9° au plus.
+- **Sa voisine, la machine 7, penche de l'autre côté** : −11,2° sur 12 dates. Il lui manque 0,1° par vent d'ouest (6,9° au lieu de 7) pour remplir elle aussi les conditions.
+- **L'écart semble plus petit depuis 2024** : 10 à 22° de 2016 à 2023, 3 à 10° sur les trois photos suivantes. Trop peu de dates pour le dire.
+- **Le laser du 4 mars 2022 ne le montre pas** : +1° ce jour-là pour la machine 5, −9° pour la machine 7 (essai 15). Un seul jour ne tranche pas.
+
+**Ce que cela vaut.** « Établi » veut dire : selon cette règle. Personne n'a mesuré cette machine au sol, et une cause locale que nous n'avons pas imaginée reste possible. C'est la meilleure candidate trouvée jusqu'ici pour une vérification sur place.
+
+**Critère 25 manqué.** Machine 1 du parc 048_0027 : saut de 15,8° en 2021, voisines calmes, mais pas assez de dates sans machine en amont.
+
+**Critère 26 manqué : 5 machines sur 14 seulement ont vraiment disparu.** À l'œil, à l'aveugle, 42 vignettes (`results/pays_presence.csv`) :
+
+| Ce que montre la photo | Machines | Lesquelles |
+|---|---|---|
+| **Vraiment sans rotor** | **5** | une démontée, tronçons du mât posés au sol, en Wallonie près de la frontière allemande (50,321594 ; 6,397128) ; quatre sans pales au Mecklembourg (54,143494 ; 13,208552 — 53,995602 ; 13,138228 — 54,345356 ; 13,140274 — 54,163418 ; 12,676594) |
+| Aucune pale autour du mât, mais le bout de l'ombre est caché par des arbres | 1 | 53,799702 ; 13,397572 |
+| La machine est là, avec ses pales | 4 | son rotor est effacé ou découpé par le traitement de la photo |
+| Pas d'image à cet endroit : bord blanc tout proche | 3 | l'outil a dit « aucune éolienne » |
+| Illisible | 1 | photo faite de plusieurs prises |
+
+En France, la même règle donnait 6 machines sur 13. Deux leçons. **Tout près d'un bord blanc, l'outil peut dire « aucune éolienne »** si le fichier ne déclare pas cette valeur (`nodata`) : le script ne la déclarait pas ([mode d'emploi](exploitation.md)). Et les photos allemandes récentes effacent ou découpent des rotors, à cause du traitement qui redresse les hauteurs.
+Autre leçon, sur l'outil : sur la photo de 2024, une machine ordinaire du même parc est lue et acceptée alors que ses pales ne se voient pas.
+
+## Essai 15 : le laser wallon
+
+**Critère 27 manqué de peu.** Les deux relevés donnent une tache sur 296 vignettes sur 500, mais la règle n'en garde que 70, et 16 écarts seulement une fois exigés trois voisines d'accord. Avec 15 machines de plus, la pente passe de 0,31 à 0,28, et l'intervalle touche encore zéro (−0,03 à 0,55).
+Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. Les points bruts du laser feraient mieux ; ils ne sont pas essayés ici.
 
 ## Écarts au protocole
 

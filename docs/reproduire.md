@@ -319,6 +319,9 @@ python scripts/74_france.py lire --work france
 python scripts/74_france.py vols                      # le jour de vol de chaque photo d'avion
 python scripts/74_france.py relief
 python scripts/74_france.py bilan
+python scripts/74_france.py disparues                 # machines lues longtemps, puis plus vues
+python scripts/82_known_accidents.py communes         # la commune de chaque machine, par le géocodeur de l'IGN
+python scripts/82_known_accidents.py bilan            # les accidents publics (data/accidents_eoliennes.csv) face aux lectures
 ```
 
 Wallonie et Mecklembourg-Poméranie, une photo d'avion par an ou presque :
@@ -327,6 +330,9 @@ Wallonie et Mecklembourg-Poméranie, une photo d'avion par an ou presque :
 python scripts/78_more_countries.py lire --turbines turbines.parquet --work pays
 python scripts/78_more_countries.py voisines --turbines turbines.parquet
 python scripts/78_more_countries.py bilan
+python scripts/78_more_countries.py disparues
+python scripts/83_wallonia_laser.py lire              # modèle d'altitude wallon, 1 minute 30
+python scripts/83_wallonia_laser.py bilan
 ```
 
 Contrôle à l'œil des machines retenues, à l'aveugle. `cibles.csv` liste les machines suspectes, leurs voisines et des machines ordinaires ; qui regarde remplit `oeil/regards.csv` (vignette, direction, sur) sans ouvrir `oeil/cle.csv`.
@@ -334,6 +340,13 @@ Contrôle à l'œil des machines retenues, à l'aveugle. `cibles.csv` liste les 
 ```bash
 python scripts/80_blind_eye.py planches --cibles cibles.csv --work oeil
 python scripts/80_blind_eye.py juger --work oeil --out oeil/bilan
+```
+
+Avec `--presence`, les mêmes planches servent à dire si la machine est là : pales, mât seul, rien, illisible. Le laser de l'IGN donne une contre-mesure sans image ; il faut `laspy` et `lazrs` :
+
+```bash
+python scripts/81_ign_laser.py lire --parcs 1141_1 248_1 855_1 --work laser_ign
+python scripts/81_ign_laser.py juger --work laser_ign --suspectes 1141_1:2 248_1:6 855_1:0
 ```
 
 L'[exemple complet](exemple.md) : une minute pour les images, puis ses commandes, puis les illustrations.

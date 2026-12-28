@@ -4,7 +4,7 @@
 
 **De petits réseaux spécialisés qui lisent chaque machine deux fois, sur elle-même (3,1 M de paramètres) et dans son ombre (autant), sur de l'imagerie à 0,8 m ou mieux, avec l'heure de prise.** Ils apprennent sur des images simulées, puis sur des machines réelles vues par satellite et étiquetées sans annotation.
 
-C'est l'option la plus précise de toutes celles mesurées, et la moins chère : moins d'une journée de préparation et d'entraînement, et environ 65 000 éoliennes lues par heure, sur 4 cœurs, sans GPU. JEPA et les autres modèles de fondation **gelés** n'apportent pas de gain qui justifie leur coût. **Affiné**, DINOv3 fait mieux que le petit réseau sur des vignettes, mais presque plus dans la chaîne complète : il n'a pas été retenu (voir « Encodeur affiné »).
+C'est l'option la plus précise de toutes celles mesurées, et la moins chère : moins d'une journée de préparation et d'entraînement, et environ 90 000 éoliennes lues par heure, sur 4 cœurs, sans GPU. JEPA et les autres modèles de fondation **gelés** n'apportent pas de gain qui justifie leur coût. **Affiné**, DINOv3 fait mieux que le petit réseau sur des vignettes, mais presque plus dans la chaîne complète : il n'a pas été retenu (voir « Encodeur affiné »).
 
 Le poste dominant est l'achat d'images, pas le calcul.
 
@@ -12,7 +12,20 @@ Le poste dominant est l'achat d'images, pas le calcul.
 
 La **1.6.0** est la version livrée : les réseaux, directions et statuts de la 1.5.0, avec les marges d'erreur refaites de la 1.5.1 ([`protocole_marges.md`](protocole_marges.md)) et un `eolien offsets` qui ne prend plus un vent qui tourne pour des machines mal réglées.
 
-La **1.5.0** garde les réseaux et les règles de la 1.4.0, avec un apprentissage de plus, sur des images satellite et aériennes libres de droits. Son examen, contre la 1.4.0 sur les mêmes fichiers, est dans [`protocole_libre.md`](protocole_libre.md) : 3,2 points de machines acceptées en plus dans le monde, à justesse égale. Les essais ci-dessous, sauf mention contraire, ont été faits avec les versions indiquées et n'ont pas été refaits.
+La **1.5.0** garde les réseaux et les règles de la 1.4.0, avec un apprentissage de plus, sur des images satellite et aériennes libres de droits. Son examen, contre la 1.4.0 sur les mêmes fichiers, est dans [`protocole_libre.md`](protocole_libre.md) : 3,2 points de machines acceptées en plus dans le monde, à justesse égale. Les essais ci-dessous, sauf mention contraire, ont été faits avec les versions indiquées. Trois ont été refaits avec la 1.6.0, sur les mêmes photos et avec les mêmes annotations :
+
+| Refait avec la 1.6.0 | 1.3.0 | 1.6.0 |
+|---|---|---|
+| **Monde entier**, 2 664 photos : machines acceptées | 68 % | **75 %** |
+| Erreurs franches parmi les lectures jugées | 0 sur 256 | 1 sur 322, une machine lue à l'envers ; taux réel : moins de 1,2 % |
+| Lectures jugées à moins de 10° de l'annotation ; écart médian | 96 % ; 3,5° | 95 % ; 3,3° |
+| Marge à 90 % : contient l'annotation | 93 % | 97 %, pour une marge de 9,5° |
+| **Maxar**, 99 images : lectures acceptées ; parmi elles, à moins de 10° ; à plus de 30° | 80 ; 95 % ; aucune | 79 ; 92 % ; aucune |
+| Maxar, toutes les lectures, acceptées ou non : à moins de 10° ; écart médian | 92 % ; 3,0° | 90 % ; 2,8° |
+| Maxar : la marge contient l'annotation | 80 % | **95 %** |
+| **Vitesse**, 1 098 machines, 172 photos, 4 cœurs | 20 par seconde | **25 par seconde** |
+
+Fichiers : `results/monde_1.6.0.json`, `maxar_1.6.0.json`, `vitesse_1.6.0.json`.
 
 La **1.3.0** a été mesurée sous le nom de 1.3.0rc3 ; les 1.3.1 et 1.4.0 ont gardé ses réseaux. Elle réunit les deux lectures au lieu de se servir de l'ombre comme simple contrôle (1.2.0), et mesure l'inclinaison des mâts sur l'image. Elle existe avec deux jeux de réseaux : ceux du paquet d'alors, appris sur des images à licence ouverte, et les réseaux « monde » (`models/monde/`, version 1.3.0rc2), appris aussi sur une archive à usage non commercial [18]. Règles et critères ont été publiés avant de lire les tests.
 
@@ -429,12 +442,13 @@ En Inde, 29 des 66 machines refusées le sont parce que les réseaux n'en voient
 
 `eolien find` balaye toute l'image et ne confirme une machine que si son ombre tombe où le soleil l'impose. Mesuré une seule fois par jeu de réseaux, sur 150 images de test et 29,8 km² :
 
-| | attendu | 1.3.0 | réseaux « monde » |
-|---|---|---|---|
-| machines lues avec leur position que la recherche retrouve et confirme | au moins 90 % | **77,1 %** (108 sur 140) | **77,7 %** (153 sur 197) |
-| fausses machines confirmées, pour 10 km² | au plus 1 | 0,3 (une seule) | 0,3 (une seule) |
+| | attendu | 1.3.0 | réseaux « monde », 1.3.0 | 1.6.0 |
+|---|---|---|---|---|
+| machines lues avec leur position que la recherche retrouve et confirme | au moins 90 % | 77,1 % (108 sur 140) | 77,7 % (153 sur 197) | **86,3 %** (164 sur 190) |
+| fausses machines confirmées, pour 10 km² | au plus 1 | 0,3 (une seule) | 0,3 (une seule) | **2,3** (7 sur 229 confirmées) |
+| vraies machines absentes de la liste publique | | 3 | 6 | 5 |
 
-La commande rate donc une machine sur cinq environ, et se trompe rarement quand elle en confirme une. Elle a aussi trouvé des machines réelles qui manquaient à la liste publique, trois avec les réseaux du paquet et six avec les réseaux « monde » : elle sert déjà à contrôler une liste, pas encore à la remplacer.
+La 1.6.0 rate une machine sur sept au lieu d'une sur quatre ou cinq, mais se trompe plus souvent : ses réseaux, refaits en 1.5.0, voient plus de machines peu nettes. Les sept fausses sont toutes dans le sud de l'Inde, dans des parcs serrés, où le moyeu d'une machine et l'ombre d'une autre s'alignent par hasard. **Aucun des deux objectifs n'est tenu** : la commande sert à contrôler une liste, pas à la remplacer. Jugé à l'œil, un cas par un cas : `results/recherche_1.6.0.json`.
 
 ## Contrôles sans annotation
 
@@ -476,7 +490,7 @@ Sous 3 m/s environ, une éolienne ne suit plus le vent : seules les deux premiè
 | Poste | Ordre de grandeur |
 |---|---|
 | Simulation et entraînement | 1.2.0 : environ 2 h 30 sur 4 cœurs, téléchargement compris ; la suite, réseaux « monde » compris : environ 4 h de plus |
-| Lecture, ombre comprise | environ 19 éoliennes/s sur 4 cœurs (5 315 machines en 4 min 45), soit 1 million en 15 h |
+| Lecture, ombre comprise | environ 25 éoliennes/s sur 4 cœurs (1.6.0 ; 1 098 machines en 45 s), soit 1 million en 11 h |
 | Images | Pléiades Neo 30 cm en archive à partir de 22,50 $/km² [2], minimum de 5 à 25 km² selon le revendeur [2][3], soit 110 à 560 $ par scène |
 
 SPOT (1,5 m) est moins cher au km², mais son minimum d'archive serait de 100 km² [4] ; je n'ai pas de prix fiable.

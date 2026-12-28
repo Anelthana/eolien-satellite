@@ -6,7 +6,7 @@ Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`bloca
 
 | Question | Réponse | Ce qui manque encore |
 |---|---|---|
-| **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec des images gratuites : un satellite à 2 m en Amérique du Sud, des photos d'avion annuelles aux Pays-Bas et en Flandre. Même résultat sur les deux continents. Un défaut de 5° reste le plus souvent caché | un défaut **trouvé par l'image seule, puis prouvé** : trois machines sont suspectes sur environ 2 200, aucune n'est confirmée. Un vrai défaut est prouvé à La Haute Borne, mais avec l'aide des capteurs du parc (ci-dessous) |
+| **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec des images gratuites : un satellite à 2 m en Amérique du Sud, des photos d'avion annuelles aux Pays-Bas et en Flandre. Même résultat sur les deux continents. Un défaut de 5° reste le plus souvent caché | **une vérification au sol.** Sur environ 10 700 machines revues, [une seule](#la-machine-qui-remplit-toutes-les-conditions), en Wallonie, remplit toutes les conditions écrites d'avance ; trois autres sont suspectes. Un vrai défaut est prouvé à La Haute Borne, mais avec l'aide des capteurs du parc (ci-dessous) |
 | **2. Prouver la précision sur satellite fin** | **Oui pour l'essentiel** : deux images de la même machine, prises à moins de 5 minutes, sont lues à 2,2° près en médiane (214 paires), jamais à l'envers | une erreur commune aux deux images ne se verrait pas. Les deux essais possibles contre des capteurs sont manqués : 8,4° sur six lectures, 18,1° sur quatre, mais la vérité elle-même y était floue |
 
 # Point 1 : trouver une machine mal alignée
@@ -14,6 +14,32 @@ Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`bloca
 ## L'idée
 
 Une seule image ne dit rien : sans défaut, une machine s'écarte déjà de ses voisines de 9 à 13°. Mais cet écart change d'une date à l'autre, alors qu'un défaut reste. **Il faut donc revoir la même machine de nombreuses fois**, et regarder son écart durable à son parc.
+
+## La machine qui remplit toutes les conditions
+
+Une éolienne près de Ciney, en Wallonie (50,281731 ; 5,058271), sur des photos d'avion gratuites de 2016 à 2026 :
+
+- **Elle est tournée de 13° par rapport à son parc**, toujours du même côté, sur 10 dates. C'est 14° de plus que ses deux voisines.
+- L'écart reste quand aucune machine n'est en amont, et par vent d'est comme par vent d'ouest. Le relief n'expliquerait que 0,1°.
+- **À l'œil et à l'aveugle, sur 48 vignettes mélangées, on le retrouve : 10°.** L'œil et l'outil sont d'accord à 1,5° près.
+- Le hasard ferait retenir 0,01 machine dans cette recherche.
+
+**Ce n'est pas encore une preuve.** Personne n'a contrôlé cette machine au sol. Un relevé laser, un seul jour de mars 2022, ne montre pas l'écart (+1°). Et il semble plus petit depuis 2024. Toutes les conditions et leurs mesures : [essai 14](protocole_solutions.md#essai-14--la-wallonie-et-le-mecklembourg-poméranie).
+
+## Les autres défauts : pales arrachées, machines disparues
+
+Ceux-là se voient bien mieux qu'un mauvais réglage. Une machine lue plusieurs fois, puis plus vue sur deux images à six mois d'écart, est signalée :
+
+| Région | Machines suivies | Signalées | Confirmées à l'œil, à l'aveugle |
+|---|---|---|---|
+| France | 6 605 | 13 | **6**, et 2 probables |
+| Wallonie et Mecklembourg | 1 235 | 14 | **5**, et 1 probable |
+
+- **En France, quatre des six sont des accidents publics** : Bouin (tombée en 2018), La Limouzinière, Froidfond, Ambon. Une cinquième, à Santilly, est restée bloquée un an dans la même direction avant de disparaître.
+- **Dans l'autre sens**, sur 27 accidents publics vérifiables en France, 12 se voient sur les images qui suivent. Les mêmes images d'avant l'accident ne donnent qu'une alerte sur 26.
+- **Une alerte sur deux est fausse** : position mal relevée, bord de photo, ou rotor effacé par le traitement de l'image. Il faut donc regarder chaque machine signalée.
+
+Détails : [étude sur la France](protocole_france.md), [essai 14](protocole_solutions.md#essai-14--la-wallonie-et-le-mecklembourg-poméranie).
 
 ## Ce que la commande livrée retrouve
 
@@ -27,6 +53,7 @@ Essai sur de vraies images de 138 parcs. On ajoute un défaut connu à une machi
 | Photos d'avion, Pays-Bas et Flandre (120 parcs) | 3 à 9 | 1 236 | 9 % | 35 % | 66 % |
 | | **10 à 19** | 606 | 19 % | **64 %** | **95 %** |
 
+- **Même résultat dans deux autres régions**, Wallonie et Mecklembourg : 8, 32 et 63 % de 3 à 9 dates (798 machines) ; 21, 63 et 92 % à 10 dates ou plus (19 machines).
 - **Depuis la 1.6.0**, le virage du vent est retiré (solution 3) : avec 10 à 19 dates, 23, 62 et 92 % en Amérique du Sud, 18, 63 et 94 % en Europe, pour 19 alertes au lieu de 32, et 38 au lieu de 42. Les chiffres de ce tableau et des lignes suivantes sont ceux de la 1.5.1.
 - **Date utile** : machine acceptée, et parc bien d'accord ce jour-là. Les 83 machines qui en ont 20 ou plus sont toutes dans le désert d'Atacama, où le vent est souvent faible à l'heure du satellite : elles ne font donc guère mieux.
 - **Sans défaut ajouté**, la commande signale 32 machines sur 381 en Amérique du Sud. La moitié sont dans un seul parc, au Pérou, où c'est le vent qui tourne (solution 3). En Europe, où le terrain est plat, elle n'en signale que 42 sur 1 842.
@@ -85,12 +112,13 @@ Essayé aux Pays-Bas et en Flandre, sur 1 988 machines et 30 séries de photos (
 |---|---|---|---|---|
 | **Pays-Bas** | [photos d'avion annuelles](https://data.overheid.nl/en/dataset/54436-luchtfoto-beeldmateriaal-2024-25cm-rgb-open-data), 25 cm ou mieux | jusqu'à 15 séries, de 2016 à 2026 | 4 355 | **essayé** |
 | **Flandre** | [photos d'avion annuelles](https://www.vlaanderen.be/datavindplaats/catalogus/orthofotomozaiek-middenschalig-winteropnamen), 25 cm puis 15 cm | 15 séries, de 2012 à 2026 | 1 200 | **essayé** |
-| **France** | [IGN](https://cartes.gouv.fr/) : satellite SPOT à 1,5 m, une image par an ; photos d'avion à 0,2 m tous les 3 ou 4 ans | environ 7 lectures acceptées sur SPOT en 12 ans (estimation), plus 3 ou 4 photos d'avion ; huit de plus dans les Pyrénées-Orientales, [une par mois en 2023](https://dinamis.data-terra.org/lexperimentation-open-data-pyrenees-orientales/) | 11 005 | ouvert, à faire |
+| **France** | [IGN](https://cartes.gouv.fr/) : satellite SPOT à 1,5 m, une image par an ; Pléiades ; photos d'avion à 0,2 m tous les 3 ou 4 ans | 10 dates utiles en moyenne par machine : 7 satellite, 3 avion | 11 005 | **essayé** : 589 parcs, 6 776 machines, [aucun défaut établi](protocole_france.md) |
+| **Wallonie** | [photos d'avion](https://geoservices.wallonie.be/), 17 séries de 2006 à 2026 | jusqu'à 13 | 292 dans les parcs d'au moins 8 | **essayé** : une machine remplit toutes les conditions |
+| **Mecklembourg-Poméranie, Allemagne** | [photos d'avion](https://www.geodaten-mv.de/), une série par an, chacune sur une partie du pays | 8 à 10 séries par parc | 1 573 dans les parcs d'au moins 8 | **essayé** |
 | **États-Unis** | [NAIP](https://naip-usdaonline.hub.arcgis.com/), 0,6 m, tous les 2 ou 3 ans, heure exacte | 5 à 7 ; en Indiana, 3 de plus sur 1 676 machines ([photos de l'État](https://registry.opendata.aws/in-imagery/), comptées) | 77 689 | ouvert, à faire |
 | **Rhénanie-du-Nord, Allemagne** | [photos d'avion depuis 1970](https://ckan.open.nrw.de/dataset/83e1e09a-d42e-4fe8-95c7-0ea2b6822957), 10 cm depuis 2014 | à compter | à compter | le serveur ne répond pas à la machine de calcul |
 
 Attendu aux États-Unis, d'après le premier tableau : avec 5 à 9 dates, un défaut de 15° serait signalé deux fois sur trois.
-Estimation SPOT : trois années par tranche, acceptées à 39, 50, 60 et 80 % ([`blocages.md`](blocages.md)).
 
 ### 3. Se passer d'un exploitant : écarter les fausses pistes, puis chercher un changement
 
@@ -201,7 +229,7 @@ L'IGN publie deux mosaïques Pléiades, de 2013 et 2014, sans date. Le [catalogu
 
 **Rien ici ne dépend d'un exploitant.** Deux choses dépendent du responsable :
 
-1. **Regarder les deux suspectes** d'Amérique du Sud dans Google Earth Pro.
+1. **Regarder la machine de Wallonie et les deux suspectes** d'Amérique du Sud dans Google Earth Pro : ses anciennes images donneraient d'autres dates.
 2. **S'il a un lien avec une école, une université ou un service public** : demander si l'organisme adhère à DINAMIS. Aucun prix n'est annoncé, et cela ouvre toutes les archives Pléiades.
 
-Le reste peut se faire sans attendre : le reste de CBERS-4A (environ 3 000 machines), la France et les États-Unis. Plus on regarde de machines, plus on a de chances d'en trouver une dont le défaut se prouve. Le défaut à chercher est rare : moins d'une machine sur cent à 15°.
+Le reste peut se faire sans attendre : le reste de CBERS-4A (environ 3 000 machines) et les États-Unis. La France, la Wallonie et le Mecklembourg sont faits. Plus on regarde de machines, plus on a de chances d'en trouver une dont le défaut se prouve. Le défaut à chercher est rare : moins d'une machine sur cent à 15°.

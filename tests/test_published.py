@@ -83,6 +83,34 @@ def test_france_lost_machines():
     assert script("82_known_accidents").count(d) == published("france_accidents.json")
 
 
+def test_wallonia_and_mecklenburg():
+    """Essais 14 et 15 : bilan, machines disparues et laser wallon refaits depuis les lectures publiées. Une seule machine remplit toutes les conditions ; quatre autres critères sont manqués."""
+    more = script("78_more_countries")
+    new, old = json.loads(json.dumps(more.bilan(added=False))), published("pays_bilan.json")
+    assert old["critere_24"].pop("par_hasard") < 0.05 and new["critere_24"].pop("par_hasard") is None  # tirage au sort, trop long ici
+    new["commande_livree"].pop("defauts_ajoutes"), old["commande_livree"].pop("defauts_ajoutes")
+    assert new == old
+    assert [(m["parc"], m["machine"]) for m in old["critere_24"]["machines"] if m["tenu"]] == [("049_0027_wl", 5)]
+    assert json.loads(json.dumps(more.lost())) == published("pays_disparues.json")
+    laser = published("pays_laser.json")
+    assert json.loads(json.dumps(script("83_wallonia_laser").bilan())) == laser and not laser["critere_27"]["tenu"]
+
+
+@pytest.mark.parametrize("name", ["france", "pays"])
+def test_blind_eye(name):
+    """Contrôles à l'œil, à l'aveugle : les bilans se refont depuis une ligne par vignette, et chaque position est celle de la machine."""
+    eye = script("80_blind_eye")
+    seen, there = (pd.read_csv(ROOT / f"results/{name}_{k}.csv", dtype=dict(parc=str, photo=str)) for k in ("oeil", "presence"))
+    assert json.loads(json.dumps(eye.directions(seen))) == published(f"{name}_oeil.json")
+    assert json.loads(json.dumps(eye.states(there))) == published(f"{name}_presence.json")
+    more = script("78_more_countries")
+    known = pd.read_csv(ROOT / "results/france_machines.csv", dtype=dict(parc=str)) if name == "france" else more.dated(pd.read_csv(more.READINGS, dtype=dict(photo=str)))
+    known = known.drop_duplicates(["parc", "m"]).set_index(["parc", "m"])
+    for d in (seen, there):
+        at = known.loc[list(zip(d.parc, d.machine, strict=True))]
+        assert np.abs(at.lon.to_numpy() - d.lon).max() < 1e-4 and np.abs(at.lat.to_numpy() - d.lat).max() < 1e-4
+
+
 def test_same_moment():
     """L'erreur sur du vrai satellite, par paires d'images prises à quelques minutes : docs/solutions.md se refait depuis une ligne par lecture."""
     new, old = script("62_same_moment").bilan(), published("moment_bilan.json")

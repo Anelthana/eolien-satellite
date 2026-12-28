@@ -1,0 +1,100 @@
+{
+ "1.6.0": {
+  "scenes": 150,
+  "km2": 29.8,
+  "acceptees_avec_position": 190,
+  "confirmees_sans_position": 164,
+  "part": 0.8632,
+  "ecart_median_au_pied_m": 6.2,
+  "confirmees": 229,
+  "loin_de_toute_position": 12,
+  "vraies_machines_absentes_de_la_liste": 5,
+  "fausses": 7,
+  "cas": [
+   {
+    "image": "t_wind_farm_875_2_rgb.jpg",
+    "lon": 77.5426585,
+    "lat": 8.2608422,
+    "hauteur_annoncee": 106,
+    "verdict": "fausse"
+   },
+   {
+    "image": "t_wind_farm_875_2_rgb.jpg",
+    "lon": 77.5408269,
+    "lat": 8.2602601,
+    "hauteur_annoncee": 133,
+    "verdict": "fausse"
+   },
+   {
+    "image": "t_wind_farm_1751_0_rgb.jpg",
+    "lon": 77.2037034,
+    "lat": 10.9133616,
+    "hauteur_annoncee": 89,
+    "verdict": "fausse"
+   },
+   {
+    "image": "t_wind_farm_439_0_rgb.jpg",
+    "lon": -61.4002391,
+    "lat": 16.428076,
+    "hauteur_annoncee": 59,
+    "verdict": "vraie"
+   },
+   {
+    "image": "t_wind_farm_439_0_rgb.jpg",
+    "lon": -61.4005241,
+    "lat": 16.4276279,
+    "hauteur_annoncee": 63,
+    "verdict": "vraie"
+   },
+   {
+    "image": "t_wind_farm_1340_0_rgb.jpg",
+    "lon": 77.1630605,
+    "lat": 10.8865476,
+    "hauteur_annoncee": 35,
+    "verdict": "fausse"
+   },
+   {
+    "image": "t_wind_farm_2199_8_rgb.jpg",
+    "lon": -61.4024955,
+    "lat": 16.428189,
+    "hauteur_annoncee": 60,
+    "verdict": "vraie"
+   },
+   {
+    "image": "t_wind_farm_1232_3_rgb.jpg",
+    "lon": 77.5670701,
+    "lat": 8.2352522,
+    "hauteur_annoncee": 34,
+    "verdict": "vraie"
+   },
+   {
+    "image": "v_wind_farm_271_0_rgb.jpg",
+    "lon": 77.183874,
+    "lat": 10.9238157,
+    "hauteur_annoncee": 96,
+    "verdict": "fausse"
+   },
+   {
+    "image": "t_wind_farm_61_0_rgb.jpg",
+    "lon": 77.6208215,
+    "lat": 8.221331,
+    "hauteur_annoncee": 61,
+    "verdict": "fausse"
+   },
+   {
+    "image": "t_wind_farm_61_0_rgb.jpg",
+    "lon": 77.620581,
+    "lat": 8.2210075,
+    "hauteur_annoncee": 60,
+    "verdict": "fausse"
+   },
+   {
+    "image": "v_wind_farm_343_1_rgb.jpg",
+    "lon": 3.9985219,
+    "lat": 51.9319138,
+    "hauteur_annoncee": 69,
+    "verdict": "vraie"
+   }
+  ]
+ }
+}

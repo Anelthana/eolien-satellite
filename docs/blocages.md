@@ -31,9 +31,13 @@ Le frein n'est plus le modèle. **Il manque de la vérité** : des machines dont
 6. **Ce qui se répète d'une date à l'autre est petit** : 2,6°, et pas prouvé (au plus 3,9°, à 95 %). Le relief et les sillages y comptent aussi : un écart qui persiste n'est pas une preuve de défaut.
    *Depuis : mesuré sur 140 machines d'Amérique du Sud, 3,9° (1,9 à 5,7) ; en terrain plat, 3,6° au plus. C'est cela qui cache un défaut de 5°.*
 7. **Aucun cas connu pour vérifier.** Aucune donnée publique ne donne une machine dont le défaut est mesuré ([donnees.md](donnees.md)).
-   *Depuis : trois machines suspectes sur environ 2 200. Pour deux d'entre elles, ni le relief ni les sillages n'expliquent l'écart, mais aucune mesure au sol ne le confirme. Un vrai défaut est prouvé à La Haute Borne, sur les quatre machines à la fois : lu sur les images de 2014, confirmé par la puissance ([solutions](solutions.md#un-vrai-défaut-confirmé-sans-image)).*
+   *Depuis : sur environ 10 700 machines revues, une seule remplit toutes nos conditions, en Wallonie, et trois autres sont suspectes. Aucune mesure au sol ne les confirme. Un vrai défaut est prouvé à La Haute Borne, sur les quatre machines à la fois : lu sur les images de 2014, confirmé par la puissance ([solutions](solutions.md#un-vrai-défaut-confirmé-sans-image)).*
 
 Taille d'un défaut courant : selon un [fabricant d'appareils de mesure](https://www.nrgsystems.com/assets/resources/White-Paper-Wind-Iris-Operational-Applications.pdf), près de 30 % des campagnes trouvent plus de 6° (lu dans un extrait de recherche, document non ouvert).
+
+## Ce que l'image sait déjà trouver
+
+**Une machine cassée ou démontée se voit bien mieux qu'un mauvais réglage.** Onze disparitions sont confirmées à l'œil en France, en Wallonie et au Mecklembourg, et 12 accidents publics sur 27 se voient sur les images qui suivent ([solutions](solutions.md#les-autres-défauts--pales-arrachées-machines-disparues)).
 
 ## Une fausse piste corrigée
 
@@ -50,13 +54,12 @@ Une machine déjà lue une fois est acceptée de nouveau dans 95 % des cas (vers
 
 ## Pas bloqué, seulement pas fait
 
-- Apprendre sur les données déjà trouvées : 1 179 vues satellite à annoter, 1 053 orientations vraies ([donnees.md](donnees.md)).
+- Apprendre sur les données déjà trouvées : 1 179 vues satellite à annoter ([donnees.md](donnees.md)). Un essai d'apprentissage sur de vraies orientations mesurées au laser est décrit dans [`protocole_reseau.md`](protocole_reseau.md).
 - Refaire les marges de `--close-up` et de `models/monde/`.
-- Remesurer avec la version actuelle : examen des 40 pays, 99 images Maxar, `eolien find`, vitesse.
 
 ## Ce qui reste incertain ici
 
 - Depuis, deux images à 0,5 m ont pu être comparées aux capteurs d'un parc : six lectures, 8,4° de médiane, critère manqué. Par vent faible, une moyenne de dix minutes n'est pas une vérité assez précise ([`solutions.md`](solutions.md)).
 - L'écart naturel au laser compte aussi des machines arrêtées : une image fixe ne dit pas si une machine tourne.
-- Les chiffres français viennent des versions 1.2.0 et 1.3.0, sur des images à 1,5 m. Les lectures de la version livrée n'y sont pas publiées une par une.
+- Les chiffres français de cette page viennent des versions 1.2.0 et 1.3.0. Depuis, toute la France a été relue avec la 1.6.0, et chaque lecture est publiée ([étude](protocole_france.md)).
 - En Californie, photo et laser ont 1 h 30 d'écart : la part de refus « justes » y est sous-estimée.
