@@ -772,6 +772,33 @@ Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. L
 - **Après coup, contre notre idée** : en 2023, si la machine 4 a été lue à l'envers, l'écart de la machine 5 serait de −5°.
 - **Après coup aussi** : la machine 7 penche de nouveau de l'autre côté, de 10 et 30°.
 
+## Essai 20 : les éoliennes arrêtées de France, vérifiées dans les dossiers de l'État
+
+Écrit le 28 décembre 2026 à 16 h 56 UTC, avant de chercher. **Déjà vu** : les résultats de [`protocole_france.md`](protocole_france.md), donc Santilly et Saint-Georges-sur-Arnon, et les 13 machines disparues. Ces deux machines et ces 13 ne comptent pas ici. **Pas vu** : ce que donne la règle ci-dessous, ni les dossiers des autres parcs.
+
+**Le but.** Montrer un défaut que l'image a vu, et qu'un document officiel confirme. Ce n'est pas un mauvais alignement : c'est une machine qui ne suit plus le vent.
+
+**Les lectures** sont celles déjà publiées (`results/france_lectures.csv.gz`), sans rien relire. La direction du parc et son accord (80 %) sont ceux de `eolien offsets`.
+
+**Une machine est candidate** si elle a été lue à moins de 20° de son parc à trois dates au moins (elle existe, et sa position est bonne), et si l'un des deux cas se présente :
+
+- **bloquée** : à deux dates ou plus, espacées d'au moins 30 jours, elle est à plus de 30° de son parc ; ces directions tiennent dans ± 10° ; aucune lecture acceptée entre les deux n'en sort ; le parc a tourné de plus de 40° entre deux de ces dates. C'est le critère 5 de France avec deux dates au lieu de trois ;
+- **de travers, puis absente** : à une date elle est à plus de 30° de son parc, et à la date suivante, moins de 24 mois après, l'outil répond « pas d'éolienne » pendant que 80 % de ses voisines déjà lues, quatre au moins, sont vues.
+
+**Le hasard** : à chaque date, les lectures sont redistribuées au sort entre les machines du même parc, 200 fois, et le même tri est refait.
+
+**L'œil** : deux images par candidate, la machine et sa plus proche voisine lue, tournées d'un angle tiré au sort et mélangées, sans nom ni date. Bloquée est **confirmée à l'œil** si les deux directions lues à l'œil sont à moins de 20° l'une de l'autre, une fois remises au nord, et si la voisine a tourné de plus de 30°. De travers puis absente : la direction est à moins de 20° de celle de l'outil, et l'œil ne voit pas de rotor sur la seconde image. S'il y a plus de 40 candidates, les 40 qui ont le plus de dates, puis le plus grand virage du parc.
+
+**Les dossiers** : tous les documents et rapports d'inspection publics (Géorisques) des parcs éoliens à moins de 5 km. Une candidate est **appuyée** si un document dit qu'une machine de ce parc a été arrêtée, endommagée ou en panne entre 12 mois avant la première date et 12 mois après la dernière. Elle est **établie** si le document désigne cette machine-là : position officielle à moins de 150 m. **Témoin** : autant de machines tirées au sort dans d'autres parcs, avec les mêmes périodes, et la même recherche.
+
+| Critère | Tenu si |
+|---|---|
+| 35. Un nouvel exemple | une candidate au moins, confirmée à l'œil, est établie par un document |
+| 36. Les dossiers confirment plus que le hasard | la part appuyée est plus grande chez les candidates confirmées à l'œil que chez les témoins (test exact, moins de 5 %) |
+| 37. Des accidents vers l'outil | parmi les arrêtés de mesures d'urgence de ces parcs, de juillet 2013 à décembre 2025, absents de la liste des 32 accidents déjà utilisée, où une machine est tombée, a brûlé ou a perdu une pale : une machine manque sur une image des 18 mois suivants plus souvent que sur celles des 18 mois d'avant (test exact apparié, moins de 5 %). Moins de dix accidents jugeables : non mesuré |
+
+**Limites connues d'avance.** Un arrêt pour entretien ne laisse souvent aucun document public : une candidate sans document n'est pas une erreur. Un document sans position ne désigne pas la machine. Avec deux dates seulement, deux lectures fausses peuvent se ressembler : c'est ce que mesurent le hasard et l'œil.
+
 ## Essai 17, résultat : les États-Unis
 
 **Aucune machine mal alignée n'est établie.** 26 684 machines et 8 718 prises de vue ; 18 900 machines ont assez de dates pour être jugées. Le laser en a mesuré 22 358 (`results/usa_bilan.json`, `results/usa_suspectes.csv`).
