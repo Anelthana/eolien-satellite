@@ -1,0 +1,55 @@
+{
+ "vignettes": 28,
+ "lisibles": 28,
+ "outil_contre_oeil": {
+  "mediane": 1.9,
+  "plus_de_30": 0
+ },
+ "machines": [
+  {
+   "groupe": 3043402,
+   "parc": "659_1442",
+   "machine": 3038431,
+   "role": "voisine",
+   "photos": 2,
+   "ecart_median": -1.0,
+   "meme_cote": 0.5
+  },
+  {
+   "groupe": 3043402,
+   "parc": "659_1442",
+   "machine": 3038432,
+   "role": "voisine",
+   "photos": 6,
+   "ecart_median": 3.1,
+   "meme_cote": 0.67
+  },
+  {
+   "groupe": 3043402,
+   "parc": "659_1442",
+   "machine": 3043398,
+   "role": "voisine",
+   "photos": 7,
+   "ecart_median": -0.3,
+   "meme_cote": 0.57
+  },
+  {
+   "groupe": 3043402,
+   "parc": "659_1442",
+   "machine": 3043402,
+   "role": "suspecte",
+   "photos": 7,
+   "ecart_median": -12.7,
+   "meme_cote": 0.86
+  },
+  {
+   "groupe": 3043402,
+   "parc": "659_1442",
+   "machine": 3043403,
+   "role": "voisine",
+   "photos": 6,
+   "ecart_median": 3.1,
+   "meme_cote": 0.83
+  }
+ ]
+}

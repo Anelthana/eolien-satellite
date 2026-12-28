@@ -324,6 +324,8 @@ Le hasard est mesuré en redistribuant, chaque jour, les écarts entre les machi
     - **7° ou plus du même côté au laser**, en moyenne sur les jours mesurés.
 
     Sur une partie des dates, l'écart est aussi leur médiane. « En amont » : une machine de l'inventaire à moins de 1 500 m, à 20° près. Le nombre de machines que le hasard ferait passer est publié, l'œil et le relief non comptés. Il doit rester sous 0,1.
+
+    **Ajouté le 28 décembre 2026 à 11 h 55 UTC**, après avoir vu le premier lot, avant toute lecture du second. Une machine du premier lot remplit tout, mais elle a son moyeu à 80 m et la plupart de ses voisines l'ont à 100 m. Le vent tourne avec la hauteur, surtout tôt le matin. **Un exemple ne sera donc dit établi que s'il tient aussi face aux seules machines de même hauteur** (moyeu à 5 m près, à moins de 5 km, quatre au moins) : 10° ou plus sur les photos, sur 5 dates au moins et du même côté sur 85 % d'entre elles, et 7° ou plus au laser. S'il n'y a pas assez de ces voisines, il n'est pas établi. C'est une règle écrite après coup pour le premier lot, d'avance pour le second. Le critère d'origine reste publié tel quel.
 31. **Les photos confirment les candidates du laser.** Leur écart sur les photos, compté du côté du laser, est positif en moyenne, intervalle à 95 % compris, et cinq machines au moins sont établies.
 
 **Ce que cela ne prouvera pas** : que le défaut existe encore aujourd'hui, ni combien d'électricité il a coûté. Un parc rénové entre-temps a changé de nacelles. Et personne n'aura mesuré la machine au sol.

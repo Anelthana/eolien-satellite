@@ -26,7 +26,7 @@ def invent(us, bad, sheets=8, machines=12, dates=8, spread=6.0, turned=None, see
     rng, rows, t = np.random.default_rng(seed), [], []
     for f in range(sheets):
         for m in range(machines):
-            t.append(dict(id=100 * f + m, lon=-93 + 0.2 * f + 0.006 * (m % 4), lat=42 + 0.02 * (m // 4), feuille=f"{f}_{f}", voisines=""))
+            t.append(dict(id=100 * f + m, lon=-93 + 0.2 * f + 0.006 * (m % 4), lat=42 + 0.02 * (m // 4), feuille=f"{f}_{f}", voisines="", moyeu=80.0))
         for d in range(dates):
             wind = 60.0 + rng.uniform(-20, 20) + 180 * (d % 2)
             for m in range(machines):
@@ -84,6 +84,8 @@ def test_l_ecart_au_laser_se_compte_contre_les_voisines_du_meme_passage(us):
     assert (twice.passages == 1).all()  # le même vol, publié deux fois, compte une fois
     shaky = us.deviations(d.assign(jeu=np.where(d.id == 5, 9.0, 0.5)), t)
     assert 5 not in set(shaky.id)  # direction instable
+    t.loc[[0, 1, 2, 3], "moyeu"] = 100.0  # il ne reste qu'une voisine de même hauteur
+    assert 5 not in set(us.deviations(d, t, level=True).id) and 5 in set(us.deviations(d, t).id)
     late = us.deviations(pd.DataFrame(flight({0: 0.0, 1: 0.0, 2: 0.0, 5: 13.0}) + flight({3: 0.0, 4: 0.0}, "2018-03-01T14:{:02d}:00")), t)
     assert late.empty  # trop peu de voisines dans la demi-heure
 
@@ -125,3 +127,16 @@ def test_les_deux_lots_ne_se_recoupent_pas():
     t = pd.read_csv(u.MACHINES)
     one, two = set(u.lot(t, 1)), set(u.lot(t, 2))
     assert not one & two and not (one | two) & u.TRIAL and len(one | two | u.TRIAL) == t.feuille.nunique()
+
+
+def test_un_ecart_du_a_la_hauteur_ne_fait_pas_un_exemple(us):
+    """Cinq machines hautes tournées de 12° face à cinq basses : l'écart d'une basse disparaît à hauteur égale ; celui d'une vraie mal alignée reste."""
+    _, t = invent(us, {}, sheets=1, machines=12)
+    t["moyeu"] = np.where(t.index < 6, 80.0, 100.0)
+    az = {i: 0.0 if i < 6 else 12.0 for i in t.index}
+    for wrong, kept in ((None, False), (2, True)):
+        turn = {i: a - 15 * (i == wrong) for i, a in az.items()}
+        d = pd.concat([pd.DataFrame(dict(id=list(turn), lu=[a % 360 for a in turn.values()], jour=f"201{y}-07-01")) for y in range(6)])
+        flat = us.deviations(pd.DataFrame(flight({i: a % 360 for i, a in turn.items()})), t, level=True)
+        got = us.same_height(pd.Series(dict(id=2, ecart=-12.0)), d, flat, t)
+        assert got["hauteur_tenue"] is kept and got["dates_meme_hauteur"] == 6

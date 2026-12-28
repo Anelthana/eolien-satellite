@@ -1,0 +1,70 @@
+{
+ "lots": {
+  "1": {
+   "lectures": 71310,
+   "acceptees": 0.96,
+   "utiles": 0.753,
+   "feuilles": 405,
+   "dates_utiles": 6.9,
+   "machines": 7242,
+   "seuil": 3.087774398380242e-05,
+   "suspectes": 2,
+   "par_hasard": 0.2,
+   "tenues_par_hasard": 0.025,
+   "defauts_ajoutes_vus": {
+    "10": 0.13,
+    "15": 0.41,
+    "20": 0.64
+   }
+  }
+ },
+ "laser": {
+  "machines_avec_un_ecart": 4923,
+  "jours_par_machine": 1.1,
+  "candidates": 112,
+  "seuil": 0.00067,
+  "au_moins_7_degres": 0.203
+ },
+ "critere_29": {
+  "suspectes": 2,
+  "mesurees_au_laser": 1,
+  "ecart_des_photos": 17.8,
+  "laser_du_meme_cote": {
+   "machines": 1,
+   "feuilles": 1,
+   "moyenne": 10.5,
+   "intervalle_95": [
+    10.5,
+    10.5
+   ]
+  },
+  "tenu": true
+ },
+ "critere_31": {
+  "candidates": 112,
+  "photos_du_meme_cote": {
+   "machines": 112,
+   "feuilles": 78,
+   "moyenne": 0.9,
+   "intervalle_95": [
+    0.1,
+    1.7
+   ]
+  },
+  "etablies": 2,
+  "tenu": false
+ },
+ "critere_30": {
+  "retenues": 4,
+  "et_photos": 1,
+  "et_laser": 1,
+  "et_relief": 1,
+  "et_oeil": 1,
+  "machines": [
+   3043402
+  ],
+  "a_hauteur_egale": [],
+  "par_hasard": 0.0047,
+  "tenu": true
+ }
+}

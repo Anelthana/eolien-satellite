@@ -30,6 +30,7 @@ FLOOR, CAP, LEAST, SIZE, SHARE = 4.0, 2.5, 5, 10.0, 0.10  # dispersion du jour a
 DRAWS, AROUND, SOON, STABLE = 200, 5000.0, 30, 4.0  # tirages ; voisines pour le laser : à moins de tant de mètres et de minutes ; direction stable (°)
 FAR, CLEAN = 8.0, 0.05  # candidate du laser, et machine établie : écart au moins (°) ; part du hasard parmi les machines établies
 SURE, MANY, SAME = 12.0, 7, 0.85  # un exemple : écart durable (°) ; dates utiles ; part des dates du même côté
+LEVEL = 5.0  # m : deux moyeux de même hauteur
 APART, CLEAR, EACH, WAKE_DEG, HILL = 10.0, 3, 7.0, 20, 0.25  # de plus que les voisines (°) ; dates sans machine en amont ; écart par vent d'est, par vent d'ouest, à l'œil et au laser (°) ; en amont à tant de degrés près ; part du relief
 EXAM = DATA = None
 
@@ -361,18 +362,20 @@ def laser(a):
 
 # --- le laser, machine par machine ------------------------------------------------------------------------------------------------------------------------------------
 
-def deviations(d, t):
-    """Écart au laser de chaque passage : la direction de la machine moins la médiane des autres, à moins de 5 km et de 30 minutes ; puis une ligne par machine et par jour."""
+def deviations(d, t, level=False):
+    """Écart au laser de chaque passage : la direction de la machine moins la médiane des autres, à moins de 5 km et de 30 minutes ; puis une ligne par machine et par jour.
+
+    ``level`` : face aux seules machines de même hauteur, car le vent tourne avec l'altitude."""
     d = d[d.jeu <= STABLE]
     d = d.assign(when=pd.to_datetime(d.utc, format="ISO8601")).sort_values(["id", "when"]).reset_index(drop=True)
     again = (d.id == d.id.shift()) & ((d.when - d.when.shift()).dt.total_seconds() < 10)  # un même passage publié dans deux relevés
     d, rows = d[~again], []
     for _, g in d.groupby("projet"):
         i, s = g.id.to_numpy(), g.when.to_numpy().astype("datetime64[ms]").astype(float) / 6e4
-        lon, lat, az = t.lon.loc[i].to_numpy(), t.lat.loc[i].to_numpy(), g.azimut.to_numpy()
+        lon, lat, az, hub = t.lon.loc[i].to_numpy(), t.lat.loc[i].to_numpy(), g.azimut.to_numpy(), t.moyeu.loc[i].to_numpy()
         for k in range(len(g)):
             far = np.hypot((lon - lon[k]) * 111320 * np.cos(np.radians(lat[k])), (lat - lat[k]) * 110570)
-            q = np.flatnonzero((far < AROUND) & (np.abs(s - s[k]) <= SOON) & (i != i[k]))
+            q = np.flatnonzero((far < AROUND) & (np.abs(s - s[k]) <= SOON) & (i != i[k]) & ((not level) | (np.abs(hub - hub[k]) <= LEVEL)))
             q = q[np.argsort(np.abs(s[q] - s[k]), kind="stable")]
             q = q[np.unique(i[q], return_index=True)[1]]  # une seule mesure par voisine, la plus proche dans le temps
             if len(q) >= 4:
@@ -384,7 +387,23 @@ def deviations(d, t):
     r = r.groupby(["id", "jour"]).agg(projet=("projet", "first"), parc=("parc", around), ecart=("ecart", "mean"), voisines=("voisines", "max"), passages=("ecart", "size")).reset_index()
     r["feuille"] = r.id.map(t.feuille)
     r["dispersion"] = r.groupby(["feuille", "jour"]).ecart.transform(lambda v: max(1.4826 * float(np.median(np.abs(v - np.median(v)))), 2.0) if len(v) >= LEAST else np.nan)
-    return r.dropna(subset="dispersion")
+    return r if level else r.dropna(subset="dispersion")
+
+
+def same_height(m, d, flat, t):
+    """Écarts de la machine face aux seules machines de même hauteur, à moins de 5 km : dates, médiane et part du même côté sur les photos, puis moyenne au laser."""
+    me = t.loc[m.id]
+    far = np.hypot((t.lon - me.lon) * 111320 * np.cos(np.radians(me.lat)), (t.lat - me.lat) * 110570)
+    d, v = d[d.id.isin(t.index[(far < AROUND) & ((t.moyeu - me.moyeu).abs() <= LEVEL)])], []
+    for _, g in d.groupby("jour"):
+        mine, rest = g.lu[g.id == m.id].to_numpy(), g.lu[g.id != m.id].to_numpy()
+        if len(mine) and len(rest) >= 4:
+            v.append(float(diff(mine[0], around(rest))))
+    v = np.array([x for x in v if abs(x) <= 45])
+    size, seen, side = float(np.median(v)) if len(v) else np.nan, flat.ecart[flat.id == m.id].mean(), np.sign(m.ecart)
+    same = float((np.sign(v) == side).mean()) if len(v) else np.nan
+    return dict(dates_meme_hauteur=len(v), ecart_meme_hauteur=size, meme_cote_meme_hauteur=round(same, 2), laser_meme_hauteur=seen,
+                hauteur_tenue=bool(len(v) >= LEAST and side * size >= SIZE and same >= SAME and side * seen >= EACH))
 
 
 def together(r):
@@ -493,7 +512,7 @@ def bilan(a):
     q = r[r.suspecte | r.candidate].sort_values(["etablie", "suspecte", "hasard"], ascending=[False, False, True]).reset_index(drop=True)
     hills = pd.read_csv(RELIEF).set_index("id") if RELIEF.exists() else None
     eyes = {m["machine"]: m["ecart_median"] for m in json.loads(EYE.with_suffix(".json").read_text(encoding="utf-8"))["machines"] if m["role"] == "suspecte"} if EYE.with_suffix(".json").exists() else {}
-    flights, more = e.groupby("id").jour.agg(set), []
+    flights, more, flat, good = e.groupby("id").jour.agg(set), [], deviations(pd.read_csv(LASER), t, level=True), usable(d)
     for m in q.itertuples():
         s = sheet[m.feuille]
         i, got, side = int(np.searchsorted(s.ids, m.id)), lasting(s.gaps, s.xy), np.sign(m.ecart)
@@ -503,13 +522,14 @@ def bilan(a):
         near = [round(x, 1) for x in v["de_plus_que_les_voisines"]] + [None, None]
         more.append(dict(meme_cote=round(v["meme_cote"], 2), de_plus_que_la_1re_voisine=near[0], de_plus_que_la_2e_voisine=near[1], dates_sans_amont=v["sans_amont"][0], ecart_sans_amont=v["sans_amont"][1], dates_vent_d_est=v["par_vent_d_est"][0], ecart_vent_d_est=v["par_vent_d_est"][1],
                          dates_vent_d_ouest=v["par_vent_d_ouest"][0], ecart_vent_d_ouest=v["par_vent_d_ouest"][1], photos_tenues=v["tenue"], laser_tenu=bool(apart >= EACH), relief=own, relief_tenu=bool(abs(own) < HILL * abs(m.ecart)), oeil=eyes.get(m.id, np.nan),
-                         oeil_tenu=bool(side * eyes.get(m.id, 0.0) >= EACH), photo_le_jour_du_laser=len(flights.get(m.id, set()) & set(s.days[np.isfinite(s.gaps[i])]))))
+                         oeil_tenu=bool(side * eyes.get(m.id, 0.0) >= EACH), photo_le_jour_du_laser=len(flights.get(m.id, set()) & set(s.days[np.isfinite(s.gaps[i])])), **same_height(m, good, flat, t)))
     q = pd.concat([q, pd.DataFrame(more)], axis=1)
     q["retenue"] = q.suspecte | q.etablie
     q["exemple"] = q.retenue & q.photos_tenues & q.laser_tenu & q.relief_tenu & q.oeil_tenu
+    q["meme_a_hauteur_egale"] = q.exemple & q.hauteur_tenue
     q = q.join(t[["lon", "lat", "etat", "parc_nom", "annee", "rotor", "moyeu"]], on="id")
     q["jours"] = q.jours.astype("Int64")
-    q.drop(columns=["z", "virage"]).round(dict(hasard=6, hasard_photos=6) | dict.fromkeys(["ecart", "laser", "flou", "du_meme_cote", "relief", "oeil", *(n for n in q if n.startswith("ecart_"))], 1)).to_csv(SUSPECTS, index=False)
+    q.drop(columns=["z", "virage"]).round(dict(hasard=6, hasard_photos=6) | dict.fromkeys(["ecart", "laser", "flou", "du_meme_cote", "relief", "oeil", *(n for n in q if n.startswith(("ecart_", "laser_meme")))], 1)).to_csv(SUSPECTS, index=False)
 
     share = [float((v & r.laser.notna()).sum() / len(r) / 2) for v in (r.laser.abs() >= EACH, r.candidate)]  # une machine au hasard a un écart au laser de ce côté-là
     luck_of_it = float((lucky.photos.sum() * share[0] + (~lucky.photos & (lucky.d_un_cote <= level)).sum() * share[1]) / DRAWS)
@@ -520,7 +540,7 @@ def bilan(a):
                                tenu=bool(a29 and a29["moyenne"] >= sure.ecart.abs().mean() / 2 and a29["intervalle_95"][0] > 0)),
                critere_31=dict(candidates=len(both), photos_du_meme_cote=a31, etablies=int(q.etablie.sum()), tenu=bool(a31 and a31["intervalle_95"][0] > 0 and q.etablie.sum() >= 5)),
                critere_30=dict(retenues=int(q.retenue.sum()), et_photos=int((q.retenue & q.photos_tenues).sum()), et_laser=int((q.retenue & q.photos_tenues & q.laser_tenu).sum()), et_relief=int((q.retenue & q.photos_tenues & q.laser_tenu & q.relief_tenu).sum()),
-                               et_oeil=int(q.exemple.sum()), machines=q[q.exemple].id.tolist(), par_hasard=round(luck_of_it, 4), tenu=bool(q.exemple.any() and luck_of_it < 0.1)))
+                               et_oeil=int(q.exemple.sum()), machines=q[q.exemple].id.tolist(), a_hauteur_egale=q[q.meme_a_hauteur_egale].id.tolist(), par_hasard=round(luck_of_it, 4), tenu=bool(q.exemple.any() and luck_of_it < 0.1)))
     REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k != "lots"}, ensure_ascii=False, indent=1))
     return out

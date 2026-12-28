@@ -58,14 +58,21 @@ def photos(who, sheet, d, urls, out):
         a = eye.naip(urls[r.feuille, r.jour], at.lon, at.lat, HALF, N)
         im = Image.fromarray(cv2.cvtColor(a, cv2.COLOR_BGR2RGB))
         g, x, y = ImageDraw.Draw(im), N / 2 * (1 + r.est / HALF), N / 2 * (1 - r.nord / HALF)
-        e.arrow(g, x, y, r.lu - gap, 150, e.WHITE, 5)
-        e.arrow(g, x, y, r.lu, 150, e.RED, 7)
+        size = min(room(x, y, r.lu), room(x, y, r.lu - gap))
+        e.arrow(g, x, y, r.lu - gap, size, e.WHITE, 5)
+        e.arrow(g, x, y, r.lu, size, e.RED, 7)
         tiles.append(head(im, r.jour, f"{gap:+.0f}°", e.RED))
     board(tiles, "En rouge : la machine. En blanc : la direction de ses voisines, le même jour.", "Photos : USDA, National Agriculture Imagery Program, domaine public.", f"{out}_photos.jpg")
 
 
+def room(x, y, facing):
+    """Longueur d'une flèche qui reste dans l'image."""
+    a = np.radians(facing)
+    return min([150.0] + [((N if s > 0 else 0) - p) / s - 6 for p, s in ((x, np.sin(a)), (y, -np.cos(a))) if abs(s) > 1e-6])
+
+
 def laser(who, passes, work, t, out, beside=3):
-    """La machine et ses plus proches voisines vues du dessus par le laser, le jour où l'écart est mesuré."""
+    """La machine et ses plus proches voisines de même hauteur vues du dessus par le laser, le jour où l'écart est mesuré."""
     e, tiles = sibling("73_example"), []
     s = sibling("86_us_suspects")
     p = passes.assign(when=pd.to_datetime(passes.utc, format="ISO8601"))
@@ -76,14 +83,14 @@ def laser(who, passes, work, t, out, beside=3):
         g = g[(g.when - own.when).abs() <= pd.Timedelta(minutes=s.SOON)]
         near = g.assign(wait=(g.when - own.when).abs()).sort_values("wait").drop_duplicates("id").set_index("id")
         far = np.hypot((t.lon.loc[near.index] - t.lon[who]) * np.cos(np.radians(t.lat[who])), t.lat.loc[near.index] - t.lat[who]).sort_values()
-        near = near.loc[far.index[far * 111320 < s.AROUND]]
+        near = near.loc[far.index[(far * 111320 < s.AROUND) & ((t.moyeu.loc[far.index] - t.moyeu[who]).abs() <= s.LEVEL)]]
         others = near.drop(who)
         if len(others) < 4:
             continue
-        farm, points = s.around(others.azimut), np.load(work / "mesures" / f"{survey}__{t.feuille[who]}.npz")
+        farm = s.around(others.azimut)
         for i in (who, *others.index[:beside]):
             r = near.loc[i]
-            q = points[f"{i}_{r.passage}"]
+            q = np.load(work / "mesures" / f"{survey}__{r.feuille}.npz")[f"{i}_{r.passage}"]
             c, scale = np.median(q[np.abs(q[:, 2]) < 4][:, :2], 0), N / 2 / (1.15 * max(near.rayon.max(), 30))
             im = np.zeros((N, N, 3), np.uint8)
             for (x, y), h in zip((q[:, :2] - c) * scale, q[:, 2], strict=True):
@@ -95,7 +102,7 @@ def laser(who, passes, work, t, out, beside=3):
             e.arrow(g2, N / 2, N / 2, r.azimut, 150, e.RED if i == who else e.YELLOW, 7)
             tiles.append(head(im, "la machine" if i == who else f"voisine à {far[i] * 111320 / 1000:.1f} km", f"{gap:+.0f}°", e.RED if i == who else e.YELLOW))
         when = own.when.strftime("%Y-%m-%d, %H h %M UTC")
-        board(tiles, f"Au laser, vues du dessus, {when}. En blanc : le reste du parc.", f"Laser : USGS 3D Elevation Program, relevé {survey}, domaine public.", f"{out}_laser_{day}.jpg")
+        board(tiles, f"Au laser, vues du dessus, {when}. En blanc : les machines de même hauteur.", f"Laser : USGS 3D Elevation Program, relevé {survey}, domaine public.", f"{out}_laser_{day}.jpg")
         tiles = []
 
 
