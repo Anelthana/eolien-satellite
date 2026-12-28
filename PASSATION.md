@@ -9,11 +9,16 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 ## En cours
 
-Branche `claude/vigilant-curie-a34xwr`, depuis le 28 décembre 2026, décidé par le responsable. **Ne pas toucher à ces trois points ailleurs.**
+Branche `claude/vigilant-curie-a34xwr`, depuis le 28 décembre 2026, décidé par le responsable. **Ne pas toucher à ces points ailleurs.**
 
-1. **Préparer la 1.6.0**, acceptée d'avance, puis la pousser sur `main`.
-2. **Chercher de vraies machines mal alignées**, d'abord dans toute la France, avec les images gratuites de l'IGN.
+1. **Préparer la 1.6.0**, acceptée d'avance, puis la pousser sur `main` avec une Release.
+2. **Chercher de vraies machines mal alignées** : toute la France avec les images gratuites de l'IGN, puis la Wallonie, le nord de l'Allemagne et l'Espagne.
 3. **Remesurer** ce qui ne l'a été qu'avec la 1.3.0.
+4. **Comparer le satellite à des capteurs** : l'heure exacte des images SPOT de France est maintenant connue.
+5. **Entraîner un nouveau réseau** sur les orientations mesurées au laser. La réserve ne sera ouverte que si le candidat est nettement meilleur aux essais, une seule fois, règle écrite avant.
+6. **Faire relire tout le code** par des relecteurs automatiques indépendants.
+
+Accords donnés pour la nuit du 28 décembre 2026 : pousser sur `main` ce qui est testé ; livrer la 1.6.0 ; livrer la 1.7.0 seulement si le nouveau réseau tient tous les critères écrits d'avance ; lancer des assistants en parallèle.
 
 Avant de commencer autre chose, regarder aussi les autres branches (commande dans « Pièges connus »).
 
