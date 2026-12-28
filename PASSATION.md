@@ -64,7 +64,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 **Dépend du responsable**
 
 1. **Fusionner les études dans `main`** (branche `claude/vigilant-curie-a34xwr`).
-2. **Accepter une nouvelle version**, la 1.6.0. Contenu proposé : liste suivante, point 1.
+2. **Accepter une nouvelle version**, la 1.6.0. Contenu proposé : liste suivante, point 1. À la même occasion, publier une « Release » sur GitHub : la dernière est la 1.4.0, les 1.5.0 et 1.5.1 n'y sont pas.
 3. **Regarder les machines suspectes** dans Google Earth Pro, à plusieurs dates : −22,88479 ; −68,96099 (Chili), −30,27080 ; −50,79615 (Brésil), et 50,93105 ; 6,27254 (Allemagne, aussi sur [TIM-online](https://www.tim-online.nrw.de/)). La question : est-elle tournée autrement que ses voisines, toujours du même côté ?
 4. **Faire vérifier un échantillon par des personnes.** Une centaine de vignettes suffirait pour commencer.
 5. **Rendre le dépôt public** (Settings → General → Change visibility), avec une description et des sujets. Avant : regarder quelles informations personnelles l'historique git contient, et décider quoi en faire.
