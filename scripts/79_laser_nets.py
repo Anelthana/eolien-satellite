@@ -161,12 +161,10 @@ def tune(kind, truth, memory, steps, lr, share, seed, threads, bs=64):
     import torch
     import torch.nn.functional as F
 
-    from eolien.model import YawNet, autocast
+    from eolien.model import autocast
     torch.set_num_threads(threads)
     torch.manual_seed(seed)
-    rng, amp, old = np.random.default_rng(seed), autocast(), YawNet()
-    old.load_state_dict(torch.load(ROOT / f"models/{KINDS[kind][0]}.pt", weights_only=True))
-    old = old.to(memory_format=torch.channels_last).eval()
+    rng, amp, old = np.random.default_rng(seed), autocast(), delivered(kind).to(memory_format=torch.channels_last)
     new = copy.deepcopy(old).train()
     opt = torch.optim.AdamW(new.parameters(), lr, weight_decay=0.03)
     sch = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=0.12)
@@ -214,10 +212,26 @@ def gaps(net, pack, rows):
 
 
 def folds(d, n=FOLDS):
-    """La part de chaque ligne : toutes les machines d'un même lieu ensemble."""
-    places = np.unique(d.lieu)
-    part = dict(zip(places, np.random.default_rng(0).permutation(len(places)) % n, strict=True))
-    return d.lieu.map(part).to_numpy()
+    """La part de chaque ligne. Les cases voisines vont ensemble : un parc, ou deux parcs qui se touchent, ne sont jamais à la fois appris et jugés."""
+    from scipy.sparse.csgraph import connected_components
+    names = np.unique(d.lieu)
+    cells = np.array([[int(v) for v in s.split("_")] for s in names])
+    _, group = connected_components(np.abs(cells[:, None] - cells[None]).max(2) <= 1)
+    many = d.lieu.map(dict(zip(names, group, strict=True))).to_numpy()
+    part, load = {}, np.zeros(n, int)
+    for g, size in sorted(zip(*np.unique(many, return_counts=True), strict=True), key=lambda q: -q[1]):  # du plus grand au plus petit, toujours dans la part la moins pleine
+        part[g] = int(load.argmin())
+        load[part[g]] += size
+    return np.array([part[g] for g in many])
+
+
+def mixed(old, new, share):
+    """Moyenne des poids de deux réseaux : ``share`` du nouveau, le reste de l'ancien."""
+    if share == 1:
+        return new
+    net, a, b = copy.deepcopy(new), old.state_dict(), new.state_dict()
+    net.load_state_dict({k: (1 - share) * a[k] + share * v if v.is_floating_point() else v for k, v in b.items()})
+    return net.eval()
 
 
 def told(gap):
@@ -229,37 +243,42 @@ def packs(a, kind, some=None):
     return Pack(a.laser, kind, some), [Pack(m, kind) for m in a.memoire]
 
 
-def croiser(a):
-    """Chaque lieu est jugé par un réseau qui ne l'a pas vu."""
-    from eolien.model import YawNet
+def delivered(kind):
     import torch
-    out = {}
+
+    from eolien.model import YawNet
+    net = YawNet()
+    net.load_state_dict(torch.load(ROOT / f"models/{KINDS[kind][0]}.pt", weights_only=True))
+    return net.eval()
+
+
+def croiser(a):
+    """Chaque lieu est jugé par un réseau qui ne l'a pas vu ; le réseau livré est jugé sur les mêmes images."""
+    out, table = {}, []
     for kind in a.sortes:
-        old = YawNet()
-        old.load_state_dict(torch.load(ROOT / f"models/{KINDS[kind][0]}.pt", weights_only=True))
-        old.eval()
-        whole = Pack(a.laser, kind)
+        old, whole = delivered(kind), Pack(a.laser, kind)
         part, rows = folds(whole.d), np.flatnonzero(whole.d.presence >= 0.5)
-        G = np.full((2, len(whole.d)), np.nan)
+        names, G = ["livre"] + [f"nouveau_{m:g}" for m in a.melanges], []
         for k in range(a.parts):
             mine = rows[part[rows] == k]
-            net = tune(kind, *packs(a, kind, part != k), a.pas, a.lr, a.part_laser, k, a.coeurs)
-            for row, n in zip(G, (old, net), strict=True):
-                row[mine] = gaps(n, whole, mine)[0]
-            print(kind, "part", k, {n: told(row[mine]) for n, row in zip(("livré", "nouveau"), G, strict=True)}, flush=True)
-        seen = np.isfinite(G[0])
-        out[kind] = {n: told(row[seen]) for n, row in zip(("livre", "nouveau"), G, strict=True)}
+            new = tune(kind, *packs(a, kind, part != k), a.pas, a.lr, a.part_laser, k, a.coeurs)
+            G.append(np.array([gaps(n, whole, mine)[0] for n in [old] + [mixed(old, new, m) for m in a.melanges]]))
+            table.append(pd.DataFrame(dict(sorte=kind, part=k, id=whole.d.id.to_numpy()[mine], **dict(zip(names, G[-1].round(2), strict=True)))))
+            print(kind, "part", k, {n: told(v) for n, v in zip(names, G[-1], strict=True)}, flush=True)
+        out[kind] = {n: told(v) for n, v in zip(names, np.concatenate(G, 1), strict=True)}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     if a.out:
         a.out.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        pd.concat(table).to_csv(a.out.with_suffix(".csv"), index=False)
 
 
 def apprendre(a):
-    """Le candidat : les deux réseaux d'angle, appris sur tout le paquet laser."""
+    """Le candidat : les deux réseaux d'angle, appris sur tout le paquet laser, puis mêlés aux réseaux livrés."""
     import torch
     a.out.mkdir(parents=True, exist_ok=True)
     for k, kind in enumerate(a.sortes):
-        torch.save(tune(kind, *packs(a, kind), a.pas, a.lr, a.part_laser, a.graine + k, a.coeurs).state_dict(), a.out / f"{KINDS[kind][0]}.pt")
+        new = tune(kind, *packs(a, kind), a.pas, a.lr, a.part_laser, a.graine + k, a.coeurs)
+        torch.save(mixed(delivered(kind), new, a.melanges[-1]).state_dict(), a.out / f"{KINDS[kind][0]}.pt")
 
 
 if __name__ == "__main__":
@@ -275,6 +294,7 @@ if __name__ == "__main__":
     ap.add_argument("--pas", type=int, default=600)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--part-laser", type=float, default=0.5)
+    ap.add_argument("--melanges", type=float, nargs="+", default=[1.0], help="part du nouveau réseau dans la moyenne des poids ; « apprendre » prend la dernière")
     ap.add_argument("--parts", type=int, default=FOLDS)
     ap.add_argument("--coeurs", type=int, default=4)
     ap.add_argument("--graine", type=int, default=0)
