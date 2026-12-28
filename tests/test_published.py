@@ -237,6 +237,18 @@ def test_danish_power():
     assert abs(at - 25) <= 1 and abs(jump - 0.14) < 0.04 and p < 0.01
 
 
+def test_danish_photos(tmp_path):
+    """Essai 27, seconde étape : le bilan publié se refait depuis les lectures."""
+    d, old = script("98_danish_photos"), published("danemark_photos_bilan.json")
+    d.REPORT = tmp_path / "bilan.json"
+    d.judge()
+    assert json.loads(d.REPORT.read_text(encoding="utf-8")) == old
+    assert old["hasard"] > 0.05 and not old["candidates"]
+    p = {"pers:rotation_matrix": [1, 0, 0, 0, 1, 0, 0, 0, 1], "pers:perspective_center": [0, 0, 1000], "pers:interior_orientation": dict(pixel_spacing=[0.01], sensor_array_dimensions=[1000, 800], focal_length=100, principal_point_offset=[0, 0])}
+    u, v = d.camera(p)[0]([10, 20, 0])  # 10 m à l'est et 20 m au nord, vu de 1 000 m : 10 m par mm de focale, soit 100 et 200 pixels
+    assert abs(u - 599.5) < 1e-6 and abs(v - 199.5) < 1e-6
+
+
 def test_state_files():
     """Essais 21 et 22 : les bilans se refont, et les trois éoliennes en panne regardent ailleurs que leurs voisines."""
     state, one = published("etats_bilan.json"), published("une_image_bilan.json")

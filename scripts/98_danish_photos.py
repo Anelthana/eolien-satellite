@@ -122,19 +122,45 @@ def gaps(d):
     d["t"] = pd.to_datetime(d.heure, utc=True, format="mixed").map(lambda t: t.timestamp())
     rows = []
     for (g, year), q in d.groupby(["groupe", "annee"]):
+        who, t, lu = q.gsrn.to_numpy(), q.t.to_numpy(), q.lu.to_numpy()
         for r in q.itertuples():
-            near = q[(q.gsrn != r.gsrn) & ((q.t - r.t).abs() <= WINDOW)]
-            other = near.groupby("gsrn").lu.apply(lambda v: v.iloc[0] + np.median(diff(v, v.iloc[0])))
+            near = [lu[k] for w in np.unique(who) if w != r.gsrn and (k := (who == w) & (np.abs(t - r.t) <= WINDOW)).any()]
+            other = np.array([v[0] + np.median(diff(v, v[0])) for v in near])
             if len(other) >= OTHERS:
-                mid = other.iloc[0] + np.median(diff(other, other.iloc[0]))
+                mid = other[0] + np.median(diff(other, other[0]))
                 rows.append(dict(gsrn=r.gsrn, annee=year, jour=r.heure[:10], ecart=float(diff(r.lu, mid + np.median(diff(other, mid))))))
     e = pd.DataFrame(rows).groupby(["gsrn", "annee"]).agg(jour=("jour", "min"), ecart=("ecart", "median")).reset_index()
     return e[e.ecart.abs() <= STOPPED]
 
 
+def after(d, e):
+    """Calculs faits après coup : les lectures se répètent-elles à quelques secondes, et les écarts d'une année à l'autre ?"""
+    d = d[(d.confiance >= CONF) & (d.presence >= SEEN)].sort_values(["gsrn", "heure"])
+    t = pd.to_datetime(d.heure, utc=True, format="mixed").map(lambda t: t.timestamp()).to_numpy()
+    near = (d.gsrn.to_numpy()[1:] == d.gsrn.to_numpy()[:-1]) & (np.diff(t) <= 30)
+    twice = np.abs(diff(d.lu.to_numpy()[1:], d.lu.to_numpy()[:-1]))[near]
+    w = e.pivot(index="gsrn", columns="annee", values="ecart")
+    pairs = [(w[a].corr(w[b], method="pearson"), (w[a].notna() & w[b].notna()).sum()) for a in w for b in w if a < b]
+
+    def askew(v):
+        mid = np.nanmedian(v, 1)
+        return (np.isfinite(v).sum(1) >= 4) & ((np.sign(v) == np.sign(mid)[:, None]) | np.isnan(v)).all(1) & (np.abs(mid) >= ASKEW)
+    v, rng, luck = w.to_numpy()[w.notna().sum(axis=1) >= 4], np.random.default_rng(0), []
+    for _ in range(1000):
+        z = v.copy()
+        for c in z.T:
+            k = np.isfinite(c)
+            c[k] = rng.permutation(c[k])
+        luck.append(int(askew(z).sum()))
+    return dict(paires_30_s=int(near.sum()), ecart_30_s_median=round(float(np.median(twice)), 1), ecart_30_s_90=round(float(np.quantile(twice, 0.9)), 1), ecart_voisines_median=round(float(e.ecart.abs().median()), 1), lien_entre_annees=round(float(np.average([c for c, _ in pairs], weights=[n for _, n in pairs])), 2),
+                machines_4_annees=len(v), toujours_de_travers=int(askew(v).sum()), attendu_par_hasard=round(float(np.mean(luck)), 1), hasard=round((1 + sum(n >= askew(v).sum() for n in luck)) / 1001, 3))
+
+
 def judge():
     m = pd.read_csv(JUMPS, dtype={"gsrn": str})
-    e = gaps(pd.read_csv(READ, dtype={"gsrn": str})).merge(m[["gsrn", "mois", "saut", "hasard", "retenu"]].assign(mois=m.mois.str[:7]), on="gsrn")
+    d = pd.read_csv(READ, dtype={"gsrn": str})
+    seen = gaps(d)
+    e = seen.merge(m[["gsrn", "mois", "saut", "hasard", "retenu"]].assign(mois=m.mois.str[:7]), on="gsrn")
     rows = []
     for g, q in e.groupby("gsrn"):
         old, new, r = q.ecart[q.jour.str[:7] < q.mois], q.ecart[q.jour.str[:7] > q.mois], q.iloc[0]
@@ -154,7 +180,7 @@ def judge():
         luck.append(lead(k))
     far = float(t.change[~kept].quantile(0.95))
     t["prouve"] = up & (t.annees >= 3) & (t.meme >= t.annees - 1) & (t.avant.abs() >= ASKEW) & (t.apres.abs() <= STRAIGHT) & (t.change > far)
-    out = dict(jugees=len(t), hausses=int((kept & up).sum()), baisses=int((kept & ~up).sum()), temoins=int((~kept).sum()), avance=round(real, 1), hasard=round((1 + sum(v >= real for v in luck)) / 5001, 4), change_temoins_95=round(far, 1), candidates=t[t.prouve & kept].round(1).to_dict("records"), temoins_qui_passent=int((t.prouve & ~kept).sum()), temoins_en_hausse=int((up & ~kept).sum()))
+    out = dict(jugees=len(t), hausses=int((kept & up).sum()), baisses=int((kept & ~up).sum()), temoins=int((~kept).sum()), avance=round(real, 1), hasard=round((1 + sum(v >= real for v in luck)) / 5001, 4), change_temoins_95=round(far, 1), candidates=t[t.prouve & kept].round(1).to_dict("records"), temoins_qui_passent=int((t.prouve & ~kept).sum()), temoins_en_hausse=int((up & ~kept).sum()), apres_coup=after(d, seen))
     REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False))
     return t

@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur quarante-quatre critères jugés, vingt-cinq sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 et 45). Treize sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Quatre n'ont pas pu être mesurés (19, 37, 39 et 40) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur quarante-sept critères jugés, vingt-sept sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44, 45, 49 et 50). Quatorze sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Quatre n'ont pas pu être mesurés (19, 37, 39 et 40) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -1027,6 +1027,21 @@ Un saut de production a bien d'autres causes : pale réparée, bridage pour le b
 50. **Au moins une machine est un défaut corrigé, montré deux fois** : hausse de production ; avant, 8° ou plus de travers, du même côté toutes les années sauf une au plus, sur trois années au moins ; après, 4° au plus ; changement plus grand que chez 95 % des témoins. Puis confirmée à l'œil, sur des vignettes mélangées à des témoins. Le nombre de témoins qui passent la même règle est publié à côté.
 
 **Ce que cela prouverait.** Le terrain n'a pas changé : image et production qui se corrigent ensemble désignent un réglage. Sans document de l'exploitant, cela reste l'explication la plus solide, pas un aveu. **Faiblesse connue d'avance** : il n'y a le plus souvent qu'une année de photos après le saut, celle de 2025.
+
+### Essai 27, résultat de la seconde étape : aucun défaut corrigé trouvé au Danemark
+
+289 machines ouvertes, 3 685 vues lues, 88 % nettement (`results/danemark_photos.csv`, `results/danemark_photos_bilan.json`). 118 machines ont assez d'années pour être jugées : 15 en hausse, 22 en baisse, 81 témoins.
+
+- **Critère 49 : manqué.** Les machines qui sautent ne bougent pas plus que les autres dans le sens attendu : 0,6° d'avance, un tirage au hasard fait aussi bien 29 fois sur 100.
+- **Critère 50 : manqué.** Aucune machine ne remplit la règle, aucun témoin non plus. Il n'y avait donc rien à confirmer à l'œil.
+
+**Ce que cela veut dire.** Les hausses de production trouvées à la première étape ont, pour la plupart, une autre cause qu'un gros défaut d'alignement. Un défaut de quelques degrés passerait inaperçu : le changement d'un témoin atteint 21° une fois sur vingt, avec une seule année de photos après le saut.
+
+**Regardé après coup**, donc sans valeur de preuve :
+
+- **La lecture est très fine sur ces photos** : 1 534 paires prises à moins de 30 secondes d'écart donnent la même direction à 1,7° près en valeur courante, 4,7° neuf fois sur dix. Cela mesure la constance de l'outil, pas sa justesse.
+- **L'écart d'une machine à ses voisines ne se répète pas** d'une année à l'autre (corrélation 0,01). Il vient presque entièrement du vent du moment. **Une machine vue de travers sur une seule date ne dit donc rien de son réglage.**
+- **Six machines sur 171 sont de travers du même côté toutes les années**, de 8° ou plus. Le hasard en donne 2,8 en moyenne, et six ou plus une fois sur dix-sept : pas assez pour en montrer une.
 
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 

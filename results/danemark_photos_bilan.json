@@ -1,0 +1,23 @@
+{
+ "jugees": 118,
+ "hausses": 15,
+ "baisses": 22,
+ "temoins": 81,
+ "avance": 0.6,
+ "hasard": 0.2909,
+ "change_temoins_95": 21.1,
+ "candidates": [],
+ "temoins_qui_passent": 0,
+ "temoins_en_hausse": 33,
+ "apres_coup": {
+  "paires_30_s": 1534,
+  "ecart_30_s_median": 1.7,
+  "ecart_30_s_90": 4.7,
+  "ecart_voisines_median": 5.1,
+  "lien_entre_annees": 0.01,
+  "machines_4_annees": 171,
+  "toujours_de_travers": 6,
+  "attendu_par_hasard": 2.8,
+  "hasard": 0.058
+ }
+}
