@@ -11,8 +11,8 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| **Vérifier la machine suspecte de Wallonie sur les images de Google Earth** (essai 16 de `docs/protocole_solutions.md`). Demande un ordinateur avec Claude dans Chrome : cette session n'en a pas | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
-| **Trouver une éolienne mal alignée à montrer en exemple**, puis la prouver : États-Unis, photos d'avion de plusieurs années et laser de l'État (essai 17) | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
+| **Vérifier la machine suspecte de Wallonie sur les images de Google Earth** (essai 16 de `docs/protocole_solutions.md`). Le message à coller dans Claude dans Chrome y est ; il manque le tableau que le responsable rapportera | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
+| **Trouver une éolienne mal alignée à montrer en exemple**, puis la prouver : États-Unis, 26 684 machines, photos d'avion de 2010 à 2025 et laser public (essai 17, `scripts/85_united_states.py` et `86_us_suspects.py`). Lecture lancée le 28 décembre à 10 h 22 UTC, plusieurs heures de calcul ; les règles sont écrites, aucun résultat n'a encore été regardé | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
 
 Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant.
 

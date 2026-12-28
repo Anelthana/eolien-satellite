@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MACHINES, READINGS, SUSPECTS, LASER, RELIEF, EYE, REPORT = (ROOT / "results" / f for f in ("usa_machines.csv.gz", "usa_lectures.csv.gz", "usa_suspectes.csv", "usa_laser.csv.gz", "usa_relief.csv", "usa_oeil.csv", "usa_bilan.json"))
 FLOOR, CAP, LEAST, SIZE, SHARE = 4.0, 2.5, 5, 10.0, 0.10  # dispersion du jour au moins (°) ; écart borné ; dates utiles ; écart durable (°) ; part du hasard dans la liste
 DRAWS, AROUND, SOON = 200, 5000.0, 30  # tirages ; voisines pour le laser : à moins de tant de mètres et de minutes
+FAR, CLEAN = 8.0, 0.05  # candidate du laser, et machine établie : écart au moins (°) ; part du hasard parmi les machines établies
 EXAM = DATA = None
 
 
@@ -252,6 +253,74 @@ def laser(a):
     d.drop(columns="passage").to_csv(LASER if not a.essai else a.work / "essai.csv", index=False)
     d.to_csv(a.work / "passages.csv", index=False)
     print(len(d), "passages mesurés,", d.id.nunique(), "machines ;", round(time.time() - start), "s", flush=True)
+
+
+# --- le laser, machine par machine ------------------------------------------------------------------------------------------------------------------------------------
+
+def deviations(d, t):
+    """Écart au laser de chaque passage : la direction de la machine moins la médiane des autres, à moins de 5 km et de 30 minutes ; puis une ligne par machine et par jour."""
+    d = d.assign(when=pd.to_datetime(d.utc, format="ISO8601")).sort_values(["id", "when"]).reset_index(drop=True)
+    again = (d.id == d.id.shift()) & ((d.when - d.when.shift()).dt.total_seconds() < 10)  # un même passage publié dans deux relevés
+    d, rows = d[~again], []
+    for _, g in d.groupby("projet"):
+        i, s = g.id.to_numpy(), g.when.to_numpy().astype("datetime64[ms]").astype(float) / 6e4
+        lon, lat, az = t.lon.loc[i].to_numpy(), t.lat.loc[i].to_numpy(), g.azimut.to_numpy()
+        for k in range(len(g)):
+            far = np.hypot((lon - lon[k]) * 111320 * np.cos(np.radians(lat[k])), (lat - lat[k]) * 110570)
+            q = np.flatnonzero((far < AROUND) & (np.abs(s - s[k]) <= SOON) & (i != i[k]))
+            q = q[np.argsort(np.abs(s[q] - s[k]), kind="stable")]
+            q = q[np.unique(i[q], return_index=True)[1]]  # une seule mesure par voisine, la plus proche dans le temps
+            if len(q) >= 4:
+                farm = around(az[q])
+                if (np.abs(diff(az[q], farm)) <= 20).mean() >= 0.6:
+                    rows.append((i[k], g.projet.iloc[k], str(g.when.iloc[k])[:10], farm, float(diff(az[k], farm)), len(q)))
+    r = pd.DataFrame(rows, columns=["id", "projet", "jour", "parc", "ecart", "voisines"])
+    r = r[r.ecart.abs() <= 45]
+    r = r.groupby(["id", "jour"]).agg(projet=("projet", "first"), parc=("parc", around), ecart=("ecart", "mean"), voisines=("voisines", "max"), passages=("ecart", "size")).reset_index()
+    r["feuille"] = r.id.map(t.feuille)
+    r["dispersion"] = r.groupby(["feuille", "jour"]).ecart.transform(lambda v: max(1.4826 * float(np.median(np.abs(v - np.median(v)))), 2.0) if len(v) >= LEAST else np.nan)
+    return r.dropna(subset="dispersion")
+
+
+def together(r):
+    """Une ligne par machine : écart au laser sur tous ses jours, pesé par la dispersion de chacun."""
+    w = r.dispersion ** -2
+    g = r.assign(w=w, v=r.ecart * w).groupby("id")
+    out = pd.DataFrame(dict(jours=g.size(), laser=g.v.sum() / g.w.sum(), flou=g.w.sum() ** -0.5))
+    out["candidate"] = (out.laser.abs() >= FAR) & (out.laser.abs() >= 3 * out.flou)
+    return out
+
+
+def one_sided(n, z, side, luck):
+    """Part des tirages, à nombre de dates égal, aussi nets de ce côté-là."""
+    p = np.ones(len(z))
+    for k in np.unique(ties(n)):
+        if k >= LEAST:
+            q = luck[ties(luck[:, 3]) == k, 5]
+            q, i = np.sort(np.r_[q, -q]), ties(n) == k
+            p[i] = (1 + len(q) - np.searchsorted(q, (side * z)[i] - 1e-12)) / (1 + len(q))
+    return p
+
+
+def settle(c, luck):
+    """Les candidates du laser que les photos établissent. ``c`` : une ligne par candidate, avec ``laser``, ``dates``, ``ecart`` et ``z``."""
+    side = np.sign(c.laser.to_numpy())
+    c = c.assign(du_meme_cote=side * c.ecart, hasard_photos=one_sided(c.dates.to_numpy(), c.z.to_numpy(), side, luck)).sort_values("hasard_photos", kind="stable")
+    good = np.flatnonzero(c.hasard_photos <= CLEAN * np.arange(1, len(c) + 1) / len(c))
+    level = float(c.hasard_photos.iloc[good[-1]]) if len(good) else 0.0
+    return c.assign(etablie=(c.hasard_photos <= level) & (c.du_meme_cote >= FAR)), level
+
+
+def spread(v, sheet, draws=4000, seed=0):
+    """Moyenne et intervalle à 95 %, feuilles tirées au sort."""
+    v, rng = np.asarray(v, float), np.random.default_rng(seed)
+    if not len(v):
+        return None
+    name, k = np.unique(sheet, return_inverse=True)
+    total, count = np.bincount(k, v), np.bincount(k)
+    i = rng.integers(len(name), size=(draws, len(name)))
+    low, high = np.quantile(total[i].sum(1) / count[i].sum(1), (0.025, 0.975))
+    return dict(machines=len(v), feuilles=len(name), moyenne=round(float(v.mean()), 1), intervalle_95=[round(float(low), 1), round(float(high), 1)])
 
 
 if __name__ == "__main__":
