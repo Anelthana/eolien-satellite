@@ -2,6 +2,7 @@
 
     python scripts/79_laser_nets.py vignettes --photos train --verite data/laser_points_orientations.csv --out paquets/laser   # ce que les réseaux livrés regardent, avec la vérité
     python scripts/79_laser_nets.py vignettes --photos images --out paquets/sat          # sans vérité : images.csv (id, lon, lat, utc), images/ph/<id>.tif
+    python scripts/79_laser_nets.py voisines --sorte SPOT --out paquets/spot             # machines de France : la direction de leurs voisines sert de vérité (74_france.py, « lire » d'abord)
     python scripts/79_laser_nets.py croiser --laser paquets/laser --memoire paquets/sat  # cinq parts : chaque lieu est jugé par un réseau qui ne l'a pas vu
     python scripts/79_laser_nets.py apprendre --laser paquets/laser --memoire paquets/sat --out nouveaux   # les deux réseaux du candidat
 
@@ -10,9 +11,10 @@ Pour ne rien oublier de ce que l'outil sait déjà, les images sans vérité ser
 """
 import argparse
 import copy
+import importlib.util
 import json
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import datetime, timedelta
 from multiprocessing import get_context
 from pathlib import Path
@@ -28,6 +30,13 @@ ROOT = Path(__file__).resolve().parents[1]
 SIDE, KINDS = dict(machine=200, ombre=224), dict(machine=("yaw", 0.4), ombre=("shadow_yaw", 0.8))  # côté gardé (pixels) ; réseau, et mètres par pixel de son entrée
 KAPPA, FOLDS = 60.0, 5
 ENGINE = None
+
+
+def sibling(name):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
 
 
 # --- ce que les réseaux regardent -------------------------------------------------------------------------------------------------------------------------------
@@ -89,32 +98,116 @@ def vignettes(a):
         d["lieu"] = [f"{x:.0f}_{y:.0f}" for x, y in zip(d.lon * 20, d.lat * 25)]  # cases d'environ 4 km
     d = d[[(a.photos / "ph" / f"{i}.tif").exists() for i in d.id]]
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    found = dict(machine=[], ombre=[])
     with ProcessPoolExecutor(a.processus, get_context("spawn"), initializer=start, initargs=(a.models,)) as ex:
-        for i, error, out in ex.map(look, [(str(a.photos), w) for w in d.to_dict("records")], chunksize=8):
-            if error:
-                print(i, error, flush=True)
-            for k, v in out.items():
-                found[k].append(v)
+        store(a.out, ex.map(look, [(str(a.photos), w) for w in d.to_dict("records")], chunksize=8), len(d))
+
+
+def store(prefix, seen, n):
+    """Range les vignettes : une image par ligne du tableau, une sorte par fichier."""
+    found = dict(machine=[], ombre=[])
+    for i, error, out in seen:
+        if error:
+            print(i, error, flush=True)
+        for k, v in out.items():
+            found[k].append(v)
     for k, v in found.items():
         if v:
-            np.save(f"{a.out}_{k}.npy", np.stack([q[0] for q in v]))
+            np.save(f"{prefix}_{k}.npy", np.stack([q[0] for q in v]))
             t = pd.DataFrame([q[1] for q in v])
-            t.to_csv(f"{a.out}_{k}.csv", index=False)
-            gap = np.abs(diff(t.lu, t.label - t.repere)) if t.label.notna().any() else None
-            print(k, len(t), "vignettes sur", len(d), "photos", "" if gap is None else f"| écart au laser, réseau livré : médiane {gap.median():.2f}°, plus de 30° : {(gap > 30).sum()}")
+            t.to_csv(f"{prefix}_{k}.csv", index=False)
+            gap = missed(t) if t.label.notna().any() else None
+            print(k, len(t), "vignettes sur", n, "photos", "" if gap is None else f"| écart à la vérité, réseau livré : médiane {gap.median():.2f}°, plus de 30° : {(gap > 30).sum()}")
+
+
+# --- les voisines pour vérité -------------------------------------------------------------------------------------------------------------------------------
+
+def kept_apart(parc):
+    """Un parc de France sur cinq n'apprend rien au réseau : il servira à le juger."""
+    return int(parc.split("_")[0]) % 5 == 3
+
+
+def by_neighbours(d, places, some=6, least=4, spread=6.0):
+    """Machines photographiées avec leur parc, et la direction moyenne de leurs plus proches voisines bien lues. La lecture de la machine elle-même n'y entre pas."""
+    out = []
+    for (parc, photo, utc), g in d[d.presence >= 0.5].groupby(["parc", "photo", "utc"], dropna=False):
+        sure = ((g.statut == "ok") & (g.accord >= 0.8) & (g.ecart_outil.abs() <= 20)).to_numpy()
+        if sure.sum() <= least or g.m.duplicated().any():
+            continue
+        at = places.loc[parc].loc[g.m]
+        xy, t = np.c_[at.lon * np.cos(np.radians(at.lat.mean())), at.lat] * 111, np.radians(g.lu.to_numpy(float))
+        for i, r in enumerate(g.itertuples()):
+            far = np.hypot(*(xy - xy[i]).T)
+            far[i], far[~sure] = np.inf, np.inf
+            k = [j for j in np.argsort(far)[:some] if far[j] < 3]
+            if len(k) >= least:
+                mean = np.exp(1j * t[k]).mean()
+                if np.degrees(np.sqrt(-2 * np.log(abs(mean)))) <= spread:
+                    out.append(dict(parc=parc, photo=photo, utc=utc, m=r.m, statut=r.statut, lon=at.lon.iloc[i], lat=at.lat.iloc[i], laser=round(float(np.degrees(np.angle(mean)) % 360), 1)))
+    return pd.DataFrame(out)
+
+
+def fetched(job):
+    """Quelques machines : les images se téléchargent ensemble, puis sont lues une à une et oubliées."""
+    france = sibling("74_france")
+    france.RATE = 28.0 / job["processus"]
+    folder, out = Path(job["folder"]), []
+    (folder / "ph").mkdir(parents=True, exist_ok=True)
+
+    def ask(w):
+        layer = "ORTHOIMAGERY." + ("ORTHO-SAT." if w["photo"][:4] in ("SPOT", "PLEI") else "") + w["photo"]
+        half, gsd, kind = france.grid(layer)
+        x, y = (np.array([v]) for v in france.mercator(w["lon"], w["lat"]))
+        try:
+            return france.picture(layer, x[0], y[0], half, round(2 * half / gsd), kind), x, y, half, gsd
+        except OSError:
+            return None, x, y, half, gsd
+    with ThreadPoolExecutor(8) as ex:
+        for w, (chip, x, y, half, gsd) in zip(job["rows"], ex.map(ask, job["rows"]), strict=True):
+            if chip is not None:
+                france.scene(folder / "ph" / f"{w['id']}.tif", [chip], x, y, half, gsd)
+                out.append(look((str(folder), w)))
+                (folder / "ph" / f"{w['id']}.tif").unlink()
+    return out
+
+
+def voisines(a):
+    """Vignettes de machines de France, avec la direction de leurs voisines : la moitié de lectures acceptées, la moitié de lectures refusées, celles où il y a à apprendre."""
+    d = pd.read_csv(a.lectures, dtype=dict(parc=str))
+    d = d[d.photo.str.startswith(a.sorte) & (d.photo.str.startswith("ORTHOPHOTOS") | d.utc.notna()) & ~d.parc.map(kept_apart)]
+    n = by_neighbours(d, pd.read_csv(a.machines, dtype=dict(parc=str)).set_index(["parc", "m"]))
+    print(len(n), "machines photographiées avec des voisines d'accord, dont", int((n.statut == "ok").sum()), "acceptées", flush=True)
+    n = pd.concat([g.sample(min(len(g), a.tirage // 2), random_state=a.graine) for _, g in n.groupby(n.statut == "ok")]).sample(frac=1, random_state=a.graine).reset_index(drop=True)
+    n["id"], n["lieu"] = [f"{a.sorte[0].lower()}{a.graine}_{i}" for i in range(len(n))], n.parc
+    n["utc"] = n.utc.where(n.utc.notna(), None)
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    rows = n.drop(columns=["statut", "m"]).to_dict("records")
+    jobs = [dict(rows=rows[i:i + 40], folder=f"{a.out}_images", processus=a.processus) for i in range(0, len(rows), 40)]
+    with ProcessPoolExecutor(a.processus, get_context("spawn"), initializer=start, initargs=(a.models,)) as ex:
+        store(a.out, (q for part in ex.map(fetched, jobs) for q in part), len(n))
 
 
 # --- l'apprentissage --------------------------------------------------------------------------------------------------------------------------------------------
 
+def missed(d):
+    """Écart au laser de ce que le réseau livré a lu."""
+    return np.abs(diff(d.lu, d.label - d.repere))
+
+
 class Pack:
     """Vignettes d'une sorte (machine ou ombre), avec leurs repères."""
 
-    def __init__(self, prefix, kind, some=None):
+    def __init__(self, prefix, kind, some=None, near=False):
         self.X, self.d, self.kind = np.load(f"{prefix}_{kind}.npy", mmap_mode="r"), pd.read_csv(f"{prefix}_{kind}.csv"), kind
-        ok = (self.d.presence >= 0.5) & (self.d.nettete >= 0.3)
-        if self.d.label.notna().any():  # une machine qui a tourné entre la photo et le laser, ou une lecture à l'envers : dans le doute, dehors
-            ok &= np.abs(diff(self.d.lu, self.d.label - self.d.repere)) < 25
+        ok = self.d.nettete >= 0.3
+        if self.d.label.notna().any():
+            path = Path(f"{prefix}_{'ombre' if kind == 'machine' else 'machine'}.csv")
+            other = pd.read_csv(path).set_index("id") if path.exists() else self.d.set_index("id").iloc[:0]
+            far, beside, sharp = missed(self.d), self.d.id.map(missed(other)), self.d.id.map(other.nettete)
+            if near:  # une machine arrêtée regarde ailleurs que ses voisines : dehors, si un réseau livré le voit nettement. À l'envers, c'est lui qui se trompe.
+                ok = ((far < 25) | (far > 155) | (self.d.nettete < 0.5)) & ~((beside > 25) & (beside < 155) & (sharp > 0.7))
+            else:  # la vérité est sûre si l'un des deux réseaux livrés la retrouve : la machine n'a pas tourné entre la photo et le laser. Quand c'est l'autre, celui-ci s'est trompé, et c'est ce qu'il doit apprendre
+                ok = (ok & (far < 25)) | (beside < 10)
+        ok &= self.d.presence >= 0.5
         self.rows = np.flatnonzero(ok if some is None else ok & some)
 
     def draw(self, j, rng, S=128):
@@ -156,8 +249,8 @@ def tensor(x, rng, coarse):
     return x.contiguous(memory_format=torch.channels_last)
 
 
-def tune(kind, truth, memory, steps, lr, share, seed, threads, bs=64):
-    """Le réseau livré, repris sur les vraies orientations ; sur les images sans vérité, il doit répondre comme avant."""
+def tune(kind, truth, memory, steps, lr, seed, threads):
+    """Le réseau livré, repris sur les orientations connues ; sur les images sans vérité, il doit répondre comme avant. ``truth`` et ``memory`` : (paquet, nombre de vues dans chaque lot)."""
     import torch
     import torch.nn.functional as F
 
@@ -168,10 +261,10 @@ def tune(kind, truth, memory, steps, lr, share, seed, threads, bs=64):
     new = copy.deepcopy(old).train()
     opt = torch.optim.AdamW(new.parameters(), lr, weight_decay=0.03)
     sch = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=0.12)
-    known = round(bs * share) if memory else bs
+    known, bs = sum(n for _, n in truth), sum(n for _, n in truth + memory)
     begin = time.time()
     for it in range(steps):
-        parts = [views(truth, known, rng)] + [views(m, n, rng) for m, n in zip(memory, np.diff(np.linspace(0, bs - known, len(memory) + 1).round().astype(int)), strict=True)]
+        parts = [views(q, n, rng) for q, n in truth + memory]
         x, yaw = tensor(np.concatenate([q[0] for q in parts]), rng, 4.0 if kind == "machine" else 2.2), torch.from_numpy(np.concatenate([q[1] for q in parts]))
         with torch.no_grad(), amp:
             before = old(x[known:]).float() if known < bs else None
@@ -239,8 +332,16 @@ def told(gap):
     return dict(n=len(g), mediane=round(float(np.median(g)), 2), moyenne=round(float(np.minimum(g, 30).mean()), 2), a_moins_de_5=round(float((g < 5).mean()), 3), a_moins_de_10=round(float((g < 10).mean()), 3), plus_de_30=int((g > 30).sum()))
 
 
-def packs(a, kind, some=None):
-    return Pack(a.laser, kind, some), [Pack(m, kind) for m in a.memoire]
+def packs(a, kind, some=None, bs=64):
+    """Ce qui entre dans chaque lot de ``bs`` vues : ``--lots`` donne la part du laser, des voisines et des images sans vérité."""
+    def there(names, **k):
+        return [Pack(m, kind, **k) for m in names if Path(f"{m}_{kind}.npy").exists()]  # sans l'heure de prise, pas de vignettes d'ombre
+    groups = [Pack(a.laser, kind, some)], there(a.voisines, near=True), there(a.memoire)
+    share = np.array([w if g else 0 for g, w in zip(groups, a.lots, strict=True)], float)
+    n = np.round(bs * share / share.sum()).astype(int)
+    n[0] += bs - n.sum()
+    laser, near, old = ([(q, int(k)) for q, k in zip(g, np.diff(np.linspace(0, m, len(g) + 1).round()), strict=True) if k] for g, m in zip(groups, n, strict=True))
+    return laser + near, old
 
 
 def delivered(kind):
@@ -261,7 +362,7 @@ def croiser(a):
         names, G = ["livre"] + [f"nouveau_{m:g}" for m in a.melanges], []
         for k in range(a.parts):
             mine = rows[part[rows] == k]
-            new = tune(kind, *packs(a, kind, part != k), a.pas, a.lr, a.part_laser, k, a.coeurs)
+            new = tune(kind, *packs(a, kind, part != k), a.pas, a.lr, k, a.coeurs)
             G.append(np.array([gaps(n, whole, mine)[0] for n in [old] + [mixed(old, new, m) for m in a.melanges]]))
             table.append(pd.DataFrame(dict(sorte=kind, part=k, id=whole.d.id.to_numpy()[mine], **dict(zip(names, G[-1].round(2), strict=True)))))
             print(kind, "part", k, {n: told(v) for n, v in zip(names, G[-1], strict=True)}, flush=True)
@@ -277,27 +378,32 @@ def apprendre(a):
     import torch
     a.out.mkdir(parents=True, exist_ok=True)
     for k, kind in enumerate(a.sortes):
-        new = tune(kind, *packs(a, kind), a.pas, a.lr, a.part_laser, a.graine + k, a.coeurs)
+        new = tune(kind, *packs(a, kind), a.pas, a.lr, a.graine + k, a.coeurs)
         torch.save(mixed(delivered(kind), new, a.melanges[-1]).state_dict(), a.out / f"{KINDS[kind][0]}.pt")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["vignettes", "croiser", "apprendre"])
+    ap.add_argument("etape", choices=["vignettes", "voisines", "croiser", "apprendre"])
     ap.add_argument("--photos", type=Path)
     ap.add_argument("--verite", type=Path)
     ap.add_argument("--models", help="« vignettes » : autres réseaux que ceux du paquet")
     ap.add_argument("--processus", type=int, default=4)
     ap.add_argument("--laser", type=Path)
+    ap.add_argument("--voisines", type=Path, nargs="*", default=[])
     ap.add_argument("--memoire", type=Path, nargs="*", default=[])
+    ap.add_argument("--lots", type=float, nargs=3, default=[0.4, 0.4, 0.2], help="part du laser, des voisines et des images sans vérité dans chaque lot")
+    ap.add_argument("--sorte", choices=["SPOT", "ORTHOPHOTOS"], default="SPOT", help="« voisines » : satellite ou avion")
+    ap.add_argument("--tirage", type=int, default=3000, help="« voisines » : machines photographiées, au plus")
+    ap.add_argument("--lectures", type=Path, default=ROOT / "results/france_lectures.csv.gz")
+    ap.add_argument("--machines", type=Path, default=ROOT / "results/france_machines.csv")
     ap.add_argument("--sortes", nargs="+", default=["machine", "ombre"])
     ap.add_argument("--pas", type=int, default=600)
     ap.add_argument("--lr", type=float, default=3e-4)
-    ap.add_argument("--part-laser", type=float, default=0.5)
     ap.add_argument("--melanges", type=float, nargs="+", default=[1.0], help="part du nouveau réseau dans la moyenne des poids ; « apprendre » prend la dernière")
     ap.add_argument("--parts", type=int, default=FOLDS)
     ap.add_argument("--coeurs", type=int, default=4)
     ap.add_argument("--graine", type=int, default=0)
     ap.add_argument("--out", type=Path)
     A = ap.parse_args()
-    dict(vignettes=vignettes, croiser=croiser, apprendre=apprendre)[A.etape](A)
+    dict(vignettes=vignettes, voisines=voisines, croiser=croiser, apprendre=apprendre)[A.etape](A)

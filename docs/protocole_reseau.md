@@ -10,13 +10,15 @@ Les réseaux livrés ont appris sur des simulations, sur des annotations à l'œ
 
 - **Changent** : les deux réseaux qui lisent l'angle, celui de la machine (`yaw`) et celui de l'ombre (`shadow_yaw`). Repris des réseaux livrés, puis affinés.
 - **Ne changent pas** : les deux réseaux qui disent s'il y a une machine et où elle est, les seuils, les règles, les marges annoncées, les commandes.
-- **Pour ne rien oublier** : pendant l'apprentissage, sur 2 700 images sans vérité (SPOT à 1,5 m, Satellogic à 1 m, photos d'avion de l'IGN), le nouveau réseau doit répondre comme l'ancien.
+- **Deux sortes de vérités pour apprendre.** *Le laser* : 720 photos d'Espagne et des Canaries prises au même instant. *Les voisines* : des milliers de machines de France, sur les images de la [recherche en France](protocole_france.md). Sur une photo, une machine regarde presque toujours comme ses voisines. La direction moyenne de quatre à six voisines bien lues, d'accord entre elles à 6° près, sert donc de vérité, à quelques degrés près. La lecture de la machine elle-même n'y entre pas. La moitié des exemples sont des lectures que l'outil refuse aujourd'hui : c'est là qu'il y a à apprendre.
+- **Pour ne rien oublier** : sur 1 000 images Satellogic à 1 m, sans vérité, le nouveau réseau doit répondre comme l'ancien.
+- **Un parc de France sur cinq n'apprend rien au réseau** (numéro de case dont le reste par 5 vaut 3) : il sert à le juger.
 
 Programme : `scripts/79_laser_nets.py`.
 
 ## Les essais, où l'on a le droit de choisir
 
-- **Validation croisée** sur la part « apprentissage » : les lieux sont partagés en cinq, les parcs voisins restant ensemble. Chaque lieu est jugé par un réseau qui ne l'a pas vu. Elle sert à choisir la durée de l'apprentissage, la part de vraies orientations, et si l'on garde le nouveau réseau seul ou sa moyenne avec l'ancien.
+- **Validation croisée** sur la part « apprentissage » : les lieux sont partagés en cinq, les parcs voisins restant ensemble. Chaque lieu est jugé par un réseau qui ne l'a pas vu. Elle sert à choisir la durée de l'apprentissage, la part de chaque sorte d'images, et si l'on garde le nouveau réseau seul ou sa moyenne avec l'ancien.
 - **Cinquième essai laser**, déjà ouvert : l'outil complet, réseaux livrés contre candidat.
 
 Un seul candidat en sort, figé : l'empreinte de ses deux réseaux est notée ici avant la suite. **La réserve n'est ouverte que si ce candidat a au moins 10 % d'écart médian en moins dans les deux essais**, sans perdre plus d'une machine acceptée sur cent. Sinon on s'arrête là, et la réserve reste fermée pour une autre fois.
@@ -29,12 +31,12 @@ L'outil 1.6.0 et le candidat lisent les mêmes images, dans les mêmes condition
 2. **Pas moins de lectures, sur la réserve.** Le candidat accepte au plus 1 machine de moins sur 100.
 3. **Pas plus d'erreurs franches, sur la réserve.** Parmi les lectures acceptées, pas davantage à plus de 30° du laser, en taux.
 4. **Les marges tiennent, sur la réserve.** Au moins 88 % des lectures acceptées sont dans la marge annoncée à 90 %.
-5. **De vraies photos d'avion et de vraies images SPOT, en France.** Cent parcs tirés au sort parmi ceux de la [recherche en France](protocole_france.md), hors des images de l'apprentissage : pour chacun, la dernière photo d'avion et la dernière image SPOT. Il n'y a pas de vérité, mais les machines d'un parc regardent presque toutes au même endroit, et la vraie dispersion est la même pour les deux versions : si l'écart d'une machine à son parc grandit, c'est la lecture qui est moins bonne. Sur les machines que les deux acceptent, l'écart médian au parc ne monte pas de plus de 0,1°, et le désaccord médian entre le rotor et l'ombre pas de plus de 0,2°. Au plus 1 machine acceptée de moins sur 100.
+5. **De vraies photos d'avion et de vraies images SPOT, en France.** Cent parcs tirés au sort parmi le cinquième qui n'apprend rien au réseau : pour chacun, la dernière photo d'avion et la dernière image SPOT. Il n'y a pas de vérité, mais les machines d'un parc regardent presque toutes au même endroit, et la vraie dispersion est la même pour les deux versions : si l'écart d'une machine à son parc grandit, c'est la lecture qui est moins bonne. Sur les machines que les deux acceptent, l'écart médian au parc ne monte pas de plus de 0,1°, et le désaccord médian entre le rotor et l'ombre pas de plus de 0,2°. Au plus 1 machine acceptée de moins sur 100.
 6. **De vraies images satellite, sur le monde entier.** 2 664 photos de l'examen mondial : au plus 1 machine acceptée de moins sur 100. Les lectures où les deux versions diffèrent de plus de 30° sont regardées à l'aveugle : le candidat n'a pas plus souvent tort que la 1.6.0. Et 99 images Maxar annotées à l'œil : l'écart médian des lectures acceptées ne monte pas de plus de 0,3°.
 7. **Deux images satellite prises à quelques minutes l'une de l'autre** (essai 2 de `protocole_solutions.md`) : l'écart médian entre les deux lectures ne monte pas de plus de 0,2°.
 8. **Capteurs, sur satellite SPOT** (La Haute Borne et SMARTEOLE) : l'écart médian ne monte pas de plus de 0,5°.
 
-*Corrigé le 28 décembre à 5 h 20 UTC, avant qu'un candidat existe et sans rien avoir ouvert : le critère 5 devait reprendre l'essai estonien, mais les serveurs de l'Estonie sont fermés à notre machine de calcul. Les cent parcs français le remplacent ; les 99 images Maxar ont été ajoutées au critère 6.*
+*Corrigé le 28 décembre à 5 h 20 UTC, avant qu'un candidat existe et sans rien avoir ouvert : le critère 5 devait reprendre l'essai estonien, mais les serveurs de l'Estonie sont fermés à notre machine de calcul. Les cent parcs français le remplacent ; les 99 images Maxar ont été ajoutées au critère 6. À 6 h 20, toujours avant tout candidat : l'apprentissage par les voisines a été ajouté, car un premier essai croisé sur le laser seul ne gagnait rien de sûr (réseau de la machine : 2,4° puis 2,5° ; ombre : mieux dans une part, moins bien dans l'autre).*
 
 **Tous tenus : la 1.7.0 est livrée.** Un seul manque : l'outil garde ses réseaux, et le résultat est publié tel quel.
 
@@ -42,4 +44,5 @@ L'outil 1.6.0 et le candidat lisent les mêmes images, dans les mêmes condition
 
 - Les photos du laser sont recomposées à partir des couleurs des points : ce ne sont pas de vraies photos, encore moins des images satellite. Les critères 5 à 8 sont là pour ça, mais leurs images ont déjà servi à juger d'autres versions.
 - L'apprentissage vient d'Espagne et des Canaries. Cinq machines sur six de la réserve aussi, ailleurs dans ces pays ; les 250 autres sont en Flandre et au Luxembourg, et leur résultat sera donné à part.
-- Mille images par sorte au plus pour ne rien oublier : une catégorie d'images absente (Maxar à 30 cm) n'est protégée que par le critère 6.
+- Les images à 30 cm n'entrent pas dans l'apprentissage : elles ne sont protégées que par le critère 6.
+- La direction des voisines vient des réseaux livrés : une erreur qu'ils font tous dans le même sens, sur tout un parc, serait apprise aussi. Le laser et les capteurs sont là pour la voir.
