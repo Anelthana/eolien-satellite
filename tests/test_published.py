@@ -41,6 +41,15 @@ def test_world_exam(tmp_path):
     assert all(new[v][k] == exam[v][k] for v in exam for k in ("acceptees", "suspects", "tirage", "taux", "lieux_en_erreur"))
 
 
+def test_world_exam_again(tmp_path):
+    """La 1.6.0 sur les photos du même essai, avec les 47 cas jugés pour elle."""
+    seen = [ROOT / "data/monde_jugements.csv", ROOT / "data/monde_jugements_1.6.0.csv"]
+    script("42_world_exam").bilan(Namespace(lectures=ROOT / "results/monde_lectures.csv", sorties=["v120", "rc2", "v160"], jugements=seen, out=tmp_path))
+    new, old = json.loads((tmp_path / "bilan.json").read_text())["v160"], published("monde_1.6.0.json")["v160"]
+    assert new.pop("intervalle_95") == pytest.approx(old.pop("intervalle_95"), abs=2e-3)
+    assert new == old
+
+
 def test_close_up_exam(tmp_path):
     a = Namespace(lectures=ROOT / "results/gros_plan_lectures.csv", jugements=[ROOT / "data/gros_plan_jugements.csv"], vides=None, out=tmp_path)
     script("45_close_up_exam").bilan(a)
@@ -62,6 +71,16 @@ def test_blockers():
     new, old = script("61_blockers").bilan(), published("blocages.json")
     assert new["en_marche"].pop("intervalle_95") == pytest.approx(old["en_marche"].pop("intervalle_95"), abs=0.5)  # tirage au sort
     assert new == old
+
+
+def test_france_lost_machines():
+    """Machines disparues et accidents publics, refaits depuis les lectures publiées."""
+    france = script("74_france")
+    d, ok, places, again = france.load()
+    old = published("france_bilan.json")
+    assert (len(d), again) == (old["vues"], old["prises_republiees"])
+    assert france.lost(d, places) == published("france_disparues.json")
+    assert script("82_known_accidents").count(d) == published("france_accidents.json")
 
 
 def test_same_moment():

@@ -1,7 +1,7 @@
 {
  "machines_lues_3_fois": 6605,
  "machines": 13,
- "revenues": 14,
+ "periodes_suivies_d_un_retour": 14,
  "periodes": [
   {
    "parc": "102_1",

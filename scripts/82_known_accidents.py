@@ -74,8 +74,8 @@ def missing(g):
     return out
 
 
-def bilan(a):
-    d = sibling("74_france").load()[0]
+def count(d):
+    """Pour chaque accident de la liste : une machine manque-t-elle sur les images d'après, et sur celles d'avant ?"""
     where = pd.read_csv(ROOT / "results" / "france_communes.csv", dtype=dict(parc=str, departement=str))
     where["nom"] = where.commune.map(plain)
     events = pd.read_csv(ROOT / "data" / "accidents_eoliennes.csv", dtype=str)
@@ -97,13 +97,17 @@ def bilan(a):
                          absentes={k: v for k, v in around["apres"].items() if v}, absentes_avant={k: v for k, v in around["avant"].items() if v}))
     judged = [r for r in rows if r["images_apres"]]
     every = [bool(v) for q in absent.values() for v in q.values()]
-    out = dict(accidents=len(rows), dans_un_parc_suivi=sum(r["machines_suivies"] > 0 for r in rows), jugeables=len(judged),
-               vus={k: [sum(r["vu"] for r in judged if r["type"] == k), sum(r["type"] == k for r in judged)] for k in sorted({r["type"] for r in judged})},
-               temoin_avant=[sum(r["temoin"] for r in judged if r["images_avant"]), sum(r["images_avant"] > 0 for r in judged)],
-               images_de_l_etude=len(every), part_des_images_avec_une_absente=round(float(np.mean(every)), 3), detail=rows)
+    return dict(accidents=len(rows), dans_un_parc_suivi=sum(r["machines_suivies"] > 0 for r in rows), jugeables=len(judged),
+                vus={k: [sum(r["vu"] for r in judged if r["type"] == k), sum(r["type"] == k for r in judged)] for k in sorted({r["type"] for r in judged})},
+                temoin_avant=[sum(r["temoin"] for r in judged if r["images_avant"]), sum(r["images_avant"] > 0 for r in judged)],
+                images_de_l_etude=len(every), part_des_images_avec_une_absente=round(float(np.mean(every)), 3), detail=rows)
+
+
+def bilan(a):
+    out = count(sibling("74_france").load()[0])
     (ROOT / "results" / "france_accidents.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k != "detail"}, ensure_ascii=False, indent=1))
-    for r in judged:
+    for r in [q for q in out["detail"] if q["images_apres"]]:
         print(r["date"], r["commune"], r["type"], "|", r["machines_suivies"], "machines |", r["images_apres"], "images après :", "VU" if r["vu"] else "non", r["absentes"], "| avant :", r["absentes_avant"] or "rien")
 
 

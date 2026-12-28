@@ -576,14 +576,18 @@ def vanished(parc, g):
     return out
 
 
-def disparues(a):
-    """Machines qui manquent sur les images : -> results/france_disparues.json, et à côté les voisines à montrer à l'œil avec elles."""
-    d, _, places, _ = load()
+def lost(d, places):
+    """Toutes les machines qui manquent sur les images, avec leur place."""
     at = places.set_index(["parc", "m"])
     rows = [r | dict(id=at.loc[(r["parc"], r["machine"]), "id"], lon=round(float(at.loc[(r["parc"], r["machine"]), "lon"]), 6), lat=round(float(at.loc[(r["parc"], r["machine"]), "lat"]), 6))
             for parc, g in d.groupby("parc") for r in vanished(parc, g)]
     judged = d[d.statut == "ok"].groupby(["parc", "m"]).size()
-    out = dict(machines_lues_3_fois=int((judged >= 3).sum()), machines=len({(r["parc"], r["machine"]) for r in rows}), revenues=sum(r["relectures"] > 0 for r in rows), periodes=rows)
+    return dict(machines_lues_3_fois=int((judged >= 3).sum()), machines=len({(r["parc"], r["machine"]) for r in rows}), periodes_suivies_d_un_retour=sum(r["relectures"] > 0 for r in rows), periodes=rows)
+
+
+def disparues(a):
+    d, _, places, _ = load()
+    out = lost(d, places)
     (ROOT / "results" / "france_disparues.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print({k: v for k, v in out.items() if k != "periodes"})
 
