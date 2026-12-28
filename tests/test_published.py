@@ -302,6 +302,14 @@ def test_cbers():
     assert old["criteres"]["a_moins_de_20"] >= 0.8 and old["criteres"]["repetition_mediane"] > 3  # critère 4 tenu, critère 5 manqué
 
 
+def test_cbers_rest():
+    """Essai 25 : le bilan se refait depuis les lectures, sans les tirages au sort (six minutes), et aucune machine n'est retenue."""
+    pytest.importorskip("pandas")
+    new, old = script("96_cbers_rest").juger(), published("cbers_reste_bilan.json")
+    assert new.pop("par_hasard") is None and old.pop("par_hasard") < 1
+    assert new == old and old["machines_a_10_dates"] == 869 and not old["suspectes"]
+
+
 def test_coarse_shadow():
     """Images grossières, VENµS et Sentinel-2 : les critères 1, 2, 3 et 6 se refont, et les deux échecs restent affichés."""
     pytest.importorskip("pandas")

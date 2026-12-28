@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur quarante-sept critères jugés, vingt-sept sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44, 45, 49 et 50). Quatorze sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Quatre n'ont pas pu être mesurés (19, 37, 39 et 40) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur quarante-huit critères jugés, vingt-huit sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49 et 50). Quatorze sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Quatre n'ont pas pu être mesurés (19, 37, 39 et 40) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -953,6 +953,14 @@ La meilleure date de changement parmi toutes, avec des dates mélangées au sort
 46. **Au moins une machine remplit la règle stricte de l'essai 3** : dix dates, 10° d'écart au parc et à ses deux plus proches voisines, du même côté sur 85 % des dates, au rotor comme à l'ombre, par vent d'est comme par vent d'ouest. **Et** elle garde 7° ou plus, du même côté, dans chaque moitié de ses dates.
 
 Une machine retenue ne sera qu'une **suspecte**. Elle deviendrait un exemple si d'autres images la confirment, avec la règle du critère 43. L'essai 23 l'a montré : sur deux suspectes, une seule l'a été. La règle des deux moitiés n'aurait d'ailleurs pas écarté celle du Brésil. On publie aussi le nombre de suspectes que le hasard donnerait.
+
+### Essai 25, résultat : aucune autre machine mal tournée
+
+Les 86 parcs sont lus sans échec : 1 108 machines ont au moins une lecture, 869 en ont dix nettes ou plus, dans 78 parcs (`results/cbers_reste_lectures.csv`, `results/cbers_reste_bilan.json`).
+
+**Critère 46 : manqué.** Aucune machine ne remplit la règle de l'essai 3, même sans la condition des deux moitiés. Le hasard seul en donnerait 0,42.
+
+Cela ne dit pas que les 869 sont bien réglées : la règle ne voit que les écarts de 10° ou plus, avec du vent des deux côtés. L'éolienne du Chili reste le seul exemple trouvé par ce satellite.
 
 ## Essai 26 : la suspecte d'Allemagne sur Google Earth
 

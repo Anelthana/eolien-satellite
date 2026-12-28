@@ -7,6 +7,7 @@ Nouveaux scripts (85 à 98), textes et tests. L'outil ne change pas.
 - **États-Unis, 26 684 éoliennes**, photos d'avion de 2010 à 2025 et laser public (`docs/protocole_solutions.md`, essai 17) : aucune machine mal alignée n'est établie. Sur 16 suspectes des photos, le laser n'en retrouve que 1,9° en moyenne au lieu de 17°.
 - **La meilleure candidate, dans l'Illinois, est démentie** par Google Earth : −2,5° sur six dates neuves (essai 18). La suivante, dans l'Indiana, n'est pas confirmée par les photos de l'État (essai 19).
 - **Danemark, production publique et photos à 10 cm** (essai 27) : 39 éoliennes produisent d'un coup 4 % de plus que leurs voisines ou davantage, mais les photos de 2017 à 2025 ne montrent aucun défaut corrigé. L'écart d'une machine à ses voisines ne se répète pas d'une année à l'autre.
+- **Reste de l'Amérique du Sud** (essai 25) : 869 éoliennes de plus jugées avec CBERS-4A, aucune mal tournée de 10° ou plus.
 - **Un exemple à montrer** : La Haute Borne avant et après l'automne 2014, un graphique et des images satellite (`docs/solutions.md`).
 - **Une éolienne mal tournée, trouvée par l'image et confirmée par d'autres images**, au Chili : 10 à 15° à gauche de ses voisines, de 2017 à 2026 (essai 23, `docs/chili_ecarts.png`). Cause inconnue : rien n'a été mesuré au sol.
 - **La suspecte du Brésil n'est pas confirmée** : −5° sur Google Earth au lieu de +8° (essai 23). Un changement en 2021 est cherché à l'œil et manqué de peu, 14,5° au lieu de 15 (essai 24).

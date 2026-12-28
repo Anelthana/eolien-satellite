@@ -20,6 +20,7 @@ Aucune image ici : des lectures (une ligne par machine et par photo) et des bila
 | `meteo_seule*` | l'outil contre la météo seule | 66 | [etude](../docs/etude.md) |
 | `blocages.json` | ce que l'outil ne sait pas faire | 61 | [blocages](../docs/blocages.md) |
 | `moment_*`, `triple_lectures.csv` | deux images à quelques minutes | 62 | [solutions](../docs/solutions.md) |
+| `cbers_reste_*` | les 86 parcs d'Amérique du Sud vus de 14 à 19 jours, lus pour chercher un autre exemple | 96 | [essai 25](../docs/protocole_solutions.md) |
 | `cbers_*` | beaucoup de dates, satellite à 2 m ; `cbers_relief.csv` et `cbers_voisines.csv` viennent du script 65 | 63, 65 | idem |
 | `grossier_*` | Sentinel-2 et VENµS | 64 | idem |
 | `sans_exploitant_bilan.json` | relief, sillages, garde-fous de `eolien offsets` | 65 | idem |
