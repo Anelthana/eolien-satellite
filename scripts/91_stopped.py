@@ -173,29 +173,13 @@ def layer(t):
     return "ORTHOIMAGERY." + ("ORTHO-SAT." if name.startswith(("SPOT", "PLEIADES")) else "") + name
 
 
-def vignettes(a):
-    """Chaque candidate et sa plus proche voisine lue aux deux dates, sinon à la première : rien n'indique laquelle est laquelle."""
+def sheets(k, work, france):
+    """Une vignette par ligne, tournée de « tour » degrés, sur des planches de vingt."""
     import cv2
-    france, rng = sibling("74_france"), np.random.default_rng(20)
-    d, _, places, _ = france.load()
-    c = pd.read_csv(OUT / "arretees_candidates.csv").query("not deja_vue")
-    rows = []
-    for n, r in enumerate(c.itertuples()):
-        p, g = places[places.parc == r.parc].set_index("m"), d[(d.parc == r.parc) & (d.statut == "ok")]
-        days = [r.de, r.a] if r.cas == "bloquée" else [r.de]
-        fit = [m for m in p.index if m != r.m and all(len(g[(g.m == m) & (g.t == t)]) for t in days)] or [m for m in p.index if m != r.m]
-        far = [np.hypot((p.lon[m] - r.lon) * np.cos(np.radians(r.lat)), p.lat[m] - r.lat) for m in fit]
-        for role, m in (("candidate", r.m), ("voisine", fit[int(np.argmin(far))])):
-            for when, t in (("de", r.de), ("a", r.a)):
-                lu = g[(g.m == m) & (g.t == t)].lu
-                rows.append(dict(cas=n, parc=r.parc, m=m, role=role, quand=when, t=t, lon=p.lon[m], lat=p.lat[m], lu=lu.iloc[0] if len(lu) else np.nan, tour=int(rng.integers(360))))
-    k = pd.DataFrame(rows)
-    k = k.iloc[rng.permutation(len(k))].reset_index(drop=True)
-    k.insert(0, "vignette", [f"V{i + 1:03d}" for i in range(len(k))])
-    a.work.mkdir(exist_ok=True, parents=True)
+    work.mkdir(exist_ok=True, parents=True)
 
     def chip(r):
-        name, kept = layer(r.t), a.work / f"{r.vignette}.png"
+        name, kept = layer(r.t), work / f"{r.vignette}.png"
         for k in range(3):
             try:
                 im = cv2.imread(str(kept)) if kept.exists() else france.picture(name, *france.mercator(r.lon, r.lat), HALF * 1.45, 480, "png" if "SAT" in name else "jpeg")
@@ -219,7 +203,28 @@ def vignettes(a):
         for j, im in enumerate(some):
             cv2.putText(im, k.vignette[n + j] if n + j < len(k) else "", (6, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2, cv2.LINE_AA)
             cv2.rectangle(im, (0, 0), (SIDE - 1, SIDE - 1), (255, 255, 255), 1)
-        cv2.imwrite(str(a.work / f"planche_{n // PER + 1}.jpg"), np.vstack([np.hstack(some[q:q + COLUMNS]) for q in range(0, len(some), COLUMNS)]), [cv2.IMWRITE_JPEG_QUALITY, 93])
+        cv2.imwrite(str(work / f"planche_{n // PER + 1}.jpg"), np.vstack([np.hstack(some[q:q + COLUMNS]) for q in range(0, len(some), COLUMNS)]), [cv2.IMWRITE_JPEG_QUALITY, 93])
+
+
+def vignettes(a):
+    """Chaque candidate et sa plus proche voisine lue aux deux dates, sinon à la première : rien n'indique laquelle est laquelle."""
+    france, rng = sibling("74_france"), np.random.default_rng(20)
+    d, _, places, _ = france.load()
+    c = pd.read_csv(OUT / "arretees_candidates.csv").query("not deja_vue")
+    rows = []
+    for n, r in enumerate(c.itertuples()):
+        p, g = places[places.parc == r.parc].set_index("m"), d[(d.parc == r.parc) & (d.statut == "ok")]
+        days = [r.de, r.a] if r.cas == "bloquée" else [r.de]
+        fit = [m for m in p.index if m != r.m and all(len(g[(g.m == m) & (g.t == t)]) for t in days)] or [m for m in p.index if m != r.m]
+        far = [np.hypot((p.lon[m] - r.lon) * np.cos(np.radians(r.lat)), p.lat[m] - r.lat) for m in fit]
+        for role, m in (("candidate", r.m), ("voisine", fit[int(np.argmin(far))])):
+            for when, t in (("de", r.de), ("a", r.a)):
+                lu = g[(g.m == m) & (g.t == t)].lu
+                rows.append(dict(cas=n, parc=r.parc, m=m, role=role, quand=when, t=t, lon=p.lon[m], lat=p.lat[m], lu=lu.iloc[0] if len(lu) else np.nan, tour=int(rng.integers(360))))
+    k = pd.DataFrame(rows)
+    k = k.iloc[rng.permutation(len(k))].reset_index(drop=True)
+    k.insert(0, "vignette", [f"V{i + 1:03d}" for i in range(len(k))])
+    sheets(k, a.work, france)
     k.to_csv(a.work / "cle.csv", index=False)
     print(len(k), "vignettes")
 
