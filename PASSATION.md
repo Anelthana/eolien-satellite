@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 27 décembre 2026 au soir, version 1.5.1.
+Mis à jour le 28 décembre 2026, version 1.5.1.
 
 ## Objectif
 
@@ -24,7 +24,7 @@ Rien sur la branche `claude/vigilant-curie-a34xwr`. Avant de commencer, regarder
   - *Précision sur satellite fin* : deux images à moins de 5 minutes sont lues à 2,2° près (214 paires). Face à des capteurs, deux images Pléiades à 0,5 m donnent 8,4° sur six lectures : critère manqué, avec des nacelles en mouvement.
   - *Abandonné* : Sentinel-2 et VENµS (trop grossiers), comparer aux voisines plutôt qu'au parc (aucun gain en Europe), la triple comparaison.
 - **Une machine seule dans son image** (erreur trouvée par l'autre session sur la photo `0.576241, 49.80217`) : cause trouvée, et rare. Sur 587 machines de France tirées au sort, sans l'heure, 4 lectures fausses sur 514 acceptées : trois à l'envers, une sur des traces de tracteur. Ni la correction essayée ni le conseil `--off-nadir 0` n'en évitent une seule. Voir l'essai 9.
-- **Un exemple complet** avec de vraies images : `docs/exemple.md`, à refaire avec `scripts/73_example.py`.
+- **Un exemple complet** avec de vraies images : `docs/exemple.md`, à refaire avec `scripts/73_example.py`. Ses 192 lectures sur photos aériennes ont toutes été contrôlées à l'œil par une IA : aucune fausse. Tout le parcours a été refait depuis un dépôt et une installation neufs.
 - **Pas encore dans `main`** : tout ce qui précède depuis « Ce qui bloque » (scripts 61 à 73, `docs/`, `results/`, tests). Tout est sur `claude/vigilant-curie-a34xwr`. Aucun réseau, aucune commande, aucune lecture livrée ne change. La fusion revient au responsable.
 - **Fonctionnement** : quatre petits réseaux, deux pour la machine, deux pour son ombre. Les deux lectures sont réunies ; si elles se contredisent, la machine part « à vérifier ».
 

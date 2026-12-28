@@ -1,5 +1,6 @@
-"""L'exemple complet de docs/exemple.md : images à télécharger, puis les trois illustrations. Entre les deux, on lance les commandes de l'outil, comme un utilisateur.
+"""L'exemple complet de docs/exemple.md : images à télécharger, puis les quatre illustrations. Entre les deux, on lance les commandes de l'outil, comme un utilisateur.
 
+    pip install pandas pillow
     python scripts/73_example.py photos --work exemple    # deux dossiers prêts à l'emploi, environ une minute
     python scripts/73_example.py images --work exemple    # après les commandes -> docs/exemple_*.jpg
 
@@ -160,6 +161,24 @@ def years(work, out, who, half=62, n=420, gap=8):
     sheet.save(out, quality=85)
 
 
+def upright(work, out, cols=16, n=112, half=34):
+    """Toutes les lectures acceptées, chaque machine tournée pour que la direction lue soit en haut : une lecture fausse saute aux yeux."""
+    tiles = []
+    for f in sorted((work / "resultats").glob("*.csv")):
+        d = pd.read_csv(f)
+        with rasterio.open(work / f"photos/{f.stem}.tif") as s:
+            p = round(half / s.res[0])
+            for q, c, r, th in zip(d.itertuples(), *place(s, d), strict=True):
+                if q.status == "ok":
+                    a = s.read(window=Window(int(c) - 2 * p, int(r) - 2 * p, 4 * p, 4 * p), boundless=True)
+                    tiles.append(Image.fromarray(a.transpose(1, 2, 0)).rotate(q.yaw_deg + th, Image.BICUBIC).crop((p, p, 3 * p, 3 * p)).resize((n, n), Image.LANCZOS))
+    sheet = Image.new("RGB", (cols * n, -(-len(tiles) // cols) * n + 40), "black")
+    for k, t in enumerate(tiles):
+        sheet.paste(t, (k % cols * n, k // cols * n))
+    credit(ImageDraw.Draw(sheet), sheet.size, f"{len(tiles)} lectures, de 2016 à 2025. Photos : {AERIAL}")
+    sheet.save(out, quality=82, optimize=True)
+
+
 def pairs(work, out):
     """Six machines prises dans les planches de ``eolien sheet`` : à gauche la machine, à droite son ombre redressée."""
     rows, (w, h) = pd.read_csv(work / "lectures/2022-07-30.csv").query("status == 'ok'").id.tolist(), (608, 352)
@@ -183,4 +202,5 @@ if __name__ == "__main__":
         alerts = pd.read_csv(a.work / "avion/ecarts.csv").query("verdict == 'écart persistant'").id.tolist()
         pairs(a.work / "satellite", ROOT / "docs/exemple_satellite.jpg")
         whole(a.work / "avion", ROOT / "docs/exemple_parc.jpg", alerts)
+        upright(a.work / "avion", ROOT / "docs/exemple_redressees.jpg")
         years(a.work / "avion", ROOT / "docs/exemple_alerte.jpg", alerts[0])

@@ -99,7 +99,12 @@ Réponse : 192 directions acceptées sur 216, en 20 secondes. Voici la photo de 
 
 ![Vue aérienne d'un parc : quatorze éoliennes avec leur direction, deux d'entre elles en rouge.](exemple_parc.jpg)
 
-Les machines pas encore construites ne sont pas inventées. E11 et E23 sont déclarées absentes ou « à vérifier » jusqu'en 2020, puis lues à partir de 2022. E06 apparaît en 2024.
+**Les 192 lectures se contrôlent d'un coup d'œil.** Ici, chaque machine est tournée pour que la direction lue soit en haut. Si la lecture est bonne, le rotor est à plat et la nacelle pend vers le bas. Aucune n'est fausse :
+
+![192 éoliennes vues du ciel, toutes redressées selon la direction lue : sur chacune, la nacelle pend vers le bas.](exemple_redressees.jpg)
+
+- **Les machines pas encore construites ne sont pas inventées.** E11 et E23 sont déclarées absentes ou « à vérifier » jusqu'en 2020, puis lues à partir de 2022. E06 est lue à partir de 2024.
+- **L'outil lit ce que fait la machine, pas ce que fait le vent.** E15 en 2017, E11 en 2022 et E06 en 2024 regardaient ailleurs que le parc, de 58 à 171°. La photo le confirme : ces machines neuves étaient encore sur leur chantier.
 
 ## 5. Chercher une machine mal alignée
 
@@ -150,6 +155,7 @@ Avec 3 à 9 photos, un défaut de 15° est signalé deux fois sur trois, un déf
 ## Refaire cet exemple
 
 ```bash
+pip install pandas pillow
 python scripts/73_example.py photos --work exemple
 ```
 

@@ -302,6 +302,7 @@ python scripts/72_pleiades_sensors.py juger --scada scada.parquet --era5 era5_wi
 L'[exemple complet](exemple.md) : une minute pour les images, puis ses commandes, puis les illustrations.
 
 ```bash
+pip install pandas pillow
 python scripts/73_example.py photos --work exemple
 cd exemple/satellite && eolien run 2022-07-30.tif --positions parc.csv --out lectures/ && eolien sheet lectures/2022-07-30.report.json --status ok && eolien find 2022-07-30.tif --out trouvees.csv && eolien run 2022-07-30.tif --positions trouvees.csv --out sans_liste/
 cd ../avion && eolien run photos/2025.tif --positions parc.csv --out une_photo/ && eolien run --manifest lot.csv --out resultats/ --workers 4 && eolien offsets resultats/*.csv --out ecarts.csv

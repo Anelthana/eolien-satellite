@@ -3,7 +3,7 @@
 ## À venir
 
 ### Documentation
-- `docs/exemple.md` : un exemple complet, avec de vraies images, de l'image satellite à la machine à inspecter. À refaire avec `scripts/73_example.py`.
+- `docs/exemple.md` : un exemple complet, avec de vraies images, de l'image satellite à la machine à inspecter. Ses 192 lectures sur photos aériennes ont toutes été contrôlées à l'œil, sans erreur trouvée. À refaire avec `scripts/73_example.py`.
 - `docs/blocages.md` : ce que l'outil ne sait pas encore faire, et le vrai problème derrière chaque point. Chiffres refaits par `scripts/61_blockers.py`.
 - `docs/solutions.md` et `docs/protocole_solutions.md` : solutions aux deux premiers points. Onze essais, vingt critères écrits d'avance, treize manqués. Scripts 62 à 65 et 67 à 72.
     - Avec 10 à 20 dates d'images gratuites, `eolien offsets` retrouve le plus souvent un défaut de 10 à 15° : satellite à 2 m en Amérique du Sud (18 parcs), photos d'avion annuelles aux Pays-Bas et en Flandre (120 parcs). Trois machines suspectes sur environ 2 200, aucun défaut prouvé.
