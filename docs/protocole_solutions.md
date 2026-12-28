@@ -1003,7 +1003,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 Un saut de production a bien d'autres causes : pale réparée, bridage pour le bruit, arbres coupés, compteur. **Il ne prouve rien seul.**
 
-**Seconde étape, avec les photos aériennes danoises.** Elle demande une clé, au nom du responsable. Sa règle sera écrite quand on saura quelles photos existent, avant d'en lire une seule : les machines qui sautent, des machines témoins sans saut, toutes lues sans savoir lesquelles.
+**Seconde étape, avec les photos aériennes danoises.** Elle demande une clé, au nom du responsable. Sa règle est plus bas.
 
 ### Essai 27, résultat de la première étape
 
@@ -1012,6 +1012,21 @@ Un saut de production a bien d'autres causes : pale réparée, bridage pour le b
 - **La méthode voit surtout les gros défauts** : elle retrouve 13 % des sauts ajoutés de 3 %, 36 % de ceux de 5 %, 64 % de ceux de 8 %. Un défaut de 10° coûte 3 à 5 % : on en manquera plus de la moitié.
 - **Beaucoup de ces hausses ont sans doute une autre cause.** Elles vont de 5 à 31 %, et les plus fortes dépassent ce que coûte un défaut de 15°. Dans cinq groupes, deux ou trois machines montent le même mois ou à deux mois près : cela fait penser à un bridage levé.
 - **Ce n'est donc pas une liste de défauts**, mais une liste d'endroits où regarder les photos.
+
+### Essai 27, seconde étape : les machines qui sautent étaient-elles de travers ?
+
+Écrit le 28 décembre 2026 à 21 h 06 UTC. **Déjà vu** : les dates des photos, et les photos de huit groupes sans aucun saut (36 machines), qui ont servi à mettre la lecture au point et ne seront pas jugées. **Pas encore vu** : aucune photo d'un groupe où une machine saute.
+
+**Les photos.** Skråfoto, du service public danois : 2017, 2019, 2021, 2023 et 2025, à 10 cm, datées à la seconde, avec l'angle exact de l'appareil. On garde celles prises presque à la verticale (moins de 25°), trois au plus par machine et par année. L'outil lit chaque machine sans savoir si elle saute.
+
+**Ce que la mise au point a montré.** Deux photos prises à quelques secondes d'écart donnent la même direction, à 2° près en valeur courante. Mais deux voisines saines diffèrent déjà de 6,5° à un instant donné : **une seule photo ne prouve rien**, il faut plusieurs années.
+
+**La mesure** (`scripts/98_danish_photos.py`) : écart de chaque machine à la médiane d'au moins trois voisines photographiées à moins de 15 minutes. Plus de 45° : machine à l'arrêt ou mal lue, écartée. « Avant » est la médiane des années qui précèdent le saut (deux au moins), « après » celle des années qui suivent. Les machines des mêmes groupes sans saut retenu servent de témoins ; elles sont traitées pareil, avec leur propre meilleure date.
+
+49. **En moyenne, les machines qui sautent bougent dans le sens attendu** : plus droites après une hausse, plus de travers après une baisse. Avance sur les témoins, tirée au hasard 5 000 fois : 5 % au plus.
+50. **Au moins une machine est un défaut corrigé, montré deux fois** : hausse de production ; avant, 8° ou plus de travers, du même côté toutes les années sauf une au plus, sur trois années au moins ; après, 4° au plus ; changement plus grand que chez 95 % des témoins. Puis confirmée à l'œil, sur des vignettes mélangées à des témoins. Le nombre de témoins qui passent la même règle est publié à côté.
+
+**Ce que cela prouverait.** Le terrain n'a pas changé : image et production qui se corrigent ensemble désignent un réglage. Sans document de l'exploitant, cela reste l'explication la plus solide, pas un aveu. **Faiblesse connue d'avance** : il n'y a le plus souvent qu'une année de photos après le saut, celle de 2025.
 
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
