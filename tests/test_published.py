@@ -202,6 +202,20 @@ def test_stopped_in_france():
     assert sorted((key.direction - key.tour) % 360) == [43, 45]
 
 
+def test_state_files():
+    """Essais 21 et 22 : les bilans se refont, et les trois éoliennes en panne regardent ailleurs que leurs voisines."""
+    state, one = published("etats_bilan.json"), published("une_image_bilan.json")
+    assert (state["critere_39"], state["critere_40"], state["accidents"]["jugeables"], state["arrets"]["jugeables"]) == ("non mesuré", "non mesuré", 9, 0)
+    again = json.loads(json.dumps(script("93_one_image").juger()))
+    assert again == {k: v for k, v in one.items() if k in again}
+    assert (one["critere_41"], one["critere_42"], one["parcs_accidentes"], one["plus_apres"], one["moins_apres"], one["p"]) == (True, True, 29, 15, 3, 0.0038)
+    assert [(round(r["outil"]), round(r["oeil"]), r["confirmee"]) for r in one["exemples"]] == [(172, 179, True), (303, 304, True), (289, 286, True)]
+    late = one["apres_coup"]
+    assert [late["oeil"][r][k] for r in ("de travers", "voisine") for k in ("moins_de_20", "lues", "sur")] == [17, 17, 22, 18, 19, 21]
+    assert late["au_moins_une"][:2] == [9, 3] and [v[:2] for v in late["dates_decalees"].values()] == [[5, 6], [9, 2], [8, 11], [6, 4]]
+    assert one["france"] == dict(lectures=74595, de_travers=2992)
+
+
 @pytest.mark.parametrize("name", ["france", "pays"])
 def test_blind_eye(name):
     """Contrôles à l'œil, à l'aveugle : les bilans se refont depuis une ligne par vignette, et chaque position est celle de la machine."""

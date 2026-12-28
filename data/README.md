@@ -9,6 +9,7 @@ Aucune image ici. Provenance et licences : [donnees.md](../docs/donnees.md).
 | `laser_points_machines.csv` | machines des relevés laser, et leur rôle. **`reserve` ne s'ouvre qu'une fois**, pour juger une version candidate |
 | `laser_points_orientations.csv` | vraies orientations au laser, pour apprendre |
 | `laser_points_jugements.csv` | gros désaccords du cinquième essai laser, regardés à l'aveugle |
+| `etats_georisques.csv` | essais 21 et 22 : 16 accidents et 18 arrêts longs d'éoliennes, lus dans les documents publics de l'État, avec dates et adresse du document |
 | `google_earth_cle.csv` | essai 16 : quelle machine de Wallonie se cache derrière chaque lettre. **Ne pas la donner au lecteur** |
 | `libre_jugements.csv`, `monde_jugements.csv`, `monde_duels.csv`, `vent_jugements.csv`, `gros_plan_jugements.csv`, `dinov3_jugements.csv` | lectures jugées à l'œil, à l'aveugle, pour l'examen du même nom |
 | `real_labels_dev.csv`, `real_labels_test.csv` | photos aériennes annotées (LINZ) ; `dev` sert à régler, `test` à juger |

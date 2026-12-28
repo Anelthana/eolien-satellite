@@ -46,14 +46,17 @@ Ceux-là se voient bien mieux qu'un mauvais réglage. Une machine lue plusieurs 
 - **En France, les six sont des accidents officiels** : Bouin (tombée en 2018), La Limouzinière, Froidfond et Ambon (incendies), Saint-Georges-sur-Arnon (pale disloquée en 2021), Santilly (incendie en décembre 2019).
 - **À Santilly, la panne se voit avant la disparition** : la machine brûlée regarde dans la même direction sur trois images, d'avril 2020 à avril 2021, pendant que le parc tourne. Sa position officielle est à 1 m de celle que l'outil signale. C'est la première machine à l'arrêt trouvée par les images seules, puis confirmée par un document. Réserve : la règle écrite d'avance demandait deux photos fines, il n'y en a qu'une.
 - **À Greneville-en-Beauce, une éolienne arrêtée** : même direction en août 2024 et en mars 2025, alors que sa voisine a tourné de 119°. L'État la déclare arrêtée définitivement depuis le 7 novembre 2024. Règle écrite d'avance, tenue ([essai 20](protocole_solutions.md#essai-20-résultat--une-éolienne-arrêtée-confirmée-par-létat)). La plupart des machines que ce tri propose ne sont pas en panne : il faut un document pour chacune.
+- **Trois éoliennes en panne, vues sur une seule image** : les n° 3 et 5 de Beaucaire le 21 mars 2024, et l'E15 de Framerville le 24 juin 2024. Elles regardent à plus de 80° de leurs voisines ; l'État les nomme, avec leurs dates d'arrêt ou d'incendie ; l'œil, à l'aveugle, lit comme l'outil. Règle écrite avant d'ouvrir les images, mais cas choisis après avoir vu les lectures ([essais 21 et 22](protocole_solutions.md#essais-21-et-22-résultat--trois-éoliennes-en-panne-vues-sur-une-seule-image)).
 - **Dans l'autre sens**, sur 27 accidents publics vérifiables en France, 12 se voient sur les images qui suivent. Les mêmes images d'avant l'accident ne donnent qu'une alerte sur 26.
 - **Une alerte sur deux est fausse** : position mal relevée, bord de photo, ou rotor effacé par le traitement de l'image. Il faut donc regarder chaque machine signalée.
+
+![Trois éoliennes en panne et leurs voisines, à Beaucaire et à Framerville ; et une machine intacte de travers à Ambon](arretees_france.jpg)
 
 ![L'éolienne de Greneville-en-Beauce lue à 41 puis 44° à sept mois d'intervalle, et sa voisine à 209 puis 90°](france_arretee.jpg)
 
 ![Deux éoliennes avant et après leur incendie, à Anoux et à Bazoches-les-Gallerandes : elles sont démontées, les morceaux au sol](france_incendies.jpg)
 
-*Illustrations faites par `scripts/91_stopped.py images`. Images : IGN – ORTHO-SAT, BD ORTHO et ORTHO-EXPRESS, Licence Ouverte.*
+*Illustrations faites par `scripts/93_one_image.py montrer` et `scripts/91_stopped.py images`. Images : IGN – ORTHO-SAT, BD ORTHO et ORTHO-EXPRESS, Licence Ouverte.*
 
 Détails : [étude sur la France](protocole_france.md), [essai 14](protocole_solutions.md#essai-14-résultat--la-wallonie-et-le-mecklembourg-poméranie).
 

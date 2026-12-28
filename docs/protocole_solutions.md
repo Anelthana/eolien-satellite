@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur trente-six critères jugés, vingt-deux sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32 et 36). Dix sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8) et un dont la seule machine a été démentie ensuite (30). Deux n'ont pas pu être mesurés (19 et 37) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur quarante et un critères jugés, vingt-trois sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36 et 38). Douze sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Quatre n'ont pas pu être mesurés (19, 37, 39 et 40) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -878,6 +878,40 @@ Le modèle d'altitude est trop grossier : les pales s'y mêlent à la nacelle. L
 - **Une suspecte des photos n'est donc pas, le plus souvent, une machine mal réglée.** Le laser ne la retrouve pas de travers un autre jour.
 - **Ce que la recherche pouvait voir** : un défaut ajouté de 15° est signalé 41 fois sur 100 dans le lot 1 et 32 dans le lot 2 ; un défaut de 20°, 64 et 55 fois. Ne rien trouver ne veut donc pas dire qu'il n'y en a aucune.
 - **Deux pièges** : le vent tourne avec la hauteur, et il suit le relief. La machine de Californie que les deux sources établissent est en montagne, et ses voisines les plus proches s'écartent aussi du reste du parc. Même chose dans l'État de New York.
+
+## Essais 21 et 22, résultat : trois éoliennes en panne, vues sur une seule image
+
+Mesuré le 28 décembre 2026. Bilans : `results/etats_bilan.json` et `results/une_image_bilan.json`.
+
+| Critère | Mesuré | Verdict |
+|---|---|---|
+| 38. Deux exemples, avec deux images pendant l'arrêt | aucun | **manqué** |
+| 39. Les accidents se voient (machine disparue) | 0 sur 9 jugeables ; il en fallait 10 | **non mesuré** |
+| 40. Les arrêts longs se voient | aucun jugeable : jamais deux images utilisables pendant un arrêt | **non mesuré** |
+| 41. Deux exemples établis, sur une seule image | **trois éoliennes, dans deux parcs** | **tenu** |
+| 42. Plus de machines de travers après un accident | part en hausse dans 15 parcs, en baisse dans 3, sur 29 (p = 0,004) | **tenu, mais fragile** |
+
+**Les trois exemples.** L'œil les a lues à l'aveugle, sans savoir quelles machines étaient en panne.
+
+| Éolienne | Ce que dit l'État | Image | L'outil | L'œil | Ses voisines, à l'œil |
+|---|---|---|---|---|---|
+| Beaucaire n° 3 (43,7751 ; 4,6381) | arrêtée du 13 février au 23 avril 2024 | 21 mars 2024 | 172° | 179° | 27 à 39° |
+| Beaucaire n° 5 (43,7696 ; 4,6317) | pale tombée le 11 février 2024, arrêtée jusqu'au 27 juin | 21 mars 2024 | 303° | 304° | 27 à 39° |
+| Framerville E15 (49,8519 ; 2,7383) | nacelle brûlée le 22 mars 2024 | 24 juin 2024 | 289° | 286° | 33 à 56° |
+
+À Beaucaire, cinq éoliennes : les deux que l'État dit arrêtées sont exactement les deux qui regardent ailleurs. Sur les 19 vignettes, 17 étaient lisibles, et les 17 sont à moins de 20° de l'outil (écart médian de 4°).
+
+![Trois éoliennes en panne et leurs voisines, à Beaucaire et à Framerville ; et une machine intacte de travers à Ambon](arretees_france.jpg)
+
+**Pourquoi le critère 42 est fragile** (contrôles faits après coup) :
+
+- compter seulement les parcs où au moins une machine est de travers donne 9 hausses pour 3 baisses, soit p = 0,07 : ce ne serait plus tenu. Dans onze parcs, une ou deux machines seulement sont jugeables après l'accident, ce qui gonfle leur part ;
+- avec des dates d'accident décalées de deux ans en arrière, le test passe aussi (9 pour 2, p = 0,03), à tort. Décalées de −3, +2 et +3 ans, il ne passe pas ;
+- **ce n'est pas forcément la machine accidentée.** À Ambon, sur la photo d'avion du 22 août 2019, l'éolienne brûlée se reconnaît : nacelle réduite à sa carcasse, débris au sol, et elle disparaît ensuite. Elle est dans l'axe du parc (21°). C'est une autre machine, intacte, qui lui tourne le dos (260°). Aucun document ne dit pourquoi.
+
+**Les lectures, elles, sont justes.** Les 22 machines de travers après un accident et 21 voisines ont été relues à l'œil et à l'aveugle, après coup. Sur les 17 machines de travers lisibles, les 17 sont à moins de 20° de l'outil. Chez les voisines, 18 sur 19 ; la dernière (Derval, machine 1) est lue à l'envers par l'un des deux.
+
+**Ce que ces essais ne montrent pas.** Ce sont des machines **en panne**, pas des machines en marche avec un mauvais réglage. Les trois exemples ont été choisis après avoir vu leurs lectures. Et une machine de travers n'est pas forcément en panne : cela arrive à 4 lectures sur 100 en France (2 992 sur 74 595).
 
 ## Essai 20, résultat : une éolienne arrêtée, confirmée par l'État
 
