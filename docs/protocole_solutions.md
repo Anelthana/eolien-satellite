@@ -283,14 +283,18 @@ Publié sans critère, puisque l'ombrage a déjà été vu : l'écart au laser d
 - **Mise au point, hors jugement** : les feuilles 511_1613, 562_1584, 597_1575 et 651_1390 (Texas, Oklahoma, Kansas, Indiana). Elles ont montré que l'outil accepte 97 % des lectures, que donner l'heure n'apporte rien ici, et qu'une machine s'écarte de 12° d'une date à l'autre : en été, à midi, le vent tourne beaucoup.
 - **Lecture** : l'outil livré (1.6.1), réglages d'origine, sans l'heure. Les photos à 30 cm sont lues à 60 cm.
 
-**Les suspectes.** Une lecture sert si `eolien offsets` la garderait, et si 5 machines de la feuille servent ce jour-là. L'écart de chaque date est divisé par la dispersion du jour (4° au moins) et borné à 2,5 fois elle. L'écart durable est la moyenne pesée par ces dispersions, virage du vent retiré comme dans la commande livrée. Ce calcul a été choisi sur nos anciennes données (Pays-Bas, Flandre, Wallonie, Mecklembourg), où il retrouve un peu plus de défauts ajoutés que la moyenne simple.
+**Les suspectes des photos.** Une lecture sert si `eolien offsets` la garderait, et si 5 machines de la feuille servent ce jour-là. L'écart de chaque date est compté depuis la médiane du jour, divisé par la dispersion du jour (4° au moins) et borné à 2,5 fois elle. L'écart durable est la moyenne pesée par ces dispersions, virage du vent retiré comme dans la commande livrée. Ce calcul a été choisi sur nos anciennes données (Pays-Bas, Flandre, Wallonie, Mecklembourg), où il retrouve un peu plus de défauts ajoutés que la moyenne simple.
 Le hasard est mesuré en redistribuant, chaque jour, les écarts entre les machines de la feuille (200 tirages). Une machine est **suspecte** si elle a au moins 5 dates utiles, un écart durable de 10° ou plus, et si la liste entière ne contient pas plus de 10 % de machines dues au hasard (Benjamini-Hochberg, lot par lot).
 
-**Le laser**, relevés 3DEP de l'USGS, après l'installation de la machine. Orientation de chaque passage : la mesure du troisième essai laser, avec le contrôle de stabilité du cinquième. Écart au laser : la direction de la machine moins la direction médiane des autres machines à moins de 5 km, mesurées le même jour à 30 minutes près, s'il y en a au moins 4 et si 6 sur 10 sont à moins de 20° de cette médiane. Au-delà de 45°, la mesure ne compte pas. Un jour compte pour un.
+**Le laser**, relevés 3DEP de l'USGS, après l'installation de la machine, sur toutes les machines des deux lots. Orientation de chaque passage : la mesure du troisième essai laser, avec le contrôle de stabilité du cinquième. Écart au laser : la direction de la machine moins la direction médiane des autres machines à moins de 5 km, mesurées le même jour à 30 minutes près, s'il y en a au moins 4 et si 6 sur 10 sont à moins de 20° de cette médiane. Au-delà de 45°, la mesure ne compte pas. Un jour compte pour un.
 
-29. **Le laser confirme les suspectes.** L'écart au laser, compté du côté de l'écart des photos, vaut en moyenne au moins la moitié de celui des photos, et son intervalle à 95 % (feuilles tirées au sort) ne contient pas zéro. Les deux lots réunis.
+**Les candidates du laser** (ajouté à 10 h 27 UTC, pendant la lecture du lot 1, avant d'avoir regardé un seul écart). La mise au point du laser, sur 13 machines d'une feuille hors jugement, a montré une nuit de vent régulier où neuf voisines regardaient dans la même direction à 3° près. Un seul relevé peut donc montrer un défaut que huit photos d'été verraient mal. Le laser cherche, et les photos, indépendantes, confirment :
+- une **candidate** a un écart au laser de 8° ou plus, et d'au moins 3 fois la dispersion de sa feuille ce jour-là (2° au moins). À plusieurs jours, c'est la moyenne pesée qui compte. Beaucoup seront seulement arrêtées ce jour-là ;
+- elle est **établie** si ses photos montrent un écart durable de 8° ou plus du même côté, sur 5 dates utiles au moins, et si la liste entière ne contient pas plus de 5 % de machines dues au hasard (Benjamini-Hochberg sur les candidates, hasard mesuré par les mêmes tirages, d'un seul côté).
+
+29. **Le laser confirme les suspectes des photos.** L'écart au laser, compté du côté de l'écart des photos, vaut en moyenne au moins la moitié de celui des photos, et son intervalle à 95 % (feuilles tirées au sort) ne contient pas zéro. Les deux lots réunis.
 30. **Un exemple établi.** Au moins une machine remplit tout :
-    - suspecte, avec 12° ou plus, 7 dates utiles ou plus, et le même côté sur 85 % des dates ;
+    - suspecte des photos ou établie, avec 12° ou plus, 7 dates utiles ou plus, et le même côté sur 85 % des dates ;
     - 10° de plus que chacune de ses deux plus proches voisines lues ;
     - 10° ou plus sur les dates où aucune machine n'est en amont, avec 3 dates au moins ;
     - 7° ou plus du même côté par vent d'est et par vent d'ouest, avec 2 dates au moins chacun ;
@@ -299,6 +303,7 @@ Le hasard est mesuré en redistribuant, chaque jour, les écarts entre les machi
     - **7° ou plus du même côté au laser**, en moyenne sur les jours mesurés.
 
     Le nombre de machines que le hasard ferait passer est publié. Il doit rester sous 0,1.
+31. **Les photos confirment les candidates du laser.** Leur écart sur les photos, compté du côté du laser, est positif en moyenne, intervalle à 95 % compris, et cinq machines au moins sont établies.
 
 **Ce que cela ne prouvera pas** : que le défaut existe encore aujourd'hui, ni combien d'électricité il a coûté. Un parc rénové entre-temps a changé de nacelles. Et personne n'aura mesuré la machine au sol.
 
