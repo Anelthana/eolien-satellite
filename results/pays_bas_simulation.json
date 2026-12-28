@@ -1,126 +1,150 @@
 {
  "rien": {
   "faussees": 0,
-  "designees": 4,
+  "reparees_cachees": 0,
+  "reparees_prouvees": 0,
+  "dont_vraies": 0,
+  "seuil": 4.5,
+  "hasard_sans_seuil": 10.9,
+  "designees": 1,
   "dont_faussees": 0,
   "produit": {
-   "machines": 2542,
-   "produit": 0.05,
+   "machines": 2547,
+   "produit": 0.32,
    "intervalle_95": [
-    -0.33,
-    0.45
+    -0.09,
+    0.74
    ]
   },
   "produit_voisine": {
-   "machines": 2554,
-   "produit": 0.19,
+   "machines": 2562,
+   "produit": -0.14,
    "intervalle_95": [
-    -0.21,
-    0.6
+    -0.52,
+    0.24
    ]
   },
-  "jugeables": 4,
+  "jugeables": 1,
   "confirmees": 0,
-  "dementies": 3,
+  "dementies": 0,
   "droites_qui_passent": 0.15,
-  "au_dela_du_hasard": -0.6,
+  "au_dela_du_hasard": -0.1,
   "criteres": {
    "51": false,
    "52": false,
-   "53": false
+   "53": false,
+   "54": false
   }
  },
  "petits_ecarts": {
   "faussees": 0,
-  "designees": 35,
+  "reparees_cachees": 0,
+  "reparees_prouvees": 0,
+  "dont_vraies": 0,
+  "seuil": 5.5,
+  "hasard_sans_seuil": 21.15,
+  "designees": 25,
   "dont_faussees": 0,
   "produit": {
-   "machines": 2542,
-   "produit": 4.5,
+   "machines": 2547,
+   "produit": 4.48,
    "intervalle_95": [
-    3.87,
-    5.14
+    3.76,
+    5.21
    ]
   },
   "produit_voisine": {
-   "machines": 2554,
-   "produit": -0.48,
+   "machines": 2562,
+   "produit": -0.29,
    "intervalle_95": [
-    -1.06,
-    0.16
+    -0.86,
+    0.29
    ]
   },
-  "jugeables": 33,
-  "confirmees": 10,
-  "dementies": 12,
+  "jugeables": 23,
+  "confirmees": 12,
+  "dementies": 6,
   "droites_qui_passent": 0.16,
-  "au_dela_du_hasard": 4.7,
+  "au_dela_du_hasard": 8.3,
   "criteres": {
    "51": true,
    "52": false,
-   "53": false
+   "53": false,
+   "54": false
   }
  },
  "une_sur_cent": {
   "faussees": 27,
-  "designees": 49,
-  "dont_faussees": 14,
+  "reparees_cachees": 15,
+  "reparees_prouvees": 0,
+  "dont_vraies": 0,
+  "seuil": 5.25,
+  "hasard_sans_seuil": 21.3,
+  "designees": 35,
+  "dont_faussees": 9,
   "produit": {
-   "machines": 2541,
-   "produit": 5.99,
+   "machines": 2547,
+   "produit": 5.48,
    "intervalle_95": [
-    5.05,
-    6.91
+    4.67,
+    6.36
    ]
   },
   "produit_voisine": {
-   "machines": 2554,
-   "produit": -0.88,
+   "machines": 2562,
+   "produit": -0.3,
    "intervalle_95": [
-    -1.55,
-    -0.2
+    -0.92,
+    0.34
    ]
   },
-  "jugeables": 47,
-  "confirmees": 23,
-  "dementies": 13,
+  "jugeables": 32,
+  "confirmees": 21,
+  "dementies": 6,
   "droites_qui_passent": 0.16,
-  "au_dela_du_hasard": 15.5,
+  "au_dela_du_hasard": 15.9,
   "criteres": {
    "51": true,
    "52": false,
-   "53": true
+   "53": true,
+   "54": false
   }
  },
  "vent_local_seul": {
   "faussees": 0,
-  "designees": 15,
+  "reparees_cachees": 0,
+  "reparees_prouvees": 0,
+  "dont_vraies": 0,
+  "seuil": 5.5,
+  "hasard_sans_seuil": 25.1,
+  "designees": 17,
   "dont_faussees": 0,
   "produit": {
-   "machines": 2542,
-   "produit": 5.39,
+   "machines": 2547,
+   "produit": 5.54,
    "intervalle_95": [
-    4.57,
-    6.3
+    4.69,
+    6.4
    ]
   },
   "produit_voisine": {
-   "machines": 2554,
-   "produit": 4.58,
+   "machines": 2562,
+   "produit": 4.22,
    "intervalle_95": [
-    3.68,
-    5.53
+    3.37,
+    5.16
    ]
   },
-  "jugeables": 14,
-  "confirmees": 4,
+  "jugeables": 17,
+  "confirmees": 9,
   "dementies": 6,
   "droites_qui_passent": 0.16,
-  "au_dela_du_hasard": 1.7,
+  "au_dela_du_hasard": 6.3,
   "criteres": {
    "51": false,
    "52": false,
-   "53": false
+   "53": false,
+   "54": false
   }
  }
 }

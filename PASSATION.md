@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| **Un pays fait à fond : les Pays-Bas** (essai 28), demandé par le responsable : compter les éoliennes mal réglées et donner un taux, sur les photos aériennes prises une par une et datées (hivers 2023 à 2026, étés 2024 et 2025, `basisdata.nl`, CC BY 4.0). Règle écrite avant (critères 51 à 53), jugement prêt (`scripts/99_netherlands.py`). **En lecture** : quatre relevés laser et cinq vols de photos ; rien n'est encore jugé | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
+| **Un pays fait à fond : les Pays-Bas** (essai 28), demandé par le responsable : compter les éoliennes mal réglées et donner un taux, sur les photos aériennes prises une par une et datées (hivers 2023 à 2026, étés 2024 et 2025, `basisdata.nl`, CC BY 4.0). Règle écrite avant (critères 51 à 54), jugement prêt (`scripts/99_netherlands.py`). **En lecture** : quatre relevés laser et cinq vols de photos ; rien n'est encore jugé | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
 | **Compléments demandés par le responsable** : lire la suspecte d'Allemagne sur Google Earth (essai 26, on attend le tableau). Le Chili, le reste de CBERS-4A (essai 25 : 869 machines jugées, aucune suspecte), le Danemark (essai 27), Windows et Mac sont faits | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
 
 Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant. **Fait avec La Haute Borne** : un graphique et des images avant et après l'automne 2014 (`docs/solutions.md`, « Un vrai défaut, confirmé sans image » ; `scripts/90_haute_borne_example.py`). La preuve vient des capteurs, pas de l'image. **Fait aussi avec le Chili** (essai 23, `docs/chili_ecarts.png`) : une éolienne tournée de 10 à 15°, trouvée par l'image et confirmée par d'autres images. Il manque la cause, faute de mesure au sol. Pour une **machine en panne**, c'est fait cinq fois : Santilly, Greneville-en-Beauce, Beaucaire (deux machines) et Framerville. L'image à montrer : `docs/arretees_france.jpg`.
@@ -81,7 +81,7 @@ Question du responsable, le 27 décembre 2026. Par ordre d'importance :
 
 1. **Un mauvais réglage trouvé par l'image seule, puis prouvé.** C'est la promesse du projet. C'est fait pour des machines arrêtées (Santilly, Greneville-en-Beauce), pas encore pour un réglage. Une machine de Wallonie remplit toutes les conditions, mais rien au sol ne le confirme. Celui de La Haute Borne est prouvé, mais il a fallu les capteurs du parc pour connaître le vent.
 2. **Une mesure de vérité sur de vraies images fines** : 28 lectures contre des capteurs. Les 10 à 0,5 m sont manquées ; huit nacelles sur dix tournaient.
-3. **Un regard humain extérieur** : tout est vérifié par une IA, et personne d'autre n'a refait un essai.
+3. **Un regard extérieur** : personne d'autre n'a refait un essai. Le contrôle à l'œil par une IA suffit : décision du responsable, 28 décembre 2026. Les textes doivent continuer à dire que c'est une IA.
 4. **Les supports** : seul l'exemple complet existe. Ni article ni diapositives pour l'instant : décision du responsable, 28 décembre 2026.
 
 Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'outil, `docs/etude.md`), et ce que rapporte une machine réalignée (calcul, `docs/solutions.md`).
@@ -91,7 +91,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 **Dépend du responsable**
 
 1. **Regarder les machines suspectes** dans Google Earth Pro, à plusieurs dates : 50,93105 ; 6,27254 (Allemagne ; le Chili et le Brésil sont faits, aussi sur [TIM-online](https://www.tim-online.nrw.de/)). La question : est-elle tournée autrement que ses voisines, toujours du même côté ?
-2. **Faire vérifier un échantillon par des personnes.** Une centaine de vignettes suffirait pour commencer.
+2. ~~Faire vérifier un échantillon par des personnes~~ : écarté par le responsable le 28 décembre 2026.
 3. **Rendre le dépôt public** (Settings → General → Change visibility), avec une description et des sujets. Avant : regarder quelles informations personnelles l'historique git contient, et décider quoi en faire.
 4. **Garder les images et les vérités laser** hors de la machine de calcul, effacée après chaque session : Zenodo, 50 Go gratuits, à son nom.
 5. ~~Demander la clé gratuite de Dataforsyningen~~ : faite le 28 décembre 2026, enregistrée dans l'environnement « eolien » (en-tête `token`). **Essai 27, Danemark : aucun défaut corrigé trouvé.** 39 machines produisent d'un coup au moins 4 % de plus que leurs voisines

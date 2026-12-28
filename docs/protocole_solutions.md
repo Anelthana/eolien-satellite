@@ -1079,9 +1079,18 @@ Demandé par le responsable : un seul pays, fait proprement, avec assez d'erreur
 **Règle corrigée à 22 h 35 UTC**, pendant la lecture du laser mais avant d'avoir regardé un seul résultat du pays. J'ai essayé le jugement sur des données inventées (`scripts/99_netherlands.py simuler`, `results/pays_bas_simulation.json`), avec 7° de bruit par lecture :
 
 - Le comptage est juste. Il donne zéro quand il n'y a rien, et le contrôle par la plus proche voisine reconnaît le vent local.
-- Nommer est plus dur. Sur 27 machines faussées de 12° cachées dans le pays, 14 sont désignées, mêlées à 35 autres qui n'ont que de petits écarts. Avec ce bruit, le critère 52 serait manqué : il ne peut être tenu que si les lectures réelles sont plus régulières. Il n'est pas assoupli pour autant.
+- Nommer est plus dur. Sur 27 machines faussées de 12° cachées dans le pays, dont 15 réparées en 2021, 9 sont désignées, mêlées à 26 autres qui n'ont que de petits écarts. (Chiffres de la dernière version, avec les réparations de l'étape D ; sans réparation, 14 et 35.) Avec ce bruit, le critère 52 serait manqué : il ne peut être tenu que si les lectures réelles sont plus régulières. Il n'est pas assoupli pour autant.
 
 Deux changements. Au critère 52, les machines droites se comptent **d'un seul côté** (la moitié de celles qui passent d'un côté ou de l'autre), car une désignée n'est confirmée que d'un seul côté : la première écriture doublait le hasard. C'est plus facile à tenir. Au critère 53, les dix machines se comptent **une fois retirées** celles que le hasard confirmerait. C'est plus dur.
+
+**Étape D, ajoutée à 22 h 53 UTC : les écarts qui disparaissent.** Demandé par le responsable : un mauvais réglage trouvé et prouvé. Ajoutée pendant les lectures, sans avoir regardé un résultat du pays. Une machine de travers pendant des années, puis droite, ne s'explique ni par le terrain ni par une position de voisine : ils n'ont pas bougé.
+
+- **Réparée en photo** : il existe une année qui sépare ses jours de photo en deux groupes d'au moins 4 jours ; avant, médiane de 7° ou plus, du même côté 80 % des jours ; après, médiane de 3° au plus. Si plusieurs années conviennent, on prend celle où la baisse est la plus forte.
+- **Prouvée par le laser** : au moins un jour avant, médiane de 5° ou plus du même côté ; au moins un jour après, médiane de 3° au plus de ce côté. Les relevés AHN3 sans date sont antérieurs à 2020 : ils ne comptent que si le changement est de 2020 ou plus tard.
+
+54. **Au moins une machine réparée est prouvée par le laser, au-delà du hasard.** Première écriture trop lâche, corrigée à 22 h 57 UTC, toujours sans résultat du pays : sur des données inventées sans aucun défaut, elle « prouvait » 11 machines. La règle ajoute donc un seuil sur la netteté du changement (écart entre les deux moyennes, divisé par son incertitude). On mélange 100 fois les dates de chaque machine, et on prend le plus bas seuil où le hasard ne prouve en moyenne que 0,05 machine dans tout le pays. Une moyenne d'au moins 3° avant le changement est aussi demandée. Refait sur les données inventées : plus aucune fausse preuve, mais aucune des 15 vraies réparations n'est prouvée non plus avec 7° de bruit. Il faudra des lectures plus régulières, ou un défaut plus gros.
+
+Même alors, on aura prouvé un écart durable qui a pris fin, pas lu le rapport de maintenance.
 
 **Étape C, sans critère** : combien de jours faut-il ailleurs ? On refait l'étape B avec 3, 5, 8, 12 et 16 jours, pour savoir ce que la méthode trouverait dans un pays moins bien photographié.
 

@@ -21,6 +21,7 @@ RESULTS = ROOT / "results"
 MACHINES, LASER, PHOTOS, GAPS, REPORT, FAKE, YEARLY = (RESULTS / f for f in ("pays_bas_machines.csv", "pays_bas_laser.csv", "pays_bas_photos.csv", "pays_bas_ecarts.csv", "pays_bas_bilan.json", "pays_bas_simulation.json", "annuel_lectures.csv"))
 AROUND, MINUTES, STRIP, OTHERS, AGREE, CLOSE, STOPPED = 2500, 15, 400, 3, 0.8, 20, 45  # mètres ; minutes ; photos d'une même bande, faute d'heure ; voisines ; part d'accord, à tant de degrés ; machine arrêtée au-delà
 DAYS, ASKEW, SIDE, BESIDE, UPWIND, FREE = 8, 7, 0.8, 5, 1500, 3  # désignée : jours de photo, degrés, part du même côté, degrés face aux deux plus proches, amont (m), jours sans amont
+CHANCE = 0.05  # machines « réparées et prouvées » que des dates mélangées donneraient en moyenne dans tout le pays
 LASER_DAYS, HOLD, STRAIGHT = 2, 5, 2  # laser : jours, degrés pour confirmer, degrés sous lesquels une machine est droite
 
 
@@ -147,6 +148,42 @@ def one(p):
                 designee=bool(len(p) >= DAYS and abs(mid) >= ASKEW and side >= SIDE and len(far) == 2 and min(far) >= BESIDE and len(free) >= FREE and s * free.ecart.median() >= BESIDE))
 
 
+def years(e):
+    """Année de chaque jour. Sans date (une partie d'AHN3), on sait seulement que c'est avant 2020 : 2019,5 ne passe « avant » qu'à partir de 2020."""
+    return e.jour.map(lambda d: float(d[:4]) if d[:4].isdigit() else 2019.5).to_numpy()
+
+
+def mended(p, py, a, ay):
+    """Écart qui disparaît : (année, avant, après, netteté du changement, prouvé par le laser) ou None. ``p``, ``a`` : écarts en photo et au laser ; ``py``, ``ay`` : leurs années."""
+    best = None
+    for c in range(2017, 2027):
+        x, y = p[py < c], p[py >= c]
+        if min(len(x), len(y)) < 4 or abs(x.mean()) < 3:
+            continue
+        b, z = np.median(x), np.median(y)
+        if abs(b) >= ASKEW and (np.sign(x) == np.sign(b)).mean() >= SIDE and abs(z) <= 3 and (best is None or abs(b - z) > abs(best[1] - best[2])):
+            best = (c, float(b), float(z))
+    if best is None:
+        return None
+    c, b, z = best
+    dated = ay != 2019.5
+    x, y = a[(ay < c) & (dated | (c >= 2020))] * np.sign(b), a[(ay >= c) & dated] * np.sign(b)
+    u, w = p[py < c], p[py >= c]
+    clear = abs(u.mean() - w.mean()) / np.sqrt(((u - u.mean()) ** 2).sum() + ((w - w.mean()) ** 2).sum() + 1e-9) * np.sqrt((len(p) - 2) / (1 / len(u) + 1 / len(w)))
+    return (*best, float(clear), bool(len(x) and len(y) and np.median(x) >= HOLD and np.median(y) <= 3))
+
+
+def repairs(e, rng, draws=100):
+    """Machines réparées, et ce que donneraient les mêmes écarts avec des dates mélangées."""
+    beam = {i: (q.ecart.to_numpy(), years(q)) for i, q in e[e.genre == "laser"].groupby("m")}
+    empty = (np.empty(0), np.empty(0))
+    sets = [(i, q.ecart.to_numpy(), years(q), *beam.get(i, empty)) for i, q in e[e.genre == "photo"].groupby("m") if len(q) >= 8]
+    found = [dict(m=int(i), annee=r[0], avant=round(r[1], 1), apres=round(r[2], 1), nettete=round(r[3], 2), laser=r[4]) for i, *x in sets if (r := mended(*x))]
+    luck = [r[3] for _ in range(draws) for _, p, py, a, ay in sets if (r := mended(rng.permutation(p), py, rng.permutation(a), ay)) and r[4]]
+    bar = next(b / 4 for b in range(8, 100) if sum(v >= b / 4 for v in luck) <= draws * CHANCE)  # plus bas seuil de netteté où le hasard ne prouve presque jamais une machine
+    return dict(reparees=found, seuil=bar, prouvees=sum(q["laser"] and q["nettete"] >= bar for q in found), hasard_sans_seuil=round(len(luck) / draws, 2), hasard=sum(v >= bar for v in luck) / draws)
+
+
 def verdict(photo, laser):
     if len(laser) < LASER_DAYS:
         return "non tranchee"
@@ -154,7 +191,7 @@ def verdict(photo, laser):
     return "confirmee" if v >= HOLD else "dementie" if v < STRAIGHT else "non tranchee"
 
 
-def juger(save=True, r=None):
+def juger(save=True, r=None, draws=100):
     m = pd.read_csv(MACHINES)
     near, cell = around(m), list(zip(m.x // 4000, m.y // 4000))
     e = gaps(readings() if r is None else r, near)
@@ -176,7 +213,8 @@ def juger(save=True, r=None):
     out = dict(machines=len(m), ecarts=len(e), jours={g: q.groupby("m").size().describe()[["count", "mean", "50%"]].round(1).to_dict() for g, q in e.groupby("genre")}, dispersion={s: round(float(q.ecart.abs().median()), 1) for s, q in e.groupby("source")},
                produit=own, produit_voisine=beside, ecart_durable=round(max(own["produit"], 0) ** 0.5, 1), parts=share(own["produit"]), parts_basses=share(own["intervalle_95"][0]), parts_hautes=share(own["intervalle_95"][1]),
                machines_a_8_jours=int((t.jours >= DAYS).sum()), designees=named.drop(columns=["designee"]).to_dict("records"), jugeables=len(can), confirmees=int((named.verdict == "confirmee").sum()), dementies=int((named.verdict == "dementie").sum()), part_confirmee=round(ok, 2), au_dela_du_hasard=round(float((named.verdict == "confirmee").sum()) - wrong * len(can), 1), droites=len(straight), droites_qui_passent=round(wrong, 2))
-    out["criteres"] = {"51": bool(own["intervalle_95"][0] > 0 and beside["produit"] < own["produit"] / 2), "52": bool(ok >= 0.6 and wrong <= 0.15), "53": out["au_dela_du_hasard"] >= 10}
+    out["reparations"] = repairs(e, rng, draws)
+    out["criteres"] = {"51": bool(own["intervalle_95"][0] > 0 and beside["produit"] < own["produit"] / 2), "52": bool(ok >= 0.6 and wrong <= 0.15), "53": out["au_dela_du_hasard"] >= 10, "54": out["reparations"]["prouvees"] >= 1}
     if save:
         REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return out
@@ -187,23 +225,29 @@ def invent(m, own, common, wind, seed=1, photos=14, lasers=4, noise=7):
     r, n = np.random.default_rng(seed), len(m)
     bad = r.random(n) < common
     fixed = r.normal(0, own, n) + bad * 12 * r.choice([-1, 1], n)
+    mended_ones = bad & (r.random(n) < 0.5)  # la moitié des machines faussées est réparée en 2021
     f, ph = r.normal(0, 1, (40, 2)) / 1500, r.uniform(0, 6.28, 40)
     fixed += wind * np.sin(m[["x", "y"]].to_numpy() @ f.T + ph).sum(1) / np.sqrt(20)
+    fixed = fixed + np.zeros(n)
+    healed = np.where(mended_ones, 0.0, fixed)
     rows = []
     for k in range(photos + lasers):
         g = "photo" if k < photos else "laser"
+        year = 2016 + k * 11 // photos if k < photos else (2016, 2018, 2023, 2026)[(k - photos) % 4]
+        now = fixed if year < 2021 else healed
         seen = np.flatnonzero(r.random(n) < 0.8)
-        rows.append(pd.DataFrame(dict(m=seen, jour=f"d{k}", genre=g, source=g, groupe=f"d{k}", t=0.0, large=1, lu=(r.uniform(0, 360) + fixed + r.normal(0, noise, n))[seen] % 360)))
-    return pd.concat(rows, ignore_index=True), bad
+        rows.append(pd.DataFrame(dict(m=seen, jour=f"{year} d{k}", genre=g, source=g, groupe=f"d{k}", t=0.0, large=1, lu=(r.uniform(0, 360) + now + r.normal(0, noise, n))[seen] % 360)))
+    return pd.concat(rows, ignore_index=True), bad, mended_ones
 
 
 def simuler():
     m, out = pd.read_csv(MACHINES), {}
     for name, a in dict(rien=(0, 0, 0), petits_ecarts=(2, 0, 0), une_sur_cent=(2, 0.01, 0), vent_local_seul=(0, 0, 4)).items():
-        r, bad = invent(m, *a)
-        o = juger(save=False, r=r)
+        r, bad, healed = invent(m, *a)
+        o = juger(save=False, r=r, draws=20)
         named = [q["m"] for q in o["designees"]]
-        out[name] = dict(faussees=int(bad.sum()), designees=len(named), dont_faussees=int(bad[named].sum())) | {k: o[k] for k in ("produit", "produit_voisine", "jugeables", "confirmees", "dementies", "droites_qui_passent", "au_dela_du_hasard", "criteres")}
+        fix = [q for q in o["reparations"]["reparees"] if q["laser"] and q["nettete"] >= o["reparations"]["seuil"]]
+        out[name] = dict(faussees=int(bad.sum()), reparees_cachees=int(healed.sum()), reparees_prouvees=len(fix), dont_vraies=int(healed[[q["m"] for q in fix]].sum()), seuil=o["reparations"]["seuil"], hasard_sans_seuil=o["reparations"]["hasard_sans_seuil"], designees=len(named), dont_faussees=int(bad[named].sum())) | {k: o[k] for k in ("produit", "produit_voisine", "jugeables", "confirmees", "dementies", "droites_qui_passent", "au_dela_du_hasard", "criteres")}
     FAKE.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return out
 
