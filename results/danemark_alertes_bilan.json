@@ -20,5 +20,15 @@
  "demontees": 103,
  "demontees_vues": 99,
  "critere_74": false,
- "critere_75": true
+ "critere_75": true,
+ "essai_36": {
+  "comparees": 2808,
+  "vues_avant": 2701,
+  "alertes": 101,
+  "alertes_vraies": 90,
+  "demontees": 100,
+  "demontees_vues": 85,
+  "critere_79": false,
+  "critere_80": false
+ }
 }

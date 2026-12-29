@@ -11,8 +11,17 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Essai 33 : la méthode par la puissance retrouve-t-elle un défaut imposé (éolienne suisse OST) ? | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
-| Essai 34 : combien d'alertes « machine arrêtée » sont vraies, photos danoises face à la production publique | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| Rien en cours | | |
+
+**Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 37, `docs/protocole_solutions.md`) :
+
+- **Machines à l'arrêt, Danemark, 2 971 machines jamais vues** (essai 34, `scripts/110_danish_alerts.py`) : 48 alertes sur 48 vraies à l'œil et à l'aveugle, 18 sur 22 confirmées par la production de l'État. Images à montrer : `docs/arretees_danemark.jpg`. **C'est la meilleure preuve du projet pour « détecter un problème ».** Limites : photos d'avion réduites à 50 cm ; 12 machines sans production sur 25 seulement sont vues, les autres restent face au vent.
+- **La même règle sur de vrais satellites, 50 pays** (essai 37, `scripts/112_satellite_stopped.py`) : 18 alertes neuves sur 19 vraies à l'œil. 14 des 40 alertes sont aussi contredites par leurs voisines : les seules solides. 6 viennent sans doute d'un vent faux du modèle. Aucune production en face.
+- **Une vraie machine tournée exprès, SMARTEOLE** (essai 35) : signalée 58, 79 puis 91 fois sur 100 avec 10, 15 et 20 dates ; il fallait 80 avec 15. Les erreurs de lecture sont tirées au sort, aucune image n'est lue. Une voisine est accusée à tort dans 16 à 34 % des essais.
+- **L'éolienne suisse décalée exprès** (essai 33) : manqué. Le calcul par la puissance sur une machine seule ne doit pas servir de preuve ; la taille des défauts de Penmanshiel et de La Haute Borne n'a jamais été vérifiée sur un défaut connu.
+- **Machines disparues, « vue, puis absente », photos de 2017 et 2021** (essai 36) : 90 alertes sur 101 radiées (il en fallait 91), 85 démontées sur 100 trouvées (il en fallait 90). Manqué de peu, surtout à cause du registre, en retard sur la photo.
+- **`scripts/113_find_stopped.py`** applique la règle « à l'arrêt » aux CSV d'`eolien run`. Un script à part : l'outil et son numéro de version ne changent pas. En faire une commande `eolien` demande l'accord du responsable, puisque c'est une nouvelle version.
+- **Le registre danois a des coordonnées fausses** : ne jamais dire « disparue » pour une machine que l'image n'a pas d'abord vue.
 
 **Faits dans la nuit du 28 au 29 décembre 2026 et le matin** (essais 26 et 28 à 32 ; tableau de tous les cas dans `docs/solutions.md`, « Ce que les cas étudiés valent aujourd'hui ») :
 
@@ -46,7 +55,7 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
 - **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 108 sources) : à lire avant de dire qu'il manque des données.
 - **Ce qui bloque, et pourquoi** : `docs/blocages.md`. En bref, le frein n'est plus le modèle : il manque des orientations ou des défauts connus au moment d'une image satellite, et assez de dates sur un même parc.
-- **Solutions aux deux premiers blocages** : `docs/solutions.md`. Trente-deux essais, soixante-six critères jugés, trente-neuf manqués, tous publiés (`docs/protocole_solutions.md`). **États-Unis (essais 17 à 19) : 26 684 machines, aucun exemple établi.** La meilleure, dans l'Illinois, est démentie par Google Earth ; la suivante, Hoosier dans l'Indiana (40,718891 ; −87,255592), n'est pas confirmée. Ce qui n'est pas fait : le critère 34, lire trois machines sur Google Earth ; il ne donnerait plus un exemple à lui seul. Le seizième, Google Earth sur la machine de Wallonie, ne tranche pas : +10 et +20° aux deux dates utilisables, quatre demandées.
+- **Solutions aux deux premiers blocages** : `docs/solutions.md`. Trente-sept essais, soixante-dix-neuf critères jugés, quarante-cinq manqués, tous publiés (`docs/protocole_solutions.md`). **États-Unis (essais 17 à 19) : 26 684 machines, aucun exemple établi.** La meilleure, dans l'Illinois, est démentie par Google Earth ; la suivante, Hoosier dans l'Indiana (40,718891 ; −87,255592), n'est pas confirmée. Ce qui n'est pas fait : le critère 34, lire trois machines sur Google Earth ; il ne donnerait plus un exemple à lui seul. Le seizième, Google Earth sur la machine de Wallonie, ne tranche pas : +10 et +20° aux deux dates utilisables, quatre demandées.
   - *Trouver une machine mal alignée* : possible pour 10 à 15°, avec 10 à 20 dates gratuites, l'outil livré et `eolien offsets`. Mesuré sur deux continents : satellite CBERS-4A à 2 m en Amérique du Sud ; photos d'avion annuelles aux Pays-Bas, en Flandre, en Wallonie et au Mecklembourg.
   - **Une machine de Wallonie remplit toutes les conditions écrites d'avance** (essai 14) : 50,281731 ; 5,058271, tournée de 13° par rapport à son parc sur 10 dates, retrouvée à l'œil et à l'aveugle (10°). C'est la première. **Une suspecte, pas une preuve** : sa plus proche voisine penche de 11° de l'autre côté (sans elle, l'écart tombe à 10°), il est plus petit depuis 2024, un relevé laser d'un seul jour (4 mars 2022) donne +1°, et rien n'a été mesuré au sol.
   - **Un vrai défaut, prouvé avec l'aide de capteurs** (essai 13) : à La Haute Borne, trois lectures de 2014, sur deux des quatre machines, les montraient 7° à gauche du vent ; la puissance le confirme sans image pour les quatre, 4 à 10° selon la méthode, et montre qu'il a disparu à l'automne 2014.
@@ -109,10 +118,10 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 **Pour pouvoir dire « on détecte par satellite les éoliennes mal réglées »** (demandé par le responsable, 29 décembre 2026) :
 
 1. Fixer la promesse : une machine tournée d'au moins 10 à 15° par rapport à ses voisines, avec 10 à 20 dates. À 5°, l'outil n'en voit que 2 sur 10.
-2. Juger la méthode par la puissance sur des défauts connus : machine d'essai suisse OST (libre), puis Nadara (inscription du responsable à WeDoWind).
+2. Juger la méthode par la puissance sur des défauts connus : **manqué** sur la machine suisse OST (essai 33). Reste Nadara (inscription du responsable à WeDoWind). L'écart aux voisines, lui, voit bien une vraie machine tournée exprès (essai 35).
 3. ~~Lire la machine OST sur la photo suisse de 2025~~ : abandonné le 29 décembre 2026. Elle n'enregistre pas la direction de sa nacelle : rien à quoi comparer.
 4. Obtenir une machine trouvée par l'image, puis prouvée au sol : beaucoup de dates fines sur les parcs à capteurs publics. Cherché partout le 29 décembre 2026 : 42 images existent, aucune n'est gratuite pour un particulier. Seule voie sans payer : DINAMIS, par un organisme (`docs/solutions.md`).
-5. Mesurer combien d'alertes sont vraies, sur un lot jamais vu, règle écrite avant : viser 8 sur 10.
+5. Mesurer combien d'alertes sont vraies, sur un lot jamais vu, règle écrite avant : viser 8 sur 10. **Fait pour les machines à l'arrêt** (48 sur 48, essai 34 ; 18 sur 19 sur satellite, essai 37). Pas pour les machines mal réglées : aucune vérité publique ne le permet.
 6. Voir un parc entier tourné pareil : comparer au vent réel, pas aux voisines.
 7. Dépôt public, puis essai refait par quelqu'un d'extérieur.
 

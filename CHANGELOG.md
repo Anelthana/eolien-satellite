@@ -2,7 +2,14 @@
 
 ## Études faites depuis la 1.6.1
 
-Nouveaux scripts (85 à 111), textes et tests. L'outil ne change pas.
+Nouveaux scripts (85 à 113), textes et tests. L'outil ne change pas.
+
+- **Éoliennes à l'arrêt, Danemark, 2 971 machines jamais vues** (essai 34, `docs/arretees_danemark.jpg`) : 48 alertes sur 48 confirmées à l'œil et à l'aveugle, 18 sur 22 par la production que publie l'État. La liste des machines disparues, elle, est fausse à moitié : le registre donne de mauvaises coordonnées.
+- **« Vue, puis absente », même pays, photos de 2017 et 2021** (essai 36) : 90 alertes sur 101 sont radiées du registre, 85 machines démontées sur 100 sont trouvées. Les deux critères sont manqués de peu.
+- **Un programme pour s'en servir** : `scripts/113_find_stopped.py` cherche les machines à l'arrêt dans les résultats d'`eolien run` (`docs/exploitation.md`).
+- **La même règle sur de vraies images satellite, 50 pays** (essai 37) : 18 alertes neuves sur 19 confirmées à l'œil.
+- **Une vraie machine tournée exprès, en France** (essai 35) : `eolien offsets` la signale 79 fois sur 100 avec 15 dates, 91 avec 20. Il en fallait 80 avec 15 : manqué de peu. Les erreurs de lecture y sont tirées au sort.
+- **Une éolienne suisse décalée exprès** (essai 33) : manqué, le calcul par la puissance ne retrouve pas le décalage.
 
 - **Un parc entier tourné de 3 à 4° à gauche du vent, prouvé par ses capteurs publics** : Penmanshiel, en Écosse, chaque année depuis 2017 (essai 30, `docs/penmanshiel_defaut.png`). L'image va dans le même sens, mais ne l'aurait pas trouvé seule. Contrôlé ensuite de plusieurs façons : le côté tient, la taille va de 2 à 5,6°. L'exploitant n'a publié aucune raison.
 - **L'éolienne suspecte d'Allemagne est retrouvée** sur des images neuves : 17,5° à droite de ses voisines, neuf dates sur neuf (essai 26). Cause inconnue : rien n'a été mesuré au sol.

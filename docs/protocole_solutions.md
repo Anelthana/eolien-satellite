@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. Sur soixante-six critères jugés, trente-neuf sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50, 52 à 58, 62, 65, 66 et 68). Vingt sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), deux fragiles (42 et 63) et un dont la seule machine a été démentie ensuite (30). Six n'ont pas pu être mesurés (19, 37, 39, 40, 61 et 67) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. Sur soixante-dix-neuf critères jugés, quarante-cinq sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50, 52 à 58, 62, 65, 66, 68, 69, 71, 74, 77, 79 et 80). Vingt-sept sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), deux fragiles (42 et 63) et un dont la seule machine a été démentie ensuite (30). Six n'ont pas pu être mesurés (19, 37, 39, 40, 61 et 67) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -1496,6 +1496,29 @@ Le signal est donc vingt à quarante fois plus petit que le bruit, et six mois n
 
 79. **Les alertes sont vraies** : neuf sur dix au moins sont radiées du registre de l'État après la photo de 2017, et au plus six mois après celle de 2021.
 80. **Peu échappent** : neuf sur dix au moins des machines vues en 2017, radiées avant la photo de 2021 et sans remplaçante à moins de 100 m, donnent une alerte.
+
+### Essai 36, résultat : les deux critères manqués, de peu
+
+2 808 machines photographiées les deux années, 2 701 vues en 2017, 101 alertes (`results/danemark_disparues.csv`, `results/danemark_alertes_bilan.json`).
+
+- **Critère 79 : manqué d'une seule alerte.** 90 alertes sur 101 sont radiées dans les délais (89 %) ; il en fallait 91.
+- **Critère 80 : manqué.** 85 des 100 machines démontées donnent une alerte ; il en fallait 90.
+
+**Pourquoi : les 26 erreurs regardées une à une, après coup, sur les photos.**
+
+| Les 11 fausses alertes | |
+|---|---|
+| Machine bien partie entre les deux photos : quatre fondations nues, que l'État ne radie que 14 mois plus tard, et deux emplacements devenus un chantier | 6 |
+| Machine qui n'était déjà plus là en 2017, ou ombre d'une voisine prise pour elle | 4 |
+| Machine toujours debout, que l'outil ne voit pas | 1 |
+
+| Les 15 manquées | |
+|---|---|
+| Une nouvelle machine, plus grande, est déjà debout au même endroit : l'État ne la déclare en service que 5 à 7 mois après la photo | 7 |
+| Machine radiée, mais encore debout | 3 |
+| Vraie erreur de l'outil : une ombre voisine, ou rien, pris pour une machine | 5 |
+
+**Ce que cela dit.** Compté sur les photos et non sur le registre, 96 alertes sur 101 sont vraies. Mais ce compte est fait après coup, par la même IA : il ne remplace pas les critères, qui restent manqués. Face au registre, une alerte « disparue » est vraie **neuf fois sur dix**, contre une sur deux avec la règle de l'essai 34.
 
 ## Essai 37 : la même règle, sur de vraies images satellite
 

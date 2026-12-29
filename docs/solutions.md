@@ -7,6 +7,7 @@ Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`bloca
 | Question | Réponse | Ce qui manque encore |
 |---|---|---|
 | **1. Trouver une machine mal alignée** | **Possible pour un gros défaut (10 à 15°)**, en revoyant le même parc 10 à 20 fois. L'outil livré et sa commande `eolien offsets` le font déjà, avec des images gratuites : un satellite à 2 m en Amérique du Sud, des photos d'avion annuelles aux Pays-Bas et en Flandre. Même résultat sur les deux continents. Un défaut de 5° reste le plus souvent caché. **Une alerte n'est pas un défaut** : les deux contrôles indépendants sont manqués (en France, 62 % des machines signalées par satellite sont du même côté vues d'avion, pour 50 % par hasard ; aux États-Unis, le laser ne retrouve pas les suspectes des photos) | **une vérification au sol.** Sur environ 37 000 machines, dont 23 000 vues à assez de dates, [une seule](#la-machine-qui-remplit-toutes-les-conditions), en Wallonie, remplit toutes les conditions écrites d'avance (celle de l'Illinois aussi, puis elle a été démentie) ; **une autre, au Chili, est confirmée sur d'autres images** (10 à 15°, cause inconnue) ; une est suspecte en Allemagne ; celle du Brésil n'est pas confirmée. Un vrai défaut est prouvé à La Haute Borne, mais avec l'aide des capteurs du parc (ci-dessous) |
+| **Trouver une machine à l'arrêt** (autre défaut) | **Oui** : [48 alertes sur 48 vraies au Danemark, 18 sur 22 confirmées par la production publique ; 18 sur 19 sur satellite](#les-autres-défauts--pales-arrachées-machines-disparues) | la moitié des machines en panne reste face au vent et échappe à l'image ; la cause n'est jamais connue |
 | **2. Prouver la précision sur satellite fin** | **Oui pour l'essentiel** : deux images de la même machine, prises à moins de 5 minutes, sont lues à 2,2° près en médiane (214 paires), jamais à l'envers | une erreur commune aux deux images ne se verrait pas. Les deux essais possibles contre des capteurs sont manqués : 8,4° sur six lectures, 18,1° sur quatre, mais la vérité elle-même y était floue |
 
 # Point 1 : trouver une machine mal alignée
@@ -36,7 +37,24 @@ Toutes les conditions et leurs mesures : [essai 14](protocole_solutions.md#essai
 
 ## Les autres défauts : pales arrachées, machines disparues
 
-Ceux-là se voient bien mieux qu'un mauvais réglage. Une machine lue plusieurs fois, puis plus vue sur deux images à six mois d'écart, est signalée :
+Ceux-là se voient bien mieux qu'un mauvais réglage.
+
+**Les machines à l'arrêt : c'est là que l'outil détecte le mieux un problème.** Une machine qui marche regarde le vent. Une machine arrêtée reste souvent bloquée de travers. La règle : lecture nette, vent de 5 m/s ou plus, machine à 60° ou plus du vent. Deux essais, critères écrits d'avance, sur des machines que les réseaux n'avaient jamais vues :
+
+| Essai | Alertes | Vraiment de travers, à l'œil et à l'aveugle | Confirmation indépendante |
+|---|---|---|---|
+| Danemark, 2 971 machines, photos d'avion réduites à 50 cm ([essai 34](protocole_solutions.md#essai-34-résultat--les-machines-à-larrêt-sont-trouvées-la-liste-des-disparues-est-fausse-à-moitié)) | 51 | **48 sur 48**, aucun des 48 témoins | **production publiée par l'État : 18 sur 22 perdent au moins 20 % ce mois-là**, contre 8 % des autres machines |
+| Satellite, 50 pays, images de 0,3 à 1 m ([essai 37](protocole_solutions.md#essai-37-résultat--la-règle-tient-sur-de-vraies-images-satellite)) | 40 | **18 sur 19** jamais annotées | 14 sont aussi à 45° ou plus de leurs voisines ; 6 ont sans doute un vent mal donné par le modèle ; le reste n'est pas vérifiable |
+
+![Six éoliennes danoises à l'arrêt, la flèche bleue montre où la machine devrait regarder, la flèche orange où elle regarde ; la première a une pale posée au sol](arretees_danemark.jpg)
+
+*Six des machines signalées. Flèche bleue : où la machine devrait regarder, c'est-à-dire du côté d'où vient le vent. Flèche orange : où elle regarde. En marche normale, les deux flèches pointent du même côté. Dessous : sa production ce mois-là, d'après l'État. Illustration faite par `scripts/110_danish_alerts.py image`. Photos : Klimadatastyrelsen, Skråfoto, 2023 et 2025.*
+
+**Les limites.** Une machine en panne peut rester face au vent : l'image ne repère que 12 des 25 machines danoises sans aucune production ce mois-là. L'image ne dit ni la cause, ni si l'arrêt est voulu. Et la preuve par la production vient de photos d'avion réduites, pas d'un satellite.
+
+**Les machines disparues.** Au Danemark, la règle « vue en 2017, absente en 2021 » donne 101 alertes, dont **90 radiées du registre de l'État** : il en fallait 91, le critère est manqué d'une seule. Elle trouve 85 des 100 machines démontées, il en fallait 90 ([essai 36](protocole_solutions.md#essai-36-résultat--les-deux-critères-manqués-de-peu)). La plupart des écarts viennent du registre, en retard sur la photo.
+
+Ailleurs, en France, en Wallonie et au Mecklembourg, la règle est plus ancienne et moins sûre. Une machine lue plusieurs fois, puis plus vue sur deux images à six mois d'écart, est signalée :
 
 | Région | Machines suivies | Signalées | Confirmées à l'œil, à l'aveugle |
 |---|---|---|---|
