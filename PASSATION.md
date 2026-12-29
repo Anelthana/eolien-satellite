@@ -15,7 +15,7 @@ Le responsable prépare le **graphisme** dans une autre conversation, à partir 
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Rien en cours | | |
+| **Copie propre pour l'ouverture au public** : même historique, mêmes dates, sans l'adresse du responsable, dans un nouveau dépôt. Celui-ci reste privé et n'est pas réécrit | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 57, `docs/protocole_solutions.md`) :
 
