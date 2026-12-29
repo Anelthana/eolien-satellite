@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 29 décembre 2026, version 1.7.0.
+Mis à jour le 29 décembre 2026, version 1.8.0.
 
 ## Objectif
 
@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Aucun travail en cours. **Attend la décision du responsable** : livrer `eolien stopped` avec la règle des machines isolées (version 1.8.0). Le code est sur la branche, pas sur `main` | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| Rien | | |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 41, `docs/protocole_solutions.md`) :
 
@@ -34,7 +34,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 Problèmes ouverts :
 
-- **`eolien stopped`, règle des machines isolées : codée et testée, pas livrée** (essai 40, décision du responsable). Sur satellite, 106 alertes au lieu de 97, les 9 nouvelles vraies à l'œil d'une IA ; 95 sur 98 à la contre-épreuve par les voisines. Le numéro de version n'a pas changé ;
+- **`eolien stopped`, règle des machines isolées : livrée dans la 1.8.0** (essai 40), avec un gain petit. Sur satellite, 106 alertes au lieu de 97, les 9 nouvelles vraies à l'œil d'une IA ; 95 sur 98 à la contre-épreuve par les voisines. Preuve par la production : aucune ;
 - **on ne sait toujours pas dire si une machine est arrêtée depuis une heure ou six mois.** La règle « même position à plusieurs dates » a été essayée puis retirée : deux cas sur satellite (essai 40), aucun sur 2 695 machines danoises (essai 41). Elle est gardée dans `scripts/115_blocked_machines.py`. Pour la prouver, il faut des images de la même machine à quelques semaines d'écart, pas deux ans ;
 - sur satellite, 7 lectures sur 10 ne sont pas jugées par `eolien stopped`, surtout faute de vent (moins de 5 m/s) ou de lecture sûre. Aucune règle d'alerte n'y changera rien ;
 - 51 machines restent « à vérifier » à l'essai 40, dont 18 en Guadeloupe et 9 en Crimée : des groupes entiers tournés pareil. Arrêtés ensemble, ou modèle à rotor derrière le mât : pas tranché ;
@@ -54,6 +54,7 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 
 ## État actuel
 
+- **Version 1.8.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : seule `eolien stopped` change, avec une seconde météo (NASA) pour les machines isolées. **Page Release à publier par le responsable** (interdit aux sessions) : `https://github.com/Anelthana/eolien/releases/new?tag=v1.8.0`, texte dans `CHANGELOG.md`.
 - **Version 1.7.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : `eolien stopped` en plus, rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien/releases/tag/v1.7.0) par le responsable le même jour.
 - **Version 1.6.1**, livrée le 28 décembre 2026, avec l'accord du responsable : une machine cachée par un bord d'image blanc est « à vérifier », et non plus dite absente. Rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien/releases/tag/v1.6.1) par le responsable le même jour : les sessions Claude Code n'en ont pas le droit.
 - **Version 1.6.0**, livrée la même nuit. Mêmes réseaux et mêmes marges que la 1.5.1, donc **mêmes lectures** : tous les chiffres mesurés avec la 1.5 restent valables. `eolien offsets` retire le virage du vent (19 alertes au lieu de 32 en Amérique du Sud) ; dates, tableaux, fiches du fournisseur et fichiers de sortie sont contrôlés, avec une phrase claire au lieu d'une erreur Python. Une vingtaine de défauts trouvés par des relecteurs automatiques, tous reproduits, corrigés et testés (`CHANGELOG.md`).

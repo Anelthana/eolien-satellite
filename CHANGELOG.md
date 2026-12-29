@@ -1,13 +1,14 @@
 # Journal des versions
 
-## Pas encore livré
+## 1.8.0
 
-Seule `eolien stopped` change. Aucun réseau, aucune direction et aucune marge ne bougent.
+Seule `eolien stopped` change. Mêmes réseaux, mêmes directions et mêmes marges que la 1.6.1 et la 1.7.0 : les chiffres mesurés avec elles restent valables.
 
 - **Machines isolées** : quand il manque des voisines pour vérifier le vent, la commande demande un second avis à la NASA (MERRA-2, gratuit, sans clé). Sur des images satellite de 50 pays : 106 alertes au lieu de 97. Les 9 nouvelles sont vraies à l'œil d'une IA, et 95 machines sur 98 jugées comme si elles étaient seules sont confirmées par leurs voisines (essai 40).
 - **« Vent douteux » moins souvent à tort** : si la seconde météo confirme le vent, un groupe entier tourné pareil devient « à vérifier ».
 - Colonne ajoutée : `second_wind_from_deg`. `--offline`, ou un vent donné, coupe aussi la demande à la NASA.
 - **Essayé, puis retiré** : dire qu'une machine est bloquée d'une date à l'autre. Deux cas seulement sur satellite (essai 40), aucun sur 2 695 machines danoises (essai 41). La preuve manque.
+- **Limites.** Le gain est petit. Aucune production n'est connue pour ces machines : c'est l'œil d'une IA qui confirme. Sur satellite, 7 lectures sur 10 restent « non jugées ».
 - Les essais de GitHub exigent maintenant une couverture minimale pour `eolien.stopped` et `eolien.era5` aussi.
 
 ## 1.7.0

@@ -1,3 +1,3 @@
 """Estimation de l'orientation (azimut du rotor) des éoliennes par imagerie."""
 
-__version__ = "1.7.0"
+__version__ = "1.8.0"
