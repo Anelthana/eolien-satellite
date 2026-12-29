@@ -785,6 +785,21 @@ def test_chile_public_papers(tmp_path, monkeypatch):
     assert [(got[k]["dates"], got[k]["mediane"], got[k]["a_gauche"]) for k in ("vent_stable", "tourne_a_gauche", "tourne_a_droite")] == [(9, -18.2, 8), (39, -13.1, 36), (11, -20.7, 10)]
 
 
+def test_chile_causes(tmp_path, monkeypatch):
+    """Essai 58 : la machine du Chili suit le vent, avec un écart fixe ; les autres causes laissent une autre trace."""
+    pytest.importorskip("pandas")
+    s = script("135_chile_causes")
+    monkeypatch.setattr(s, "REPORT", tmp_path / "bilan.json")
+    s.main()
+    got = json.loads((tmp_path / "bilan.json").read_text("utf-8"))
+    want = published("chili_causes_bilan.json")
+    assert got["machine"] == want["machine"] and got["autres"] == want["autres"] and all(got[k] for k in ("139", "140", "141", "142"))
+    assert (got["machine"]["suit"], got["machine"]["dispersion"], got["machine"]["par_an"]) == (1.04, 6.3, -0.14)
+    assert sorted(q["dispersion"] for q in got["autres"].values())[:2] == [5.9, 6.4]  # la deuxième plus régulière des 17
+    assert got["apres_coup_relief"]["face_aux_voisines_max"] == 0.2
+    assert [q["passe_les_quatre"] for k, q in got["apres_coup_fausses_causes"].items() if k != "decalage_fixe"] == [0] * 4
+
+
 def test_two_winds(tmp_path, monkeypatch):
     """Essai 57 : le bilan se refait, et la commande ne signale au Chili que la machine 9, par les deux vents."""
     pytest.importorskip("pandas")

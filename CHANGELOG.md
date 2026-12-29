@@ -6,6 +6,7 @@ Seule `eolien offsets` change. Mêmes réseaux, mêmes directions, mêmes marges
 
 - **Un écart tient-il par des vents opposés ?** Un défaut suit la machine par tous les vents ; une colline ou une voisine ne dévie le vent que d'un côté. Deux colonnes le disent pour chaque machine signalée : `winds` (« tient par deux vents », « change avec le vent », « un seul vent ») et `offset_by_wind`. Le résumé affiche aussi `tiennent_par_deux_vents`.
 - **Ce que ça vaut** (essai 57, 227 machines, défauts ajoutés à de vraies lectures) : un défaut de 15° « tient » dans 84 % des alertes, un écart par un seul vent dans 8 %. À 10° : 74 et 21 %, moins sûr. Souvent, les images ne montrent qu'un seul vent, et la réponse est « un seul vent ».
+- **Corrigé après la publication** : la phrase sur la colline est fausse. Un relief doux dévie deux vents opposés du même côté ; seuls un sillage ou un obstacle ne gênent que par certains vents. « Tient par deux vents » n'écarte donc pas une colline. L'outil et ses chiffres ne changent pas.
 
 ### Études faites depuis la 1.8.0
 

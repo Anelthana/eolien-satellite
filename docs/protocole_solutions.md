@@ -2361,8 +2361,30 @@ Mesures, contre la médiane des quatre plus proches voisines comme à l'essai 56
 
 Les quatre tenus : un décalage fixe de la mesure du vent par la machine est la seule cause de la liste qui reste. **Ce ne serait pas une preuve** : on ne saurait dire ni quelle pièce, ni quand, ni pourquoi. Un critère manqué est publié, avec la cause qu'il laisse ouverte.
 
+## Essai 58, résultat : seul un décalage fixe explique l'éolienne du Chili
+
+Programme : `scripts/135_chile_causes.py`, résultats : `results/chili_causes_bilan.json`. 59 dates, 2020 à 2026.
+
+| Critère | Résultat | |
+|---|---|---|
+| 139. Elle suit le vent : 0,9 à 1,1 degré par degré, marge dans 0,8 à 1,2 | 1,04 (0,89 à 1,20) | tenu, de justesse pour la marge |
+| 140. Écart pas plus dispersé que la machine la plus dispersée | 6,3°, contre 5,9 à 9,5° pour les 16 autres | tenu |
+| 141. Pas de changement avec le temps : marge qui contient zéro, dans ±3° par an | −0,14° par an (−1,44 à +1,11) | tenu |
+| 142. La direction du vent n'explique pas mieux les dates : hasard supérieur à 5 % | 39 % | tenu |
+
+**Ce que cela dit.** De la liste écrite d'avance, il ne reste qu'un décalage fixe de la mesure du vent par la machine : capteur posé de travers, ou réglage du zéro faux. **C'est l'explication la plus probable, pas une preuve** : personne n'a mesuré au sol, et un choix de l'exploitant aurait la même trace.
+
+**Contrôles faits après coup :**
+
+- **Les critères savent-ils écarter les autres causes ?** De fausses pannes, de même écart médian ou presque, ont été ajoutées aux 16 autres machines. Aucune ne passe les quatre critères : 0 sur 16 pour une machine à moitié bloquée, une dérive ou un écart par un seul vent, 0 sur 160 pour une panne intermittente. Une panne plus petite, ou mêlée à un décalage fixe, pourrait passer inaperçue.
+- **Le critère 139 est trop sévère** : avec un vrai décalage fixe ajouté, 2 machines sur 16 seulement le tiennent, et une seule tient les quatre. Les trois autres sont tenus par 16, 15 et 12 machines sur 16. Qu'il soit tenu ici est donc en partie une chance ; ce sont les critères 140 à 142 qui écartent les autres causes.
+- **Le relief.** Le calcul de l'essai 6, avec un sol en pente de 2 % au pied de la machine, donne 1,5° de déviation au plus, et 0,2° au plus face aux quatre voisines, tous vents confondus. Ce calcul ne connaît ni les rafales, ni les vents de vallée.
+- **La vallée.** La machine est au bord d'une petite vallée sèche, qui pourrait canaliser le vent. Mais deux de ses voisines y sont aussi, à 692 m à l'est et 852 m à l'ouest, et leur écart propre est de +5,5 et −2,8°. Une vallée qui impose sa direction donnerait aussi une machine qui tourne moins que les autres.
+
+
 ## Écarts au protocole
 
+- **Essais 56 et 57, un argument faux, trouvé pendant l'essai 58.** Nous écrivions qu'une colline ne dévie pas deux vents opposés du même côté. C'est l'inverse sur un relief doux, comme le disait déjà notre calcul de l'essai 6. Les mesures et les critères ne changent pas, mais le critère 133 n'écarte pas le relief ; pour le Chili, c'est la pente du terrain qui l'écarte (essai 58).
 - **Essai 57, règle corrigée après le premier calcul.** Un test a montré que la première version pouvait fabriquer un faux second vent, en mêlant deux ou trois dates d'ouest à des dates d'est. Chaque date doit maintenant être à 60° ou moins de la direction de son groupe. Le premier calcul donnait 378 machines, 86 % et 9 % ; le second 227, 84 % et 8 %. Les trois critères sont tenus les deux fois.
 - **Essai 57, une phrase corrigée après coup.** Le « Pourquoi » disait que les deux machines de Taïwan ne s'écartaient que par un seul vent. C'est vrai d'une seule ; l'autre changeait de côté d'un vol à l'autre. Ni la règle ni les seuils ne changent.
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.

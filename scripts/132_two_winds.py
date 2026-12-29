@@ -2,7 +2,7 @@
 
     python scripts/132_two_winds.py juger    # sans image -> results/deux_vents_bilan.json
 
-Un défaut est ajouté à de vraies lectures : par tous les vents (la machine), ou par un seul (une colline, une voisine).
+Un défaut est ajouté à de vraies lectures : par tous les vents (la machine), ou par un seul (un sillage, un obstacle).
 Lectures : scripts/63_cbers.py (Amérique du Sud) et scripts/67_yearly_photos.py (Pays-Bas et Flandre).
 """
 import argparse

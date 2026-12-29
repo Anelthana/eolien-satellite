@@ -7,8 +7,8 @@ images du même jour ne comptent que pour une date : même vent, mêmes rafales.
 Dans un grand parc ou en terrain accidenté, le vent tourne parfois un peu d'un bout à l'autre : les machines du bord paraissent alors toutes
 décalées, sans défaut. Ce virage régulier est retiré quand il est net (``wind_turn``).
 
-Une colline ou une voisine dévie le vent d'un côté, pas de l'autre : un écart vu par un seul vent ne prouve rien. ``both_winds`` regarde s'il
-tient quand le parc fait face à des vents opposés.
+Le sillage d'une voisine ou un obstacle ne gêne que par certains vents : un écart vu par un seul vent ne prouve rien. ``both_winds`` regarde s'il
+tient quand le parc fait face à des vents opposés. Cela n'écarte pas une colline : un relief doux dévie deux vents opposés du même côté.
 """
 from __future__ import annotations
 
