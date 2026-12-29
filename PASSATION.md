@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Commande `eolien stopped` (machines à l'arrêt) et essai 38 qui la juge, en vue de la 1.7.0. **Pas livrée : le responsable veut voir le résultat avant** | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| Commande `eolien stopped` (machines à l'arrêt) et essais qui la jugent, en vue de la 1.7.0. Essai 38 manqué d'une alerte ; commande corrigée, essai 39 en cours. **Pas livrée : le responsable veut voir le résultat avant** | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 37, `docs/protocole_solutions.md`) :
 

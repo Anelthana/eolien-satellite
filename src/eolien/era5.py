@@ -1,5 +1,6 @@
 """Vent ERA5 à 100 m : depuis le miroir public ARCO sur Google Cloud Storage, ou par le service web d'Open-Meteo."""
 import json
+import time
 import urllib.error
 import urllib.request
 
@@ -22,7 +23,10 @@ def wind_100m(g, lat, lon, when):
     return float(np.hypot(u, v)), float(np.degrees(np.arctan2(-u, -v)) % 360)
 
 
-SERVICE, CELL, PACK = "archive-api.open-meteo.com", 0.25, 50  # service gratuit et sans clé ; maille (°) ; mailles par demande
+SERVICE, CELL, PACK, MINUTE = "archive-api.open-meteo.com", 0.25, 50, 500  # service gratuit et sans clé, hors usage commercial ; maille (°) ; mailles par demande ; par minute (600 permises)
+
+
+RETRY = 5, 60  # secondes d'attente avant un deuxième, puis un troisième essai
 
 
 def open_meteo(points):
@@ -33,10 +37,14 @@ def open_meteo(points):
     days: dict[str, set] = {}
     for c, (_, _, t) in zip(cells, points, strict=True):
         days.setdefault(f"{t:%Y-%m-%d}", set()).add(c)
-    wind = {}
+    wind, sent = {}, 0
     for day, seen in days.items():
         todo = sorted(seen)
         for k in range(0, len(todo), PACK):
+            if sent + len(todo[k:k + PACK]) > MINUTE:
+                time.sleep(60)
+                sent = 0
+            sent += len(todo[k:k + PACK])
             for c, h in zip(todo[k:k + PACK], _ask(day, todo[k:k + PACK]), strict=True):
                 wind[day, c] = None if None in h["wind_speed_100m"] or None in h["wind_direction_100m"] else (
                     np.array(h["wind_speed_100m"], float) * np.exp(1j * np.radians(np.array(h["wind_direction_100m"], float))))
@@ -54,10 +62,15 @@ def open_meteo(points):
 def _ask(day, cells):
     url = (f"https://{SERVICE}/v1/archive?latitude={','.join(str(c[0]) for c in cells)}&longitude={','.join(str(c[1]) for c in cells)}"
            f"&start_date={day}&end_date={day}&hourly=wind_speed_100m,wind_direction_100m&wind_speed_unit=ms&models=era5")
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "eolien"}), timeout=60) as r:
-            got = json.load(r)
-        return [g["hourly"] for g in (got if isinstance(got, list) else [got])]
-    except (OSError, ValueError, KeyError) as e:
-        why = f"erreur {e.code}" if isinstance(e, urllib.error.HTTPError) else str(getattr(e, "reason", "") or type(e).__name__)
-        raise ValueError(f"le vent du {day} n'a pas pu être pris sur {SERVICE} ({why}). Réessayez plus tard, ou donnez-le avec --wind-from et --wind-speed, ou lancez avec --offline") from e
+    for pause in (*RETRY, None):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "eolien"}), timeout=30) as r:
+                got = json.load(r)
+            return [g["hourly"] for g in (got if isinstance(got, list) else [got])]
+        except (OSError, ValueError, KeyError) as e:
+            code = e.code if isinstance(e, urllib.error.HTTPError) else None
+            if pause is None or code not in (None, 429) and code < 500:  # une demande refusée le sera encore
+                why = f"erreur {code}" if code else str(getattr(e, "reason", "") or "pas de réponse")
+                raise ValueError(f"le vent du {day} n'a pas pu être pris sur {SERVICE} ({why}). Réessayez plus tard, ou donnez-le avec --wind-from et --wind-speed, ou lancez avec --offline") from e
+            time.sleep(pause)
+    raise AssertionError  # jamais atteint

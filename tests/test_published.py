@@ -661,9 +661,9 @@ def test_known_offsets():
     assert script("111_steered_machine").gaps(north)[0, 5] == pytest.approx(12)
 
 
-@pytest.mark.parametrize(("name", "report"), [("110_danish_alerts", "danemark_alertes_bilan.json"), ("112_satellite_stopped", "satellite_arret_bilan.json")])
+@pytest.mark.parametrize(("name", "report"), [("110_danish_alerts", "danemark_alertes_bilan.json"), ("112_satellite_stopped", "satellite_arret_bilan.json"), ("113_judge_stopped", "danemark_commande_bilan.json")])
 def test_stopped_and_gone_machines(name, report, tmp_path, monkeypatch):
-    """Essais 34, 36 et 37 : les bilans publiés se refont à partir des lectures publiées, sans image."""
+    """Essais 34, 36, 37 et 38 : les bilans publiés se refont à partir des lectures publiées, sans image."""
     pytest.importorskip("pandas")
     s = script(name)
     monkeypatch.setattr(s, "REPORT", tmp_path / report)
@@ -672,13 +672,13 @@ def test_stopped_and_gone_machines(name, report, tmp_path, monkeypatch):
 
 
 def test_stopped_command_follows_the_exam(tmp_path):
-    """« eolien stopped » applique la règle de l'essai 37 : mêmes lectures jugées, mêmes alertes, mêmes voisines."""
+    """« eolien stopped » applique la règle de l'essai 37 : mêmes lectures jugées, mêmes alertes, mêmes voisines, quand le sens est certain."""
     pytest.importorskip("pandas")
     exam, told = script("112_satellite_stopped"), published("satellite_arret_bilan.json")
     d = pd.read_csv(exam.READ, dtype={"id": str}).merge(pd.read_csv(exam.PLACE, dtype={"id": str})[["file", "id", "timestamp", "lon", "lat"]], on=["file", "id"])
     d = d[d.apres_statut.eq("ok")]
     f = tmp_path / "lectures.csv"
-    pd.DataFrame(dict(id=d.file + d.id, lon=d.lon, lat=d.lat, status="ok", yaw_deg=d.apres_lu, confidence=d.apres_conf, sense_from_context=False, acquired=d.timestamp, wind_from_deg=d.vent, wind_speed_ms=d.v)).to_csv(f, index=False)
+    pd.DataFrame(dict(id=d.file + d.id, lon=d.lon, lat=d.lat, status="ok", yaw_deg=d.apres_lu, confidence=d.apres_conf, p_front=1, sense_from_context=False, acquired=d.timestamp, wind_from_deg=d.vent, wind_speed_ms=d.v)).to_csv(f, index=False)
     rows = stopped.load([f])
     assert stopped.set_wind(rows) == 0
     n = Counter(r["verdict"] for r in stopped.judge(rows))

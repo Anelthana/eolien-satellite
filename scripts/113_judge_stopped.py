@@ -1,9 +1,11 @@
-"""La commande « eolien stopped », telle qu'elle sera livrée, dit-elle vrai ? (docs/protocole_solutions.md, essai 38)
+"""La commande « eolien stopped », telle qu'elle sera livrée, dit-elle vrai ? (docs/protocole_solutions.md, essais 38 et 39)
 
     python scripts/113_judge_stopped.py lire --data vinddata.xlsx --passe historique.xlsx --work DOSSIER --part 0/4    # une photo par machine et par année -> CSV de « eolien run »
     eolien stopped DOSSIER/lu/*.csv --out DOSSIER/verdicts.csv                                                         # la commande jugée, sans rien d'autre
     python scripts/113_judge_stopped.py vignettes --work DOSSIER [--nettes DOSSIER_ESSAI_36/vues] ; puis oeil --work DOSSIER    # contrôle à l'aveugle
     python scripts/113_judge_stopped.py juger                                                                         # sans image -> results/danemark_commande_bilan.json
+
+Ajouter ``--essai 39`` partout pour la commande corrigée, sur les photos de 2019, 2023 et 2025 -> results/danemark_corrigee_*.
 
 Photos Skråfoto (Klimadatastyrelsen) de 2017 et 2021, redressées au niveau du sol comme une orthophoto, à 50 cm. Registre : Energistyrelsen.
 """
@@ -22,7 +24,8 @@ from eolien.fusion import diff
 
 ROOT = Path(__file__).resolve().parents[1]
 READ, EYE, REPORT = (ROOT / "results" / f"danemark_commande_{f}" for f in ("verdicts.csv", "a_l_oeil.csv", "bilan.json"))
-YEARS, GSD, SIZE, MOST, LEAST, TRUE = (2017, 2021), 0.5, 600, 60, 20, 45  # m par pixel ; pixels ; alertes regardées au plus ; au moins ; écart au vent vu à l'œil (degrés)
+REREAD, REEYE, REREPORT = (ROOT / "results" / f"danemark_corrigee_{f}" for f in ("verdicts.csv", "a_l_oeil.csv", "bilan.json"))
+TRIAL, YEARS, GSD, SIZE, MOST, LEAST, TRUE = 38, (2017, 2021), 0.5, 600, 60, 20, 45  # m par pixel ; pixels ; alertes regardées au plus ; au moins ; écart au vent vu à l'œil (degrés)
 
 
 def sibling(name):
@@ -33,12 +36,15 @@ def sibling(name):
 
 
 def seen_before():
-    """Machines dont des photos de 2017 ou 2021 ont été regardées à l'essai 36."""
+    """Machines dont j'ai déjà regardé des photos."""
     d = pd.read_csv(ROOT / "results" / "danemark_disparues.csv", dtype={"gsrn": str})
     late = (pd.to_datetime(d.jour_apres) + pd.Timedelta(days=183)).dt.strftime("%Y-%m-%d")
     left = d.fin.notna() & (d.fin > d.jour_avant) & (d.fin <= late)
     alert = (d.moins_avant >= 0.5) & (d.plus_apres < 0.5)
-    return set(d.gsrn[(alert & ~left) | ((d.moins_avant >= 0.5) & left & (d.fin <= d.jour_apres) & ~d.remplacee & ~alert)])
+    seen = set(d.gsrn[(alert & ~left) | ((d.moins_avant >= 0.5) & left & (d.fin <= d.jour_apres) & ~d.remplacee & ~alert)])
+    if TRIAL == 39:  # et toutes celles regardées aux essais 34 et 38
+        seen |= set(pd.read_csv(ROOT / "results" / "danemark_alertes_a_l_oeil.csv", dtype=str).gsrn) | set(pd.read_csv(ROOT / "results" / "danemark_commande_a_l_oeil.csv", dtype=str).id)
+    return seen
 
 
 def ground(P, item, x, y):
@@ -70,8 +76,8 @@ def read(a):
     from eolien.engine import Engine
     from eolien.pipeline import Settings, process_scene, write
     D, P, (part, parts) = sibling("110_danish_alerts"), sibling("98_danish_photos"), map(int, a.part.split("/"))
-    m = D.chosen(D.register(a.data, a.passe)[0], YEARS)
-    m = m[~m.gsrn.isin(seen_before())].sample(frac=1, random_state=38).iloc[part::parts]
+    m = D.chosen(D.register(a.data, a.passe)[0], (YEARS[0], YEARS[-1]))
+    m = m[~m.gsrn.isin(seen_before())].sample(frac=1, random_state=TRIAL).iloc[part::parts]
     m = m[:a.limit] if a.limit else m
     lon, lat = Transformer.from_crs(25832, 4326, always_xy=True).transform(m.x.to_numpy(), m.y.to_numpy())
     m = m.assign(lon=lon, lat=lat)
@@ -143,7 +149,8 @@ def eye(a):
     """``oeil.csv`` (n, direction du rotor vue à l'œil, vide si illisible) face à la clé."""
     e = pd.read_csv(a.work / "cle.csv", dtype={"id": str}).merge(pd.read_csv(a.work / "oeil.csv"), on="n", validate="1:1")
     e["de_travers"] = np.abs(diff(e.oeil.to_numpy(float), e.wind_from_deg.to_numpy())) >= TRUE
-    e.to_csv(EYE, index=False)
+    lu = pd.concat([pd.read_csv(a.work / "lu" / f"{r.id}_{r.annee}.csv", dtype={"id": str})[["id", "p_front"]].assign(annee=r.annee) for r in e.itertuples()])
+    e.merge(lu, on=["id", "annee"], validate="1:1").to_csv(EYE, index=False)
 
 
 def judge():
@@ -152,9 +159,20 @@ def judge():
     out = dict(lectures=len(v), verdicts=v.verdict.value_counts().to_dict(), non_jugees=v.reason[v.verdict == stopped.UNJUDGED].value_counts().to_dict(), machines_signalees=int(v.id[v.verdict == stopped.ALERT].nunique()),
                jours=int(v.acquired[v.verdict == stopped.ALERT].str[:10].nunique()), alertes_regardees=len(a), alertes_vraies=int(a.de_travers.sum()), alertes_illisibles=int(a.oeil.isna().sum()),
                temoins=len(c), temoins_de_travers=int(c.de_travers.sum()), a_verifier_regardees=len(k), a_verifier_vraies=int(k.de_travers.sum()))
-    out |= dict(critere_82=bool(len(a) >= LEAST and a.de_travers.mean() >= 0.9), critere_83=bool(c.de_travers.mean() <= 0.05))
+    first = 82 if TRIAL == 38 else 84
+    out |= {f"critere_{first}": bool(len(a) >= LEAST and a.de_travers.mean() >= 0.9), f"critere_{first + 1}": bool(c.de_travers.mean() <= 0.05)}
+    if TRIAL == 38:  # après coup : ce que la correction aurait gardé
+        w = a.merge(v[["id", "annee", "off_wind_deg", "off_neighbours_deg"]], on=["id", "annee"])
+        kept = w[(w[["off_wind_deg", "off_neighbours_deg"]].abs().max(axis=1) < stopped.FACING) | (w.p_front >= stopped.SURE)]
+        out["apres_coup"] = dict(gardees=len(kept), vraies=int(kept.de_travers.sum()), fausses_au_sens_le_moins_sur=round(float(w.p_front[~w.de_travers].max()), 4))
     REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+def second():
+    """Essai 39 : autres photos, autres fichiers, quinze alertes au moins."""
+    global TRIAL, YEARS, LEAST, READ, EYE, REPORT
+    TRIAL, YEARS, LEAST, READ, EYE, REPORT = 39, (2019, 2023, 2025), 15, REREAD, REEYE, REREPORT
 
 
 def main():
@@ -164,7 +182,10 @@ def main():
         ap.add_argument(k, type=Path)
     ap.add_argument("--part", default="0/1")
     ap.add_argument("--limit", type=int, help="nombre de machines, pour un essai")
+    ap.add_argument("--essai", type=int, choices=(38, 39), default=38)
     a = ap.parse_args()
+    if a.essai == 39:
+        second()
     judge() if a.cmd == "juger" else dict(lire=read, vignettes=sheets, oeil=eye)[a.cmd](a)
 
 

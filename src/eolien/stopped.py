@@ -16,11 +16,12 @@ from .tables import number, read_table
 
 CONF, WIND = 0.8, 5.0  # lecture nette ; en dessous de ce vent (m/s), une machine en marche peut regarder ailleurs
 OFF, NEXT = 60.0, 45.0  # écart au vent, puis aux voisines, à partir duquel une machine est de travers (°)
+FACING, SURE = 150.0, 0.9998  # si loin du vent ou des voisines, le plus fréquent est une machine en marche lue à l'envers : le sens doit être presque certain
 OTHERS, NEAR, APART, TIME = 3, 20.0, 0.02, 3600.0  # voisines : nombre, distance (km), distance sous laquelle c'est la même machine, délai (s)
 ALERT, CHECK, DOUBT, FINE, UNJUDGED = "de travers, sans doute à l'arrêt", "de travers, à vérifier", "vent douteux", "pas d'alerte", "non jugée"
-NEEDED = ("id", "lon", "lat", "status", "yaw_deg", "confidence", "sense_from_context", "acquired")
+NEEDED = ("id", "lon", "lat", "status", "yaw_deg", "confidence", "p_front", "sense_from_context", "acquired")
 REFUSED = {"review": "lecture à vérifier", "no_turbine": "aucune éolienne vue"}
-FIELDS = ["id", "acquired", "verdict", "reason", "lon", "lat", "yaw_deg", "wind_from_deg", "wind_speed_ms", "wind_source", "off_wind_deg", "neighbours", "off_neighbours_deg"]
+FIELDS = ["id", "acquired", "verdict", "reason", "lon", "lat", "yaw_deg", "p_front", "wind_from_deg", "wind_speed_ms", "wind_source", "off_wind_deg", "neighbours", "off_neighbours_deg"]
 
 
 def load(files):
@@ -40,7 +41,7 @@ def load(files):
             own = r.get("wind_from_deg") and r.get("wind_speed_ms")
             out.append(dict.fromkeys(FIELDS, "") | dict(
                 id=r["id"], acquired=r["acquired"], reason=why, lon=number(r["lon"]) if r["lon"] else "", lat=number(r["lat"]) if r["lat"] else "",
-                yaw_deg=number(r["yaw_deg"]) if ok else "", when=parse_time(r["acquired"]) if r["acquired"] else None, sharp=ok and number(r["confidence"]) >= CONF,
+                yaw_deg=number(r["yaw_deg"]) if ok else "", p_front=number(r["p_front"]) if ok else "", when=parse_time(r["acquired"]) if r["acquired"] else None, sharp=ok and number(r["confidence"]) >= CONF,
                 wind=(number(r["wind_speed_ms"]), number(r["wind_from_deg"])) if own else None, wind_source="eolien run" if own else ""))
     return out
 
@@ -98,6 +99,8 @@ def judge(rows):
             r["verdict"] = FINE
         elif same:
             r.update(verdict=DOUBT, reason="tournée comme ses voisines : le vent est sans doute faux ici")
+        elif max(abs(r["off_wind_deg"]), abs(gap or 0)) >= FACING and r["p_front"] < SURE:
+            r.update(verdict=CHECK, reason="presque à l'opposé du vent : peut-être une machine en marche, lue à l'envers")
         elif gap is not None and abs(gap) >= NEXT:
             r["verdict"] = ALERT
         else:
@@ -113,4 +116,4 @@ def write(rows, path):
         w = csv.DictWriter(h, FIELDS, lineterminator="\n", extrasaction="ignore")
         w.writeheader()
         for r in rows:
-            w.writerow({k: round(v, 6 if k in ("lon", "lat") else 1) if isinstance(v, float) else v for k, v in r.items()})
+            w.writerow({k: round(v, 6 if k in ("lon", "lat", "p_front") else 1) if isinstance(v, float) else v for k, v in r.items()})

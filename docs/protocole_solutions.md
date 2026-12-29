@@ -1557,6 +1557,32 @@ Publiés sans critère : combien de machines tombent dans chaque verdict, combie
 
 **Faiblesses.** L'IA regarde, pas un humain. L'État ne publie pas ici la production mensuelle de ces années : rien ne confirmera l'arrêt, seulement la direction. Et ce sont des photos d'avion réduites, pas des images de satellite.
 
+### Essai 38, résultat : manqué, d'une alerte
+
+- **82, manqué.** 33 alertes, 29 vraies : 88 %, il en fallait 30 (`results/danemark_commande_bilan.json`).
+- **83, tenu.** Aucun des 33 témoins n'est de travers.
+
+5 684 lectures : 2 806 « pas d'alerte », 33 « sans doute à l'arrêt », 5 « à vérifier » (toutes vraies à l'œil), 2 « vent douteux », et 2 838 « non jugées » : vent sous 5 m/s 2 257, lecture à vérifier 346, aucune éolienne vue 235.
+
+**Les quatre fausses ont la même cause.** La machine regardait le vent, et l'outil l'a lue à l'envers, le mât penché passant pour la nacelle. C'est logique : une machine en marche lue à l'envers tombe exactement à l'opposé du vent, et les machines en marche sont cent fois plus nombreuses que les arrêtées. Or l'outil donne déjà sa certitude du sens (`p_front`), et la commande ne s'en servait pas.
+
+**Correction, après coup.** À 150° ou plus du vent ou des voisines, l'alerte demande un sens certain à 0,9998 ; sinon elle devient « à vérifier ». Sur ces photos il resterait 28 alertes, toutes vraies. Ce chiffre ne prouve rien, puisque la correction en vient : d'où l'essai 39.
+
+Le premier essai de la commande a aussi montré qu'une seule lenteur du service de vent arrêtait tout. Elle essaie maintenant trois fois.
+
+## Essai 39 : la commande corrigée, sur d'autres photos
+
+Écrit le 29 décembre 2026 à 10 h 33 UTC, code compris, avant de lire une seule de ces photos avec la commande.
+
+**Le lot.** Comme l'essai 38, sur les photos de **2019, 2023 et 2025**. Celles de 2019 n'ont jamais servi pour ces machines. Celles de 2023 et 2025 ont été lues à l'essai 34, d'autres cadrages et une autre règle : les machines regardées alors, alertes et témoins, sont retirées, comme toutes celles des essais 36 et 38 : 181 en tout.
+
+84. **Les alertes « de travers, sans doute à l'arrêt » sont vraies** : neuf sur dix au moins, jugées comme au critère 82. Il en faut quinze au moins, sinon l'essai compte comme manqué. C'est moins que les vingt de l'essai 38, parce que les machines déjà vues sont retirées et que la correction écarte des alertes.
+85. **Peu d'oubliées** : un témoin sur vingt au plus est de travers.
+
+Publiés sans critère : les mêmes comptes qu'à l'essai 38 et, pour 2023 et 2025, la production du mois des machines signalées.
+
+**S'il est manqué**, je ne propose pas de livrer la commande. Je ne la corrigerai pas une troisième fois sur les mêmes photos.
+
 ## Essai 35 : une vraie machine mise de travers exprès, l'écart aux voisines la trahit-il ?
 
 Écrit le 29 décembre 2026 à 9 h 27 UTC, avant d'ouvrir les minutes décalées. **Pourquoi** : la chance de voir un défaut (« 62 % pour 10° ») vient de défauts ajoutés par calcul. À SMARTEOLE, en France, une machine de 2 MW a vraiment été tournée exprès, de 0 à 20°, au milieu de six voisines, pendant 56 jours de 2020 ([données publiques](https://zenodo.org/records/7342466)).
