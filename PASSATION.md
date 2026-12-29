@@ -11,7 +11,8 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Rien en cours | | |
+| Essai 33 : la méthode par la puissance retrouve-t-elle un défaut imposé (éolienne suisse OST) ? | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| Essai 34 : combien d'alertes « machine arrêtée » sont vraies, photos danoises face à la production publique | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits dans la nuit du 28 au 29 décembre 2026 et le matin** (essais 26 et 28 à 32 ; tableau de tous les cas dans `docs/solutions.md`, « Ce que les cas étudiés valent aujourd'hui ») :
 
