@@ -1,0 +1,20 @@
+{
+ "jugeables": 984,
+ "alertes": 40,
+ "pays": 12,
+ "deja_annotees": 21,
+ "deja_annotees_vraies": 20,
+ "neuves": 19,
+ "neuves_vraies": 18,
+ "neuves_illisibles": 1,
+ "temoins": 19,
+ "temoins_de_travers": 1,
+ "apres_coup": {
+  "sans_voisines": 24,
+  "contredites_par_les_voisines": 16,
+  "dont_vraies": 14,
+  "d_accord_avec_les_voisines": 0,
+  "tournees_comme_leurs_voisines": 6
+ },
+ "critere_81": true
+}

@@ -1509,6 +1509,16 @@ Le signal est donc vingt à quarante fois plus petit que le bruit, et six mois n
 
 **Faiblesses.** Pas de production publique ici : on prouve que la machine n'est pas face au vent, pas depuis quand ni pourquoi. Et le vent vient d'un modèle à mailles de 30 km : en montagne, il peut se tromper, et une machine bien réglée passerait pour arrêtée.
 
+### Essai 37, résultat : la règle tient sur de vraies images satellite
+
+**Critère 81 : tenu, 18 alertes neuves sur 19.** La dix-neuvième est illisible, le rotor se perd sur un sol blanc : elle compte comme fausse. Chez les 19 témoins, une machine est de travers du vent, en Argentine : l'outil l'avait lue à l'envers, c'est une alerte ratée (`results/satellite_arret_a_l_oeil.csv`, `results/satellite_arret_bilan.json`). L'IA a regardé, pas un humain.
+
+Avec les 21 alertes annotées avant, 38 sur 40 sont vraiment à 45° ou plus du vent, dans 12 pays.
+
+**Contrôle ajouté après coup : le vent du modèle se trompe-t-il ?** Quand trois autres machines au moins sont lues à moins de 20 km et à moins d'une heure, on compare l'alerte à leur direction médiane. C'est possible pour 16 alertes : **les 16 sont à 45° ou plus de leurs voisines, et 14 de ces 16 sont confirmées à l'œil**. Le vent n'y est donc pour rien. Pour les 24 autres, on ne peut pas trancher, et l'erreur existe : **six alertes regardent dans le même sens que deux autres machines lues au même moment**, trois en Nouvelle-Calédonie le 27 décembre 2014 et trois en Chine le 13 mars 2017. Là, c'est sans doute le vent du modèle qui se trompe, pas les machines. **Les alertes solides sont donc 14, pas 38.**
+
+**Ce que cela prouve** : depuis un satellite, l'outil trouve des machines qui ne sont pas face au vent. **Ce que cela ne prouve pas** : qu'elles sont en panne. Un entretien, un arrêt demandé par le réseau ou un vent tombé localement donnent la même image. Seul l'essai 34 a une production en face, et il est fait sur des photos d'avion.
+
 ## Essai 35 : une vraie machine mise de travers exprès, l'écart aux voisines la trahit-il ?
 
 Écrit le 29 décembre 2026 à 9 h 27 UTC, avant d'ouvrir les minutes décalées. **Pourquoi** : la chance de voir un défaut (« 62 % pour 10° ») vient de défauts ajoutés par calcul. À SMARTEOLE, en France, une machine de 2 MW a vraiment été tournée exprès, de 0 à 20°, au milieu de six voisines, pendant 56 jours de 2020 ([données publiques](https://zenodo.org/records/7342466)).

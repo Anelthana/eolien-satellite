@@ -658,3 +658,13 @@ def test_known_offsets():
     assert farm["essais"]["15"]["signalee_decalee"] == 0.792 and [farm[f"critere_{k}"] for k in (76, 77, 78)] == [True, False, True]
     north = np.array([[359.0, 1, 0, 2, 358, 12, 0]])
     assert script("111_steered_machine").gaps(north)[0, 5] == pytest.approx(12)
+
+
+@pytest.mark.parametrize(("name", "report"), [("110_danish_alerts", "danemark_alertes_bilan.json"), ("112_satellite_stopped", "satellite_arret_bilan.json")])
+def test_stopped_and_gone_machines(name, report, tmp_path, monkeypatch):
+    """Essais 34, 36 et 37 : les bilans publiés se refont à partir des lectures publiées, sans image."""
+    pytest.importorskip("pandas")
+    s = script(name)
+    monkeypatch.setattr(s, "REPORT", tmp_path / report)
+    s.judge()
+    assert json.loads((tmp_path / report).read_text("utf-8")) == published(report)

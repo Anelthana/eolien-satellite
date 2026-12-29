@@ -60,6 +60,20 @@ def eye(work):
     e.to_csv(EYE, index=False)
 
 
+def around(d):
+    """Après coup : écart de chaque alerte à la médiane des machines lues à moins de 20 km et d'une heure (trois au moins, sinon vide), puis vrai si deux au moins, et la majorité, regardent comme elle."""
+    place = pd.read_csv(PLACE, dtype={"id": str})[["file", "id", "timestamp", "lon", "lat"]]
+    a = pd.read_csv(READ, dtype={"id": str}).merge(place, on=["file", "id"])
+    a = a[a.apres_statut.eq("ok")]
+    t, out, same = pd.to_datetime(a.timestamp, utc=True), [], []
+    for r in d.merge(place, on=["file", "id"], how="left").itertuples():
+        far = np.hypot((a.lon - r.lon) * np.cos(np.radians(r.lat)), a.lat - r.lat) * 111
+        v = a.apres_lu[(a.id != r.id) & (far <= 20) & ((t - pd.Timestamp(r.timestamp)).abs() <= pd.Timedelta("1h"))].to_numpy()
+        out.append(float(diff(r.apres_lu, v[0] + np.median(diff(v, v[0])))) if len(v) >= 3 else np.nan)
+        same.append(bool(len(v) >= 2 and (np.abs(diff(v, r.apres_lu)) < NEXT).sum() > max(1, len(v) / 2)))
+    return np.array(out), np.array(same)
+
+
 def judge():
     d, e = cases(), pd.read_csv(EYE, dtype={"id": str})
     off = np.abs(diff(e.oeil.to_numpy(float), e.vent.to_numpy())) >= NEXT  # illisible : compté comme faux
@@ -67,6 +81,11 @@ def judge():
     right = np.abs(diff(old.azimut.to_numpy(), old.vent.to_numpy())) >= NEXT
     out = dict(jugeables=len(d), alertes=len(a), pays=int(a.country_code.nunique()), deja_annotees=len(old), deja_annotees_vraies=int(right.sum()), neuves=int(e.alerte.sum()), neuves_vraies=int((off & e.alerte).sum()), neuves_illisibles=int((e.oeil.isna() & e.alerte).sum()),
                temoins=int((~e.alerte).sum()), temoins_de_travers=int((off & ~e.alerte).sum()))
+    a = a.merge(e[["file", "id", "oeil"]], on=["file", "id"], how="left")
+    beside, same = around(a)
+    seen = np.abs(diff(a.oeil.fillna(a.azimut).to_numpy(float), a.vent.to_numpy())) >= NEXT
+    alone, apart = np.isnan(beside), np.abs(beside) >= NEXT
+    out["apres_coup"] = dict(sans_voisines=int(alone.sum()), contredites_par_les_voisines=int(apart.sum()), dont_vraies=int((apart & seen).sum()), d_accord_avec_les_voisines=int((~alone & ~apart).sum()), tournees_comme_leurs_voisines=int(same.sum()))
     out["critere_81"] = bool(out["neuves_vraies"] >= 0.8 * out["neuves"])
     REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=1))
