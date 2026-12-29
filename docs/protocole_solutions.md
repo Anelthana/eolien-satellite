@@ -2123,9 +2123,34 @@ La position du mât est recalée de 40 m au plus sur une vue sur deux d'avant l'
 
 **Ce que cela ne prouvera pas.** Un écart durable peut venir du vent dévié par un bois ou une colline, ou du sillage des voisines, et pas d'un mauvais réglage. **La production ne peut pas trancher ici** : sur ces 97 machines, 23 seulement ont leur propre compteur, et une seule a trois voisines du même modèle comptées à part.
 
+### Essai 50, résultat : un vrai signal, mais aucune machine à nommer
+
+65 des 97 machines ont pu être mesurées en 2019, dans 50 parcs (`results/travers_2019.csv`, `results/travers_bilan.json`).
+
+- **Critère 115 : manqué, d'un centième.** En moyenne, 2,49° du côté attendu, il en fallait 2,5. L'intervalle à 95 % est bien au-dessus de zéro (0,5 à 4,4).
+- **Critère 116 : tenu.** 22 machines retombent à 5° ou plus du même côté, 8 de l'autre.
+- **Critère 117 : manqué.** Quatre machines « solides », et le hasard en donnerait 2,5.
+
+**Ce que cela établit.** Une partie de ces machines s'écarte durablement de ses voisines : le hasard ne ferait pas 22 contre 8. **Ce que cela n'établit pas** : lesquelles, ni pourquoi. Cinq photos en huit ans, quand le vent du moment fait bouger chaque écart d'une dizaine de degrés, ne suffisent pas à désigner une machine. Les photos danoises refaites chaque printemps le permettraient : elles demandent une autre clé gratuite.
+
 ### Pour l'Allemagne, une piste ouverte puis à moitié fermée
 
-Les gestionnaires du réseau allemand publient la production **de chaque éolienne, mois par mois** ([netztransparenz.de](https://www.netztransparenz.de/de-de/Erneuerbare-Energien-und-Umlagen/EEG/EEG-Abrechnungen/EEG-Jahresabrechnungen/EEG-Bewegungsdaten)), reliée au registre officiel par une clé. Sur 13 941 machines qui ont trois voisines identiques, **12 416 portent le chiffre du parc divisé à parts égales** : il ne dit rien d'une machine. Environ 900 sont vraiment comptées à part. **La machine suspecte d'Allemagne n'en est pas** : le chiffre de ses voisines est le même pour toutes, au kilowattheure près. La sienne n'a pas été regardée, elle ne prouverait rien. Les 900 autres restent à essayer.
+Les gestionnaires du réseau allemand publient la production **de chaque éolienne, mois par mois** ([netztransparenz.de](https://www.netztransparenz.de/de-de/Erneuerbare-Energien-und-Umlagen/EEG/EEG-Abrechnungen/EEG-Jahresabrechnungen/EEG-Bewegungsdaten)), reliée au registre officiel par une clé. Sur 13 941 machines qui ont trois voisines identiques, **12 416 portent le chiffre du parc divisé à parts égales** : il ne dit rien d'une machine. Un second calcul, qui accepte des voisines moins nombreuses et repère aussi les partages selon une part fixe, donne environ 2 200 machines vraiment comptées à part, dans tout le pays. **La machine suspecte d'Allemagne n'en est pas** : le chiffre de ses voisines est le même pour toutes, au kilowattheure près. La sienne n'a pas été regardée, elle ne prouverait rien. Les autres restent à essayer.
+
+## Essai 51 : l'image désigne, le compteur juge, en Allemagne
+
+Écrit le 29 décembre 2026, avant de lire une photo des machines jugées et avant de regarder leur production. Programme : `scripts/126_german_askew.py`. **Le but** : une éolienne trouvée de travers par l'image seule, puis confirmée par une mesure au sol.
+
+**Les machines.** Rhénanie-Palatinat et Mecklembourg-Poméranie : ces deux Länder publient leurs photos d'avion année par année, à 20 cm. On juge les éoliennes de 60 m de rotor ou plus, mises en service avant 2019, qui ont **leur propre compteur** (leur production mensuelle n'est pas une part fixe de celle d'une autre) et au moins deux voisines de même taille à moins de 3 km. Il y en a **120**, plus 462 voisines à lire (`data/allemagne_comptees.csv`). Le compteur d'une voisine peut être celui de son parc : c'est alors une moyenne, une bonne référence.
+
+**L'image.** Toutes les séries de 2006 à 2025. L'écart d'une machine est sa direction moins la médiane d'au moins trois voisines dans la même série. *Désignée* : cinq années ou plus, 80 % du même côté, 7° ou plus en médiane.
+
+**Le compteur.** Production de 2024, puis de 2025, face à la médiane des semblables, mois de panne écartés. On en retire la perte de sillage calculée (modèle de Jensen, vent ERA5), avec un seul coefficient réglé sur les machines non désignées. Au Danemark, sur 28 machines non désignées, l'écart ordinaire était de 6 %. Un défaut de 10° coûte 3 à 5 %.
+
+118. **Les désignées produisent moins** : au moins 2 points de moins que les autres, intervalle à 95 % (parcs tirés au sort) au-dessus de zéro, avec dix désignées au moins.
+119. **Au moins un cas** : désignée à 8° ou plus, et 4 % de perte ou plus en 2024 **et** en 2025. Le nombre attendu par hasard (désignées à 8° multipliées par la part de toutes les machines en perte) doit être de 0,2 au plus. Le cas est ensuite revu à l'œil sur chaque photo.
+
+**Limites connues d'avance.** 120 machines, c'est peu : si 10 % sont désignées, le groupe suffit à peine, et le hasard peut dépasser 0,2. La direction de l'écart et la perte peuvent aussi venir ensemble d'un bois ou d'une colline. Déjà vu : quatre voisines, pour régler le téléchargement.
 
 ## Écarts au protocole
 

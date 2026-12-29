@@ -359,6 +359,7 @@ python scripts/121_sentinel_neighbours.py pannes --arrets ShutdownDuration.csv -
 python scripts/122_nacelle_tail.py juger    # essai 47, sans image ; les étapes d'avant (apprendre, regler, verite, danemark) sont en tête du programme
 python scripts/123_german_stops.py choisir --registre bnetza_mastr_wind_raw.csv.zip    # essai 48 ; puis lire et mesurer --work TRAVAIL, et regler et juger, sans image
 python scripts/124_final_stops.py choisir --registre goal100_mastr_wind_corrected_epsg_25832_2026_02_19.csv    # essai 49 ; puis lire et mesurer --work TRAVAIL --lot jugement, registre, et juger, sans image
+python scripts/125_danish_askew.py juger    # essai 50, sans image ; les étapes d'avant (choisir, lire, confirmer) sont en tête du programme
 python scripts/111_steered_machine.py --data SMARTEOLE-WFC-open-dataset    # https://zenodo.org/records/7342466, 25 secondes
 python scripts/105_large_farm.py inventer                         # parc inventé, quatre secondes
 python scripts/105_large_farm.py juger --capteurs sdwpf           # fichiers à prendre : en tête du script
