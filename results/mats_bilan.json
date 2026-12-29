@@ -1,0 +1,50 @@
+{
+ "reglage": {
+  "démontée": {
+   "machines": 39,
+   "lieux": 20,
+   "dites_disparues": 35
+  },
+  "en service": {
+   "machines": 146,
+   "lieux": 28,
+   "dites_disparues": 2
+  },
+  "ecartees": 53,
+  "machines_avec_images": 297,
+  "jugees": 238,
+  "demandees": 317,
+  "erreurs": [
+   {
+    "id": "SEE914447806548",
+    "verite": "démontée",
+    "part": 1.156
+   },
+   {
+    "id": "SEE936882676494",
+    "verite": "démontée",
+    "part": 0.523
+   },
+   {
+    "id": "SEE941549694766",
+    "verite": "en service",
+    "part": 0.395
+   },
+   {
+    "id": "SEE942729038615",
+    "verite": "démontée",
+    "part": 0.553
+   },
+   {
+    "id": "SEE971196628647",
+    "verite": "démontée",
+    "part": 0.53
+   },
+   {
+    "id": "SEE977742969967",
+    "verite": "en service",
+    "part": 0.101
+   }
+  ]
+ }
+}

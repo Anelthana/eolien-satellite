@@ -2052,7 +2052,32 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **Après coup, donc sans valeur de preuve** : avec un filtre moins sévère (0,5 au lieu de 0,7), cinq arrêts sont jugeables. **Quatre dépassent le seuil, et ces quatre-là sont chacun premiers de leur groupe** ; une voisine sur 34 le dépasse aussi. La cinquième machine, une V80, ne ressort pas. Une réserve : sur les machines danoises déjà connues, ce filtre plus large n'aide pas, 6 arrêts trouvés sur 9 au lieu de 5 sur 5.
 
-**Ce qu'on en retient** : c'est l'indice le plus net que Sentinel-2 peut confirmer un long arrêt, dans un pays jamais vu. Pas encore une preuve. Il faudrait d'autres arrêts : le registre complet de décembre 2026 en contient sans doute, mais son serveur coupe la connexion à notre machine de calcul.
+**Corrigé le même jour, en regardant les images** : un de ces quatre cas ne compte pas. La 3.4M104 n'a plus d'ombre de mât pendant son « arrêt » : c'est un chantier, pas un rotor immobile. La 3,2 M 114 montre aussi un chantier à la fin. **La note confond un sol nu très clair avec des pales arrêtées.** Les deux NM72 du verdict officiel, elles, sont bien debout, avec leur ombre, pendant tout l'arrêt.
+
+**Ce qu'on en retient** : un indice, pas une preuve, et une règle à ne jamais utiliser sans vérifier que la machine est encore debout (essai 49). Il faudrait d'autres arrêts : le registre complet de décembre 2026 en contient sans doute, mais son serveur coupe la connexion à notre machine de calcul.
+
+## Essai 49 : cette éolienne est-elle encore debout ?
+
+Écrit le 29 décembre 2026 à 15 h 01 UTC, programme et seuils compris (`scripts/124_final_stops.py`), avant de chercher une seule image des 46 lieux de jugement. **Pourquoi** : l'essai devait montrer des machines arrêtées. En le réglant, nous avons vu que la plupart étaient vite démontées, et que **l'ombre du mât se lit sur Sentinel-2**, gratuit, tous les quelques jours. Savoir si une machine existe encore sert à tout le reste : les registres et les cartes se trompent, et l'essai 36 avait manqué ce but de peu avec des photos d'avion.
+
+**Les machines.** Le registre allemand date les arrêts définitifs. 81 lieux ont une à quatre machines de 70 m de rotor ou plus arrêtées pour toujours, près d'au moins trois voisines semblables qui tournaient encore sept mois après (`data/arrets_definitifs.csv`). 35 lieux tirés au sort ont servi au réglage, 46 servent à juger.
+
+**La règle.** Deux mesures par image, sans réseau ni apprentissage :
+
+- **l'ombre** : la ligne où le soleil doit poser l'ombre du mât est-elle plus sombre que ses deux côtés ?
+- **l'éclat** : reste-t-il un point blanc au pied du mât ?
+
+La position du mât est recalée de 40 m au plus sur une vue sur deux d'avant l'arrêt. L'habitude de la machine se mesure sur les autres. Un an après l'arrêt (360 à 560 jours), on prend la médiane des vues, rapportée à l'habitude : deux tiers pour l'ombre, un tiers pour l'éclat. **Sous la moitié, la machine est dite disparue.** Il faut huit vues avant, six après, et une ombre d'au moins 50 m.
+
+**La vérité**, lue au registre **le jour même**, machine par machine. « Démontée » : arrêtée pour toujours 300 jours au moins avant la première image, sans autre machine en service à moins de 150 m. « En service » : toujours en service aujourd'hui, ou arrêtée après la dernière image. Le reste est écarté : le registre donne la date d'arrêt, pas celle du démontage.
+
+**Le réglage** : 35 machines démontées sur 39 dites disparues, 2 en service sur 146. Choisi parmi une cinquantaine de variantes, donc un peu flatteur. Six machines de Dinklage, dites disparues alors que notre copie de février les donnait en service, étaient bien arrêtées pour toujours le 15 juin 2026 d'après le registre du jour.
+
+112. **Les machines démontées se voient** : au moins 85 % sont dites disparues. Il en faut 25, dans 12 lieux.
+113. **Les machines en service ne sont pas déclarées disparues** : 3 % au plus. Il en faut 100.
+114. **La règle s'applique souvent** : au moins 60 % des machines qui ont des images avant et après sont jugeables.
+
+**Limites connues d'avance** : une machine arrêtée peut rester debout plus d'un an, et comptera comme une erreur. Une remplaçante trop récente pour notre copie du registre aussi. Près de l'équateur, l'ombre de midi est trop courte. Les petites machines ne sont pas jugées : ici, les rotors font 70 m ou plus.
 
 ## Écarts au protocole
 
