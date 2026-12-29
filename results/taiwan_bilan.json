@@ -1,0 +1,32 @@
+{
+ "machines": 1669,
+ "mesurees": 119,
+ "designees": 4,
+ "designees_par_hasard": 3.1,
+ "ecart_ordinaire": 8.5,
+ "confirmables": 3,
+ "moyenne_reserve": 9.1,
+ "de_95": [
+  6.7,
+  14.0
+ ],
+ "solides": [
+  {
+   "id": 1625375608,
+   "vols": 5,
+   "ecart": 10.7,
+   "reserve_vols": 1,
+   "reserve_min": 9.0
+  },
+  {
+   "id": 2274899949,
+   "vols": 6,
+   "ecart": -8.9,
+   "reserve_vols": 2,
+   "reserve_min": 13.7
+  }
+ ],
+ "critere_123": false,
+ "critere_124": false,
+ "critere_125": true
+}

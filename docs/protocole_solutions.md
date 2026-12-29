@@ -2209,6 +2209,37 @@ Lectures du parc date par date dans `results/parc_corrige.csv`, verdict dans `re
 
 **Ce que cela ne prouvera pas.** Une machine solide sera « de travers sur l'image », rien de plus. Avant de parler de mauvais réglage, il restera à la revoir à l'œil sur chaque photo, à vérifier que l'écart tient par vents différents, sans bois, colline ni sillage pour l'expliquer, et à ouvrir sa production si elle en a une. Une règle à part sera écrite pour cela.
 
+### Essai 53, résultat : deux machines passent la règle, aucune n'est mal réglée
+
+4 281 lignes lues ; 119 machines mesurées sur cinq vols ou plus, 4 désignées (`results/taiwan_designees.csv`, `results/taiwan_bilan.json`).
+
+| Critère | Demandé | Obtenu | |
+|---|---|---|---|
+| 123. Plus que le hasard | 5 désignées, deux fois le hasard | 4, quand le hasard en donne 3,1 | **manqué** |
+| 124. La réserve va dans le même sens | 5 désignées revues, 3,5° ou plus | 3 revues, 9,1° (6,7 à 14,0) | **manqué**, faute de machines |
+| 125. Au moins une solide | 8°, puis 5° à chaque vol de réserve | deux | tenu |
+
+**Les deux « solides » sont écartées, par les contrôles annoncés d'avance :**
+
+- **24,0949 ; 120,3809** (côte de Changhua, une V80). À gauche de ses voisines de 9 à 14° sur six vols, dont les deux de la réserve : beau, mais **seulement par vent du nord**. Face aux machines de sa propre rangée, elle est dans l'axe par vent de nord-ouest (2025) et 7° à droite par vent de sud-ouest (2023). Un mauvais réglage resterait du même côté par tous les vents. C'est l'endroit qui dévie le vent : elle est au bout d'une digue.
+- **24,6002 ; 120,7315** (collines de Miaoli). Face à ses deux voisines les plus proches, à 144 et 251 m, l'écart change de signe d'un vol à l'autre.
+
+**Ce qu'on en retient.** Les photos de Taïwan sont les meilleures vues jusqu'ici, et l'outil les lit très bien. Mais cinq à huit vols ne suffisent pas à séparer un défaut du relief et des digues. **La règle doit exiger des vents différents dès le départ**, pas seulement en contrôle final.
+
+## Essai 54 : à Taïwan, le compteur désigne et l'image explique
+
+Écrit le 29 décembre 2026 à 18 h 16 UTC, programme et seuils compris (`scripts/129_taiwan_meters.py`), **avant d'ouvrir la production**. Déjà vu : le nom des colonnes, la liste des parcs et des numéros, trois lignes de janvier 2016. **Pourquoi** : partir de l'image désigne surtout du relief. Le compteur, lui, ne voit pas le relief quand on compare une machine à elle-même.
+
+**Le compteur désigne.** Production officielle de chaque éolienne de Taipower, mois par mois, de 2016 à 2026. Chaque machine est divisée par la médiane de ses sœurs (même parc, même modèle, même hauteur), puis par sa propre habitude. Seuls comptent les mois où elle a tourné au moins 80 % des heures de ses sœurs : une panne franche est donc écartée. *Épisode* : six mois utiles de suite ou plus, où chaque fenêtre de six mois perd 7 % ou plus, et au moins quatre fois ce que le bruit de la machine expliquerait. Sur un parc inventé, la règle retrouve les pertes de 12 % ou plus et n'accuse presque personne à tort.
+
+**L'image explique.** La liste des épisodes est publiée d'abord. Ensuite seulement, on relie chaque numéro à une position (ordre géographique, modèle et village donnés par [Taipower](https://data.gov.tw/dataset/17141)), et on mesure l'écart de la machine à ses sœurs sur les photos de l'État et sur les images datées de Google Earth, pendant l'épisode et en dehors.
+
+126. **De quoi juger** : au moins trois épisodes ont deux dates d'image ou plus pendant l'épisode, et trois en dehors.
+127. **Un défaut d'alignement** : dans au moins un épisode, la machine est à 10° ou plus de ses sœurs, du même côté, à toutes les dates de l'épisode, et à moins de 6° en médiane en dehors.
+128. **Pas le hasard** : la même épreuve, passée à toutes les sœurs aux mêmes dates, n'en désigne pas plus de 5 %.
+
+**Limites connues d'avance.** Une perte de 7 % à heures égales peut venir des pales, d'un bridage pour le bruit ou d'un capteur : c'est l'image qui dira si c'est l'orientation. Un défaut de 10° ne coûte que 3 à 5 % : la règle ne verra que les gros, 15° ou plus. Et une machine de travers depuis 2016 sans changement ne sera pas vue.
+
 ## Écarts au protocole
 
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.
