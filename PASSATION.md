@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Rien en cours | | |
+| **Penmanshiel** : le mettre sur la page d'accueil et chercher si l'exploitant a une raison d'aligner ainsi ses machines | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits dans la nuit du 28 au 29 décembre 2026 et le matin** (essais 26 et 28 à 32 ; tableau de tous les cas dans `docs/solutions.md`, « Ce que les cas étudiés valent aujourd'hui ») :
 
