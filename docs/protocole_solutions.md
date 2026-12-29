@@ -1596,6 +1596,27 @@ Publiés sans critère : les mêmes comptes qu'à l'essai 38 et, pour 2023 et 20
 
 **Limites.** Vingt alertes, c'est peu : avec 20 sur 20, la vraie part peut encore descendre à 86 % (borne basse à 95 %). Une IA a regardé, pas un humain. Ce sont des photos d'avion réduites à 50 cm. Et sur une image de satellite, le sens est moins souvent certain : plus de machines iront dans « à vérifier », ce qui n'a pas été compté.
 
+## Essai 40 : machines isolées et machines bloquées, sur satellite
+
+Écrit le 29 décembre 2026 à 11 h 36 UTC, code compris, avant d'appliquer la règle à ces images. **Pourquoi** : sur satellite, la 1.7.0 laissait « à vérifier » 21 machines de travers pour 13 affirmées, faute de voisines pour vérifier le vent. Et une image seule ne dit pas si l'arrêt dure.
+
+**Deux ajouts à `eolien stopped`**, réglés sur la moitié « apprentissage » de l'archive fMoW et sur les verdicts danois des essais 38 et 39 :
+
+- **Machine isolée** (moins de trois voisines, aucune tournée comme elle) : l'alerte est donnée si une autre météo, MERRA-2 de la NASA, donne le même vent à 30° près, à 4 m/s ou plus, et met aussi la machine à 60° ou plus du vent. À 150° ou plus, elle reste « à vérifier » : certains modèles ont le rotor derrière le mât et tournent le dos au vent en marche.
+- **Machine bloquée** : même position à 20° près à trois dates de suite ou plus, de travers du vent à deux d'entre elles au moins, alors que le vent a tourné de 60° ou plus. La commande donne la première et la dernière date.
+
+**Ce que le réglage a appris.** Quand tout un groupe est tourné pareil hors du vent, la seconde météo confirme le vent dans cinq cas sur six sur satellite. La 1.7.0 disait alors « vent douteux » : c'était sans doute faux. Ces cas deviennent « à vérifier ». Deux dates seules ne prouvent rien : au Danemark, 20 couples sur 145 ont la même position par hasard ou presque.
+
+**Le lot.** Les parts « réglage » et « test » de l'archive fMoW : 3 378 images, 1 612 lieux, lues avec la version actuelle. **Il n'est pas entièrement neuf** : la part « test » a servi aux examens mondiaux, et une IA y a déjà annoté les machines loin du vent. Ce qui est neuf : la règle n'y a jamais été appliquée, et ces annotations ne servent pas ici. Les réseaux livrés n'ont rien appris de cette archive.
+
+86. **Les nouvelles alertes, isolées et bloquées, sont vraies** : neuf sur dix au moins montrent un rotor à 45° ou plus du vent d'ERA5, à l'œil, vignettes mélangées à autant de témoins « pas d'alerte ». Il en faut dix au moins, sinon l'essai compte comme manqué. Une vignette illisible compte comme fausse.
+87. **Le second avis remplace bien les voisines.** L'œil ne dit pas si le vent annoncé est juste. On prend donc les machines qui ont trois voisines, on les juge **comme si elles étaient seules**, puis on regarde les voisines : neuf alertes sur dix au moins doivent être à 45° ou plus de leur direction. Il en faut dix au moins. Sur la moitié de réglage : 23 sur 23.
+88. **Les machines dites bloquées n'ont pas bougé** : à l'œil, toutes leurs dates tiennent dans 30°, pour neuf machines sur dix au moins. Il en faut trois au moins.
+
+Publiés sans critère : le nombre d'alertes avec et sans les deux ajouts, les témoins de travers, et ce qui reste « à vérifier ».
+
+**S'il est manqué**, le ou les ajouts concernés ne seront pas proposés à la livraison. **Faiblesses** : une IA regarde, pas un humain ; aucune production n'est connue ; ERA5 et MERRA-2 partagent une partie de leurs observations, et peuvent se tromper ensemble dans une vallée.
+
 ## Essai 35 : une vraie machine mise de travers exprès, l'écart aux voisines la trahit-il ?
 
 Écrit le 29 décembre 2026 à 9 h 27 UTC, avant d'ouvrir les minutes décalées. **Pourquoi** : la chance de voir un défaut (« 62 % pour 10° ») vient de défauts ajoutés par calcul. À SMARTEOLE, en France, une machine de 2 MW a vraiment été tournée exprès, de 0 à 20°, au milieu de six voisines, pendant 56 jours de 2020 ([données publiques](https://zenodo.org/records/7342466)).

@@ -232,7 +232,7 @@ def offsets(a):
 
 def stopped(a):
     from . import stopped as s
-    from .era5 import SERVICE, open_meteo
+    from .era5 import NASA, SERVICE, nasa, open_meteo
     _free(a.out, a.results, s.FIELDS)
     if (a.wind_from is None) != (a.wind_speed is None):
         raise ValueError("--wind-from et --wind-speed vont ensemble")
@@ -243,12 +243,22 @@ def stopped(a):
         print(f"vent demandé par Internet à {SERVICE} pour {len(points)} lecture(s) : seuls le jour et la position arrondie à 0,25° sont envoyés ; --offline l'empêche", file=sys.stderr)
         return open_meteo(points)
 
+    def confirm(points):
+        print(f"second avis sur le vent demandé à {NASA} pour {len(points)} machine(s) sans assez de voisines : seuls le jour et la position arrondie à 0,5° sont envoyés", file=sys.stderr)
+        try:
+            return nasa(points)
+        except ValueError as e:  # sans second avis, ces machines restent « à vérifier »
+            print(f"pas de second avis : {e}", file=sys.stderr)
+            return [None] * len(points)
+
+    given = a.wind_from is not None
+
     rows = s.load(a.results)
-    s.set_wind(rows, None if a.wind_from is None else (a.wind_speed, a.wind_from), None if a.offline else ask)
-    rows = s.judge(rows)
+    s.set_wind(rows, (a.wind_speed, a.wind_from) if given else None, None if a.offline else ask)
+    rows = s.judge(rows, None if a.offline or given else confirm)
     s.write(rows, a.out)
     why = Counter(r["reason"] for r in rows if r["verdict"] == s.UNJUDGED)
-    print(json.dumps(dict(lectures=len(rows), verdicts=dict(Counter(r["verdict"] for r in rows)), non_jugees=dict(why), sans_doute_a_l_arret=[r["id"] for r in rows if r["verdict"] == s.ALERT], out=a.out), ensure_ascii=False))
+    print(json.dumps(dict(lectures=len(rows), verdicts=dict(Counter(r["verdict"] for r in rows)), non_jugees=dict(why), sans_doute_a_l_arret=[r["id"] for r in rows if r["verdict"] == s.ALERT], bloquees=sorted({r["id"] for r in rows if r["same_position_dates"]}), out=a.out), ensure_ascii=False))
     return 0
 
 

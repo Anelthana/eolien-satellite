@@ -1,4 +1,4 @@
-"""Vent ERA5 à 100 m : depuis le miroir public ARCO sur Google Cloud Storage, ou par le service web d'Open-Meteo."""
+"""Vent ERA5 à 100 m : depuis le miroir public ARCO sur Google Cloud Storage, ou par le service web d'Open-Meteo. Et un second avis, MERRA-2, par la NASA."""
 import json
 import time
 import urllib.error
@@ -62,15 +62,40 @@ def open_meteo(points):
 def _ask(day, cells):
     url = (f"https://{SERVICE}/v1/archive?latitude={','.join(str(c[0]) for c in cells)}&longitude={','.join(str(c[1]) for c in cells)}"
            f"&start_date={day}&end_date={day}&hourly=wind_speed_100m,wind_direction_100m&wind_speed_unit=ms&models=era5")
+    return _get(url, SERVICE, day, lambda got: [g["hourly"] for g in (got if isinstance(got, list) else [got])])
+
+
+def _get(url, service, day, pick):
     for pause in (*RETRY, None):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "eolien"}), timeout=30) as r:
-                got = json.load(r)
-            return [g["hourly"] for g in (got if isinstance(got, list) else [got])]
+                return pick(json.load(r))
         except (OSError, ValueError, KeyError) as e:
             code = e.code if isinstance(e, urllib.error.HTTPError) else None
             if pause is None or code not in (None, 429) and code < 500:  # une demande refusée le sera encore
                 why = f"erreur {code}" if code else str(getattr(e, "reason", "") or "pas de réponse")
-                raise ValueError(f"le vent du {day} n'a pas pu être pris sur {SERVICE} ({why}). Réessayez plus tard, ou donnez-le avec --wind-from et --wind-speed, ou lancez avec --offline") from e
+                raise ValueError(f"le vent du {day} n'a pas pu être pris sur {service} ({why}). Réessayez plus tard, ou donnez-le avec --wind-from et --wind-speed, ou lancez avec --offline") from e
             time.sleep(pause)
     raise AssertionError  # jamais atteint
+
+
+NASA = "power.larc.nasa.gov"  # service gratuit et sans clé : MERRA-2 à 50 m, un autre modèle qu'ERA5
+
+
+def nasa(points):
+    """Second avis sur le vent, à 50 m. Mêmes entrées et sorties que ``open_meteo`` ; n'envoie que la maille (0,5 sur 0,625°) et le jour."""
+    cells = [(round(la / 0.5) * 0.5, (round(lo / 0.625) * 0.625 + 180) % 360 - 180, f"{t:%Y%m%d}") for la, lo, t in points]
+    wind = {}
+    for la, lo, day in sorted(set(cells)):
+        url = (f"https://{NASA}/api/temporal/hourly/point?parameters=WS50M,WD50M&community=RE&latitude={la}&longitude={lo}"
+               f"&start={day}&end={day}&format=JSON&time-standard=UTC")
+        wind[la, lo, day] = _get(url, NASA, day, lambda got: [np.array([v for _, v in sorted(got["properties"]["parameter"][k].items())], float) for k in ("WS50M", "WD50M")])
+    out: list[tuple[float, float] | None] = []
+    for c, (_, _, t) in zip(cells, points, strict=True):
+        v, d = wind[c]
+        if len(v) != 24 or min(v.min(), d.min()) < 0:  # jour pas encore publié : -999
+            out.append(None)
+            continue
+        z = np.interp(t.hour + t.minute / 60, np.arange(24) + 0.5, v * np.exp(1j * np.radians(d)))  # moyennes de l'heure
+        out.append((float(abs(z)), float(np.degrees(np.angle(z)) % 360)))
+    return out

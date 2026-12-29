@@ -91,13 +91,15 @@ def test_vent_par_internet(tmp_path, monkeypatch, capsys):
 
     def answer(request, timeout):
         asked.append(request.full_url)
+        if era5.NASA in request.full_url:
+            raise urllib.error.HTTPError("", 404, "", {}, None)
         return Reply(json.dumps(dict(hourly=dict(wind_speed_100m=[8.0] * 24, wind_direction_100m=[350] * 12 + [10] * 12))).encode())
 
     monkeypatch.setattr(era5.urllib.request, "urlopen", answer)
     f, out = farm(tmp_path / "a.csv", [180, 0, 5], hour="2024-03-07T11:30:00Z"), ["--out", str(tmp_path / "s.csv")]
     assert main(["stopped", f, *out]) == 0
     r, err = told(tmp_path / "s.csv"), capsys.readouterr().err
-    assert era5.SERVICE in err and "3 lecture(s)" in err and len(asked) == 1 and "latitude=48.0&longitude=5.0&" in asked[0]
+    assert era5.SERVICE in err and "3 lecture(s)" in err and len(asked) == 2 and "latitude=48.0&longitude=5.0&" in asked[0] and "pas de second avis" in err
     assert float(r["E0"]["wind_from_deg"]) % 360 == pytest.approx(0, abs=0.2) and r["E0"]["wind_source"] == "ERA5" and r["E0"]["verdict"] == stopped.CHECK
     monkeypatch.setattr(era5.urllib.request, "urlopen", lambda *a, **k: Reply(json.dumps(dict(hourly=dict(wind_speed_100m=[None] * 24, wind_direction_100m=[None] * 24))).encode()))
     assert era5.open_meteo([(48.1, 5, datetime(2026, 12, 29, 10, tzinfo=UTC))]) == [None]
@@ -109,7 +111,7 @@ def test_vent_par_internet(tmp_path, monkeypatch, capsys):
         naps.clear()
         monkeypatch.setattr(era5.urllib.request, "urlopen", broken)
         assert main(["stopped", f, *out]) == 2 and "--wind-from" in capsys.readouterr().err and len(naps) == tries - 1
-    turns = iter([TimeoutError(), Reply(json.dumps(dict(hourly=dict(wind_speed_100m=[8.0] * 24, wind_direction_100m=[0] * 24))).encode())])
+    turns = iter([TimeoutError(), Reply(json.dumps(dict(hourly=dict(wind_speed_100m=[8.0] * 24, wind_direction_100m=[0] * 24))).encode()), urllib.error.HTTPError("", 404, "", {}, None)])
 
     def slow(*a, **k):
         if isinstance(x := next(turns), Exception):
@@ -136,3 +138,58 @@ def test_mailles_du_vent(monkeypatch):
     assert got[70][1] == pytest.approx(180) and not naps
     era5.open_meteo([(k * 0.25, 0, when) for k in range(300)] + [(k * 0.25, 9, when) for k in range(300)])  # le service gratuit refuse plus de 600 mailles par minute
     assert naps == [60]
+
+
+def alone(tmp_path, yaws, blow, wind=(270, 8), **odd):
+    """Verdicts d'un petit groupe quand la seconde météo dit ``blow``."""
+    rows = stopped.load([farm(tmp_path / "s.csv", yaws, wind, **odd)])
+    stopped.set_wind(rows)
+    return {r["id"]: r for r in stopped.judge(rows, lambda points: [blow] * len(points))}
+
+
+def test_machine_isolee(tmp_path):
+    """Sans voisines, l'alerte demande qu'une seconde météo confirme le vent ; à l'opposé du vent, elle reste à vérifier."""
+    assert alone(tmp_path, [160], (6, 280))["E0"]["verdict"] == stopped.ALERT
+    for blow in ((6, 320), (3, 280), (6, 215), None):  # autre direction, trop faible, trop près de la machine, inconnue
+        assert alone(tmp_path, [160], blow)["E0"]["verdict"] == stopped.CHECK, blow
+    back = alone(tmp_path, [90], (6, 270))["E0"]
+    assert back["verdict"] == stopped.CHECK and "derrière le mât" in back["reason"] and back["second_wind_from_deg"] == 270
+    pair = alone(tmp_path, [160, 165], (6, 270))
+    assert {r["verdict"] for r in pair.values()} == {stopped.CHECK} and "une voisine" in pair["E0"]["reason"]
+    group = alone(tmp_path, [160, 165, 158, 162], (6, 270))
+    assert {r["verdict"] for r in group.values()} == {stopped.CHECK} and "arrêtées ensemble" in group["E0"]["reason"]
+    assert {r["verdict"] for r in alone(tmp_path, [160, 165, 158, 162], (6, 200)).values()} == {stopped.DOUBT}
+
+
+def dated(tmp_path, seen, **odd):
+    """Une machine seule, une ligne (direction, vent, vitesse) par mois."""
+    rows = stopped.load([farm(tmp_path / f"{k}.csv", [y], (w, v), hour=f"2024-0{k + 1}-07T10:00:00Z", **(dict(E0=odd[f"d{k}"]) if f"d{k}" in odd else {})) for k, (y, w, v) in enumerate(seen)])
+    stopped.set_wind(rows)
+    return sorted(stopped.judge(rows), key=lambda r: r["acquired"])
+
+
+def test_machine_bloquee(tmp_path):
+    """Trois dates dans la même position pendant que le vent tourne : bloquée. Une date de moins, un vent constant ou un mouvement entre deux : non."""
+    r = dated(tmp_path, [(100, 270, 8), (105, 100, 4), (98, 0, 4), (200, 200, 8)])
+    assert r[0]["verdict"] == stopped.ALERT and (r[0]["same_position_dates"], r[0]["same_position_from"], r[0]["same_position_to"]) == (3, "2024-01-07", "2024-03-07")
+    assert r[1]["verdict"] == stopped.UNJUDGED and r[3]["verdict"] == stopped.FINE and not r[3]["same_position_dates"]
+    for seen in ([(100, 270, 8), (105, 0, 4)], [(100, 270, 8), (105, 265, 8), (98, 275, 8)], [(100, 270, 8), (200, 180, 4), (98, 0, 4), (99, 0, 4)], [(100, 270, 8), (105, 100, 4), (98, 0, 2)]):
+        assert not any(q["same_position_dates"] for q in dated(tmp_path, seen)), seen
+    assert not dated(tmp_path, [(100, 270, 8), (105, 100, 4), (98, 0, 4)], d2=dict(lon=5.002))[0]["same_position_dates"]  # même nom, autre machine
+    assert not dated(tmp_path, [(100, 270, 8), (105, 100, 4), (98, 0, 4)], d2=dict(sense_from_context="True"))[0]["same_position_dates"]
+
+
+def test_second_avis(monkeypatch):
+    """Une demande par maille et par jour ; moyennes de l'heure ; un jour pas encore publié (-999) ne donne rien."""
+    urls = []
+
+    def reply(request, timeout):
+        urls.append(request.full_url)
+        bad = "20240308" in request.full_url
+        return Reply(json.dumps(dict(properties=dict(parameter={k: {f"20240307{h:02d}": -999 if bad else v[h // 12] for h in range(24)} for k, v in (("WS50M", (8, 8)), ("WD50M", (350, 10)))}))).encode())
+
+    monkeypatch.setattr(era5.urllib.request, "urlopen", reply)
+    a, b = datetime(2024, 3, 7, 12, tzinfo=UTC), datetime(2024, 3, 8, 12, tzinfo=UTC)
+    got = era5.nasa([(48.1, 5.1, a), (48.0, 5.0, a), (48.1, 5.1, b), (48.1, 179.99, a)])
+    assert len(urls) == 3 and "latitude=48.0&longitude=5.0&start=20240307" in urls[1] and got[2] is None and got[0] == got[1]
+    assert (got[0][1] + 180) % 360 == pytest.approx(180, abs=0.1) and got[0][0] == pytest.approx(8, abs=0.2) and "longitude=-180.0" in "".join(urls)
