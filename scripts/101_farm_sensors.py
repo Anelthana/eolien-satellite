@@ -4,6 +4,7 @@
   nord        --capteurs D   décalage de chaque nacelle, par machine et par date d'image -> results/britanniques_nord.csv
   puissance   --capteurs D   défaut de chaque machine par la puissance selon la girouette -> results/britanniques_puissance.csv
   juger       --capteurs D   critères 55 à 57 -> results/britanniques_ecarts.csv et _bilan.json
+  annees      --capteurs D   essai 30, Penmanshiel et Kelmarsh année par année, critères 58 à 60 -> results/britanniques_annees.csv et _annees_bilan.json
 
 Les directions des capteurs sont calées par les creux de sillage : une nacelle « calée » donne la direction du vent quand la machine le suit. Image moins nacelle calée = défaut d'alignement.
 """
@@ -290,7 +291,7 @@ def telecharger(folder):
     folder.mkdir(parents=True, exist_ok=True)
     months = [(folder, y, m) for y, a, b in ((2018, 3, 9), (2019, 1, 7), (2020, 2, 8), (2022, 4, 11), (2025, 2, 8)) for m in range(a, b + 1)]
     files = []
-    for record, years in ((16807551, "2016|2017|2018|2020|2022|2024"), (16807304, "2019|2021|2022|2024")):
+    for record, years in ((16807551, "20(1[6-9]|2[0-4])"), (16807304, "20(1[6-9]|2[0-4])")):
         with urllib.request.urlopen(urllib.request.Request(f"{ZENODO}{record}", headers={"User-Agent": AGENT}), timeout=60) as r:
             files += [(folder, record, f["key"]) for f in json.load(r)["files"] if re.search(f"SCADA_({years})", f["key"])]
     with ProcessPoolExecutor(4) as ex:
@@ -421,17 +422,19 @@ def annees(folder):
     t = t.dropna(subset=["defaut", "jours"])
     t.to_csv(OUT + "annees.csv", index=False)
     print(t.pivot(index="turbine", columns="annee", values="defaut").to_string())
-    print(json.dumps(closed(t), ensure_ascii=False))
+    Path(OUT + "annees_bilan.json").write_text(json.dumps(closed(t), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def closed(t):
-    """Critères 58 et 59 : les années jamais ouvertes avant la règle."""
+    """Critères 58 à 60 : les années jamais ouvertes avant la règle, puis l'image du 15 mai 2024 (écarts de l'étape « juger »)."""
+    e = pd.read_csv(OUT + "ecarts.csv")
+    e = e[(e.parc == "Penmanshiel") & (e.jour == "2024-05-15") & e.nord_sur & (e.rotation <= 20)].set_index("turbine").ecart
     new = {"Penmanshiel": (2016, 2017, 2018, 2020, 2023, 2024), "Kelmarsh": (2019, 2021, 2023)}
     g = {p: t[(t.parc == p) & t.annee.isin(y)] for p, y in new.items()}
     mid = {p: {int(y): round(float(q.defaut.median()), 1) for y, q in d.groupby("annee") if len(q) >= 6} for p, d in g.items()}
     pen = g["Penmanshiel"][g["Penmanshiel"].annee.isin(mid["Penmanshiel"])]
     left = round(float((pen.defaut < 0).mean()), 2) if len(pen) else 0.0
-    return dict(critere_58=dict(medianes=mid["Penmanshiel"], valeurs=len(pen), a_gauche=left, tenu=bool(len(pen) and max(mid["Penmanshiel"].values()) <= -2 and left >= 0.8)), critere_59=dict(medianes=mid["Kelmarsh"], tenu=bool(mid["Kelmarsh"] and max(abs(v) for v in mid["Kelmarsh"].values()) <= 1.5)))
+    return dict(critere_58=dict(medianes=mid["Penmanshiel"], valeurs=len(pen), a_gauche=left, tenu=bool(len(pen) and max(mid["Penmanshiel"].values()) <= -2 and left >= 0.8)), critere_59=dict(medianes=mid["Kelmarsh"], tenu=bool(mid["Kelmarsh"] and max(abs(v) for v in mid["Kelmarsh"].values()) <= 1.5)), critere_60=dict(ecarts=e.to_dict(), mediane=round(float(e.median()), 1), tenu=bool(len(e) >= 3 and e.median() <= -3)))
 
 
 def puissance(folder):

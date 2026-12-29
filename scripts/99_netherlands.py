@@ -246,13 +246,15 @@ def both(v, laser, bar=5):
     return float(abs(v.mean()) / (max(v.std(ddof=1), 5) / len(v) ** 0.5)) if min(s * np.median(p), s * np.median(a)) >= bar else 0.0
 
 
-def suspectes(draws=1000):
-    """Après coup : machines qui s'écartent du même côté sur les photos et au laser, et combien le hasard en donnerait (signe de chaque jour tiré à pile ou face)."""
+def suspectes(draws=600):
+    """Après coup : machines qui s'écartent du même côté sur les photos et au laser, et combien le hasard en donnerait (signe de chaque jour tiré à pile ou face), puis avec l'écart ordinaire entre voisines en plus."""
     e, m, rng = pd.read_csv(GAPS), pd.read_csv(MACHINES).set_index("m"), np.random.default_rng(28)
     sets = {i: (q.ecart.to_numpy(), (q.genre == "laser").to_numpy(), q) for i, q in e.groupby("m") if len(q) >= 6 and (q.genre == "laser").sum() >= 2 and (q.genre == "photo").sum() >= 4}
     seen = {i: both(v, a) for i, (v, a, _) in sets.items()}
     luck = np.array([[both(v * rng.choice([-1, 1], len(v)), a) for v, a, _ in sets.values()] for _ in range(draws)])
-    levels = {str(h): dict(trouvees=sum(t >= h for t in seen.values()), hasard=round(float((luck >= h).sum(1).mean()), 2)) for h in (2, 2.5, 3, 3.5, 4)}
+    wide = json.loads(REPORT.read_text(encoding="utf-8"))["ecart_durable"]  # écart ordinaire d'une machine à ses voisines, de l'étape A
+    plain = np.array([[both(v * rng.choice([-1, 1], len(v)) + rng.normal(0, wide), a) for v, a, _ in sets.values()] for _ in range(draws)])
+    levels = {str(h): dict(trouvees=sum(t >= h for t in seen.values()), hasard=round(float((luck >= h).sum(1).mean()), 2), ecarts_ordinaires=round(float((plain >= h).sum(1).mean()), 2)) for h in (2, 2.5, 3, 3.5, 4)}
     rows = [dict(m=i, lat=m.lat[i], lon=m.lon[i], jours=len(q), jours_laser=int(a.sum()), moyenne=round(float(v.mean()), 1), photo=round(float(np.median(v[~a])), 1), laser=round(float(np.median(v[a])), 1), meme_cote=round(float((np.sign(v) == np.sign(np.median(v))).mean()), 2), voisine_1=round(float(q.b1.median()), 1), voisine_2=round(float(q.b2.median()), 1),
                  premier=min((d for d in q.jour.str[:4] if d.isdigit()), default=""), dernier=max((d for d in q.jour.str[:4] if d.isdigit()), default=""), nettete=round(seen[i], 1)) for i, (v, a, q) in sets.items() if seen[i] >= 3]
     pd.DataFrame(rows).sort_values("nettete", ascending=False).to_csv(LIST, index=False)

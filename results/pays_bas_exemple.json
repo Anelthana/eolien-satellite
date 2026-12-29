@@ -1,21 +1,124 @@
 [
  {
-  "titre": "13 mai 2025, 8 h 01 UTC : quatre machines sur la même photo",
+  "titre": "1er septembre 2024, 8 h 17 UTC : ses trois plus proches voisines lisibles, en 29 s",
   "suspecte": 1152,
   "vues": [
    {
-    "m": 1147,
-    "nom": "2025_602010450_RGB_lrl",
+    "m": 1148,
+    "nom": "2024_106373818_hrl",
     "photo": {
-     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2025/Stereo/9/2/beelden_RGB_8bit/2025_602010450_RGB_lrl.tif",
-     "x": 151024.752,
-     "y": 487272.302,
-     "z": 5574.942,
-     "ka": -90.231,
-     "bin": 0.0,
-     "fpx": 24077.7126
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2024/Stereo/1/06/beelden_RGB_8bit/2024_106373818_hrl.tif",
+     "x": 150860.861,
+     "y": 485838.7,
+     "z": 4481.824,
+     "ka": -179.5488,
+     "bin": 270.0,
+     "fpx": 52971.3857
     }
    },
+   {
+    "m": 1147,
+    "nom": "2024_106373819_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2024/Stereo/1/06/beelden_RGB_8bit/2024_106373819_hrl.tif",
+     "x": 150618.731,
+     "y": 485838.227,
+     "z": 4481.644,
+     "ka": -179.733,
+     "bin": 270.0,
+     "fpx": 52971.3857
+    }
+   },
+   {
+    "m": 1156,
+    "nom": "2024_106373811_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2024/Stereo/1/06/beelden_RGB_8bit/2024_106373811_hrl.tif",
+     "x": 152554.528,
+     "y": 485832.43,
+     "z": 4481.909,
+     "ka": 179.9746,
+     "bin": 270.0,
+     "fpx": 52971.3857
+    }
+   },
+   {
+    "m": 1152,
+    "nom": "2024_106373816_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2024/Stereo/1/06/beelden_RGB_8bit/2024_106373816_hrl.tif",
+     "x": 151345.251,
+     "y": 485839.913,
+     "z": 4481.235,
+     "ka": -179.9131,
+     "bin": 270.0,
+     "fpx": 52971.3857
+    }
+   }
+  ]
+ },
+ {
+  "titre": "20 mars 2025, 11 h 24 UTC : ses trois plus proches voisines lisibles, en 27 s",
+  "suspecte": 1152,
+  "vues": [
+   {
+    "m": 1148,
+    "nom": "2025_03_20_01_A_1064501392_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2025/Stereo/1/6/beelden_RGBI_8bit/2025_03_20_01_A_1064501392_hrl.tif",
+     "x": 150864.054,
+     "y": 485897.805,
+     "z": 4330.691,
+     "ka": 0.3967,
+     "bin": 270.0,
+     "fpx": 53072.1486
+    }
+   },
+   {
+    "m": 1157,
+    "nom": "2025_03_20_01_A_1064501400_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2025/Stereo/1/6/beelden_RGBI_8bit/2025_03_20_01_A_1064501400_hrl.tif",
+     "x": 152798.951,
+     "y": 485888.573,
+     "z": 4336.079,
+     "ka": 0.4139,
+     "bin": 270.0,
+     "fpx": 53072.1486
+    }
+   },
+   {
+    "m": 1159,
+    "nom": "2025_03_20_01_A_1064501401_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2025/Stereo/1/6/beelden_RGBI_8bit/2025_03_20_01_A_1064501401_hrl.tif",
+     "x": 153040.742,
+     "y": 485887.017,
+     "z": 4336.809,
+     "ka": 0.4178,
+     "bin": 270.0,
+     "fpx": 53072.1486
+    }
+   },
+   {
+    "m": 1152,
+    "nom": "2025_03_20_01_A_1064501394_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2025/Stereo/1/6/beelden_RGBI_8bit/2025_03_20_01_A_1064501394_hrl.tif",
+     "x": 151347.816,
+     "y": 485898.201,
+     "z": 4326.922,
+     "ka": 0.3473,
+     "bin": 270.0,
+     "fpx": 53072.1486
+    }
+   }
+  ]
+ },
+ {
+  "titre": "13 mai 2025, 8 h 01 UTC : ses trois plus proches voisines lisibles, en 0 s",
+  "suspecte": 1152,
+  "vues": [
    {
     "m": 1148,
     "nom": "2025_602010450_RGB_lrl",
@@ -43,6 +146,19 @@
     }
    },
    {
+    "m": 1147,
+    "nom": "2025_602010450_RGB_lrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2025/Stereo/9/2/beelden_RGB_8bit/2025_602010450_RGB_lrl.tif",
+     "x": 151024.752,
+     "y": 487272.302,
+     "z": 5574.942,
+     "ka": -90.231,
+     "bin": 0.0,
+     "fpx": 24077.7126
+    }
+   },
+   {
     "m": 1152,
     "nom": "2025_602010450_RGB_lrl",
     "photo": {
@@ -58,46 +174,59 @@
   ]
  },
  {
-  "titre": "1er septembre 2024, 8 h 17 UTC : trois machines en onze secondes",
+  "titre": "22 mars 2026, 11 h 26 UTC : ses trois plus proches voisines lisibles, en 26 s",
   "suspecte": 1152,
   "vues": [
    {
-    "m": 1147,
-    "nom": "2024_106373819_hrl",
+    "m": 1148,
+    "nom": "2026_03_22_01_A_1061330703_hrl",
     "photo": {
-     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2024/Stereo/1/06/beelden_RGB_8bit/2024_106373819_hrl.tif",
-     "x": 150618.731,
-     "y": 485838.227,
-     "z": 4481.644,
-     "ka": -179.733,
+     "url": "https://fsn1.your-objectstorage.com/bm-2026-stereo/1/6/beelden_RGB_8bit/2026_03_22_01_A_1061330703_hrl.tif",
+     "x": 150863.467,
+     "y": 485886.206,
+     "z": 4259.678,
+     "ka": 0.2253,
      "bin": 270.0,
-     "fpx": 52971.3857
+     "fpx": 53103.1886
     }
    },
    {
-    "m": 1148,
-    "nom": "2024_106373818_hrl",
+    "m": 1147,
+    "nom": "2026_03_22_01_A_1061330702_hrl",
     "photo": {
-     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2024/Stereo/1/06/beelden_RGB_8bit/2024_106373818_hrl.tif",
-     "x": 150860.861,
-     "y": 485838.7,
-     "z": 4481.824,
-     "ka": -179.5488,
+     "url": "https://fsn1.your-objectstorage.com/bm-2026-stereo/1/6/beelden_RGB_8bit/2026_03_22_01_A_1061330702_hrl.tif",
+     "x": 150621.584,
+     "y": 485882.695,
+     "z": 4262.569,
+     "ka": 0.2131,
      "bin": 270.0,
-     "fpx": 52971.3857
+     "fpx": 53103.1886
+    }
+   },
+   {
+    "m": 1156,
+    "nom": "2026_03_22_01_A_1061330710_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/bm-2026-stereo/1/6/beelden_RGB_8bit/2026_03_22_01_A_1061330710_hrl.tif",
+     "x": 152556.632,
+     "y": 485900.083,
+     "z": 4260.204,
+     "ka": 0.1706,
+     "bin": 270.0,
+     "fpx": 53103.1886
     }
    },
    {
     "m": 1152,
-    "nom": "2024_106373816_hrl",
+    "nom": "2026_03_22_01_A_1061330705_hrl",
     "photo": {
-     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2024/Stereo/1/06/beelden_RGB_8bit/2024_106373816_hrl.tif",
-     "x": 151345.251,
-     "y": 485839.913,
-     "z": 4481.235,
-     "ka": -179.9131,
+     "url": "https://fsn1.your-objectstorage.com/bm-2026-stereo/1/6/beelden_RGB_8bit/2026_03_22_01_A_1061330705_hrl.tif",
+     "x": 151347.21,
+     "y": 485894.72,
+     "z": 4263.63,
+     "ka": 0.104,
      "bin": 270.0,
-     "fpx": 52971.3857
+     "fpx": 53103.1886
     }
    }
   ]

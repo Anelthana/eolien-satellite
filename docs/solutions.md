@@ -256,11 +256,42 @@ L'IGN publie deux mosaïques Pléiades, de 2013 et 2014, sans date. Le [catalogu
 | Acheter une image à une date où des capteurs mesuraient | trois images repérées ([`etude.md`](etude.md)). Utile seulement si un jury exige une mesure au sol |
 | Images [Planet](https://planet.com/markets/education-and-research/) quotidiennes à 3 m | compte universitaire obligatoire ; trop grossier pour ce point, à essayer pour le point 1 |
 
+## Un parc entier de travers, retrouvé sur cinq années neuves
+
+À Penmanshiel, en Écosse, 14 éoliennes dont les capteurs sont publics. **Elles regardent 3 à 4° à gauche du vent, toutes, chaque année depuis 2017.** À Kelmarsh, le parc témoin du même constructeur, la même méthode donne presque zéro.
+
+![Défaut par la puissance, de 2016 à 2024 : Penmanshiel reste 3 à 4° à gauche du vent, Kelmarsh reste autour de zéro](penmanshiel_defaut.png)
+
+- **Découvert par hasard, puis vérifié.** Vu d'abord sur trois années. La règle a été écrite et envoyée, puis cinq années fermées ont été ouvertes : 70 valeurs sur 70 du même côté. Le critère est manqué de peu à cause de 2016, l'année de la mise en service (−1,7° au lieu de −2°).
+- **L'image va dans le même sens**, sur quatre dates : −9° en moyenne face aux nacelles. Une partie de cet écart, 4° environ, vient de la référence et non des machines.
+- **Mais l'image seule ne l'aurait pas trouvé** : quand tout un parc est tourné pareil, rien ne dépasse. Il a fallu les capteurs.
+- La cause est inconnue. La perte est petite, moins de 1 % de la production.
+
+Détails : [essai 30](protocole_solutions.md#essai-30-résultat--oui-3-à-4-à-gauche-du-vent-depuis-2017).
+
+## Ce que les cas étudiés valent aujourd'hui
+
+| Où | Écart | Comment | Preuve |
+|---|---|---|---|
+| **La Haute Borne**, France, 4 machines, 2013 à 2014 | 4° à gauche du vent | puissance ; un autre outil trouve pareil ; disparaît à l'automne 2014 | **prouvé**, par les capteurs |
+| **Penmanshiel**, Écosse, 14 machines, depuis 2017 | 3 à 4° à gauche du vent | puissance, cinq années neuves, parc témoin à zéro | **prouvé**, par les capteurs |
+| **Allemagne**, 50,93105 ; 6,27254 | 17,5° à droite de ses voisines | trouvée par l'image ; revue sur Google Earth, 9 dates sur 9 du même côté | **solide, mais sans mesure au sol** |
+| **Chili** (essai 23) | 10 à 15° à gauche de ses voisines | trouvée par l'image, revue sur Google Earth | **solide, mais sans mesure au sol** |
+| Wallonie | 13° | dix dates d'avion ; le laser d'un jour ne la voit pas | non tranchée |
+| Pays-Bas, 17 machines | 5 à 18° | photo et laser du même côté | **ne prouve rien** : on en attend 14 sans aucun défaut |
+| Illinois, Indiana, Brésil | variable | photos d'avion ou satellite | démenties ou pas confirmées |
+
+**L'Allemagne et le Chili sont les deux exemples à montrer pour l'image. La Haute Borne et Penmanshiel sont les deux défauts prouvés.** Aucun cas ne réunit encore les deux : trouvé par l'image seule, puis prouvé par une mesure au sol.
+
+**Quarante et une machines, l'image face aux capteurs** (essai 29) : sur huit suspectes désignées par l'image avec 4 à 7 dates, une seule est confirmée. Sur une colline, le vent change d'un bout à l'autre du parc : une machine bien réglée peut regarder à 15° de ses voisines.
+
+**À quel point est-ce rare ?** Aux Pays-Bas, pays plat, 0,5 % des machines au plus s'écartent durablement de plus de 10° de leurs voisines ([essai 28](protocole_solutions.md#essai-28-résultat)).
+
 # La suite
 
 **Rien ici ne dépend d'un exploitant.** Deux choses dépendent du responsable :
 
-1. **Regarder les deux suspectes d'Amérique du Sud** dans Google Earth : ses anciennes images donneraient d'autres dates. C'est fait pour la machine de Wallonie, sans trancher.
+1. ~~Regarder les suspectes dans Google Earth~~ : fait pour la Wallonie, le Chili, le Brésil et l'Allemagne.
 2. **S'il a un lien avec une école, une université ou un service public** : demander si l'organisme adhère à DINAMIS. Aucun prix n'est annoncé, et cela ouvre toutes les archives Pléiades.
 
-Le reste de CBERS-4A est fait pour les parcs vus au moins 14 jours : 869 machines jugées, aucune suspecte (essai 25). La France, la Wallonie, le Mecklembourg et les États-Unis sont faits. **Aux États-Unis, 26 684 machines n'ont donné aucun exemple établi** : les suspectes des photos ne se retrouvent pas au laser. Chercher plus de machines avec peu de dates ne suffit donc pas : il faut plus de dates par machine, et deux sources. Le défaut à chercher est rare : moins d'une machine sur cent à 15°.
+Le reste de CBERS-4A est fait pour les parcs vus au moins 14 jours : 869 machines jugées, aucune suspecte (essai 25). La France, la Wallonie, le Mecklembourg, les États-Unis et les Pays-Bas sont faits. **Aux États-Unis, 26 684 machines n'ont donné aucun exemple établi** : les suspectes des photos ne se retrouvent pas au laser. Chercher plus de machines avec peu de dates ne suffit donc pas : il faut plus de dates par machine, et deux sources. Le défaut à chercher est rare : moins d'une machine sur cent à 15°.

@@ -3,23 +3,28 @@
  "seuils": {
   "2": {
    "trouvees": 23,
-   "hasard": 7.73
+   "hasard": 7.7,
+   "ecarts_ordinaires": 28.13
   },
   "2.5": {
    "trouvees": 19,
-   "hasard": 4.54
+   "hasard": 4.52,
+   "ecarts_ordinaires": 21.11
   },
   "3": {
    "trouvees": 17,
-   "hasard": 2.23
+   "hasard": 2.21,
+   "ecarts_ordinaires": 14.38
   },
   "3.5": {
    "trouvees": 11,
-   "hasard": 0.99
+   "hasard": 0.97,
+   "ecarts_ordinaires": 9.1
   },
   "4": {
    "trouvees": 5,
-   "hasard": 0.47
+   "hasard": 0.46,
+   "ecarts_ordinaires": 5.17
   }
  },
  "retenues": 17

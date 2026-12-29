@@ -330,6 +330,20 @@ python scripts/82_known_accidents.py communes         # la commune de chaque mac
 python scripts/82_known_accidents.py bilan            # les accidents publics (data/accidents_eoliennes.csv) face aux lectures
 ```
 
+Parcs britanniques dont les capteurs sont publics (CC BY 4.0), puis les Pays-Bas. Le téléchargement des capteurs prend une à deux heures ; le reste, quelques minutes.
+
+```bash
+python scripts/101_farm_sensors.py telecharger --capteurs capteurs
+python scripts/101_farm_sensors.py nord --capteurs capteurs
+python scripts/101_farm_sensors.py puissance --capteurs capteurs
+python scripts/101_farm_sensors.py juger --capteurs capteurs
+python scripts/101_farm_sensors.py annees --capteurs capteurs     # essai 30
+python scripts/103_penmanshiel_figure.py
+python scripts/99_netherlands.py juger                            # sans image, une minute
+python scripts/99_netherlands.py suspectes                        # après coup
+python scripts/104_dutch_example.py                               # l'illustration
+```
+
 Wallonie et Mecklembourg-Poméranie, une photo d'avion par an ou presque :
 
 ```bash

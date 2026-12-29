@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés le 27 et le 28 décembre 2026, après l'envoi du protocole. Sur quarante-huit critères jugés, vingt-huit sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49 et 50). Quatorze sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Quatre n'ont pas pu être mesurés (19, 37, 39 et 40) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. Sur soixante critères jugés, trente-cinq sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50 et 52 à 58). Dix-huit sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Cinq n'ont pas pu être mesurés (19, 37, 39, 40 et 61) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -1125,6 +1125,40 @@ Même alors, on aura prouvé un écart durable qui a pris fin, pas lu le rapport
 
 **Ce que cela ne dira pas.** L'écart est mesuré face aux voisines, pas face au vent. Un parc entier mal réglé de la même façon ne se voit pas. La cause reste inconnue : mauvais réglage, girouette décalée, ou écart voulu par l'exploitant. Si les écarts sont rares ou petits, on le publiera : le taux est utile même s'il est bas.
 
+### Essai 28, résultat
+
+Calculé le 29 décembre 2026 (`results/pays_bas_bilan.json`). 2 860 machines, 13 460 écarts : 1 712 machines vues au laser (2 jours en médiane), 1 954 en photo (4 jours).
+
+| Critère | Demandé | Mesuré | |
+|---|---|---|---|
+| 51. Des écarts durables existent | au-dessus de zéro ; deux fois moins avec la plus proche voisine | 5,0 [3,7 ; 6,2] ; 1,2 avec la voisine | **tenu** |
+| 52. Le laser confirme les désignées | 60 % ; 15 % au plus chez les droites | quatre désignées, deux jugeables, **les deux démenties** ; 10 % chez les droites | **manqué** |
+| 53. Dix machines confirmées | dix | aucune | **manqué** |
+| 54. Une réparation prouvée | une | aucune, sur 26 changements vus en photo | **manqué** |
+
+**Un gros écart est très rare aux Pays-Bas.** L'écart durable d'une machine à ses voisines est de 2,2° (écart-type). Selon la forme supposée de la répartition :
+
+| Écart durable | Part des machines | Au plus |
+|---|---|---|
+| plus de 5° | 3 % environ | 5 % |
+| plus de 8° | moins de 1 % | 1 % |
+| plus de 10° | 0 à 0,3 % | 0,5 %, soit 14 machines dans tout le pays |
+
+Voilà pourquoi la chasse ne ramène rien ici : il n'y a presque rien à trouver, et chaque machine n'a que quelques dates. Ce taux ne dit rien d'un parc entier mal réglé de la même façon, comme à Penmanshiel (essai 30).
+
+**Une erreur corrigée après le premier jugement.** Au premier passage, les photos annuelles de l'essai 8 n'entraient pas dans le calcul : le script cherchait le statut « accepte » au lieu de « ok », et des numéros de machine changés depuis. Aucune machine n'avait alors huit jours de photo, et les critères 52 à 54 étaient manqués faute de dates. Corrigé (machines rapprochées à moins de 30 m), puis rejugé avec la même règle. Les quatre verdicts sont les mêmes ; ce sont les chiffres d'après la correction qui sont donnés ici.
+
+**Après coup : dix-sept machines penchent du même côté en photo et au laser** (`suspectes`, `results/pays_bas_suspectes.csv`). C'est tentant, et ce n'est pas une trouvaille :
+
+- le pur hasard en donnerait 2 ; mais les petits écarts ordinaires entre voisines, mesurés au critère 51, en donneraient déjà **14** ;
+- la meilleure des dix-sept (52,362125 ; 5,332885) est à +18° en photo et +14° au laser sur 12 jours. Sur les quatre photos datées à la seconde, elle change de côté : +10, **−10**, +13 et +24° face aux machines à moins de 2 500 m.
+
+![La meilleure suspecte et ses voisines sur quatre dates : à droite d'elles le 1er septembre 2024, le 13 mai 2025 et le 22 mars 2026, à gauche le 20 mars 2025](pays_bas_exemple.jpg)
+
+*Fait par `scripts/104_dutch_example.py`. Photos : Beeldmateriaal Nederland, CC BY 4.0.* Je n'avais d'abord mis que les deux dates favorables : l'image était très convaincante, et trompeuse.
+
+**Étape C** : avec 3 jours de photo, 35 machines désignées, 4 confirmées et 9 démenties ; avec 5 jours, 19, 2 et 5 ; avec 8 jours, 4, 0 et 2. Moins de dates donne plus de noms, pas de meilleurs. (Ces nombres sont des moyennes de tirages, arrondies.)
+
 ## Essai 29 : quarante et une éoliennes britanniques, l'image face aux capteurs
 
 Écrit le 28 décembre 2026 à 23 h 12 UTC, **avant de lire une direction et avant d'ouvrir les capteurs**. Déjà regardé : de petites vues par date, pour savoir quelles images existent et si les machines s'y voient.
@@ -1193,8 +1227,8 @@ Calculé le 29 décembre 2026. Tableaux : `results/britanniques_nord.csv`, `_pui
 | Hill of Towie T11 | +6,2° | +2° (2) | +0,6°* | démentie |
 | Kelmarsh KWF6 | +10,0° | −1° (2) | +0,5° [−0,6 ; +1,4] | démentie |
 | Kelmarsh KWF5 | −8,5° | −4° (1) | −1,2° [−2,0 ; −0,6] | bon côté, mais petit |
-| Penmanshiel T06 | +7,8° | −8° (2) | −3,0° [−3,9 ; −2,0] | démentie : elle est à gauche, pas à droite |
-| Penmanshiel T08 | −5,4° | −16° (1) | **−4,5° [−5,9 ; −3,2]** | **prouvée, au sens de la règle** |
+| Penmanshiel T06 | +7,8° | −8° (2) | −3,1° [−3,9 ; −2,0] | démentie : elle est à gauche, pas à droite |
+| Penmanshiel T08 | −5,4° | −16° (1) | **−4,6° [−5,9 ; −3,4]** | **prouvée, au sens de la règle** |
 
 \* Limite de 15° au lieu de 2°, et valeur sous-estimée d'un facteur 2 à 4 : voir plus bas.
 
@@ -1206,7 +1240,7 @@ Calculé le 29 décembre 2026. Tableaux : `results/britanniques_nord.csv`, `_pui
 
 - *Nacelle immobile à 2° près* : à Hill of Towie, les extrêmes enregistrés sont bruités, et cette limite n'y garde que 5 % des relevés. Les défauts calculés n'y ont alors aucun sens (intervalles de plus de 30°), d'où le critère 57 manqué. Avec une limite de 15°, choisie après avoir vu cet échec mais avant toute comparaison aux images, 16 machines droites sur 18 sont sous 3°. Les verdicts des huit suspectes ne changent pas.
 - *La girouette de Hill of Towie est affaiblie.* Pour 1° lu, la nacelle tourne ensuite de 2,5° (0,9° dans les deux autres parcs). Un défaut y est donc sous-estimé, d'un facteur 2 à 4. On peut y exclure un gros défaut, pas un petit.
-- *Heure des images* : avec les nacelles qui ont tourné de 20° au plus, il reste 106 lectures, à 3,5° en médiane, 86 % à moins de 10°, aucune à l'envers. À Hill of Towie seul, l'écart moyen est de −0,2°. C'est la meilleure mesure de l'outil face à de vrais capteurs, mais elle est faite après coup.
+- *Heure des images* : avec les nacelles qui ont tourné de 20° au plus, il reste 109 lectures, à 3,5° en médiane, 85 % à moins de 10°, aucune à l'envers. À Hill of Towie seul, l'écart moyen est de −0,2°. C'est la plus grande mesure de l'outil face à de vrais capteurs, mais elle est faite après coup, et le calage par les sillages peut lui-même être faux de 4° (essai 30).
 - *Nord des nacelles* : un arrêt de quelques jours était pris pour un changement de nord. Corrigé avant de comparer aux images.
 
 ## Essai 30 : à Penmanshiel, tout le parc regarde-t-il à gauche du vent ?
@@ -1235,6 +1269,31 @@ Dans les deux autres parcs, les mêmes calculs donnent presque zéro. Mais c'est
 Si une année revient près de zéro, le critère 58 est manqué, mais on cherchera la date du changement : une correction faite par l'exploitant serait la meilleure des preuves.
 
 **Limite connue.** Une image vue de biais peut décaler toutes ses lectures du même côté : les machines d'une même image ne sont pas des preuves séparées. Il y a trois images à Penmanshiel, pas 23.
+
+### Essai 30, résultat : oui, 3 à 4° à gauche du vent, depuis 2017
+
+Calculé le 29 décembre 2026 (`results/britanniques_annees.csv`, `_annees_bilan.json`).
+
+| Critère | Demandé | Mesuré | |
+|---|---|---|---|
+| 58. Le défaut se retrouve à Penmanshiel | −2° ou moins chaque année nouvelle ; 80 % des valeurs à gauche | −1,7 (2016), −3,5 (2017), −3,1 (2018), −3,9 (2020), −3,9 (2023) ; **70 valeurs sur 70 à gauche** | **manqué de peu**, à cause de 2016 |
+| 59. Rien au parc témoin | entre −1,5 et +1,5° | 0,0 (2019), +0,2 (2021), −0,5 (2023) | **tenu** |
+| 60. L'image le voit aussi | −3° ou moins, trois machines | −9,9° (+2, −10 et −10°) | **tenu**, sur trois machines seulement |
+| 61. Le laser le voit aussi | −2° ou moins ; témoin entre −2 et +2° | vol fait du 16 au 23 mai 2016, avant le premier relevé des capteurs (2 juin) ; témoin à −4,4° | **non jugé** |
+
+![Défaut par la puissance, de 2016 à 2024 : Penmanshiel reste 3 à 4° à gauche du vent, Kelmarsh reste autour de zéro](penmanshiel_defaut.png)
+
+**Ce qui est prouvé.** Les machines de Penmanshiel produisent le plus quand leur girouette marque 3 à 4° d'écart. Elles travaillent donc de travers, toutes du même côté. La règle a été écrite avant d'ouvrir cinq années entières, et les cinq penchent du même côté. La même méthode ne trouve rien à Kelmarsh. En 2016, année de la mise en service, le défaut est plus petit et le critère est manqué pour 0,3°. En 2024, cinq machines seulement ont des capteurs : −2,8 à −6,9°.
+
+**Ce que l'image ajoute.** Sur ses quatre images, Penmanshiel est à −9,1° de ses nacelles calées en moyenne, contre −2,1° pour les neuf images des deux autres parcs. Si les images étaient distribuées au hasard entre les parcs, on verrait cela moins d'une fois sur cent (calculé après coup).
+
+**Ce que le laser de Kelmarsh a corrigé.** Le 30 novembre 2018, un laser public y montre les rotors à 4,4° à gauche des nacelles calées (quatre machines), alors que la puissance n'y voit aucun défaut. **Le calage par les sillages est donc faux d'environ 4°.** Des 9 à 10° que montre l'image à Penmanshiel, 5 à 6 seulement seraient un vrai défaut. C'est plus proche des 3 à 4° de la puissance, mais la correction repose sur un seul jour.
+
+**Ce qui n'est pas prouvé.**
+
+- **L'image seule n'a pas trouvé ce défaut.** Il a fallu les capteurs. Un parc tourné tout entier du même côté est invisible pour `eolien offsets`, qui compare une machine à ses voisines.
+- **La cause est inconnue** : girouette mal posée, réglage voulu par l'exploitant, ou vent dévié par la nacelle. Kelmarsh a le même constructeur, mais pas forcément le même modèle. Aucun document public trouvé n'en parle.
+- La perte est petite : moins de 1 % de la production pour 3 à 4°.
 
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 

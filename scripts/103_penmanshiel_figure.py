@@ -29,6 +29,9 @@ def main():
         shift = g.groupby("annee").cumcount() / 14 * 0.12 - 0.06
         ax.plot(g.annee + side + shift, g.defaut, "o", color=color, ms=4.5, alpha=0.35, mew=0, zorder=2)
         m = g.groupby("annee").defaut.median()
+        full = g.groupby("annee").size() >= 6
+        ax.plot(m.index[~full] + side, m[~full], "o", color="white", ms=10, mec=color, mew=2, zorder=3)  # trop peu de machines : pas reliée
+        m = m[full]
         ax.plot(m.index + side, m, "-o", color=color, lw=2, ms=10, mec="white", mew=1.5, zorder=3)
         ax.text(2016.55, 3.4 if park == "Kelmarsh" else -7.0, word, color=INK, fontsize=12.5, weight="bold", va="center")
         ax.plot([2016.42], [3.4 if park == "Kelmarsh" else -7.0], "o", color=color, ms=10)
@@ -44,7 +47,7 @@ def main():
     ax.set_ylabel("À gauche (−) ou à droite (+) du vent")
     fig.suptitle("À Penmanshiel, les machines regardent 3 à 4° à gauche du vent depuis 2017", x=0.03, ha="left", fontsize=16, weight="bold")
     fig.text(0.03, 0.905, "Défaut mesuré par la puissance produite. Gros point : médiane du parc. Petits points : une machine.", color=SOFT, fontsize=12)
-    fig.text(0.03, 0.02, "2016 : mise en service, une demi-année. Capteurs : Cubico Sustainable Investments, CC BY 4.0. Calcul : scripts/101_farm_sensors.py.", color=SOFT, fontsize=10)
+    fig.text(0.03, 0.02, "2016 : mise en service, une demi-année. Rond vide : cinq machines seulement. Capteurs : Cubico Sustainable Investments, CC BY 4.0.", color=SOFT, fontsize=10)
     fig.subplots_adjust(left=0.09, right=0.98, top=0.87, bottom=0.12)
     fig.savefig(ROOT / "docs/penmanshiel_defaut.png")
 

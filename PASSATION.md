@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 28 décembre 2026, version 1.6.1.
+Mis à jour le 29 décembre 2026, version 1.6.1.
 
 ## Objectif
 
@@ -11,9 +11,20 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| **Un pays fait à fond : les Pays-Bas** (essai 28), demandé par le responsable : compter les éoliennes mal réglées et donner un taux, sur les photos aériennes prises une par une et datées (hivers 2023 à 2026, étés 2024 et 2025, `basisdata.nl`, CC BY 4.0). Règle écrite avant (critères 51 à 54), jugement prêt (`scripts/99_netherlands.py`). **En lecture** : quatre relevés laser et cinq vols de photos ; rien n'est encore jugé | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
-| **Lire des éoliennes dont les capteurs sont publics** (essai 29) : Kelmarsh, Penmanshiel et Hill of Towie, 41 machines, sur quelques images datées de Google Earth, puis comparer aux capteurs. Directions lues et publiées (210 lectures), huit suspectes désignées par l’image seule ; capteurs pas encore ouverts | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
-| **Compléments demandés par le responsable** : lire la suspecte d'Allemagne sur Google Earth (essai 26, on attend le tableau). Le Chili, le reste de CBERS-4A (essai 25 : 869 machines jugées, aucune suspecte), le Danemark (essai 27), Windows et Mac sont faits | `claude/vigilant-curie-a34xwr` | 28 décembre 2026 |
+| Rien en cours | | |
+
+**Faits dans la nuit du 28 au 29 décembre 2026** (essais 26, 28, 29 et 30 ; tableau de tous les cas dans `docs/solutions.md`, « Ce que les cas étudiés valent aujourd'hui ») :
+
+- **Penmanshiel, Écosse : 14 éoliennes tournées de 3 à 4° à gauche du vent depuis 2017**, prouvé par les capteurs publics, sur cinq années jamais ouvertes avant la règle, avec un parc témoin à zéro (`docs/penmanshiel_defaut.png`). Critère 58 manqué de peu à cause de 2016. L'image va dans le même sens, mais ne l'aurait pas trouvé seule.
+- **Allemagne : la suspecte est retrouvée** sur des images neuves, 17,5° à droite, neuf dates sur neuf. Pas de mesure au sol.
+- **41 machines britanniques, image face aux capteurs** : trois critères manqués, une suspecte sur huit confirmée.
+- **Pays-Bas, 2 860 machines** : aucun mauvais réglage établi ; 0,5 % au plus des machines à plus de 10°. La liste `results/pays_bas_suspectes.csv` ne prouve rien : on en attend presque autant avec les écarts ordinaires entre voisines.
+
+Problèmes ouverts :
+
+- le calage des nacelles par les sillages (`scripts/33_north_by_wakes.py`, `scripts/101_farm_sensors.py`) semble faux d'environ 4° à Kelmarsh, d'après un seul jour de laser. La Haute Borne a été calée de la même façon : ses comparaisons entre l'image et la nacelle peuvent porter la même erreur, pas son défaut par la puissance. Pas creusé ;
+- aucun cas n'est encore à la fois trouvé par l'image seule et prouvé par une mesure au sol ;
+- les capteurs (Zenodo) et les photos ne sont pas dans le dépôt : `docs/reproduire.md` dit comment les reprendre.
 
 Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant. **Fait avec La Haute Borne** : un graphique et des images avant et après l'automne 2014 (`docs/solutions.md`, « Un vrai défaut, confirmé sans image » ; `scripts/90_haute_borne_example.py`). La preuve vient des capteurs, pas de l'image. **Fait aussi avec le Chili** (essai 23, `docs/chili_ecarts.png`) : une éolienne tournée de 10 à 15°, trouvée par l'image et confirmée par d'autres images. Il manque la cause, faute de mesure au sol. Pour une **machine en panne**, c'est fait cinq fois : Santilly, Greneville-en-Beauce, Beaucaire (deux machines) et Framerville. L'image à montrer : `docs/arretees_france.jpg`.
 
@@ -31,7 +42,7 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
 - **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 103 sources) : à lire avant de dire qu'il manque des données.
 - **Ce qui bloque, et pourquoi** : `docs/blocages.md`. En bref, le frein n'est plus le modèle : il manque des orientations ou des défauts connus au moment d'une image satellite, et assez de dates sur un même parc.
-- **Solutions aux deux premiers blocages** : `docs/solutions.md`. Vingt-six essais jugés, quarante-huit critères jugés, vingt-huit manqués, tous publiés (`docs/protocole_solutions.md`). **États-Unis (essais 17 à 19) : 26 684 machines, aucun exemple établi.** La meilleure, dans l'Illinois, est démentie par Google Earth ; la suivante, Hoosier dans l'Indiana (40,718891 ; −87,255592), n'est pas confirmée. Ce qui n'est pas fait : le critère 34, lire trois machines sur Google Earth ; il ne donnerait plus un exemple à lui seul. Le seizième, Google Earth sur la machine de Wallonie, ne tranche pas : +10 et +20° aux deux dates utilisables, quatre demandées.
+- **Solutions aux deux premiers blocages** : `docs/solutions.md`. Trente essais, soixante critères jugés, trente-cinq manqués, tous publiés (`docs/protocole_solutions.md`). **États-Unis (essais 17 à 19) : 26 684 machines, aucun exemple établi.** La meilleure, dans l'Illinois, est démentie par Google Earth ; la suivante, Hoosier dans l'Indiana (40,718891 ; −87,255592), n'est pas confirmée. Ce qui n'est pas fait : le critère 34, lire trois machines sur Google Earth ; il ne donnerait plus un exemple à lui seul. Le seizième, Google Earth sur la machine de Wallonie, ne tranche pas : +10 et +20° aux deux dates utilisables, quatre demandées.
   - *Trouver une machine mal alignée* : possible pour 10 à 15°, avec 10 à 20 dates gratuites, l'outil livré et `eolien offsets`. Mesuré sur deux continents : satellite CBERS-4A à 2 m en Amérique du Sud ; photos d'avion annuelles aux Pays-Bas, en Flandre, en Wallonie et au Mecklembourg.
   - **Une machine de Wallonie remplit toutes les conditions écrites d'avance** (essai 14) : 50,281731 ; 5,058271, tournée de 13° par rapport à son parc sur 10 dates, retrouvée à l'œil et à l'aveugle (10°). C'est la première. **Une suspecte, pas une preuve** : sa plus proche voisine penche de 11° de l'autre côté (sans elle, l'écart tombe à 10°), il est plus petit depuis 2024, un relevé laser d'un seul jour (4 mars 2022) donne +1°, et rien n'a été mesuré au sol.
   - **Un vrai défaut, prouvé avec l'aide de capteurs** (essai 13) : à La Haute Borne, trois lectures de 2014, sur deux des quatre machines, les montraient 7° à gauche du vent ; la puissance le confirme sans image pour les quatre, 4 à 10° selon la méthode, et montre qu'il a disparu à l'automne 2014.
@@ -93,7 +104,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 
 **Dépend du responsable**
 
-1. **Regarder les machines suspectes** dans Google Earth Pro, à plusieurs dates : 50,93105 ; 6,27254 (Allemagne ; le Chili et le Brésil sont faits, aussi sur [TIM-online](https://www.tim-online.nrw.de/)). La question : est-elle tournée autrement que ses voisines, toujours du même côté ?
+1. ~~Regarder les machines suspectes dans Google Earth~~ : fait (Wallonie, Illinois, Chili, Brésil, Allemagne).
 2. ~~Faire vérifier un échantillon par des personnes~~ : écarté par le responsable le 28 décembre 2026.
 3. **Rendre le dépôt public** (Settings → General → Change visibility), avec une description et des sujets. Avant : regarder quelles informations personnelles l'historique git contient, et décider quoi en faire.
 4. **Garder les images et les vérités laser** hors de la machine de calcul, effacée après chaque session : Zenodo, 50 Go gratuits, à son nom.
@@ -109,7 +120,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 2. **Fausses machines de `eolien find`**, environ 4 sur 100 annoncées : une règle sur la hauteur a été essayée et abandonnée (3 fausses retirées, 10 vraies perdues). Le moyeu annoncé est un croisement de
    chemins ou un bâtiment, et l'ombre, celle d'un arbre. Deux pistes, pas contrôlées : les montrer aux réseaux comme contre-exemples ; ou réunir en une seule note la netteté du moyeu, la présence de l'ombre et leur écart.
    Il reste 769 lieux de test jamais lus pour juger. Les cas sont dans `results/find_annonces.csv`.
-3. **Chercher un défaut sur plus de machines.** Il est rare : moins d'une machine sur cent à 15°. Reste de CBERS-4A : fait pour les parcs vus au moins 14 jours, aucune suspecte (essai 25). France, Wallonie, Mecklembourg et États-Unis (26 684 machines, aucun exemple établi) sont faits. L'Espagne et la Basse-Saxe n'ont que 4 à 7 dates par endroit : trop peu.
+3. **Chercher un défaut sur plus de machines.** Il est rare : moins d'une machine sur cent à 15°. Reste de CBERS-4A : fait pour les parcs vus au moins 14 jours, aucune suspecte (essai 25). France, Wallonie, Mecklembourg, États-Unis (26 684 machines) et Pays-Bas (2 860) sont faits, aucun exemple établi. **La piste qui a marché : les capteurs publics d'un parc entier**, année par année (essai 30). L'Espagne et la Basse-Saxe n'ont que 4 à 7 dates par endroit : trop peu.
 4. **Apprendre sur ce que l'inventaire a trouvé** (`docs/donnees.md`), sans rien acheter :
    - du vrai satellite fin : `data/satellite_vues.csv`, 1 179 vues de 696 machines, à annoter. Usage non commercial, donc des réseaux à part. Écarter celles marquées `deja_examinee` ;
    - de vraies orientations : `data/laser_points_orientations.csv`, 982 machines d'Espagne et des Canaries, dont 734 avec la photo du même instant. **Essayé, sans gain sûr** (`docs/protocole_reseau.md`). Écarter celles dont `ecart_passages` dépasse 10°. Les photos se refont avec `scripts/59_laser_points.py`.
@@ -120,7 +131,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 8. `CITATION.cff`, guide de contribution, contrôles sur Windows et Mac. **Pas d'article, de diapositives ni de démonstration** : décision du responsable, 28 décembre 2026.
 9. **Lire un parc entier d'un coup**, pour les images à 1,5 m. C'est un pari, et moins utile qu'annoncé (`docs/blocages.md`). Danger : masquer la machine mal orientée. Lire d'abord « Règles de conception à ne pas défaire » dans `docs/exploitation.md`.
 
-**Bloqué** : l'essai 10, sur la suspecte d'Allemagne. Le serveur des photos de Rhénanie-du-Nord-Westphalie ne répond pas à la machine de calcul (réessayé le 28 décembre 2026). **À la place, l'essai 26** : règle et message prêts pour Google Earth, on attend le tableau du responsable.
+**Bloqué** : l'essai 10, sur la suspecte d'Allemagne. Le serveur des photos de Rhénanie-du-Nord-Westphalie ne répond pas à la machine de calcul (réessayé le 28 décembre 2026). **Remplacé par l'essai 26**, fait sur Google Earth.
 
 ## Décisions prises, et pourquoi
 

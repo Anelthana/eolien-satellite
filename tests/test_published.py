@@ -371,6 +371,47 @@ def test_example():
     assert f"{(d.statut == 'ok').sum()} directions acceptées sur {len(d)}" in page
 
 
+def test_germany():
+    """Essai 26 : l'éolienne d'Allemagne sur Google Earth, critère 47."""
+    pytest.importorskip("pandas")
+    assert json.loads(json.dumps(script("88_google_earth").germany())) == published("google_earth_allemagne_bilan.json")
+
+
+def test_penmanshiel():
+    """Essai 30 : critères 58 à 60, depuis une ligne par machine et par année."""
+    pytest.importorskip("pandas")
+    s = script("101_farm_sensors")
+    s.OUT = str(ROOT / "results/britanniques_")
+    new = json.loads(json.dumps(s.closed(pd.read_csv(ROOT / "results/britanniques_annees.csv"))))
+    assert new == published("britanniques_annees_bilan.json")
+    assert [new[f"critere_{k}"]["tenu"] for k in (58, 59, 60)] == [False, True, True] and new["critere_58"]["a_gauche"] == 1
+
+
+def test_british_farms():
+    """Essai 29 : l'image face aux capteurs, critère 55, et le chiffre donné après coup."""
+    pytest.importorskip("pandas")
+    d, old = pd.read_csv(ROOT / "results/britanniques_ecarts.csv"), published("britanniques_bilan.json")
+    ok, wide = d[d.comparable].ecart.abs(), d[d.nord_sur & (d.rotation <= 20)].ecart.abs()
+    a, b = old["critere_55"], old["apres_coup"]["image_face_a_la_nacelle"]["rotation_20"]  # le fichier publié est arrondi au dixième, d'où la tolérance
+    assert [len(ok), ok.median(), (ok < 10).mean()] == pytest.approx([a["comparables"], a["mediane"], a["a_moins_de_10"]], abs=0.06)
+    assert [len(wide), wide.median(), (wide < 10).mean()] == pytest.approx([b["lectures"], b["mediane"], b["a_moins_de_10"]], abs=0.06)
+    k = pd.read_csv(ROOT / "results/kelmarsh_laser.csv")
+    assert round(k[k.sure].groupby("turbine").ecart.mean().median(), 1) == -4.4
+
+
+def test_netherlands():
+    """Essai 28 : les écarts aux voisines, depuis les lectures, et ce que valent les suspectes. Les tirages au sort ne sont pas refaits."""
+    pytest.importorskip("pandas")
+    s, old = script("99_netherlands"), published("pays_bas_bilan.json")
+    e = pd.read_csv(s.GAPS)
+    assert (len(e), old["criteres"]) == (old["ecarts"], {"51": True, "52": False, "53": False, "54": False})
+    listed = pd.read_csv(s.LIST).set_index("m").nettete
+    for m, q in e[e.m.isin(listed.index)].groupby("m"):
+        assert round(s.both(q.ecart.to_numpy(), (q.genre == "laser").to_numpy()), 1) == listed[m]
+    level = published("pays_bas_suspectes.json")["seuils"]["3"]
+    assert level["trouvees"] == len(listed) == 17 and 12 < level["ecarts_ordinaires"] < 17
+
+
 def test_yearly_laser(monkeypatch):
     """Les écarts lus sur ces photos, contrôlés au laser des Pays-Bas : critère 15."""
     pytest.importorskip("pandas")
