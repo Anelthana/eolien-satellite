@@ -1,0 +1,22 @@
+{
+ "lectures": 5283,
+ "refusees_avant": 2015,
+ "repechees": 610,
+ "jugees_avant": 1635,
+ "jugees_apres": 1951,
+ "avec_voisines": 587,
+ "comme_leurs_voisines": 488,
+ "lecture_normale_comme_voisines": 0.84,
+ "alertes_avant": 98,
+ "alertes_apres": 113,
+ "alertes_perdues": 0,
+ "nouvelles": 15,
+ "regardees": 0,
+ "vraies": 0,
+ "temoins": 0,
+ "temoins_de_travers": 0,
+ "temoins_illisibles": 0,
+ "critere_91": false,
+ "critere_92": null,
+ "critere_93": true
+}

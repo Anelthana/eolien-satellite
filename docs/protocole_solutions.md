@@ -1860,6 +1860,31 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **S'ils sont tous tenus**, le mode d'emploi conseillera `--close-up 1.7` avant `eolien stopped` sur satellite. Un seul manque : rien ne change, et le résultat est publié ici. **Faiblesse** : une vraie machine à l'arrêt parmi les repêchées compte contre le critère 91.
 
+### Essai 42, résultat : manqué, le gros plan n'est pas conseillé
+
+642 images relues (`results/satellite_gros_plan_verdicts.csv`, `results/satellite_gros_plan_bilan.json`).
+
+- **Critère 91 : manqué, 488 sur 587** (83 %) ; il en fallait 95 %. **Le seuil était mal choisi** : sur les mêmes images, les lectures normales ne font que 84 %. Ces petites machines indiennes ne regardent pas toutes du même côté. Remarqué après coup, donc le verdict reste.
+- **Critère 92 : non jugé.** Les 35 vignettes ont été affichées, mais les machines sont trop petites pour qu'on y lise une direction sans l'inventer, une fois sur deux environ. Le critère 91 suffisait à décider.
+- **Critère 93 : tenu.** 1 951 lectures jugées au lieu de 1 635, soit 19 % de plus. 113 alertes au lieu de 98, aucune perdue.
+
+**Rien ne change dans le mode d'emploi.** Un nouvel essai devra comparer les lectures repêchées aux lectures normales du même lieu, sur des images neuves.
+
+## Essai 43 : une machine à l'arrêt se voit-elle sur Sentinel-2 ?
+
+Écrit le 29 décembre 2026 à 13 h 07 UTC, programme compris (`scripts/118_sentinel_stopped.py`), avant d'ouvrir les machines de jugement. **Pourquoi** : une image fine ne dit pas si un arrêt dure une heure ou six mois (essais 40 et 41). Sentinel-2 est gratuit et repasse tous les 2 à 5 jours. À 10 m, il ne donne pas la direction (essais 1 et 2). **L'idée vient d'un article de 2023** ([Nahrstedt, Gärtner et Wittmann](https://dl.gi.de/bitstreams/3fb4a95e-8c19-4d2c-9652-d51770859c27/download)) : le bleu et le rouge sont pris à une seconde d'écart, donc des pales qui tournent n'y sont pas au même endroit. Ses auteurs n'avaient presque pas de machines arrêtées (110) et aucune production pour vérifier.
+
+**La vérité.** L'État danois publie la production de chaque machine, mois par mois. On prend les machines de 70 m de rotor ou plus qui ont eu un mois sans production (moins de 2 % de l'habitude), d'avril à septembre, de 2023 à 2026 : 52 machines. Chacune est comparée **à elle-même**, dans un mois normal proche dans l'année.
+
+**La mesure.** L'éclat de la machine au-dessus du sol, présent dans les trois couleurs à la fois ; médiane des vues claires du mois. Choisie parmi huit sur 24 machines tirées au sort : 20 sur 22 y sont plus brillantes à l'arrêt, 1,4 fois en médiane. Leurs voisines en marche, aux mêmes dates : 13 sur 24, le hasard.
+
+**Le jugement**, une seule fois, sur les 28 autres machines :
+
+94. **Une machine est plus brillante le mois où elle est arrêtée** : au moins huit fois sur dix, sur vingt machines au moins.
+95. **Ce n'est ni la saison, ni le soleil** : entre les deux mois, elle gagne plus d'éclat que sa plus proche voisine en marche, au moins trois fois sur quatre, sur quinze machines au moins.
+
+**Ce que cela prouverait** : un arrêt long laisse une trace sur des images gratuites. **Ce que cela ne prouverait pas** : qu'on sait trouver un arrêt sans connaître les mois, ni ailleurs qu'au Danemark, ni sur une petite machine. Ce serait l'essai suivant. **Explication supposée, pas vérifiée** : à l'arrêt, les pales sont mises en drapeau, donc vues à plat du ciel, et ne bougent pas entre deux couleurs.
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.

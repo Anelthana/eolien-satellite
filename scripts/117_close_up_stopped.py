@@ -90,7 +90,8 @@ def eye(work):
 
 
 def judge():
-    d = pd.read_csv(TOLD, dtype={"id": str}).merge(pd.read_csv(EYE, dtype={"id": str}), on=["file", "id"], how="left")
+    known = pd.read_csv(EYE, dtype={"id": str}) if EYE.exists() else pd.DataFrame(dict(file=[], id=[], n=[], oeil=[])).astype({"file": str, "id": str, "n": float, "oeil": float})
+    d = pd.read_csv(TOLD, dtype={"id": str}).merge(known, on=["file", "id"], how="left")
     d["vraie"] = np.abs(diff(d.oeil, d.wind_from_deg)) >= st.NEXT  # illisible : fausse
     new, before, after = d[(d.verdict == st.ALERT) & (d.sans_gros_plan != st.ALERT)], d.sans_gros_plan, d.verdict
     seen = new[new.n.notna()]
@@ -104,7 +105,7 @@ def judge():
                avec_voisines=len(crowd), comme_leurs_voisines=close, lecture_normale_comme_voisines=round(float((usual.off_neighbours_deg.abs() < st.NEXT).mean()), 3),
                alertes_avant=int((before == st.ALERT).sum()), alertes_apres=int((after == st.ALERT).sum()), alertes_perdues=lost, nouvelles=len(new), regardees=len(seen), vraies=int(seen.vraie.sum()),
                temoins=len(calm), temoins_de_travers=int(calm.vraie.sum()), temoins_illisibles=int(calm.oeil.isna().sum()),
-               critere_91=bool(len(crowd) >= 30 and close >= 0.95 * len(crowd)), critere_92=bool(len(seen) >= 10 and seen.vraie.sum() >= 0.9 * len(seen)), critere_93=bool(more >= 1.1 * told and lost <= 0.02 * (before == st.ALERT).sum()))
+               critere_91=bool(len(crowd) >= 30 and close >= 0.95 * len(crowd)), critere_92=bool(len(seen) >= 10 and seen.vraie.sum() >= 0.9 * len(seen)) if len(known) else None, critere_93=bool(more >= 1.1 * told and lost <= 0.02 * (before == st.ALERT).sum()))
     REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(REPORT.read_text(encoding="utf-8"))
 

@@ -1,0 +1,13 @@
+{
+ "reglage": {
+  "vues": 475,
+  "machines": 22,
+  "plus_brillantes_a_l_arret": 20,
+  "hasard": 6e-05,
+  "rapport_median": 1.4,
+  "voisines": 24,
+  "voisines_plus_brillantes": 13,
+  "comparees_a_leur_voisine": 22,
+  "gagnent_plus_que_leur_voisine": 17
+ }
+}
