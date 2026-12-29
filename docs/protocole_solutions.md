@@ -2193,6 +2193,22 @@ Lectures du parc date par date dans `results/parc_corrige.csv`, verdict dans `re
 
 **Ce qu'on en retient** : ne plus comparer un parc à un autre. Il faut comparer une machine à ses voisines du même parc, sur beaucoup de dates.
 
+## Essai 53 : Taïwan, l'image désigne et d'autres vols confirment
+
+Écrit le 29 décembre 2026 à 17 h 30 UTC, programme et seuils compris (`scripts/128_taiwan_askew.py`), avant de lire une seule machine jugée. Déjà regardé : une éolienne privée (24,5918 ; 120,7155), pour savoir si les photos se lisent. Elle est écartée. **Le but** : trouver nous-mêmes une éolienne mal alignée, puis la prouver.
+
+**Pourquoi Taïwan.** L'État y publie sans inscription des photos d'avion d'environ 15 cm, refaites tous les deux ou trois ans depuis 2008, avec l'année du vol écrite dans l'image ([NLSC](https://maps.nlsc.gov.tw/)). L'ombre du mât y est nette : elle dit si deux voisines ont été prises au même moment, ce qui manquait en Allemagne. Et la compagnie nationale publie la production de **chacune** de ses éoliennes, mois par mois, de 2016 à 2026 ([data.gov.tw, 29961](https://data.gov.tw/dataset/29961)).
+
+**L'image désigne.** Treize séries annuelles, une même photo reprise ne comptant qu'une fois. L'écart d'une machine est sa direction moins la médiane d'au moins trois voisines à moins de 3 km, dans la même série **et avec la même ombre, à 6° près**. *Désignée* : cinq vols ou plus, 80 % du même côté, 7° ou plus en médiane. Ce sont les seuils de l'essai 51.
+
+**La réserve.** Les fonds de carte au 1/5000 du même service viennent d'autres photos. Ils ne seront ouverts qu'après publication de la liste des désignées.
+
+123. **Plus que le hasard** : cinq désignées ou plus, et au moins deux fois plus que si le côté de chaque écart était tiré au sort.
+124. **La réserve va dans le même sens** : 3,5° ou plus en moyenne du côté attendu, sur cinq désignées ou plus, avec un intervalle à 95 % (parcs tirés au sort) au-dessus de zéro.
+125. **Au moins une machine solide** : 8° ou plus en médiane, et 5° ou plus du même côté à **chaque** vol de la réserve.
+
+**Ce que cela ne prouvera pas.** Une machine solide sera « de travers sur l'image », rien de plus. Avant de parler de mauvais réglage, il restera à la revoir à l'œil sur chaque photo, à vérifier que l'écart tient par vents différents, sans bois, colline ni sillage pour l'expliquer, et à ouvrir sa production si elle en a une. Une règle à part sera écrite pour cela.
+
 ## Écarts au protocole
 
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.
