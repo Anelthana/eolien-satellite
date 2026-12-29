@@ -177,7 +177,21 @@ Moitié moins d'alertes, presque autant de défauts retrouvés, mais réglé apr
 **Fait pour le Chili** (essai 23) : l'écart y est, dès 2017, donc sans changement visible. **Fait pour le Brésil** (essais 23 et 24) : l'écart durable n'y est pas. Depuis 2021, la machine s'écarte de 17 à 55° par vent du nord ; ce n'est qu'une piste, vue après coup.
 **Pour celle d'Allemagne** : le Land publie ses photos d'avion depuis 1970, prises par un autre service. La règle de jugement est déjà écrite (essai 10 du protocole). Leur serveur ne répond pas à la machine de calcul : à refaire depuis un autre réseau.
 
-**Le seul désalignement public connu ne nous sert pas** : à [SMARTEOLE](https://zenodo.org/records/7342466), en France, une machine a été tournée exprès, par périodes. Sur la seule image repérée pendant ces essais, le 25 avril 2020, elle suivait son parc.
+**Le seul désalignement public connu ne nous sert pas** : à [SMARTEOLE](https://zenodo.org/records/7342466), en France, une machine a été tournée exprès, jusqu'à 20°, par périodes. Vérifié le 29 décembre 2026 sur tout le catalogue : aucune des images prises pendant ces essais, toutes à 1,5 m, ne tombe pendant qu'elle était tournée.
+
+**Images fines sur les parcs à capteurs publics, cherchées le 29 décembre 2026.** Le catalogue public du CNES en signale 42 avec 20 % de nuages au plus, sur quatre parcs (`scripts/108_fine_images.py`). Encore faut-il que la nacelle soit restée immobile : sinon on ne sait pas où elle pointait à la seconde de la prise.
+
+| Parc | Images | Machines en marche, au total | Dont nacelle immobile (10° au plus en une vingtaine de minutes) |
+|---|---|---|---|
+| Penmanshiel | 10 | 99 | **37** |
+| Hill of Towie | 18 | 286 | 20 |
+| Kelmarsh | 7 | 25 | 5 |
+| La Haute Borne | 7 | 12 | 3 |
+
+- **Les meilleures : Penmanshiel, 15 juin 2023 et 11 octobre 2019**, neuf nacelles immobiles chacune. La seconde est déjà lue par Google Earth.
+- **La Haute Borne est épuisée** : trois lectures sûres en sept images. Le vent y était faible à chaque passage.
+- **Aucune n'est gratuite pour un particulier.** Le CNES les donne aux membres d'un organisme adhérent de DINAMIS. L'ESA a suspendu l'accès aux siennes. La mosaïque européenne Copernicus (2 à 4 m) ne donne pas la date de chaque endroit et son serveur refuse la machine de calcul. OpenAerialMap n'a rien. Le service anglais n'a plus que du laser. Des revendeurs les vendent, environ 20 $ le parc : **écarté, le responsable ne paie rien.**
+- **Ce qu'elles apporteraient** : la précision de lecture à 0,5 m face à des capteurs. Pas la preuve qu'un parc est mal réglé : à Penmanshiel, le défaut de 3 à 4° touche toutes les machines, et le vent n'est pas connu à ce niveau.
 
 ### 4. Sentinel-2 (10 m) et VENµS (5 m) : non, pas en l'état
 
@@ -253,7 +267,7 @@ L'IGN publie deux mosaïques Pléiades, de 2013 et 2014, sans date. Le [catalogu
 | Comparer trois mesures entre elles (rotor, ombre, voisines) sans vérité | essayé : se trompe de 1,3° face au laser, plus que le degré permis. Pas utilisé |
 | Capteurs de nacelle et image datée | **essayé, manqué** : deux images Pléiades à 0,5 m sur La Haute Borne, six lectures, 8,4° de médiane et 17,8° au pire, pour 5° et 15° demandés. L'image de 2014 est bonne (3,2°), celle de 2013 non (9,9°) |
 | Archives Pléiades du CNES ([PWH](https://dinamis.data-terra.org/pleiades-world-heritage-pwh/)) : 4 millions d'images à 0,5 m, avec l'heure | **la meilleure piste, mais fermée aux particuliers** : il faut qu'un organisme (université, laboratoire, service public, association d'intérêt public) adhère à DINAMIS. Cinq jours de plus à La Haute Borne avec des capteurs, et beaucoup de dates sur les parcs français |
-| Acheter une image à une date où des capteurs mesuraient | trois images repérées ([`etude.md`](etude.md)). Utile seulement si un jury exige une mesure au sol |
+| Acheter une image à une date où des capteurs mesuraient | **écarté** : rien de payant (responsable, 29 décembre 2026). Les dates utiles sont connues, voir plus haut |
 | Images [Planet](https://planet.com/markets/education-and-research/) quotidiennes à 3 m | compte universitaire obligatoire ; trop grossier pour ce point, à essayer pour le point 1 |
 
 ## Un parc entier de travers, retrouvé sur cinq années neuves

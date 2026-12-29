@@ -435,6 +435,17 @@ def test_penmanshiel_controls():
     assert r["son propre anémomètre"]["Kelmarsh"]["de"] > 14 and r["inventé, défaut 0"]["Penmanshiel"]["de"] >= -0.4
 
 
+def test_fine_images_and_sensors():
+    """Les images fines sur les parcs à capteurs : le tableau publié, et l'arc balayé qui passe par le nord."""
+    pytest.importorskip("pandas")
+    d = pd.read_csv(ROOT / "results/images_fines_capteurs.csv")
+    clear = d[d.nuages <= 20]
+    assert clear.groupby("parc")[["tournent", "stables"]].agg(["size", "sum"]).to_numpy()[:, [0, 1, 3]].tolist() == [[18, 286, 20], [7, 25, 5], [7, 12, 3], [10, 99, 37]]
+    assert clear.nlargest(2, "stables").utc.str[:10].tolist() == ["2019-10-11", "2023-06-15"]
+    north = pd.DataFrame(dict(nac=[358.0, 2.0], nmin=[355.0, 1.0], nmax=[1.0, 4.0]))
+    assert script("108_fine_images").swept(north) == pytest.approx(9)
+
+
 def test_two_farms():
     """Essai 32 : critères refaits depuis une ligne par machine ; un défaut n'est nommé que s'il existe ; une nacelle au nord faux ne déplace pas le vent du parc."""
     pytest.importorskip("pandas")

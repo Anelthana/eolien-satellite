@@ -109,8 +109,8 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 
 1. Fixer la promesse : une machine tournée d'au moins 10 à 15° par rapport à ses voisines, avec 10 à 20 dates. À 5°, l'outil n'en voit que 2 sur 10.
 2. Juger la méthode par la puissance sur des défauts connus : machine d'essai suisse OST (libre), puis Nadara (inscription du responsable à WeDoWind).
-3. Lire la machine OST sur la photo suisse de 2025 : premier défaut appliqué exprès et visible du ciel. Une seule photo et 4 à 6° : un essai de lecture, pas une preuve.
-4. Obtenir une machine trouvée par l'image, puis prouvée au sol : beaucoup de dates fines sur les parcs à capteurs publics (DINAMIS ou achat).
+3. ~~Lire la machine OST sur la photo suisse de 2025~~ : abandonné le 29 décembre 2026. Elle n'enregistre pas la direction de sa nacelle : rien à quoi comparer.
+4. Obtenir une machine trouvée par l'image, puis prouvée au sol : beaucoup de dates fines sur les parcs à capteurs publics. Cherché partout le 29 décembre 2026 : 42 images existent, aucune n'est gratuite pour un particulier. Seule voie sans payer : DINAMIS, par un organisme (`docs/solutions.md`).
 5. Mesurer combien d'alertes sont vraies, sur un lot jamais vu, règle écrite avant : viser 8 sur 10.
 6. Voir un parc entier tourné pareil : comparer au vent réel, pas aux voisines.
 7. Dépôt public, puis essai refait par quelqu'un d'extérieur.
@@ -157,7 +157,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 | 1.5.0 : le premier réseau (`hub`) est la moyenne de l'ancien et du nouveau | Le nouveau seul croyait voir des machines sur du terrain nu |
 | `--close-up` éteint par défaut | Un critère manqué sur quatre : le gain en Inde |
 | Pas de refus automatique des petites machines sans l'heure | Essayé : 13 % de bonnes lectures perdues, 10 % permis (`docs/protocole_petites.md`) |
-| Données gratuites d'abord ; pas de dossier à l'ESA | Projet personnel, sans budget |
+| **Rien de payant** (29 décembre 2026) ; pas de dossier à l'ESA | Le responsable : « Je vais pas payer un seul centime » |
 | **Aucune étape ne dépend d'un exploitant** (27 décembre 2026) | Le responsable ne peut compter sur aucun. Un défaut doit se prouver avec des données publiques |
 | Le voisinage et le vent choisissent entre deux sens opposés, jamais l'angle | Un parc turc avait de vraies machines opposées ; un consensus les aurait « corrigées » |
 
