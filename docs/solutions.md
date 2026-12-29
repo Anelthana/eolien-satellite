@@ -238,6 +238,8 @@ Ils repassent tous les 2 à 5 jours. Un lecteur à part a été écrit pour eux 
 
 Aucune publication trouvée sur la lecture de l'orientation avec ces deux satellites.
 
+**En revanche, un arrêt long y laisse une trace** ([essai 43](protocole_solutions.md#essai-43-résultat--manqué-de-peu-mais-leffet-est-là)). Des machines danoises sont comparées à elles-mêmes, un mois sans production contre un mois normal : 21 sur 27 sont plus brillantes à l'arrêt. Critère manqué d'une machine, donc pas utilisé. C'est la meilleure piste, et gratuite, pour dire si une machine est arrêtée depuis une heure ou depuis des mois.
+
 ## Un vrai défaut, confirmé sans image
 
 À La Haute Borne, un parc de quatre machines dont les capteurs sont publics, trois lectures de 2014, sur deux machines à l'arrêt, les montraient tournées 7° à gauche du vent. Celles de 2016 et 2017 ne montraient presque plus rien (−2,0 et +0,6°). Était-ce un vrai défaut, ou une erreur de lecture ?

@@ -662,9 +662,10 @@ def test_known_offsets():
 
 
 @pytest.mark.parametrize(("name", "report"), [("110_danish_alerts", "danemark_alertes_bilan.json"), ("112_satellite_stopped", "satellite_arret_bilan.json"), ("113_judge_stopped", "danemark_commande_bilan.json"),
-                                              ("114_judge_isolated", "satellite_isolees_bilan.json"), ("115_blocked_machines", "danemark_bloquees_bilan.json")])
+                                              ("114_judge_isolated", "satellite_isolees_bilan.json"), ("115_blocked_machines", "danemark_bloquees_bilan.json"), ("117_close_up_stopped", "satellite_gros_plan_bilan.json"),
+                                              ("118_sentinel_stopped", "sentinel_arret_bilan.json")])
 def test_stopped_and_gone_machines(name, report, tmp_path, monkeypatch):
-    """Essais 34, 36, 37, 38, 40 et 41 : les bilans publiés se refont à partir des lectures publiées, sans image."""
+    """Essais 34, 36, 37, 38 et 40 à 43 : les bilans publiés se refont à partir des lectures publiées, sans image."""
     pytest.importorskip("pandas")
     s = script(name)
     monkeypatch.setattr(s, "REPORT", tmp_path / report)

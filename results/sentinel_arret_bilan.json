@@ -1,4 +1,15 @@
 {
+ "jugement": {
+  "vues": 557,
+  "machines": 27,
+  "plus_brillantes_a_l_arret": 21,
+  "hasard": 0.00296,
+  "rapport_median": 1.32,
+  "voisines": 28,
+  "voisines_plus_brillantes": 16,
+  "comparees_a_leur_voisine": 27,
+  "gagnent_plus_que_leur_voisine": 19
+ },
  "reglage": {
   "vues": 475,
   "machines": 22,
@@ -9,5 +20,7 @@
   "voisines_plus_brillantes": 13,
   "comparees_a_leur_voisine": 22,
   "gagnent_plus_que_leur_voisine": 17
- }
+ },
+ "critere_94": false,
+ "critere_95": false
 }

@@ -350,6 +350,8 @@ python scripts/113_judge_stopped.py lire --data vinddata.xlsx --passe historique
 eolien stopped dk3/lu/*.csv --out dk3/verdicts.csv                # la commande jugée ; puis vignettes, oeil (--work dk3), et juger, sans image
 python scripts/114_judge_isolated.py verdicts --monde monde --work isole    # essai 40, images fMoW ; en tête du script : lecture, puis vignettes, oeil, et juger, sans image
 python scripts/115_blocked_machines.py completer --lu dk3/lu --data vinddata.xlsx --passe historique.xlsx --work dk4    # essai 41 ; puis verdicts, et juger, sans image
+python scripts/117_close_up_stopped.py liste --monde data/monde --work TRAVAIL    # essai 42 ; la suite est écrite en tête du script. juger : sans image
+python scripts/118_sentinel_stopped.py lire --data vinddata.xlsx --passe historique.xlsx --part jugement    # essai 43, moins de 2 minutes ; puis juger, sans image
 python scripts/111_steered_machine.py --data SMARTEOLE-WFC-open-dataset    # https://zenodo.org/records/7342466, 25 secondes
 python scripts/105_large_farm.py inventer                         # parc inventé, quatre secondes
 python scripts/105_large_farm.py juger --capteurs sdwpf           # fichiers à prendre : en tête du script

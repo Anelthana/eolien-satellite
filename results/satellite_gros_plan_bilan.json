@@ -11,12 +11,12 @@
  "alertes_apres": 113,
  "alertes_perdues": 0,
  "nouvelles": 15,
- "regardees": 0,
- "vraies": 0,
- "temoins": 0,
+ "regardees": 15,
+ "vraies": 8,
+ "temoins": 20,
  "temoins_de_travers": 0,
- "temoins_illisibles": 0,
+ "temoins_illisibles": 11,
  "critere_91": false,
- "critere_92": null,
+ "critere_92": false,
  "critere_93": true
 }

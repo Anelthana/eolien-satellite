@@ -133,7 +133,7 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | [Orthofotomozaïek](https://www.vlaanderen.be/datavindplaats/catalogus/orthofotomozaiek-middenschalig-winteropnamen), Digitaal Vlaanderen, photos aériennes annuelles (Flandre) | essai des défauts d'alignement | données ouvertes de Flandre, source à citer |
 | AHN4, laser aérien (Pays-Bas, 2020-2022), par le [miroir de Flai](https://github.com/flai-ai/open-lidar-data) | contrôle | sans restriction |
 | [Copernicus DEM](https://registry.opendata.aws/copernicus-dem/) GLO-30, © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni par l'Union européenne et l'ESA | relief autour des parcs | libre, source à citer |
-| [VENµS](https://registry.opendata.aws/venus-l2a-cogs/), © CNES et ISA, et [Sentinel-2](https://registry.opendata.aws/sentinel-2-l2a-cogs/), Copernicus | étude, sans suite | CC BY-NC 4.0 ; libre, source à citer |
+| [VENµS](https://registry.opendata.aws/venus-l2a-cogs/), © CNES et ISA, et [Sentinel-2](https://registry.opendata.aws/sentinel-2-l2a-cogs/), Copernicus | étude, illustration | CC BY-NC 4.0 ; libre, source à citer |
 | [Global Renewables Watch](https://github.com/microsoft/global-renewables-watch) | positions, pour la liste des vues satellite | MIT |
 | Overture Maps, © contributeurs OpenStreetMap | positions des éoliennes | ODbL |
 | [Environment Agency](https://environment.data.gov.uk/survey), photos et laser aériens | contrôle | Open Government Licence v3 |
@@ -146,4 +146,4 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | ERA5 (Copernicus/ECMWF) | vent | licence Copernicus |
 | [MERRA-2, par NASA POWER](https://power.larc.nasa.gov/) | second avis sur le vent | données ouvertes, source à citer |
 
-Photos redistribuées ici : l'illustration du haut et celles de [l'exemple](docs/exemple.md), en CC-BY-4.0, et celles des [machines disparues ou en panne](docs/solutions.md#les-autres-défauts--pales-arrachées-machines-disparues), IGN, Licence Ouverte. Aucune autre.
+Photos redistribuées ici : l'illustration du haut et celles de [l'exemple](docs/exemple.md), en CC-BY-4.0, et celles des [machines disparues ou en panne](docs/solutions.md#les-autres-défauts--pales-arrachées-machines-disparues), IGN, Licence Ouverte, et trois machines vues par [Sentinel-2](docs/protocole_solutions.md#essai-43-résultat--manqué-de-peu-mais-leffet-est-là), données Copernicus modifiées. Aucune autre.

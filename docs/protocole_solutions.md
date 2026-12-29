@@ -1865,7 +1865,7 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 642 images relues (`results/satellite_gros_plan_verdicts.csv`, `results/satellite_gros_plan_bilan.json`).
 
 - **Critère 91 : manqué, 488 sur 587** (83 %) ; il en fallait 95 %. **Le seuil était mal choisi** : sur les mêmes images, les lectures normales ne font que 84 %. Ces petites machines indiennes ne regardent pas toutes du même côté. Remarqué après coup, donc le verdict reste.
-- **Critère 92 : non jugé.** Les 35 vignettes ont été affichées, mais les machines sont trop petites pour qu'on y lise une direction sans l'inventer, une fois sur deux environ. Le critère 91 suffisait à décider.
+- **Critère 92 : manqué, 8 nouvelles alertes vraies sur 15** ; il en fallait 14. Les 7 autres sont **illisibles** à l'œil d'une IA, donc comptées fausses comme prévu : aucune n'est contredite. Sur les 35 vignettes, 17 ont pu être lues (`results/satellite_gros_plan_a_l_oeil.csv`), et l'outil y donne la même direction, à 27° près au pire. Aucun des 9 témoins lus n'est de travers. **Ordre des faits** : ce critère a d'abord été publié « non jugé », car le 91 suffisait à décider. Les vignettes ont été lues ensuite, le même jour, les totaux des autres critères connus mais la clé des vignettes fermée.
 - **Critère 93 : tenu.** 1 951 lectures jugées au lieu de 1 635, soit 19 % de plus. 113 alertes au lieu de 98, aucune perdue.
 
 **Rien ne change dans le mode d'emploi.** Un nouvel essai devra comparer les lectures repêchées aux lectures normales du même lieu, sur des images neuves.
@@ -1884,6 +1884,21 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 95. **Ce n'est ni la saison, ni le soleil** : entre les deux mois, elle gagne plus d'éclat que sa plus proche voisine en marche, au moins trois fois sur quatre, sur quinze machines au moins.
 
 **Ce que cela prouverait** : un arrêt long laisse une trace sur des images gratuites. **Ce que cela ne prouverait pas** : qu'on sait trouver un arrêt sans connaître les mois, ni ailleurs qu'au Danemark, ni sur une petite machine. Ce serait l'essai suivant. **Explication supposée, pas vérifiée** : à l'arrêt, les pales sont mises en drapeau, donc vues à plat du ciel, et ne bougent pas entre deux couleurs.
+
+### Essai 43, résultat : manqué de peu, mais l'effet est là
+
+557 vues, 27 machines jugées sur 28 : la dernière n'a pas de vue claire dans les deux mois (`results/sentinel_arret_lectures.csv`, `results/sentinel_arret_bilan.json`).
+
+- **Critère 94 : manqué d'une machine.** 21 sur 27 sont plus brillantes le mois où elles sont arrêtées ; il en fallait 22. Le hasard en donnerait autant moins de 3 fois sur 1 000. En médiane, 1,3 fois plus d'éclat.
+- **Critère 95 : manqué de deux.** 19 sur 27 gagnent plus que leur voisine en marche ; il en fallait 21. Seules, les voisines sont plus brillantes 16 fois sur 28 : le hasard.
+
+![Trois éoliennes danoises vues par Sentinel-2 : à gauche, un mois sans production, les pales forment un trait blanc net ; à droite, la même machine en marche, une tache plus petite et bleutée](sentinel_arret.jpg)
+
+*Trois machines du réglage, choisies parce qu'elles sont parlantes : 1,4 fois en médiane, pas toujours aussi net. Images : Sentinel-2, données Copernicus modifiées, 2023 à 2026.*
+
+**Regardé après coup.** Les 8 machines qui échappent n'ont rien en commun : ni la taille, ni le nombre de vues. Une vue seule, sans comparer la machine à elle-même, sépare mal (0,62 ; le hasard fait 0,5, la perfection 1). **Ce n'est donc pas un détecteur.** Mais l'éclat est une mesure grossière. L'image montre deux indices qu'elle ignore : la forme allongée du trait, et sa direction. Sur la troisième machine, le trait ne bouge pas du 18 au 31 mai ; sur la deuxième, il tourne. Ce serait un moyen gratuit de reconnaître une machine bloquée.
+
+**La suite** : une mesure qui utilise la forme et la direction, réglée sur ces 52 machines, jugée sur d'autres (rotors de 40 à 70 m, ou mois d'hiver).
 
 ## Écarts au protocole
 

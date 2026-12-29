@@ -528,6 +528,13 @@ Relevé d'articles récents, décembre 2026 : aucun ne lit l'orientation d'une �
 - La marge d'erreur, trop étroite sur Maxar avant décembre 2026, relevait de la prédiction conforme sous changement de domaine [21].
 - Le décalage de prise entre bandes de couleur révèle le mouvement [22] : le sens de rotation des pales trancherait entre l'avant et l'arrière. Non testé à cette résolution.
 
+Ajouts du 29 décembre 2026 :
+
+- **Voir si une éolienne tourne** : une équipe allemande et finlandaise le lit sur Sentinel-2, à 10 m, grâce à ce même décalage [25], et publie ses images étiquetées [26]. Elle annonce 99,4 % de réussite, mais entre « éolienne qui tourne » et « pas d'éolienne » : elle n'avait que 110 machines arrêtées. Nous l'avons essayé face à la production danoise ([essai 43](protocole_solutions.md#essai-43-résultat--manqué-de-peu-mais-leffet-est-là)).
+- **Notre idée n'est pas nouvelle** : Equinor, la compagnie pétrolière norvégienne, a déposé en 2017 une demande de brevet pour repérer par satellite les éoliennes mal alignées en les comparant à leur parc [27]. Google Patents indique une demande britannique retirée et une demande internationale éteinte. **À vérifier auprès d'un juriste avant tout usage commercial.** Aucun chiffre de précision n'y a été trouvé, seulement un exemple sur sept machines.
+- **Avant et arrière confondus** : le même problème existe pour les bateaux. Une méthode apprend un point « proue » en plus de l'axe [28]. L'idée se transpose : apprendre un point « moyeu ».
+- **Radar** : Sentinel-1 suit les parcs en mer depuis 2016 [29], de jour comme de nuit. Aucune lecture de l'orientation trouvée.
+
 ## Références
 
 Consultées par leurs résumés ou extraits de recherche, pas en texte intégral : à relire avant toute citation.
@@ -556,3 +563,8 @@ Consultées par leurs résumés ou extraits de recherche, pas en texte intégral
 22. [Vitesse mesurée par le décalage entre bandes](https://arxiv.org/abs/2406.13710)
 23. [Princess Amalia offshore wind farm](https://offshorewind-measurements.tno.nl/en/measurement-locations/princess-amalia-offshore-wind-farm/), Eneco et TNO, CC BY 4.0
 24. [ESA, Pléiades full archive and tasking](https://earth.esa.int/eogateway/catalog/pleiades-full-archive-and-tasking)
+25. [Detection of wind turbine motion between satellite bands](https://dl.gi.de/bitstreams/3fb4a95e-8c19-4d2c-9652-d51770859c27/download), EnviroInfo 2023, lu en entier
+26. [Sentinel-2 Wind Turbine Images with Spin and Spin Quality Labels](https://zenodo.org/record/7867981), CC BY 4.0
+27. [WO2019103621A1, Wind turbine blade orientation detection](https://patents.google.com/patent/WO2019103621A1/en), Equinor ASA
+28. [CHPDet, point de proue pour les bateaux](https://arxiv.org/abs/2101.11189)
+29. [Global Offshore Wind Infrastructure, séries Sentinel-1](https://arxiv.org/abs/2604.20822)
