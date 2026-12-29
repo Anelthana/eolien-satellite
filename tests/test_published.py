@@ -643,3 +643,18 @@ def test_margins_change_nothing_else():
     """Anciennes et nouvelles marges, mêmes scènes : directions, statuts et motifs identiques."""
     seen, other = script("58_margins").verifier(Namespace(models=ROOT / "src/eolien/weights"), scenes=4)
     assert len(seen) == 36 and not other and any(a != b for a, b in seen)
+
+
+def test_known_offsets():
+    """Essais 33 et 35 : un défaut imposé exprès. Le calcul retrouve celui qu'on fabrique, et les conclusions publiées suivent les chiffres."""
+    pytest.importorskip("pandas")
+    s, swiss, farm = script("109_known_offset"), published("suisse_defaut_impose.json"), published("smarteole_defaut_impose.json")
+    rng = np.random.default_rng(0)
+    vane, wind = rng.normal(-10, 8, 20000), rng.uniform(*s.WIND, 20000)
+    fake = pd.DataFrame(dict(relative_wind_direction=vane, wind_speed=wind, power_output=wind ** 3 / 30 * np.exp(-0.06 * ((vane + 4) / 10) ** 2 + rng.normal(0, 0.05, 20000)), turbine_status=10.0, blade_pitch_deg=14.0))
+    assert s.defect(s.useful(fake))[2] == pytest.approx(-6, abs=0.5)
+    four, six = (swiss["periodes"][k]["change"] for k in ("4", "6"))
+    assert four * six < 0 and [swiss[f"critere_{k}"] for k in (69, 70, 71)] == [False, True, False]
+    assert farm["essais"]["15"]["signalee_decalee"] == 0.792 and [farm[f"critere_{k}"] for k in (76, 77, 78)] == [True, False, True]
+    north = np.array([[359.0, 1, 0, 2, 358, 12, 0]])
+    assert script("111_steered_machine").gaps(north)[0, 5] == pytest.approx(12)

@@ -80,6 +80,20 @@ Essai sur de vraies images de 138 parcs. On ajoute un défaut connu à une machi
 - **Un gros défaut est aussi celui qui coûte** : voir le tableau suivant.
 - **Réserve** : cet essai a été ajouté au protocole après coup. La règle de la commande, elle, n'a pas été touchée.
 
+### Sur une vraie machine mise de travers exprès
+
+À SMARTEOLE, dans la Somme, une machine de 2 MW a été tournée exprès au milieu de six voisines, au printemps 2020. On prend les vraies directions des sept nacelles, on y ajoute les erreurs de lecture de l'outil mesurées au laser, et on lance la commande (`scripts/111_steered_machine.py`, règle écrite avant) :
+
+| Dates | Machine tournée de 10° ou plus : signalée | La même, droite : signalée à tort |
+|---|---|---|
+| 10 | 58 % | 1 % |
+| 15 | **79 %** | 1 % |
+| 20 | **91 %** | 2 % |
+
+- **Le défaut est vrai, le vent et les voisines aussi.** Seules les erreurs de lecture sont tirées au sort : aucune image n'existe de ces jours-là.
+- **Le critère demandait 80 % avec 15 dates : manqué de peu.** Demandée à 15,5° en moyenne, la machine n'a tourné que de 11 à 12°.
+- **À savoir** : quand une machine est de travers, une de ses six voisines est aussi accusée à tort dans 16 à 34 % des essais. Avec peu de voisines, une alerte désigne donc un parc à regarder, pas toujours la bonne machine.
+
 ## Ce que rapporte une machine réalignée
 
 La puissance baisse comme le cosinus de l'angle, élevé à un exposant qui vaut 1,3 à 5,1 selon les mesures publiées, le plus souvent 1,4 à 3 ([Tamaro et al., 2024](https://wes.copernicus.org/articles/9/1547/2024/)). Calcul pour une éolienne type de 3 MW et 100 m de diamètre, avec un vent moyen de 6 à 8 m/s (`scripts/68_yield_loss.py`) :
@@ -177,7 +191,7 @@ Moitié moins d'alertes, presque autant de défauts retrouvés, mais réglé apr
 **Fait pour le Chili** (essai 23) : l'écart y est, dès 2017, donc sans changement visible. **Fait pour le Brésil** (essais 23 et 24) : l'écart durable n'y est pas. Depuis 2021, la machine s'écarte de 17 à 55° par vent du nord ; ce n'est qu'une piste, vue après coup.
 **Pour celle d'Allemagne** : le Land publie ses photos d'avion depuis 1970, prises par un autre service. La règle de jugement est déjà écrite (essai 10 du protocole). Leur serveur ne répond pas à la machine de calcul : à refaire depuis un autre réseau.
 
-**Le seul désalignement public connu ne nous sert pas** : à [SMARTEOLE](https://zenodo.org/records/7342466), en France, une machine a été tournée exprès, jusqu'à 20°, par périodes. Vérifié le 29 décembre 2026 sur tout le catalogue : aucune des images prises pendant ces essais, toutes à 1,5 m, ne tombe pendant qu'elle était tournée.
+**Le seul désalignement public connu n'a pas d'image** : à [SMARTEOLE](https://zenodo.org/records/7342466), en France, une machine a été tournée exprès, jusqu'à 20°, par périodes. Vérifié le 29 décembre 2026 sur tout le catalogue : aucune des images prises pendant ces essais, toutes à 1,5 m, ne tombe pendant qu'elle était tournée. Ses capteurs, eux, ont servi à juger `eolien offsets` ([essai 35](#sur-une-vraie-machine-mise-de-travers-exprès)).
 
 **Images fines sur les parcs à capteurs publics, cherchées le 29 décembre 2026.** Le catalogue public du CNES en signale 42 avec 20 % de nuages au plus, sur quatre parcs (`scripts/108_fine_images.py`). Encore faut-il que la nacelle soit restée immobile : sinon on ne sait pas où elle pointait à la seconde de la prise.
 
@@ -297,6 +311,8 @@ Détails : [essai 30](protocole_solutions.md#essai-30-résultat--oui-3-à-4-à-g
 | Wallonie | 13° | dix dates d'avion ; le laser d'un jour ne la voit pas | non tranchée |
 | Pays-Bas, 17 machines | 5 à 18° | photo et laser du même côté | **ne prouve rien** : on en attend 14 sans aucun défaut |
 | Illinois, Indiana, Brésil | variable | photos d'avion ou satellite | démenties ou pas confirmées |
+
+**La réserve sur les deux cas prouvés.** Leur taille n'a jamais été vérifiée sur un défaut connu. Le seul essai possible, une petite éolienne suisse décalée exprès de 4 puis 6°, est manqué : le calcul ne retrouve ni l'un ni l'autre ([essai 33](protocole_solutions.md#essai-33-résultat--manqué-les-décalages-imposés-ne-se-voient-pas)). Elle est seule, sans voisine, alors que les deux cas prouvés comparent des machines entre elles : l'échec ne les dément pas, il ne les confirme pas non plus.
 
 **L'Allemagne et le Chili sont les deux exemples à montrer pour l'image. La Haute Borne et Penmanshiel sont les deux défauts prouvés.** Aucun cas ne réunit encore les deux : trouvé par l'image seule, puis prouvé par une mesure au sol. Pour l'Allemagne et le Chili, un vent dévié sur place reste possible : à Hill of Towie, il suffisait à expliquer des écarts de 6 à 14°.
 
