@@ -1,0 +1,111 @@
+{
+ "machine": 9,
+ "numeros": {
+  "0": {
+   "numero": "SG47",
+   "a_metres": 3.4,
+   "suivante_a_metres": 644
+  },
+  "1": {
+   "numero": "SG44",
+   "a_metres": 6.9,
+   "suivante_a_metres": 688
+  },
+  "2": {
+   "numero": "SG27",
+   "a_metres": 3.8,
+   "suivante_a_metres": 530
+  },
+  "3": {
+   "numero": "SG29",
+   "a_metres": 3.0,
+   "suivante_a_metres": 522
+  },
+  "4": {
+   "numero": "SG10",
+   "a_metres": 11.1,
+   "suivante_a_metres": 486
+  },
+  "5": {
+   "numero": "SG33",
+   "a_metres": 6.6,
+   "suivante_a_metres": 515
+  },
+  "6": {
+   "numero": "SG28",
+   "a_metres": 3.8,
+   "suivante_a_metres": 582
+  },
+  "7": {
+   "numero": "SG07",
+   "a_metres": 3.9,
+   "suivante_a_metres": 545
+  },
+  "8": {
+   "numero": "SG46",
+   "a_metres": 6.1,
+   "suivante_a_metres": 538
+  },
+  "9": {
+   "numero": "SG39",
+   "a_metres": 6.7,
+   "suivante_a_metres": 541
+  },
+  "10": {
+   "numero": "SG23",
+   "a_metres": 6.2,
+   "suivante_a_metres": 528
+  },
+  "11": {
+   "numero": "SG24",
+   "a_metres": 10.2,
+   "suivante_a_metres": 691
+  },
+  "12": {
+   "numero": "SG26",
+   "a_metres": 7.5,
+   "suivante_a_metres": 589
+  },
+  "13": {
+   "numero": "SG52",
+   "a_metres": 14.1,
+   "suivante_a_metres": 570
+  },
+  "14": {
+   "numero": "SG11",
+   "a_metres": 3.2,
+   "suivante_a_metres": 467
+  },
+  "15": {
+   "numero": "SG25",
+   "a_metres": 6.6,
+   "suivante_a_metres": 541
+  },
+  "16": {
+   "numero": "SG17",
+   "a_metres": 1.9,
+   "suivante_a_metres": 467
+  }
+ },
+ "dates": 59,
+ "vent_stable": {
+  "dates": 9,
+  "mediane": -18.2,
+  "a_gauche": 8
+ },
+ "vent_qui_tourne": {
+  "dates": 50,
+  "mediane": -13.7,
+  "a_gauche": 46
+ },
+ "tourne_a_droite": {
+  "dates": 11,
+  "mediane": -20.7,
+  "a_gauche": 10
+ },
+ "tourne_a_gauche": {
+  "dates": 39,
+  "mediane": -13.1,
+  "a_gauche": 36
+ }
+}

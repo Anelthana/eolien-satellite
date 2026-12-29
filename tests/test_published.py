@@ -773,6 +773,18 @@ def test_chile_unread_years(tmp_path, monkeypatch):
     assert (got["mediane"], got["a_gauche"], got["dates"]) == (-13.5, 36, 40)
 
 
+def test_chile_public_papers(tmp_path, monkeypatch):
+    """La machine du Chili est la SG39 du plan officiel, et son écart ne vient pas du vent qui tourne au passage du satellite."""
+    s = script("133_chile_public_papers")
+    monkeypatch.setattr(s, "REPORT", tmp_path / "bilan.json")
+    s.judge()
+    got = json.loads((tmp_path / "bilan.json").read_text("utf-8"))
+    assert got == published("chili_documents_bilan.json")
+    assert got["numeros"]["9"] == dict(numero="SG39", a_metres=6.7, suivante_a_metres=541)
+    assert len({n["numero"] for n in got["numeros"].values()}) == 17 and max(n["a_metres"] for n in got["numeros"].values()) < 15
+    assert [(got[k]["dates"], got[k]["mediane"], got[k]["a_gauche"]) for k in ("vent_stable", "tourne_a_gauche", "tourne_a_droite")] == [(9, -18.2, 8), (39, -13.1, 36), (11, -20.7, 10)]
+
+
 def test_two_winds(tmp_path, monkeypatch):
     """Essai 57 : le bilan se refait, et la commande ne signale au Chili que la machine 9, par les deux vents."""
     pytest.importorskip("pandas")

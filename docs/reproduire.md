@@ -401,6 +401,8 @@ L'éolienne du Chili (essai 23) : `python scripts/88_google_earth.py` refait le 
 
 La même sur 53 passages neufs (essai 56) : `python scripts/131_chile_unread_years.py juger` refait le jugement et `figure` le graphique, sans réseau. `lire` retélécharge les images (environ 9 Go, 45 minutes), `superposer` refait ensuite l'image superposée.
 
+Son numéro officiel et le contrôle du vent qui tourne : `python scripts/133_chile_public_papers.py juger`, sans réseau. `heures` retélécharge le vent.
+
 La colonne `winds` d'`eolien offsets` (essai 57) : `python scripts/132_two_winds.py juger`, sans réseau, 10 secondes.
 
 Des dossiers de l'État vers les images (essais 21 et 22) : `python scripts/92_state_files.py juger` et `python scripts/93_one_image.py juger` refont les résultats sans réseau ; `python scripts/93_one_image.py montrer` refait l'illustration.
