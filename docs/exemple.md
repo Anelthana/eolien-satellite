@@ -1,6 +1,6 @@
 # Un exemple complet
 
-Ce que l'outil permet de faire, du début à la fin, du point de vue de quelqu'un qui s'en sert. Tout est vrai : vraies images, vraies commandes, fichiers réellement obtenus, avec la version 1.5.1 puis de nouveau avec la 1.6.0 : mêmes résultats. L'étape 6 demande la commande `stopped`, pas encore dans une version livrée.
+Ce que l'outil permet de faire, du début à la fin, du point de vue de quelqu'un qui s'en sert. Tout est vrai : vraies images, vraies commandes, fichiers réellement obtenus, avec la version 1.5.1 puis de nouveau avec la 1.6.0 : mêmes résultats. L'étape 6 demande la 1.7.0.
 Ce sont des cas qui marchent bien, choisis pour être clairs. Les échecs et les chiffres d'ensemble sont dans le [README](../README.md) et dans [`solutions.md`](solutions.md).
 
 | Étape | On donne | On obtient |

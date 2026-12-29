@@ -1,12 +1,22 @@
 # Journal des versions
 
-## Études faites depuis la 1.6.1
+## 1.7.0
 
-Nouveaux scripts (85 à 113), textes et tests. Les commandes déjà livrées ne changent pas.
+Une commande de plus, `eolien stopped`. Mêmes réseaux, mêmes directions et mêmes marges que la 1.6.1 : les chiffres mesurés avec elle restent valables, et les autres commandes ne changent pas.
+
+### Ajouté
+- **`eolien stopped` cherche les machines à l'arrêt.** Une machine en marche regarde le vent ; une machine arrêtée reste souvent bloquée de travers. Une seule image datée suffit. Entrée : les CSV d'`eolien run`. Chaque lecture a sa ligne et son verdict : « de travers, sans doute à l'arrêt », « de travers, à vérifier », « vent douteux », « pas d'alerte » ou « non jugée », avec la raison ([mode d'emploi](docs/exploitation.md#chercher-les-machines-à-larrêt), [exemple](docs/exemple.md)).
+- **Ce qu'elle vaut** : au Danemark, sur des photos d'avion réduites à 50 cm, 20 alertes vraies sur 20 à l'œil d'une IA, aucun des 20 témoins de travers (essai 39). Une première version avait manqué son essai, 29 vraies sur 33 (essai 38). Les quatre fausses étaient lues à l'envers ; ce cas donne maintenant « à vérifier ».
+- **Le vent vient d'Internet s'il n'est pas donné** : ERA5, par le service gratuit Open-Meteo, réservé à un usage non commercial. La commande l'annonce et n'envoie que le jour et la position arrondie à 0,25°. `--wind-from` et `--wind-speed` donnent le vent soi-même, `--offline` coupe Internet.
+
+**Limites.** L'image ne dit ni la cause ni la durée de l'arrêt. Une machine en panne restée face au vent n'est pas vue. Environ 4 lectures sur 10 ne sont pas jugées, surtout par vent faible. La commande trouve des machines **à l'arrêt**, pas des machines mal réglées.
+
+### Études faites depuis la 1.6.1
+
+Nouveaux scripts (85 à 113), textes et tests.
 
 - **Éoliennes à l'arrêt, Danemark, 2 971 machines jamais vues** (essai 34, `docs/arretees_danemark.jpg`) : 48 alertes sur 48 confirmées à l'œil et à l'aveugle, 18 sur 22 par la production que publie l'État. La liste des machines disparues, elle, est fausse à moitié : le registre donne de mauvaises coordonnées.
 - **« Vue, puis absente », même pays, photos de 2017 et 2021** (essai 36) : 90 alertes sur 101 sont radiées du registre, 85 machines démontées sur 100 sont trouvées. Les deux critères sont manqués de peu.
-- **Une commande prête, pas encore livrée : `eolien stopped`** cherche les machines à l'arrêt dans les résultats d'`eolien run` (`docs/exploitation.md`). Première version jugée sur 5 684 lectures danoises : 29 alertes vraies sur 33, manqué d'une (essai 38). Corrigée puis rejugée sur d'autres photos : 20 sur 20, aucun témoin de travers (essai 39).
 - **La même règle sur de vraies images satellite, 50 pays** (essai 37) : 18 alertes neuves sur 19 confirmées à l'œil.
 - **Une vraie machine tournée exprès, en France** (essai 35) : `eolien offsets` la signale 79 fois sur 100 avec 15 dates, 91 avec 20. Il en fallait 80 avec 15 : manqué de peu. Les erreurs de lecture y sont tirées au sort.
 - **Une éolienne suisse décalée exprès** (essai 33) : manqué, le calcul par la puissance ne retrouve pas le décalage.

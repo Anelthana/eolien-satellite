@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 29 décembre 2026, version 1.6.1.
+Mis à jour le 29 décembre 2026, version 1.7.0.
 
 ## Objectif
 
@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Commande `eolien stopped` (machines à l'arrêt) et essais qui la jugent, en vue de la 1.7.0. Essai 38 manqué, commande corrigée, essai 39 tenu. **Pas livrée : elle attend l'accord du responsable** | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| Rien | | |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 39, `docs/protocole_solutions.md`) :
 
@@ -20,7 +20,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 - **Une vraie machine tournée exprès, SMARTEOLE** (essai 35) : signalée 58, 79 puis 91 fois sur 100 avec 10, 15 et 20 dates ; il fallait 80 avec 15. Les erreurs de lecture sont tirées au sort, aucune image n'est lue. Une voisine est accusée à tort dans 16 à 34 % des essais.
 - **L'éolienne suisse décalée exprès** (essai 33) : manqué. Le calcul par la puissance sur une machine seule ne doit pas servir de preuve ; la taille des défauts de Penmanshiel et de La Haute Borne n'a jamais été vérifiée sur un défaut connu.
 - **Machines disparues, « vue, puis absente », photos de 2017 et 2021** (essai 36) : 90 alertes sur 101 radiées (il en fallait 91), 85 démontées sur 100 trouvées (il en fallait 90). Manqué de peu, surtout à cause du registre, en retard sur la photo.
-- **Commande `eolien stopped`, écrite, testée, jugée, pas livrée** (`src/eolien/stopped.py`, `tests/test_arret.py`, `scripts/113_judge_stopped.py`, mode d'emploi dans `docs/exploitation.md`, exemple dans `docs/exemple.md`, étape 6). Essai 38, première version : 29 alertes vraies sur 33, il en fallait 30, manqué ; les quatre fausses étaient lues à l'envers. Corrigée, puis essai 39, autres photos : **20 sur 20, aucun témoin de travers**. **Reste** : l'accord du responsable pour la 1.7.0 (numéro de version, `main`, page Release). La branche n'est pas dans `main`. Limites : 20 alertes seulement, contrôle par une IA ; production connue pour 2 machines, normale les deux fois ; environ 4 lectures sur 10 ne sont pas jugées, surtout faute de vent. Le vent vient d'Open-Meteo, gratuit hors usage commercial, 600 demandes par minute.
+- **Commande `eolien stopped`, livrée dans la 1.7.0** (`src/eolien/stopped.py`, `tests/test_arret.py`, `scripts/113_judge_stopped.py`, mode d'emploi dans `docs/exploitation.md`, exemple dans `docs/exemple.md`, étape 6). Essai 38, première version : 29 alertes vraies sur 33, il en fallait 30, manqué ; les quatre fausses étaient lues à l'envers. Corrigée, puis essai 39, autres photos : **20 sur 20, aucun témoin de travers**. Limites : 20 alertes seulement, contrôle par une IA ; production connue pour 2 machines, normale les deux fois ; environ 4 lectures sur 10 ne sont pas jugées, surtout faute de vent. Le vent vient d'Open-Meteo, gratuit hors usage commercial, 600 demandes par minute.
 - **Le registre danois a des coordonnées fausses** : ne jamais dire « disparue » pour une machine que l'image n'a pas d'abord vue.
 
 **Faits dans la nuit du 28 au 29 décembre 2026 et le matin** (essais 26 et 28 à 32 ; tableau de tous les cas dans `docs/solutions.md`, « Ce que les cas étudiés valent aujourd'hui ») :
@@ -41,7 +41,7 @@ Problèmes ouverts :
 
 Le but final, dit par le responsable le 28 décembre 2026 : **détecter des éoliennes mal alignées pour servir d'exemple**. Rien n'est plus parlant. **Fait avec La Haute Borne** : un graphique et des images avant et après l'automne 2014 (`docs/solutions.md`, « Un vrai défaut, confirmé sans image » ; `scripts/90_haute_borne_example.py`). La preuve vient des capteurs, pas de l'image. **Fait aussi avec le Chili** (essai 23, `docs/chili_ecarts.png`) : une éolienne tournée de 10 à 15°, trouvée par l'image et confirmée par d'autres images. Il manque la cause, faute de mesure au sol. Pour une **machine en panne**, c'est fait cinq fois : Santilly, Greneville-en-Beauce, Beaucaire (deux machines) et Framerville. L'image à montrer : `docs/arretees_france.jpg`.
 
-Accords donnés le 28 décembre 2026 : pousser sur `main` ce qui est testé ; livrer la 1.6.0 et la 1.6.1 (fait) ; lancer des assistants en parallèle. La 1.7.0 n'était acceptée que si le nouveau réseau tenait tous ses critères : il ne les tient pas.
+Accords donnés le 28 décembre 2026 : pousser sur `main` ce qui est testé ; livrer la 1.6.0 et la 1.6.1 (fait) ; lancer des assistants en parallèle. La 1.7.0 n'était acceptée que si le nouveau réseau tenait tous ses critères : il ne les tient pas. **La 1.7.0 livrée est autre chose** : la commande `eolien stopped`, acceptée le 29 décembre 2026 après avoir vu le résultat.
 
 **Accès internet** : le responsable a ouvert tous les sites publics à l'environnement « eolien » le 28 décembre 2026. Plus besoin de demander site par site. Une session peut donc ouvrir Google Earth elle-même, avec le navigateur Chromium installé. Règles de Google lues le même jour : recherche permise sans demande, « une poignée » d'images fixes peut être exportée hors usage commercial, avec mention de la source ; téléchargement en masse interdit. On publie les directions lues, pas les images.
 
@@ -49,7 +49,8 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 
 ## État actuel
 
-- **Version 1.6.1 livrée** sur `main` le 28 décembre 2026, avec l'accord du responsable : une machine cachée par un bord d'image blanc est « à vérifier », et non plus dite absente. Rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien/releases/tag/v1.6.1) par le responsable le même jour : les sessions Claude Code n'en ont pas le droit.
+- **Version 1.7.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : `eolien stopped` en plus, rien d'autre ne change. **Page Release à publier par le responsable** (les sessions Claude Code n'en ont pas le droit) ; c'est elle qui crée l'étiquette `v1.7.0`.
+- **Version 1.6.1**, livrée le 28 décembre 2026, avec l'accord du responsable : une machine cachée par un bord d'image blanc est « à vérifier », et non plus dite absente. Rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien/releases/tag/v1.6.1) par le responsable le même jour : les sessions Claude Code n'en ont pas le droit.
 - **Version 1.6.0**, livrée la même nuit. Mêmes réseaux et mêmes marges que la 1.5.1, donc **mêmes lectures** : tous les chiffres mesurés avec la 1.5 restent valables. `eolien offsets` retire le virage du vent (19 alertes au lieu de 32 en Amérique du Sud) ; dates, tableaux, fiches du fournisseur et fichiers de sortie sont contrôlés, avec une phrase claire au lieu d'une erreur Python. Une vingtaine de défauts trouvés par des relecteurs automatiques, tous reproduits, corrigés et testés (`CHANGELOG.md`).
 - **Marges d'erreur refaites** (`docs/protocole_marges.md`) : 9,5° pour les lectures nettes, 11 à 11,4° sinon. Cinq critères tenus sur cinq. Le 78 % venait surtout du bruit de l'annotation à l'œil.
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
