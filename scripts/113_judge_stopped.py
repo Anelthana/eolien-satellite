@@ -1,0 +1,172 @@
+"""La commande « eolien stopped », telle qu'elle sera livrée, dit-elle vrai ? (docs/protocole_solutions.md, essai 38)
+
+    python scripts/113_judge_stopped.py lire --data vinddata.xlsx --passe historique.xlsx --work DOSSIER --part 0/4    # une photo par machine et par année -> CSV de « eolien run »
+    eolien stopped DOSSIER/lu/*.csv --out DOSSIER/verdicts.csv                                                         # la commande jugée, sans rien d'autre
+    python scripts/113_judge_stopped.py vignettes --work DOSSIER [--nettes DOSSIER_ESSAI_36/vues] ; puis oeil --work DOSSIER    # contrôle à l'aveugle
+    python scripts/113_judge_stopped.py juger                                                                         # sans image -> results/danemark_commande_bilan.json
+
+Photos Skråfoto (Klimadatastyrelsen) de 2017 et 2021, redressées au niveau du sol comme une orthophoto, à 50 cm. Registre : Energistyrelsen.
+"""
+import argparse
+import concurrent.futures as cf
+import importlib.util
+import json
+import threading
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from eolien import stopped
+from eolien.fusion import diff
+
+ROOT = Path(__file__).resolve().parents[1]
+READ, EYE, REPORT = (ROOT / "results" / f"danemark_commande_{f}" for f in ("verdicts.csv", "a_l_oeil.csv", "bilan.json"))
+YEARS, GSD, SIZE, MOST, LEAST, TRUE = (2017, 2021), 0.5, 600, 60, 20, 45  # m par pixel ; pixels ; alertes regardées au plus ; au moins ; écart au vent vu à l'œil (degrés)
+
+
+def sibling(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def seen_before():
+    """Machines dont des photos de 2017 ou 2021 ont été regardées à l'essai 36."""
+    d = pd.read_csv(ROOT / "results" / "danemark_disparues.csv", dtype={"gsrn": str})
+    late = (pd.to_datetime(d.jour_apres) + pd.Timedelta(days=183)).dt.strftime("%Y-%m-%d")
+    left = d.fin.notna() & (d.fin > d.jour_avant) & (d.fin <= late)
+    alert = (d.moins_avant >= 0.5) & (d.plus_apres < 0.5)
+    return set(d.gsrn[(alert & ~left) | ((d.moins_avant >= 0.5) & left & (d.fin <= d.jour_apres) & ~d.remplacee & ~alert)])
+
+
+def ground(P, item, x, y):
+    """Photo redressée au sol, nord en haut : (image rouge-vert-bleu, angle de visée, direction de l'avion), ou None si le carré déborde de la photo."""
+    import cv2
+    import rasterio
+    from rasterio.windows import Window
+    to_pixel, C, (cols, rows) = P.camera(item["properties"])
+    step = (np.arange(SIZE) - SIZE / 2 + 0.5) * GSD
+    E, N = np.meshgrid(x + step, y - step)
+    u, v = to_pixel(np.stack([E, N, np.full_like(E, P.GROUND)], -1))
+    a, b, c, d = int(u.min()) - 8, int(v.min()) - 8, int(u.max()) + 8, int(v.max()) + 8
+    slope = float(np.degrees(np.arctan2(np.hypot(x - C[0], y - C[1]), C[2] - P.GROUND)))
+    if a < 0 or b < 0 or c > cols or d > rows or slope > P.SLOPE:
+        return None
+    w, h = (c - a) // 4, (d - b) // 4
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_USERAGENT="eolien-research/1.0", GDAL_HTTP_MAX_RETRY=3), rasterio.open("/vsicurl/" + item["assets"]["data"]["href"]) as s:
+        raw = s.read((1, 2, 3), window=Window(a, b, c - a, d - b), out_shape=(3, h, w)).transpose(1, 2, 0)
+    k, q = (c - a) / w, (d - b) / h
+    im = cv2.remap(np.ascontiguousarray(raw), ((u - a + 0.5) / k - 0.5).astype("float32"), ((v - b + 0.5) / q - 0.5).astype("float32"), cv2.INTER_LINEAR)
+    return im, slope, float(np.degrees(np.arctan2(C[0] - x, C[1] - y)) % 360)
+
+
+def read(a):
+    import cv2
+    import rasterio
+    from pyproj import Transformer
+
+    from eolien.engine import Engine
+    from eolien.pipeline import Settings, process_scene, write
+    D, P, (part, parts) = sibling("110_danish_alerts"), sibling("98_danish_photos"), map(int, a.part.split("/"))
+    m = D.chosen(D.register(a.data, a.passe)[0], YEARS)
+    m = m[~m.gsrn.isin(seen_before())].sample(frac=1, random_state=38).iloc[part::parts]
+    m = m[:a.limit] if a.limit else m
+    lon, lat = Transformer.from_crs(25832, 4326, always_xy=True).transform(m.x.to_numpy(), m.y.to_numpy())
+    m = m.assign(lon=lon, lat=lat)
+    for d in ("cat", "lu", "sol"):
+        (a.work / d).mkdir(parents=True, exist_ok=True)
+    engine, lock = Engine(threads=1), threading.Lock()
+
+    def one(job):
+        t, year = job
+        out = a.work / "lu" / f"{t.gsrn}_{year}"
+        if Path(f"{out}.report.json").exists():
+            return "lue"
+        try:
+            found = P.photos(t.lon, t.lat, year, a.work / "cat")
+            far = [np.hypot(*(np.array(i["properties"]["pers:perspective_center"][:2]) - (t.x, t.y))) for i in found]
+            got = item = None
+            for k in np.argsort(far)[:P.BEST]:
+                item = found[k]
+                if (got := ground(P, item, t.x, t.y)) is not None:
+                    break
+        except Exception as e:  # comptée, ne doit pas arrêter les autres
+            return type(e).__name__
+        if got is None:
+            return "sans photo"
+        im, slope, side = got
+        tif = a.work / "sol" / f"{t.gsrn}_{year}.tif"
+        half = SIZE * GSD / 2
+        with rasterio.open(tif, "w", driver="GTiff", width=SIZE, height=SIZE, count=3, dtype="uint8", crs="EPSG:25832", transform=rasterio.transform.from_origin(t.x - half, t.y + half, GSD, GSD)) as s:
+            s.write(im.transpose(2, 0, 1))
+        with lock:
+            rows, rep = process_scene(tif, [dict(id=t.gsrn, lon=t.lon, lat=t.lat)], engine, Settings(acquired=item["properties"]["datetime"], off_nadir=slope, view_azimuth=side))
+        rep.scene = item["id"]
+        write(rows, rep, out)
+        cv2.imwrite(str(tif.with_suffix(".jpg")), im[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 88])
+        tif.unlink()
+        return "lue"
+    with cf.ThreadPoolExecutor(6) as ex:
+        print(len(m), "machines", pd.Series(list(ex.map(one, [(t, y) for t in m.itertuples() for y in YEARS]))).value_counts().to_dict())
+
+
+def sheets(a):
+    """Alertes et témoins mélangés, numérotés, sans rien qui les distingue. La clé reste à part, dans ``cle.csv``."""
+    import cv2
+    v = pd.read_csv(a.work / "verdicts.csv", dtype={"id": str})
+    v["annee"] = v.acquired.str[:4].astype("Int64")
+    v.to_csv(READ, index=False)
+    alert, calm, check = (v[v.verdict == k] for k in (stopped.ALERT, stopped.FINE, stopped.CHECK))
+    n = min(len(alert), MOST)
+    both = pd.concat([alert.sample(n, random_state=82), calm.sample(n, random_state=82), check.sample(min(len(check), 24), random_state=82)]).sample(frac=1, random_state=82).reset_index(drop=True)
+    tiles = []
+    for k, r in enumerate(both.itertuples()):
+        f = a.work / "lu" / f"{r.id}_{r.annee}.report.json"
+        fine = a.nettes / f"{r.id}_{json.loads(f.read_text())['scene']}.jpg" if a.nettes else None
+        if fine and fine.exists():
+            im = cv2.imread(str(fine))[95:545, 95:545]
+        else:
+            im = cv2.imread(str(a.work / "sol" / f"{r.id}_{r.annee}.jpg"))[210:390, 210:390]
+        im = cv2.resize(im, (450, 450), interpolation=cv2.INTER_CUBIC)
+        cv2.putText(im, str(k), (8, 34), 0, 1.1, (0, 0, 255), 3)
+        tiles.append(im)
+    for k in range(0, len(tiles), 12):
+        t = tiles[k:k + 12] + [np.zeros((450, 450, 3), "uint8")] * max(0, 12 - len(tiles[k:]))
+        cv2.imwrite(str(a.work / f"planche_{k // 12}.png"), np.vstack([np.hstack(t[i:i + 4]) for i in range(0, 12, 4)]))
+    both[["id", "annee", "verdict", "wind_from_deg"]].to_csv(a.work / "cle.csv", index_label="n")
+    print(len(both), "vignettes")
+
+
+def eye(a):
+    """``oeil.csv`` (n, direction du rotor vue à l'œil, vide si illisible) face à la clé."""
+    e = pd.read_csv(a.work / "cle.csv", dtype={"id": str}).merge(pd.read_csv(a.work / "oeil.csv"), on="n", validate="1:1")
+    e["de_travers"] = np.abs(diff(e.oeil.to_numpy(float), e.wind_from_deg.to_numpy())) >= TRUE
+    e.to_csv(EYE, index=False)
+
+
+def judge():
+    v, e = pd.read_csv(READ, dtype={"id": str}), pd.read_csv(EYE, dtype={"id": str})
+    a, c, k = (e[e.verdict == x] for x in (stopped.ALERT, stopped.FINE, stopped.CHECK))
+    out = dict(lectures=len(v), verdicts=v.verdict.value_counts().to_dict(), non_jugees=v.reason[v.verdict == stopped.UNJUDGED].value_counts().to_dict(), machines_signalees=int(v.id[v.verdict == stopped.ALERT].nunique()),
+               jours=int(v.acquired[v.verdict == stopped.ALERT].str[:10].nunique()), alertes_regardees=len(a), alertes_vraies=int(a.de_travers.sum()), alertes_illisibles=int(a.oeil.isna().sum()),
+               temoins=len(c), temoins_de_travers=int(c.de_travers.sum()), a_verifier_regardees=len(k), a_verifier_vraies=int(k.de_travers.sum()))
+    out |= dict(critere_82=bool(len(a) >= LEAST and a.de_travers.mean() >= 0.9), critere_83=bool(c.de_travers.mean() <= 0.05))
+    REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=("lire", "vignettes", "oeil", "juger"))
+    for k in ("--data", "--passe", "--work", "--nettes"):
+        ap.add_argument(k, type=Path)
+    ap.add_argument("--part", default="0/1")
+    ap.add_argument("--limit", type=int, help="nombre de machines, pour un essai")
+    a = ap.parse_args()
+    judge() if a.cmd == "juger" else dict(lire=read, vignettes=sheets, oeil=eye)[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()

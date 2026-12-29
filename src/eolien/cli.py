@@ -6,6 +6,7 @@ import argparse
 import json
 import logging
 import sys
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from multiprocessing import get_context
@@ -229,6 +230,28 @@ def offsets(a):
     return 0
 
 
+def stopped(a):
+    from . import stopped as s
+    from .era5 import SERVICE, open_meteo
+    _free(a.out, a.results, s.FIELDS)
+    if (a.wind_from is None) != (a.wind_speed is None):
+        raise ValueError("--wind-from et --wind-speed vont ensemble")
+    if a.wind_from is not None and not (0 <= a.wind_from <= 360 and 0 <= a.wind_speed <= 80):
+        raise ValueError("--wind-from attend 0 à 360 degrés, --wind-speed 0 à 80 m/s")
+
+    def ask(points):
+        print(f"vent demandé par Internet à {SERVICE} pour {len(points)} lecture(s) : seuls le jour et la position arrondie à 0,25° sont envoyés ; --offline l'empêche", file=sys.stderr)
+        return open_meteo(points)
+
+    rows = s.load(a.results)
+    s.set_wind(rows, None if a.wind_from is None else (a.wind_speed, a.wind_from), None if a.offline else ask)
+    rows = s.judge(rows)
+    s.write(rows, a.out)
+    why = Counter(r["reason"] for r in rows if r["verdict"] == s.UNJUDGED)
+    print(json.dumps(dict(lectures=len(rows), verdicts=dict(Counter(r["verdict"] for r in rows)), non_jugees=dict(why), sans_doute_a_l_arret=[r["id"] for r in rows if r["verdict"] == s.ALERT], out=a.out), ensure_ascii=False))
+    return 0
+
+
 def check(a):
     from .selftest import selftest
     ok, detail = selftest(_engine(a.models, a.threads))
@@ -279,6 +302,13 @@ def main(argv=None):
     o.add_argument("results", nargs="+", help="CSV écrits par « eolien run », un par date, mêmes positions")
     o.add_argument("--out", default="offsets.csv")
     o.set_defaults(fn=offsets)
+    t = sub.add_parser("stopped", help="machines de travers du vent, donc sans doute à l'arrêt ; une image suffit")
+    t.add_argument("results", nargs="+", help="CSV écrits par « eolien run », avec l'heure de prise")
+    t.add_argument("--out", default="stopped.csv")
+    t.add_argument("--wind-from", type=float, help="direction d'où vient le vent, en degrés, à la place de tout autre vent")
+    t.add_argument("--wind-speed", type=float, help="vitesse du vent à hauteur de moyeu, en m/s")
+    t.add_argument("--offline", action="store_true", help="ne demande jamais le vent par Internet : sans vent donné, la machine n'est pas jugée")
+    t.set_defaults(fn=stopped)
     c = sub.add_parser("chip", help="vignettes nord en haut, centrées sur une éolienne")
     c.add_argument("images", nargs="+")
     c.add_argument("--gsd", type=float, required=True, help="mètres par pixel")

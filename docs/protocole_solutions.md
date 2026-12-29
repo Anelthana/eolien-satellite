@@ -1542,6 +1542,21 @@ Avec les 21 alertes annotées avant, 38 sur 40 sont vraiment à 45° ou plus du 
 
 **Ce que cela prouve** : depuis un satellite, l'outil trouve des machines qui ne sont pas face au vent. **Ce que cela ne prouve pas** : qu'elles sont en panne. Un entretien, un arrêt demandé par le réseau ou un vent tombé localement donnent la même image. Seul l'essai 34 a une production en face, et il est fait sur des photos d'avion.
 
+## Essai 38 : la commande « eolien stopped », telle qu'elle sera livrée
+
+Écrit le 29 décembre 2026 à 10 h 16 UTC, code compris, avant de chercher une seule machine à l'arrêt sur ces photos. **Pourquoi** : la commande diffère des essais 34 et 37. Elle se contente d'une photo, et range ses alertes en trois verdicts, un tri ajouté après avoir vu les images satellite. Elle n'entrera dans une version que si cet essai est tenu.
+
+**Le lot.** Les machines danoises de l'essai 36, sur les photos de **2017 et 2021** : une seule photo par machine et par année, la plus à la verticale, redressée au niveau du sol comme une orthophoto ordinaire et réduite à 50 cm. Chacune passe par `eolien run`, puis tous les résultats par `eolien stopped`, sans aucun réglage (`scripts/113_judge_stopped.py`).
+
+**Déjà vu.** L'essai 36 a lu d'autres cadrages de ces photos, pour savoir si la machine était là, pas où elle regardait. Les 26 machines dont j'avais regardé les photos sont retirées, et ont servi à vérifier que le programme tourne. Ce sont les machines de l'essai 34, à d'autres années.
+
+82. **Les alertes « de travers, sans doute à l'arrêt » sont vraies** : neuf sur dix au moins montrent un rotor à 45° ou plus du vent, à l'œil, vignettes mélangées à autant de témoins « pas d'alerte ». Soixante au plus, tirées au sort. Une vignette illisible compte comme fausse. Avec moins de vingt alertes, l'essai ne prouve rien et compte comme manqué.
+83. **Peu d'oubliées** : un témoin sur vingt au plus est de travers.
+
+Publiés sans critère : combien de machines tombent dans chaque verdict, combien ne sont pas jugées et pourquoi, et la part vraie des « de travers, à vérifier ».
+
+**Faiblesses.** L'IA regarde, pas un humain. L'État ne publie pas ici la production mensuelle de ces années : rien ne confirmera l'arrêt, seulement la direction. Et ce sont des photos d'avion réduites, pas des images de satellite.
+
 ## Essai 35 : une vraie machine mise de travers exprès, l'écart aux voisines la trahit-il ?
 
 Écrit le 29 décembre 2026 à 9 h 27 UTC, avant d'ouvrir les minutes décalées. **Pourquoi** : la chance de voir un défaut (« 62 % pour 10° ») vient de défauts ajoutés par calcul. À SMARTEOLE, en France, une machine de 2 MW a vraiment été tournée exprès, de 0 à 20°, au milieu de six voisines, pendant 56 jours de 2020 ([données publiques](https://zenodo.org/records/7342466)).

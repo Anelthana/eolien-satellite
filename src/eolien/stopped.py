@@ -1,0 +1,116 @@
+"""Quelles éoliennes sont de travers du vent, donc sans doute à l'arrêt ? Une image suffit.
+
+Une machine en marche regarde le vent. Une machine arrêtée reste souvent bloquée dans une autre direction. Entrée : les CSV de ``eolien run``.
+Ni la cause ni la durée de l'arrêt ne se lisent sur une image, et une machine en panne restée face au vent n'est pas vue. Chaque lecture a sa
+ligne en sortie : ce qui n'a pas pu être jugé est dit, avec la raison."""
+from __future__ import annotations
+
+import csv
+import math
+
+import numpy as np
+
+from .fusion import diff
+from .sun import parse_time
+from .tables import number, read_table
+
+CONF, WIND = 0.8, 5.0  # lecture nette ; en dessous de ce vent (m/s), une machine en marche peut regarder ailleurs
+OFF, NEXT = 60.0, 45.0  # écart au vent, puis aux voisines, à partir duquel une machine est de travers (°)
+OTHERS, NEAR, APART, TIME = 3, 20.0, 0.02, 3600.0  # voisines : nombre, distance (km), distance sous laquelle c'est la même machine, délai (s)
+ALERT, CHECK, DOUBT, FINE, UNJUDGED = "de travers, sans doute à l'arrêt", "de travers, à vérifier", "vent douteux", "pas d'alerte", "non jugée"
+NEEDED = ("id", "lon", "lat", "status", "yaw_deg", "confidence", "sense_from_context", "acquired")
+REFUSED = {"review": "lecture à vérifier", "no_turbine": "aucune éolienne vue"}
+FIELDS = ["id", "acquired", "verdict", "reason", "lon", "lat", "yaw_deg", "wind_from_deg", "wind_speed_ms", "wind_source", "off_wind_deg", "neighbours", "off_neighbours_deg"]
+
+
+def load(files):
+    """Une ligne par lecture, avec la raison de ne pas la juger s'il y en a déjà une."""
+    out = []
+    for f in files:
+        names, rows = read_table(f)
+        if lost := [k for k in NEEDED if k not in names]:
+            raise ValueError(f"{f} : ce n'est pas un CSV écrit par « eolien run » (colonne absente : {', '.join(lost)})")
+        for _, r in rows:
+            ok = r["status"] == "ok"
+            why = "" if ok else REFUSED.get(r["status"], "position hors de l'image ou inutilisable")
+            if ok and r["sense_from_context"].lower() == "true":  # l'image n'a pas tranché : ne pas compter 180° d'écart à tort
+                why = "avant et arrière départagés par le parc ou le vent, pas par l'image"
+            elif ok and not r["acquired"]:
+                why = "heure de prise absente : relancez « eolien run » avec --acquired"
+            own = r.get("wind_from_deg") and r.get("wind_speed_ms")
+            out.append(dict.fromkeys(FIELDS, "") | dict(
+                id=r["id"], acquired=r["acquired"], reason=why, lon=number(r["lon"]) if r["lon"] else "", lat=number(r["lat"]) if r["lat"] else "",
+                yaw_deg=number(r["yaw_deg"]) if ok else "", when=parse_time(r["acquired"]) if r["acquired"] else None, sharp=ok and number(r["confidence"]) >= CONF,
+                wind=(number(r["wind_speed_ms"]), number(r["wind_from_deg"])) if own else None, wind_source="eolien run" if own else ""))
+    return out
+
+
+def set_wind(rows, given=None, ask=None):
+    """Vent de chaque lecture : celui qu'on donne, sinon celui de « eolien run », sinon celui que rend ``ask([(lat, lon, heure)])``.
+
+    Seules les lectures qui peuvent être jugées sont demandées. Renvoie leur nombre."""
+    todo = [r for r in rows if not r["reason"]]
+    if given:
+        times = [r["when"].timestamp() for r in todo]
+        if times and max(times) - min(times) > TIME:
+            raise ValueError("un seul vent donné pour des images prises à plus d'une heure d'écart : lancez la commande une fois par date")
+        for r in todo:
+            r.update(wind=given, wind_source="donné")
+        return 0
+    todo = [r for r in todo if r["sharp"] and r["wind"] is None]
+    if todo and ask:
+        for r, w in zip(todo, ask([(r["lat"], r["lon"], r["when"]) for r in todo]), strict=True):
+            r.update(wind=w, wind_source="ERA5" if w else "")
+    return len(todo)
+
+
+def _around(rows):
+    """Pour chaque lecture utilisable : directions des autres machines lues dans l'heure à moins de ``NEAR`` km, une seule fois chacune."""
+    good = sorted((r for r in rows if not r["reason"]), key=lambda r: r["when"])
+    t = np.array([r["when"].timestamp() for r in good])
+    yaw, lon, lat = (np.array([r[k] for r in good], float) for k in ("yaw_deg", "lon", "lat"))
+    for i, r in enumerate(good):
+        a, b = np.searchsorted(t, t[i] - TIME), np.searchsorted(t, t[i] + TIME, "right")
+        x, y = diff(lon[a:b], lon[i]) * math.cos(math.radians(lat[i])) * 111.3, (lat[a:b] - lat[i]) * 111.3
+        far = np.hypot(x, y)
+        kept: list[int] = []
+        for k in sorted(np.flatnonzero((far <= NEAR) & (far > APART)), key=lambda k: abs(t[a + k] - t[i])):
+            if all(math.hypot(x[k] - x[j], y[k] - y[j]) > APART for j in kept):
+                kept.append(int(k))
+        yield r, yaw[a:b][kept]
+
+
+def judge(rows):
+    """Remplit verdict et raison de chaque ligne."""
+    for r, v in _around(rows):
+        gap = float(diff(r["yaw_deg"], v[0] + np.median(diff(v, v[0])))) if len(v) >= OTHERS else None
+        same = len(v) >= 2 and int((np.abs(diff(v, r["yaw_deg"])) < NEXT).sum()) > max(1, len(v) / 2)
+        r.update(neighbours=len(v), off_neighbours_deg="" if gap is None else gap)
+        if r["wind"]:
+            r.update(wind_speed_ms=r["wind"][0], wind_from_deg=r["wind"][1], off_wind_deg=float(diff(r["yaw_deg"], r["wind"][1])))
+        if not r["sharp"]:
+            r["reason"] = "lecture pas assez nette"
+        elif not r["wind"]:
+            r["reason"] = "vent inconnu"
+        elif r["wind"][0] < WIND:
+            r["reason"] = f"vent sous {WIND:.0f} m/s"
+        elif abs(r["off_wind_deg"]) < OFF:
+            r["verdict"] = FINE
+        elif same:
+            r.update(verdict=DOUBT, reason="tournée comme ses voisines : le vent est sans doute faux ici")
+        elif gap is not None and abs(gap) >= NEXT:
+            r["verdict"] = ALERT
+        else:
+            r.update(verdict=CHECK, reason="les voisines ne tranchent pas" if gap is not None else "pas assez de voisines pour vérifier le vent")
+    for r in rows:
+        r["verdict"] = r["verdict"] or UNJUDGED
+    order = [ALERT, CHECK, DOUBT, UNJUDGED, FINE]
+    return sorted(rows, key=lambda r: order.index(r["verdict"]))
+
+
+def write(rows, path):
+    with open(path, "w", newline="", encoding="utf-8") as h:
+        w = csv.DictWriter(h, FIELDS, lineterminator="\n", extrasaction="ignore")
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: round(v, 6 if k in ("lon", "lat") else 1) if isinstance(v, float) else v for k, v in r.items()})

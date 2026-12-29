@@ -66,7 +66,7 @@ eolien run scene.tif --positions parc.csv --acquired 2024-03-07T17:32:00Z --out 
 | `eolien run` | lire une image ou tout un lot |
 | `eolien sheet` | planche des machines à vérifier à l'œil |
 | `eolien offsets` | repérer les machines mal alignées, à partir de plusieurs dates |
-| `python scripts/113_find_stopped.py` | repérer les machines à l'arrêt, à partir d'une image et du vent ([mode d'emploi](docs/exploitation.md#chercher-les-machines-à-larrêt)) |
+| `eolien stopped` | repérer les machines de travers du vent, donc sans doute à l'arrêt : une image suffit (pas encore livrée, [mode d'emploi](docs/exploitation.md#chercher-les-machines-à-larrêt)) |
 | `eolien find` | chercher les éoliennes sans liste de positions (à l'essai) |
 
 **[Un exemple complet, avec de vraies images](docs/exemple.md)** : 73 éoliennes trouvées puis lues sur une image satellite, sans aucune liste, puis une machine suspecte repérée sur neuf ans de photos.

@@ -5,6 +5,7 @@ import importlib.util
 import json
 import re
 from argparse import Namespace
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -12,7 +13,7 @@ import pandas as pd
 import pytest
 from rasterio import warp
 
-from eolien import offsets
+from eolien import offsets, stopped
 from eolien.engine import Engine
 from eolien.fusion import diff
 from eolien.selftest import selftest
@@ -670,17 +671,16 @@ def test_stopped_and_gone_machines(name, report, tmp_path, monkeypatch):
     assert json.loads((tmp_path / report).read_text("utf-8")) == published(report)
 
 
-def test_find_stopped(tmp_path):
-    """Le programme pour les utilisateurs applique bien la règle jugée à l'essai 37, et lit un vrai CSV de « eolien run »."""
+def test_stopped_command_follows_the_exam(tmp_path):
+    """« eolien stopped » applique la règle de l'essai 37 : mêmes lectures jugées, mêmes alertes, mêmes voisines."""
     pytest.importorskip("pandas")
-    s, exam = script("113_find_stopped"), script("112_satellite_stopped")
+    exam, told = script("112_satellite_stopped"), published("satellite_arret_bilan.json")
     d = pd.read_csv(exam.READ, dtype={"id": str}).merge(pd.read_csv(exam.PLACE, dtype={"id": str})[["file", "id", "timestamp", "lon", "lat"]], on=["file", "id"])
     d = d[d.apres_statut.eq("ok")]
     f = tmp_path / "lectures.csv"
-    pd.DataFrame(dict(id=d.file + d.id, lon=d.lon, lat=d.lat, status="ok", yaw_image_deg=d.apres_lu, confidence=d.apres_conf, acquired=d.timestamp, wind_from_deg=d.vent, wind_speed_ms=d.v)).to_csv(f, index=False)
-    judged, rows = s.find(s.load([f]))
-    kinds, told = [r["verdict"] for r in rows], published("satellite_arret_bilan.json")
-    assert (judged, len(rows)) == (told["jugeables"], told["alertes"])
-    assert (kinds.count("à l'arrêt"), kinds.count("vent douteux")) == (told["apres_coup"]["contredites_par_les_voisines"], told["apres_coup"]["tournees_comme_leurs_voisines"])
-    from eolien.pipeline import FIELDS
-    assert set(s.NEEDED) <= set(FIELDS)
+    pd.DataFrame(dict(id=d.file + d.id, lon=d.lon, lat=d.lat, status="ok", yaw_deg=d.apres_lu, confidence=d.apres_conf, sense_from_context=False, acquired=d.timestamp, wind_from_deg=d.vent, wind_speed_ms=d.v)).to_csv(f, index=False)
+    rows = stopped.load([f])
+    assert stopped.set_wind(rows) == 0
+    n = Counter(r["verdict"] for r in stopped.judge(rows))
+    assert n[stopped.ALERT] + n[stopped.CHECK] + n[stopped.DOUBT] == told["alertes"] and sum(n.values()) - n[stopped.UNJUDGED] == told["jugeables"]
+    assert (n[stopped.ALERT], n[stopped.DOUBT]) == (told["apres_coup"]["contredites_par_les_voisines"], told["apres_coup"]["tournees_comme_leurs_voisines"])

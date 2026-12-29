@@ -39,6 +39,7 @@ mccabe.max-complexity = 16
 
 [tool.ruff.lint.per-file-ignores]
 "src/eolien/linz.py" = ["S310"]  # adresse fixe, en https
+"src/eolien/era5.py" = ["S310"]  # idem
 "tests/*" = ["S101", "B905"]
 "scripts/*" = ["S101", "S310", "B905", "B007", "E731", "E741"]  # scripts d'étude, non livrés : adresses fixes en https, notations courtes
 
@@ -46,5 +47,5 @@ mccabe.max-complexity = 16
 ignore_missing_imports = true
 # code de production ; les modules d'entraînement (model, simulator, infer...) ne sont pas livrés
 files = ["src/eolien/pipeline.py", "src/eolien/engine.py", "src/eolien/fusion.py", "src/eolien/cli.py", "src/eolien/monitor.py", "src/eolien/sun.py", "src/eolien/shadow.py", "src/eolien/search.py",
-         "src/eolien/lean.py", "src/eolien/metadata.py", "src/eolien/sheet.py", "src/eolien/offsets.py", "src/eolien/tables.py"]
+         "src/eolien/lean.py", "src/eolien/metadata.py", "src/eolien/sheet.py", "src/eolien/offsets.py", "src/eolien/stopped.py", "src/eolien/era5.py", "src/eolien/tables.py"]
 follow_imports = "silent"
