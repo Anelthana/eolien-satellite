@@ -673,9 +673,9 @@ def test_stopped_and_gone_machines(name, report, tmp_path, monkeypatch):
     assert json.loads((tmp_path / report).read_text("utf-8")) == published(report)
 
 
-@pytest.mark.parametrize("name,model,report", [("119_sentinel_spinning", "sentinel_tourne_modele.json", "sentinel_tourne_bilan.json"), ("120_sentinel_long_stops", "sentinel_mois_modele.json", "sentinel_mois_bilan.json")])
+@pytest.mark.parametrize("name,model,report", [("119_sentinel_spinning", "sentinel_tourne_modele.json", "sentinel_tourne_bilan.json"), ("120_sentinel_long_stops", "sentinel_mois_modele.json", "sentinel_mois_bilan.json"), ("121_sentinel_neighbours", "sentinel_voisines_modele.json", "sentinel_voisines_bilan.json")])
 def test_sentinel_spinning(name, model, report, tmp_path, monkeypatch):
-    """Essais 44 et 45 : le réglage et les bilans publiés se refont à partir des mesures publiées, sans image."""
+    """Essais 44 à 46 : le réglage et les bilans publiés se refont à partir des mesures publiées, sans image."""
     pytest.importorskip("pandas")
     s = script(name)
     monkeypatch.setattr(s, "MODEL", tmp_path / model)
@@ -683,7 +683,7 @@ def test_sentinel_spinning(name, model, report, tmp_path, monkeypatch):
     s.regler()
     s.juger()
     mine, theirs = json.loads((tmp_path / model).read_text("utf-8")), published(model)
-    assert mine["poids"] == pytest.approx(theirs["poids"], rel=1e-3, abs=1e-4) and mine["seuil"] == pytest.approx(theirs["seuil"], abs=1e-3)
+    assert mine.get("poids") == pytest.approx(theirs.get("poids"), rel=1e-3, abs=1e-4) and mine["seuil"] == pytest.approx(theirs["seuil"], abs=1e-3)
     assert json.loads((tmp_path / report).read_text("utf-8")) == published(report)
 
 

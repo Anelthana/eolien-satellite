@@ -145,6 +145,23 @@ def broken(d, limit):
                 longues_pannes=[dict(machine=r.id, jours=int(r.jours), mois_vus=int(r["size"]), mois_signales=int(r["sum"])) for _, r in long.iterrows()])
 
 
+def afterwards(d, limit):
+    """Hors critères, calculé après le verdict : chaque passage seul, les arrêts d'une semaine ou plus pris en entier, et les suites de passages sans arrêt."""
+    s119, d = load("119_sentinel_spinning.py"), gaps(d)
+    d = d[d.ecart.notna()]
+    n = d[~d.mois.isin(OPENED) & d.mois.str[5:].astype(int).isin(MONTHS)]
+    a, b = n[n.arret >= 0.99].ecart, n[n.arret <= 0].ecart
+    out = dict(par_passage=dict(arrets=len(a), trouves=int((a > limit).sum()), sans_arret=len(b), fausses=int((b > limit).sum()), auc=round(float(s119.auc(a, b)), 3)))
+    long = d[(d.arret >= 0.99) & (d.jours >= 7)]
+    out["arrets_d_une_semaine"] = [dict(machine=i, jours=int(j), passages=len(g), ecart_median=round(float(g.ecart.median()), 2), signale=bool(g.ecart.median() > limit), mois_deja_ouvert=bool(g.mois.isin(OPENED).any())) for (i, j), g in long.groupby(["id", "jours"])]
+    calm = d[d.arret <= 0].sort_values(["id", "heure"])
+    out["suites_sans_arret"] = {}
+    for k in (2, 3, 5):
+        v = calm.groupby("id").ecart.transform(lambda q, k=k: q.rolling(k).median()).dropna()
+        out["suites_sans_arret"][str(k)] = dict(suites=len(v), fausses=int((v > limit).sum()))
+    return out
+
+
 def monthly(d):
     d = gaps(d)
     q = d[d.ecart.notna()].groupby(["groupe", "id", "mois"]).agg(vues=("ecart", "size"), ecart=("ecart", "median"), production=("production", "first")).reset_index()
@@ -191,6 +208,7 @@ def juger():
     f = ROOT / "results" / "sentinel_voisines_pannes.csv"
     if f.exists():
         q = out["pannes"] = broken(pd.read_csv(f), model["seuil"])
+        out["apres_coup"] = afterwards(pd.read_csv(f), model["seuil"])
         found = sum(x["mois_signales"] > 0 for x in q["longues_pannes"])
         out["critere_102"] = bool(q["mois_en_panne"] >= 8 and q["trouves"] >= 0.6 * q["mois_en_panne"])
         out["critere_103"] = bool(q["mois_sans_arret"] >= 200 and q["fausses"] <= 0.05 * q["mois_sans_arret"])

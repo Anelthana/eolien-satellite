@@ -242,6 +242,8 @@ Aucune publication trouvée sur la lecture de l'orientation avec ces deux satell
 
 **Face aux capteurs, un seul passage dit souvent si une grande éolienne tourne** ([essai 44](protocole_solutions.md#essai-44-résultat--on-voit-si-elle-tourne-mais-trop-de-fausses-alertes-dans-un-parc)). Kelmarsh et Hill of Towie, machines de 82 à 92 m, jamais vues par le réglage : 25 arrêts sur 31 trouvés par vent de 5 m/s ou plus. Mais 17 % des machines en marche sont signalées à tort, pour 10 % permis : pas livré. **Sur des machines de 50 à 70 m, rien** : 1 mois d'arrêt trouvé sur 75 ([essai 45](protocole_solutions.md#essai-45-résultat--manqué-les-machines-moyennes-sont-trop-petites)). La durée d'un arrêt reste donc sans réponse.
 
+**Comparer chaque machine à ses voisines dans la même image n'a pas suffi** ([essai 46](protocole_solutions.md#essai-46-résultat--non-prouvé-trop-peu-de-pannes-vues-et-trop-de-fausses-alertes-au-danemark)). À Hill of Towie, 8 mois sans arrêt sur 218 sont signalés à tort, ce qui est bon. Au Danemark, 10 sur 94, ce qui est trop. Et trois mois de panne seulement ont été assez vus, dont un signalé : la panne n'est pas prouvée. Rien n'est ajouté à l'outil.
+
 ## Un vrai défaut, confirmé sans image
 
 À La Haute Borne, un parc de quatre machines dont les capteurs sont publics, trois lectures de 2014, sur deux machines à l'arrêt, les montraient tournées 7° à gauche du vent. Celles de 2016 et 2017 ne montraient presque plus rien (−2,0 et +0,6°). Était-ce un vrai défaut, ou une erreur de lecture ?

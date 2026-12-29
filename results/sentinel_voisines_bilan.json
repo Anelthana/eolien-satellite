@@ -34,5 +34,203 @@
     "signales": 2
    }
   }
- }
+ },
+ "jugement": {
+  "80_a_100_m": {
+   "normal": {
+    "mois": 94,
+    "machines": 21,
+    "signales": 10
+   },
+   "presque_nul": {
+    "mois": 3,
+    "machines": 3,
+    "signales": 2
+   }
+  },
+  "autres_tailles": {
+   "normal": {
+    "mois": 273,
+    "machines": 44,
+    "signales": 25
+   },
+   "nul": {
+    "mois": 2,
+    "machines": 2,
+    "signales": 2
+   },
+   "presque_nul": {
+    "mois": 8,
+    "machines": 8,
+    "signales": 3
+   }
+  }
+ },
+ "pannes": {
+  "mois_en_panne": 3,
+  "trouves": 1,
+  "mois_sans_arret": 218,
+  "fausses": 8,
+  "longues_pannes": [
+   {
+    "machine": "H06",
+    "jours": 173,
+    "mois_vus": 1,
+    "mois_signales": 0
+   },
+   {
+    "machine": "H20",
+    "jours": 65,
+    "mois_vus": 1,
+    "mois_signales": 0
+   },
+   {
+    "machine": "H21",
+    "jours": 108,
+    "mois_vus": 1,
+    "mois_signales": 1
+   }
+  ]
+ },
+ "apres_coup": {
+  "par_passage": {
+   "arrets": 38,
+   "trouves": 24,
+   "sans_arret": 847,
+   "fausses": 71,
+   "auc": 0.929
+  },
+  "arrets_d_une_semaine": [
+   {
+    "machine": "H06",
+    "jours": 12,
+    "passages": 1,
+    "ecart_median": 3.68,
+    "signale": true,
+    "mois_deja_ouvert": true
+   },
+   {
+    "machine": "H06",
+    "jours": 64,
+    "passages": 3,
+    "ecart_median": 1.62,
+    "signale": false,
+    "mois_deja_ouvert": true
+   },
+   {
+    "machine": "H06",
+    "jours": 173,
+    "passages": 5,
+    "ecart_median": 2.46,
+    "signale": true,
+    "mois_deja_ouvert": false
+   },
+   {
+    "machine": "H08",
+    "jours": 17,
+    "passages": 1,
+    "ecart_median": -0.63,
+    "signale": false,
+    "mois_deja_ouvert": true
+   },
+   {
+    "machine": "H11",
+    "jours": 23,
+    "passages": 1,
+    "ecart_median": 1.16,
+    "signale": false,
+    "mois_deja_ouvert": true
+   },
+   {
+    "machine": "H12",
+    "jours": 20,
+    "passages": 2,
+    "ecart_median": 2.65,
+    "signale": true,
+    "mois_deja_ouvert": true
+   },
+   {
+    "machine": "H13",
+    "jours": 20,
+    "passages": 1,
+    "ecart_median": 1.09,
+    "signale": false,
+    "mois_deja_ouvert": true
+   },
+   {
+    "machine": "H14",
+    "jours": 21,
+    "passages": 2,
+    "ecart_median": 2.73,
+    "signale": true,
+    "mois_deja_ouvert": true
+   },
+   {
+    "machine": "H15",
+    "jours": 12,
+    "passages": 1,
+    "ecart_median": 2.09,
+    "signale": true,
+    "mois_deja_ouvert": true
+   },
+   {
+    "machine": "H15",
+    "jours": 52,
+    "passages": 3,
+    "ecart_median": 3.96,
+    "signale": true,
+    "mois_deja_ouvert": false
+   },
+   {
+    "machine": "H17",
+    "jours": 115,
+    "passages": 8,
+    "ecart_median": 2.53,
+    "signale": true,
+    "mois_deja_ouvert": true
+   },
+   {
+    "machine": "H18",
+    "jours": 19,
+    "passages": 2,
+    "ecart_median": 3.62,
+    "signale": true,
+    "mois_deja_ouvert": false
+   },
+   {
+    "machine": "H20",
+    "jours": 65,
+    "passages": 4,
+    "ecart_median": 1.69,
+    "signale": false,
+    "mois_deja_ouvert": false
+   },
+   {
+    "machine": "H21",
+    "jours": 108,
+    "passages": 5,
+    "ecart_median": 2.34,
+    "signale": true,
+    "mois_deja_ouvert": false
+   }
+  ],
+  "suites_sans_arret": {
+   "2": {
+    "suites": 1510,
+    "fausses": 67
+   },
+   "3": {
+    "suites": 1489,
+    "fausses": 60
+   },
+   "5": {
+    "suites": 1447,
+    "fausses": 32
+   }
+  }
+ },
+ "critere_102": false,
+ "critere_103": true,
+ "critere_104": false,
+ "critere_105": false
 }

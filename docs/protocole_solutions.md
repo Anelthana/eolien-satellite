@@ -1982,6 +1982,25 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **Ce que cela ne prouverait pas** : que la règle trouve les pannes d'un parc absent du réglage. Seul le rodage danois va dans ce sens, sur 12 mois.
 
+### Essai 46, résultat : non prouvé, trop peu de pannes vues et trop de fausses alertes au Danemark
+
+426 passages sur Hill of Towie et 24 groupes de machines danoises (`results/sentinel_voisines_pannes.csv`, `results/sentinel_voisines_jugement.csv`, `results/sentinel_voisines_bilan.json`).
+
+- **Critère 102 : manqué.** Trois mois de panne seulement ont été assez vus, il en fallait huit ; un seul est signalé.
+- **Critère 103 : tenu.** 8 fausses alertes sur 218 mois sans arrêt, 3,7 % pour 5 % permis.
+- **Critère 104 : manqué.** Trois longues pannes assez vues, il en fallait quatre ; une seule est signalée.
+- **Critère 105 : manqué.** 10 fausses alertes sur 94 mois normaux au Danemark, 11 % pour 6 % permis. Il fallait aussi cent mois.
+
+**Notre erreur** : les critères 102 et 104 demandaient plus de cas que les images n'en donnaient. L'Écosse est nuageuse, et un mois y a rarement deux vues nettes. Compter d'abord les vues nettes, sans ouvrir les notes, l'aurait montré.
+
+**Après coup, donc sans valeur de preuve** :
+
+- **Passage par passage**, dans les mêmes mois jamais ouverts : 24 arrêts sur 38 trouvés, 71 fausses alertes sur 847 (8 %), classement de 0,93. Le signal existe bien.
+- **Un arrêt pris en entier**, tous passages réunis, plutôt que mois par mois : 9 arrêts d'une semaine ou plus sur 14 dépassent le seuil. Parmi les 5 hors des mois déjà ouverts, 4 le dépassent, de 19 à 173 jours. Le cinquième, 65 jours, reste juste en dessous.
+- **Plus on a de passages, moins on se trompe** : 4,4 % de fausses alertes avec deux passages de suite, 2,2 % avec cinq.
+
+**Ce qu'on en retient** : comparer aux voisines ramène les fausses alertes de 17 % à environ 4 % dans un parc qui a servi au réglage, pas ailleurs. **Rien n'est ajouté à l'outil.** Pour une vraie preuve, il faudrait un parc neuf, avec ses arrêts publiés, et juger chaque arrêt en entier.
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.
