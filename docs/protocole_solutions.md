@@ -1192,6 +1192,10 @@ Dans les deux autres parcs, les mêmes calculs donnent presque zéro. Mais c'est
 59. **Il ne vient pas de la méthode.** À Kelmarsh, mêmes capteurs et même constructeur, la médiane de chaque année nouvelle reste entre −1,5 et +1,5°.
 60. **L'image le voit aussi.** Le 15 mai 2024, la médiane des écarts entre l'image et la nacelle calée est à −3° ou moins, sur trois machines au moins (seules cinq ont des capteurs ce jour-là).
 
+**Une troisième mesure, ajoutée à 02 h 20 UTC.** Les années fermées ont été ouvertes entre-temps (critères 58 et 59). En cherchant une preuve qui ne dépende ni de l'image ni de la puissance, j'ai trouvé que le laser public d'Écosse (phase 3, `srsp-open-data`, Open Government Licence) couvre les 14 machines. Aucun point n'est encore téléchargé, sa date n'est pas connue. Le laser mesure la direction réelle du rotor, à l'heure exacte, sans vue de biais.
+
+61. **Le laser le voit aussi.** Direction du rotor au laser (lecture et filtres des essais laser précédents, sans réglage) moins nacelle calée par les sillages, au même moment, nacelle tournée de 20° au plus : médiane de −2° ou moins, au moins 80 % des machines à gauche, sur cinq machines au moins. Si un laser public de Kelmarsh est lisible pendant ses années de capteurs, sa médiane doit rester entre −2 et +2°. Moins de cinq machines, ou un relevé sans date ou hors des années de capteurs : non jugé.
+
 Si une année revient près de zéro, le critère 58 est manqué, mais on cherchera la date du changement : une correction faite par l'exploitant serait la meilleure des preuves.
 
 **Limite connue.** Une image vue de biais peut décaler toutes ses lectures du même côté : les machines d'une même image ne sont pas des preuves séparées. Il y a trois images à Penmanshiel, pas 23.
