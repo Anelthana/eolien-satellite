@@ -1,7 +1,9 @@
 name: tests
+# Les minutes gratuites de GitHub sont comptées : seulement à chaque version, ou à la demande. Le reste du temps, les tests se lancent sur la machine de travail.
 on:
   push:
-  pull_request:
+    tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

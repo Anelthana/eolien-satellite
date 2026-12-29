@@ -246,6 +246,7 @@ eolien run scene.tif --positions parc.csv --models runs/poids140 --out runs/r140
   `scripts/49_laser_us_exam.py` le font encore, l'un pour repérer des doublons, l'autre pour regrouper des voisines et dater la photo : effet non mesuré.
 - **Des lectures d'accord entre elles ne prouvent pas qu'elles sont justes.** Sur Sentinel-2 et VENµS, des points sans éolienne s'accordent aussi. Toujours lire des points vides, et comparer au vent.
 - **Un script qui télécharge puis calcule à plusieurs** doit lancer ses processus à neuf (`spawn`). Sinon il se bloque sans message : c'est arrivé avec `scripts/64_coarse_shadow.py`, corrigé.
+- **Le quota gratuit de tests GitHub est épuisé pour décembre 2026** (415 lancements dans le mois, chacun d'environ 8 minutes). Depuis le 29 décembre 2026, ils ne partent plus à chaque envoi : seulement pour une version (`v*`) ou à la demande. **Lancer tous les tests ici avant de pousser, et regrouper les envois.** Une branche partie d'un ancien `main` a encore l'ancien réglage : y reprendre `main` d'abord, ou écrire `[skip ci]` dans le message.
 - **`scipy` et `requests` ne sont pas installés sur GitHub** : un script appelé par les tests ne doit pas les importer en tête de fichier.
 - **Recopier des annotations à la main crée des erreurs** : c'est arrivé trois fois. Les écrire une seule fois, dans un fichier.
 - En Californie, la photo et le laser ont 1 h 30 d'écart en moyenne : cet essai juge le sens, pas la précision en degrés.

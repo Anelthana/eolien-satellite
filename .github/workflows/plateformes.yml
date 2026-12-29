@@ -1,10 +1,8 @@
 name: Windows et Mac
-# Plus coûteux que Linux, donc seulement à chaque version, à la demande, ou quand ce fichier change.
+# Plus coûteux que Linux, donc seulement à chaque version, ou à la demande.
 on:
   push:
     tags: ["v*"]
-    branches: ["**"]
-    paths: [".github/workflows/plateformes.yml"]
   workflow_dispatch:
 permissions:
   contents: read
