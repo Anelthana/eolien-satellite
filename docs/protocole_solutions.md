@@ -1900,6 +1900,24 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **La suite** : une mesure qui utilise la forme et la direction, réglée sur ces 52 machines, jugée sur d'autres (rotors de 40 à 70 m, ou mois d'hiver).
 
+## Essai 44 : tourne-t-elle quand Sentinel-2 passe ?
+
+Écrit le 29 décembre 2026 à 13 h 26 UTC, programme, réglages et seuil compris (`scripts/119_sentinel_spinning.py`, `results/sentinel_tourne_modele.json`), avant de télécharger une seule image de Kelmarsh ou de Hill of Towie. Seuls leurs capteurs ont été ouverts, pour compter les cas. **Pourquoi** : l'essai 43 comparait des mois. Ici, les capteurs disent si la machine tournait à la minute du passage.
+
+**La vérité.** Trois parcs britanniques à capteurs publics, relevés de dix minutes. Machine **à l'arrêt** : 5 kW au plus, de 25 minutes avant à 15 minutes après le passage. **En marche** : 3 % de sa puissance au moins pendant tout ce temps. Entre les deux : pas comptée. Un arrêt est **anormal** si le vent, mesuré par la machine, est de 5 m/s ou plus : c'est le seuil de `eolien stopped`.
+
+**La mesure.** Chaque vue est comparée au même lieu, à seize autres dates : le chemin et les champs disparaissent, la machine reste. Vingt et une mesures simples (éclat blanc, accord entre couleurs, forme) sont résumées en une note. Vue écartée si le sol autour ne ressemble pas à son habitude (nuage, brume).
+
+**Le réglage : Penmanshiel seul**, 14 machines, 1 664 vues. Chaque machine y est notée par un calcul qui n'a vu ni elle, ni la saison. Par vent de 5 m/s ou plus : **29 arrêts trouvés sur 39**, 68 fausses alertes sur 1 362 passages en marche (5 %, fixé). Un petit réseau de neurones a été essayé : pas meilleur, écarté.
+
+**Le jugement**, une seule fois, sur Kelmarsh (6 machines) et Hill of Towie (21 machines d'un autre constructeur) réunis :
+
+96. **Un seul passage suffit le plus souvent** : par vent de 5 m/s ou plus, au moins 70 % des arrêts trouvés, et 10 % au plus des machines en marche signalées à tort. Il faut vingt arrêts au moins.
+97. **Ce n'est pas la météo du jour** : dans une même image, une machine arrêtée a une note plus haute que ses voisines en marche au moins 85 fois sur 100. Il faut dix images au moins.
+98. **Cela tient dans chaque parc** : classement de 0,85 ou plus dans les deux (0,5 : le hasard ; 1 : parfait).
+
+**Ce que cela ne prouverait pas** : que ça marche ailleurs qu'au Royaume-Uni, sur des machines de moins de 80 m de rotor, ou par vent faible, où une machine à l'arrêt tourne souvent encore au ralenti (89 trouvées sur 189 à Penmanshiel).
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.
