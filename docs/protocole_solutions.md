@@ -2307,6 +2307,20 @@ Un défaut présenté comme exemple devra tenir les trois. Les images de Google 
 
 **Ce qu'on ne peut pas dire.** Rien n'a été mesuré au sol : ni la cause, ni l'énergie perdue. On ne peut pas écrire « mal réglée » comme un fait : une girouette mal calée est l'explication la plus simple, mais un vent dévié sur place des deux côtés n'est pas totalement exclu. La taille exacte est mal connue : face à la voisine la plus proche, l'écart n'est que de 6°. Enfin, 2017 à 2019 ne reposent que sur les images de Google Earth de l'essai 23.
 
+## Essai 57 : la commande peut-elle dire si un écart vient de la machine ou du vent local ?
+
+Écrit le 29 décembre 2026, programme et seuils compris (`scripts/132_two_winds.py`), **avant de lancer le calcul**. **Pourquoi** : à Taïwan (essai 53), les deux machines désignées ne s'écartaient que par un seul vent : c'était le lieu, pas la machine. Au Chili (essai 56), l'écart tient par vent d'est et par vent d'ouest. `eolien offsets` doit le dire tout seul.
+
+- **Ce qui est ajouté** : deux colonnes, `winds` et `offset_by_wind`. Le verdict ne change pas. Les dates d'une machine signalée sont partagées en deux vents opposés, d'après la seule direction du parc : 5 dates ou plus de chaque côté, à 90° ou plus l'un de l'autre. « Tient par deux vents » : même côté, et le plus petit écart vaut au moins la moitié du plus grand. Sinon « change avec le vent », ou « un seul vent » s'il manque des dates.
+- **L'essai** : les lectures publiées d'Amérique du Sud, des Pays-Bas et de Flandre. Sur chaque machine non signalée, avec 10 dates utiles et deux vents opposés, 15° sont ajoutés, des deux côtés : par tous les vents, comme un défaut, ou par un seul, comme un vent dévié. Idem avec 10°, pour information.
+- **Déjà vu** : la réponse donnée aux vraies alertes de ces parcs, pas ce que donnent les défauts ajoutés. Les seuils de la colonne n'ont pas été réglés dessus.
+
+136. **De quoi juger** : 100 machines ou plus.
+137. **Un défaut de la machine est reconnu** : parmi les alertes, « tient par deux vents » 80 fois sur 100 ou plus.
+138. **Un vent local est démasqué** : parmi les alertes, « tient par deux vents » 10 fois sur 100 ou moins.
+
+Si 137 ou 138 est manqué, les colonnes ne sont pas proposées.
+
 ## Écarts au protocole
 
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.

@@ -6,6 +6,9 @@ images du même jour ne comptent que pour une date : même vent, mêmes rafales.
 
 Dans un grand parc ou en terrain accidenté, le vent tourne parfois un peu d'un bout à l'autre : les machines du bord paraissent alors toutes
 décalées, sans défaut. Ce virage régulier est retiré quand il est net (``wind_turn``).
+
+Une colline ou une voisine dévie le vent d'un côté, pas de l'autre : un écart vu par un seul vent ne prouve rien. ``both_winds`` regarde s'il
+tient quand le parc fait face à des vents opposés.
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ from statistics import NormalDist
 
 import numpy as np
 
+from .fusion import diff
 from .sun import parse_time
 from .tables import number, read_table
 
@@ -29,8 +33,9 @@ MIN_DATES, MIN_OFFSET = 3, 3.0  # en dessous de 3° : relief et vent local suffi
 SAME_M = 100.0  # deux positions plus éloignées ne sont pas la même machine
 SAME_H = 12.0  # deux images plus proches dans le temps, en heures, sont du même jour
 TURN_LEAST, TURN_GAIN, LEVER = 8, 0.2, 0.8  # virage du vent : machines qu'il faut pour le voir ; baisse d'erreur exigée ; poids d'une machine à l'écart
+PER_WIND, APART, HOLDS = 5, 90.0, 0.5  # deux vents opposés : dates qu'il faut par chacun ; angle qui les sépare ; part du plus grand écart que l'autre doit garder
 NEEDED = ("id", "status", "deviation_deg", "site_support")
-FIELDS = ["id", "scenes", "dates", "offset_deg", "half_width_95_deg", "p_value", "verdict", "wind_turn_deg"]
+FIELDS = ["id", "scenes", "dates", "offset_deg", "half_width_95_deg", "p_value", "verdict", "wind_turn_deg", "winds", "offset_by_wind"]
 
 
 def usable(r):
@@ -103,15 +108,46 @@ def turns(seen, at):
     return out
 
 
+def middle(angles):
+    """Direction moyenne, 0 à 360°."""
+    return math.degrees(np.angle(np.exp(1j * np.radians(angles)).mean())) % 360
+
+
 def by_day(readings):
-    """Écarts d'une machine, un par jour. ``readings`` : (heure ou None, écart). Sans heure, une image compte pour un jour."""
-    days, start = [[d] for t, d in readings if t is None], None
-    for t, d in sorted((q for q in readings if q[0] is not None), key=lambda q: q[0]):
+    """[(écart, direction du parc)] d'une machine, un par jour. ``readings`` : (heure ou None, écart, direction). Sans heure, une image compte pour un jour."""
+    days, start = [[(d, w)] for t, d, w in readings if t is None], None
+    for t, d, w in sorted((q for q in readings if q[0] is not None), key=lambda q: q[0]):
         if start is None or (t - start).total_seconds() > SAME_H * 3600:
             start = t
             days.append([])
-        days[-1].append(d)
-    return [float(np.mean(v)) for v in days]
+        days[-1].append((d, w))
+    return [(float(np.mean([d for d, _ in v])), middle([w for _, w in v])) for v in days]
+
+
+def opposed(faces):
+    """Partage des dates entre deux vents opposés, d'après la seule direction du parc, jamais d'après l'écart. None s'il manque des dates d'un côté."""
+    faces, best = np.asarray(faces, float), (0, 0.0, None)
+    if not np.isfinite(faces).all():
+        return None
+    for axis in range(0, 180, 5):
+        one = np.abs(diff(faces, axis)) < 90
+        least = int(min(one.sum(), (~one).sum()))
+        if least >= PER_WIND and (apart := abs(float(diff(middle(faces[one]), middle(faces[~one]))))) >= APART and (least, apart) > best[:2]:
+            best = least, apart, one
+    return best[2]
+
+
+def both_winds(gaps, faces):
+    """L'écart tient-il par des vents opposés ? ``gaps`` : écarts, un par date ; ``faces`` : direction du parc ce jour-là. Renvoie (réponse, détail).
+
+    « tient par deux vents » n'est pas une preuve : c'est une raison de douter en moins."""
+    if (one := opposed(faces)) is None:
+        return "un seul vent", ""
+    gaps, faces = np.asarray(gaps, float), np.asarray(faces, float)
+    parts = [(middle(faces[g]), float(np.median(gaps[g])), int(g.sum())) for g in (one, ~one)]
+    small, large = sorted((v for _, v, _ in parts), key=abs)
+    return ("tient par deux vents" if small * large > 0 and abs(small) >= HOLDS * abs(large) else "change avec le vent",
+            " ; ".join(f"{w:.0f} deg : {v:+.1f} ({n} dates)" for w, v, n in sorted(parts)))
 
 
 def offsets(files):
@@ -124,7 +160,7 @@ def offsets(files):
         for _, r in rows:
             total[r["id"]] += 1
             if (d := usable(r)) is not None:
-                seen[r["id"]].append((when := parse_time(r["acquired"]) if r.get("acquired") else None, d))
+                seen[r["id"]].append((when := parse_time(r["acquired"]) if r.get("acquired") else None, d, number(r["site_direction_deg"]) if r.get("site_direction_deg") else math.nan))
                 if when is None and f not in timeless:
                     timeless.append(f)
             if r.get("lon") and r.get("lat"):
@@ -134,14 +170,16 @@ def offsets(files):
                     raise ValueError(f"{f} : « {r['id']} » est à {far:.0f} m de la machine de ce nom dans les autres fichiers. Lisez toutes les dates avec la même liste de positions")
     if timeless:
         log.warning("heure de prise absente de %d fichier%s : chacun compte pour une date. Vérifiez que ces images ne sont pas du même jour", len(timeless), "s" * (len(timeless) > 1))
-    seen = {i: by_day(v) for i, v in seen.items()}
-    return judge(seen, total, turns(seen, at))
+    days = {i: by_day(v) for i, v in seen.items()}
+    gaps = {i: [d for d, _ in v] for i, v in days.items()}
+    return judge(gaps, total, turns(gaps, at), {i: [w for _, w in v] for i, v in days.items()})
 
 
-def judge(seen, total, bend=None):
+def judge(seen, total, bend=None, faces=None):
     """Verdict de Benjamini-Hochberg : au plus 5 % de fausses alertes parmi les alertes. ``seen`` : {machine: écarts} ; ``bend`` : {machine:
-    degrés à retrancher}, le virage du vent."""
-    sigma, rows, bend = scatter(seen.values()), [], bend or {}
+    degrés à retrancher}, le virage du vent ; ``faces`` : {machine: direction du parc à chaque date}, pour dire si une alerte tient par des vents
+    opposés. Cette réponse ne change jamais le verdict."""
+    sigma, rows, bend, faces = scatter(seen.values()), [], bend or {}, faces or {}
     for i, n in total.items():
         v = [d - bend.get(i, 0.0) for d in seen.get(i, [])]
         se = sigma / math.sqrt(len(v)) if v else math.nan
@@ -153,6 +191,7 @@ def judge(seen, total, bend=None):
     last = max((k for k, r in enumerate(rows, 1) if r["dates"] >= MIN_DATES and r["p_value"] <= LEVEL * k / tested), default=0)
     for k, r in enumerate(rows, 1):
         r["verdict"] = "pas assez de dates" if r["dates"] < MIN_DATES else "écart persistant" if k <= last and abs(r["offset_deg"]) >= MIN_OFFSET else "rien de net"
+        r["winds"], r["offset_by_wind"] = both_winds([d - bend.get(r["id"], 0.0) for d in seen[r["id"]]], faces.get(r["id"], [math.nan] * r["dates"])) if r["verdict"] == "écart persistant" else ("", "")
     return rows, sigma
 
 
