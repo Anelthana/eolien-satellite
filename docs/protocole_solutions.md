@@ -1295,6 +1295,22 @@ Calculé le 29 décembre 2026 (`results/britanniques_annees.csv`, `_annees_bilan
 - **La cause est inconnue** : girouette mal posée, réglage voulu par l'exploitant, ou vent dévié par la nacelle. Kelmarsh a le même constructeur, mais pas forcément le même modèle. Aucun document public trouvé n'en parle.
 - La perte est petite : moins de 1 % de la production pour 3 à 4°.
 
+## Essai 31 : un parc de 134 éoliennes, combien sont mal alignées ?
+
+Écrit le 29 décembre 2026 à 02 h 58 UTC, **avant d'ouvrir une mesure**. Déjà regardé : la notice, le nom des colonnes et le plan du parc.
+
+**Pourquoi.** Les capteurs publics d'un parc sont la seule piste qui ait prouvé un défaut (essais 13 et 30). SDWPF en donne 134 d'un coup, dix fois plus que les autres : un parc chinois, de janvier 2020 à décembre 2021, avec puissance, girouette et nacelle toutes les 10 minutes ([Zhou et al., 2024](https://www.nature.com/articles/s41597-024-03427-5)). Le lieu est tenu secret : **aucune image n'est possible**. L'essai dit combien de machines sont mal alignées dans un vrai parc, pas si l'image les verrait.
+
+**Mesure** (`scripts/105_large_farm.py`). La méthode de l'essai 13, étendue : chaque machine est comparée à ses huit plus proches voisines, à moins de 1 500 m. Son défaut est l'angle de girouette où elle produit le plus, moins celui où elle travaille en moyenne. Seulement entre 150 et 1 200 kW, pales à 3° au plus, nacelle qui n'a pas tourné de plus de 5° d'un relevé à l'autre. Le sens (droite ou gauche) vient de la façon dont la nacelle suit sa girouette.
+
+Sur un parc inventé (`results/grand_parc_simulation.json`), la méthode retrouve douze défauts de 3 à 12°, avec 0,2° d'erreur médiane, et n'accuse aucune machine droite.
+
+62. **Le défaut appartient à la machine.** Calculé à part en 2020 et en 2021, il se répète : corrélation d'au moins 0,7 entre les 134 machines, écart médian de 1,5° au plus.
+63. **Il y a au moins dix machines mal alignées**, en plus de ce que le hasard donnerait. Retenue : 4° ou plus sur les deux ans ; 3° ou plus du même côté chaque année, à lui seul ; intervalle à 95 % sans zéro chaque année. Hasard : les machines de 2021 sont mélangées, 500 fois.
+64. **Il ne vient pas d'une voisine.** Refait avec deux moitiés différentes des voisines, le défaut reste à 3° ou plus du même côté dans les deux cas, pour au moins 80 % des machines retenues.
+
+**Ce qui peut fausser.** Les sillages ne sont pas retirés : les machines sont à 480 m l'une de l'autre, presque toutes les directions seraient exclues. Une girouette affaiblie donnerait des défauts trop petits, comme à Hill of Towie. La cause d'un défaut restera inconnue, et rien n'aura été mesuré au sol.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.

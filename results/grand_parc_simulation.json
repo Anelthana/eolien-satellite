@@ -1,0 +1,57 @@
+{
+ "vrais_defauts": [
+  12.0,
+  -10.0,
+  8.0,
+  -8.0,
+  6.0,
+  -6.0,
+  5.0,
+  -5.0,
+  4.0,
+  -4.0,
+  3.0,
+  -3.0
+ ],
+ "trouves": [
+  12.7,
+  -9.7,
+  8.3,
+  -8.0,
+  6.0,
+  -6.1,
+  5.7,
+  -5.4,
+  4.2,
+  -4.4,
+  2.9,
+  -2.9
+ ],
+ "erreur_mediane": 0.24,
+ "sens": 1.0,
+ "droites_retenues": 0,
+ "retenues": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "hasard": 1.45,
+ "deux_annees": {
+  "machines": 40,
+  "correlation": 0.99,
+  "ecart_median": 0.3
+ },
+ "courbure": 0.85,
+ "criteres": {
+  "62": true,
+  "63": false,
+  "64": true
+ }
+}

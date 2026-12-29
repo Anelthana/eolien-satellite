@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Rien en cours | | |
+| **Combien d'éoliennes mal alignées dans un parc de 134 machines ?** (essai 31, capteurs publics SDWPF, sans image) | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits dans la nuit du 28 au 29 décembre 2026** (essais 26, 28, 29 et 30 ; tableau de tous les cas dans `docs/solutions.md`, « Ce que les cas étudiés valent aujourd'hui ») :
 
