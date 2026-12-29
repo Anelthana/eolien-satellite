@@ -1345,6 +1345,26 @@ Avec le critère 62 manqué, **ces trente machines ne sont pas une liste de déf
 - Les sillages et le relief, propres à chaque emplacement, peuvent compter pour une partie. La cause est inconnue.
 - Le lieu est secret : on ne peut ni montrer ces machines, ni dire si l'image les verrait.
 
+## Essai 32 : deux autres parcs, en Grèce et en Irlande du Nord
+
+Demandé par le responsable. Écrit le 29 décembre 2026 à 08 h 11 UTC, **avant d'ouvrir une mesure**. Déjà regardé : les notices, le nom des colonnes, les dates, le plan du parc irlandais et le rapport de pose du laser.
+
+- **Un parc grec** ([Zenodo 14546480](https://zenodo.org/records/14546480), CC BY 4.0) : dix machines, puissance, girouette et nacelle toutes les 10 minutes, de janvier à juin 2020. Le lieu n'est pas donné : pas d'image possible.
+- **Altahullion**, Irlande du Nord ([Zenodo 19948235](https://zenodo.org/records/19948235), CC BY 4.0) : sept machines à capteurs, de septembre 2025 à février 2026. Une seule, T11, a une girouette publiée. Mais **un laser posé au sol**, à 130 m d'elle, mesure le vent à hauteur de moyeu. C'est la première fois qu'on peut chercher un défaut sans croire la girouette.
+
+**Mesure** (`scripts/106_two_farms.py`). Méthode et filtres de l'essai 31, puissances ramenées à 1 500 kW ; toutes les machines du parc sont comparées deux à deux. En Grèce, les relevés où le réseau bride la production sont écartés. En Irlande, l'angle au vent vient du laser (48 m ; moyeu à 49 m) moins la nacelle. Les directions où le laser est dans le sillage d'une machine à moins de 400 m sont écartées ; il en reste un tiers.
+
+**Vu sur un parc inventé** (`results/deux_parcs_simulation.json`) : si le vent du laser diffère de celui des machines, calculer tout le parc d'un coup accuse à tort des machines droites. Chaque machine est donc jugée seule. Plus aucune droite n'est accusée, mais les défauts sont grossis, jusqu'à quatre fois : **le laser donne le côté, pas la taille**. Pour la même raison, il ne servira pas à juger le parc entier.
+
+Un défaut **compte** s'il est de 3° ou plus, du même côté dans les deux moitiés de la période, sans zéro dans l'intervalle à 95 % de chacune. Un **parc entier** penche si sa médiane est à 2° ou plus dans chaque moitié, avec 80 % des machines du même côté.
+
+65. **Grèce, le défaut se répète** : entre janvier à mars et avril à juin, écart médian de 1,5° au plus.
+66. **Grèce, il y a un défaut** : au moins une machine, ou le parc entier.
+67. **Irlande, le laser et la girouette disent la même chose** pour T11 : tous deux sous 3°, ou tous deux à 3° ou plus du même côté.
+68. **Irlande, il y a un défaut** : au moins une machine sur sept, au laser.
+
+**Ce qui peut manquer.** Rien ne dit que ces parcs aient un défaut. Six mois, dont un tiers des vents en Irlande, c'est peu : si les intervalles sont larges, on l'écrira.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.
