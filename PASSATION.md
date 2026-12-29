@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Rien | | |
+| Améliorer `eolien stopped` : machines isolées, et machine bloquée d'une date à l'autre ; couverture des tests | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 39, `docs/protocole_solutions.md`) :
 
