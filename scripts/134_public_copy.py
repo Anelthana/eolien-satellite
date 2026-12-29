@@ -8,17 +8,19 @@ Exemple : python scripts/134_public_copy.py --out ../eolien-public --adresse 123
 
 import argparse
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BOT = re.compile(rb"<[^<>]*noreply[^<>]*>")
+PRIVATE = b"copie propre"  # dans PASSATION.md, les lignes qui en parlent ne concernent que le dépôt d'origine
 HASH = re.compile(rb"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b")
 
 
-def git(repo, *a, data=None):
-    return subprocess.run(["git", "-C", str(repo), *a], input=data, capture_output=True, check=True).stdout  # noqa: S603, S607
+def git(repo, *a, data=None, env=None):
+    return subprocess.run(["git", "-C", str(repo), *a], input=data, capture_output=True, check=True, env=os.environ | (env or {})).stdout  # noqa: S603, S607
 
 
 def clean(raw, new, public):
@@ -82,7 +84,16 @@ def main():
         if (u := translate(t, new)) != t:
             (a.out / f).write_bytes(u)
             changed.append(f)
-    print(json.dumps(dict(commits=len(new), textes_aux_numeros_traduits=changed), ensure_ascii=False))
+    note = a.out / "PASSATION.md"
+    note.write_bytes(b"\n".join(x for x in note.read_bytes().split(b"\n") if PRIVATE not in x.lower()))
+    (a.out / Path(__file__).resolve().relative_to(ROOT)).unlink(missing_ok=True)
+    who, mail, when = git(a.out, "log", "-1", "--format=%an%n%ae%n%aI").decode().split("\n")[:3]  # même date que le dernier commit : résultat reproductible
+    if b"noreply" not in mail.encode():
+        raise SystemExit("le dernier commit porte encore une adresse personnelle")
+    env = {f"GIT_{w}_{k}": v for w in ("AUTHOR", "COMMITTER") for k, v in dict(NAME=who, EMAIL=mail, DATE=when).items()}
+    git(a.out, "add", "-A")
+    git(a.out, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "Ouverture au public : numéros de commits cités mis à jour [skip ci]\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01CHtyJjH2Afkfnyw5gwmx9J", env=env)
+    print(json.dumps(dict(dernier=git(a.out, "rev-parse", "HEAD").decode().strip(), commits=len(new) + 1, textes_aux_numeros_traduits=changed), ensure_ascii=False))
 
 
 if __name__ == "__main__":
