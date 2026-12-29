@@ -2252,6 +2252,23 @@ Lectures du parc date par date dans `results/parc_corrige.csv`, verdict dans `re
 
 Un défaut présenté comme exemple devra tenir les trois. Les images de Google Earth sont regardées dans le navigateur, sans usage commercial ; seules les mesures vont dans le dépôt.
 
+**Essai 55 arrêté avant tout résultat.** Les vues étaient prises une par une dans Google Earth, par un programme. À six rangées et 175 captures, ce n'était plus « une poignée » d'images, ce que les règles de Google permettent, mais une collecte. Les captures sont effacées et rien n'en est tiré : les critères 129 à 131 ne sont pas jugés. Des directions ont été lues sur trois rangées (Changgong et Mailiao) sans calculer d'écart ; à l'œil, aucune machine ne sortait du rang. La méthode reste bonne pour des photos libres (`scripts/130_many_dates.py`).
+
+## Essai 56 : l'éolienne du Chili, sur cinq ans d'images jamais lues
+
+Écrit le 29 décembre 2026 à 18 h 53 UTC, programme et seuils compris (`scripts/131_chile_unread_years.py`), **avant de lire ces images**. **Pourquoi** : Taïwan a montré qu'un écart vu par un seul vent ne prouve rien. L'éolienne du Chili (−22,88479 ; −68,96099) passe déjà ce contrôle, mais sur quatre dates de vent d'ouest seulement. Les images de l'essai 3 venaient d'une copie chez Amazon, qui commence là-bas en février 2025. **L'INPE garde les années d'avant** : 53 passages de janvier 2020 à janvier 2025, à 2 m, en CC BY 4.0, jamais lus.
+
+- **La machine est désignée d'avance**, avec son côté (à gauche) et ses quatre plus proches voisines, celles de l'essai 23.
+- **Lecture** : l'outil et la chaîne de l'essai 3, sans rien régler. **Écart** : celui de l'essai 23. Trois voisines ou plus d'accord à 20° près ; un écart de plus de 45° ne compte pas.
+- **Déjà vu** : 2025 et 2026 par ce satellite (−14,8°, 18 dates sur 19), et sept dates de 2017 à 2023 sur Google Earth (−10°, 7 sur 7). Aucune image de ce satellite avant 2025.
+
+132. **Toujours là** : 20 dates utiles ou plus, −8° ou au-delà en médiane, du même côté 80 fois sur 100.
+133. **Par les deux vents** : cinq dates ou plus quand les voisines regardent l'est (0 à 135°) et cinq quand elles regardent l'ouest (180 à 315°), et −5° ou au-delà en médiane pour chacun.
+134. **Pas le hasard** : une chance sur mille ou moins si, à chaque date, l'une quelconque des cinq machines tenait son rôle ; et aucune autre machine du parc, face à ses propres voisines, n'a un écart aussi grand sur dix dates ou plus.
+135. **Pas une voisine qui trompe** : face à chacune des quatre, prise seule, −5° ou au-delà en médiane sur dix dates ou plus.
+
+**Si les quatre sont tenus**, on dira : cette éolienne est durablement orientée autrement que ses voisines, depuis 2017 au moins, par vent d'est comme par vent d'ouest ; elle a été trouvée par l'image seule, avec notre outil, puis revue sur des images neuves. On dira aussi ce qui manque : aucune mesure au sol, donc ni la cause ni la perte ne sont mesurées.
+
 ## Écarts au protocole
 
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.
