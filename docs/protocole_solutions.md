@@ -2281,6 +2281,32 @@ Un défaut présenté comme exemple devra tenir les trois. Les images de Google 
 
 **Si les quatre sont tenus**, on dira : cette éolienne est durablement orientée autrement que ses voisines, depuis 2017 au moins, par vent d'est comme par vent d'ouest ; elle a été trouvée par l'image seule, avec notre outil, puis revue sur des images neuves. On dira aussi ce qui manque : aucune mesure au sol, donc ni la cause ni la perte ne sont mesurées.
 
+### Essai 56, résultat : tenu, l'éolienne du Chili est de travers depuis des années
+
+52 passages lus sur 53, du 9 janvier 2020 au 11 janvier 2025. 872 lectures acceptées sur 884. 40 dates utiles pour la machine désignée (`results/chili_2020_bilan.json`).
+
+| Critère | Obtenu | |
+|---|---|---|
+| 132. Toujours là : 20 dates, −8°, 80 % du même côté | 40 dates, **−13,5°**, 36 sur 40 à gauche | tenu |
+| 133. Par les deux vents : −5° pour chacun | vent d'est −17,0° (20 dates, 16 à gauche) ; vent d'ouest −13,5° (15 dates, 15 à gauche) | tenu |
+| 134. Pas le hasard | aucun des tirages au sort n'atteint cet écart ; aucune des 16 autres machines non plus, la suivante est à +8,3° | tenu |
+| 135. Face à chaque voisine seule : −5° | −6,4°, −18,3°, −13,6°, −14,1° | tenu |
+
+![L'écart de la suspecte, date par date de 2020 à 2026, et celui des 17 machines du secteur](chili_neuf.png)
+
+**Ce qu'on peut dire**, comme prévu dans la règle : cette éolienne est durablement orientée autrement que ses voisines, depuis 2017 au moins, par vent d'est comme par vent d'ouest. Elle a été trouvée par l'image seule, avec notre outil, puis revue sur des images neuves.
+
+**Contrôles faits après coup** (vent d'ERA5 à 100 m, `results/chili_vent.csv`) :
+
+- **Marge** : −17,5 à −11,2° (95 %, en tirant les dates au sort).
+- **Deux lectures séparées** : −14,2° au rotor seul, −13,0° à l'ombre seule.
+- **Pas seulement quand le vent est faible**, où une machine peut regarder n'importe où : à 5 m/s ou plus, −13,5°, 19 dates sur 19, en comptant 2025 et 2026.
+- **Sans réseau** : les dates superposées, tournées selon le vent des voisines, montrent un trait clair penché. L'œil le voit, mais l'angle mesuré sur cette image change trop d'un tirage à l'autre pour faire preuve.
+
+![Les dates superposées, le vent en haut : le trait de la suspecte penche](chili_superposition.png)
+
+**Ce qu'on ne peut pas dire.** Rien n'a été mesuré au sol : ni la cause, ni l'énergie perdue. On ne peut pas écrire « mal réglée » comme un fait : une girouette mal calée est l'explication la plus simple, mais un vent dévié sur place des deux côtés n'est pas totalement exclu. La taille exacte est mal connue : face à la voisine la plus proche, l'écart n'est que de 6°. Enfin, 2017 à 2019 ne reposent que sur les images de Google Earth de l'essai 23.
+
 ## Écarts au protocole
 
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.

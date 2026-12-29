@@ -3,6 +3,8 @@
     pip install rasterio pandas opencv-python shapely
     python scripts/131_chile_unread_years.py lire --turbines turbines.parquet   # images de l'INPE, 2020 à janvier 2025 -> results/chili_2020_lectures.csv
     python scripts/131_chile_unread_years.py juger                              # sans image -> results/chili_2020_bilan.json
+    python scripts/131_chile_unread_years.py figure                             # sans image -> docs/chili_neuf.png
+    python scripts/131_chile_unread_years.py superposer                         # après « lire » -> docs/chili_superposition.png
 
   Images : CBERS-4A WPM, bande panchromatique à 2 m, INPE, CC BY 4.0, https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-L4-DN-1. Non redistribuées ici.
   turbines.parquet : positions d'OpenStreetMap, par Overture Maps (id, lon, lat) : étape « machines » de 53_open_satellite.py.
@@ -18,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-READINGS, REPORT = ROOT / "results" / "chili_2020_lectures.csv", ROOT / "results" / "chili_2020_bilan.json"
+READINGS, REPORT, KNOWN, WIND = (ROOT / "results" / f for f in ("chili_2020_lectures.csv", "chili_2020_bilan.json", "cbers_lectures.csv", "chili_vent.csv"))
 STAC, DATA = "https://data.inpe.br/bdc/stac/v1/search", "https://data.inpe.br/bdc/data/CB4A-WPM-L4-DN/"
 AT, UNTIL = (-68.96, -22.89), "2025-02-01"  # le parc ; tout ce qui suit a déjà été lu à l'essai 3
 TARGET = (-68.960987, -22.884789)  # désignée le 27 décembre 2026
@@ -97,6 +99,23 @@ def summary(e):
     return dict(dates=n, mediane=round(float(e.ecart.median()), 1) if n else None, a_gauche=int((e.ecart < 0).sum()))
 
 
+def everything():
+    """Les années neuves et celles déjà lues à l'essai 3."""
+    o = pd.read_csv(KNOWN)
+    return pd.concat([pd.read_csv(READINGS), o[o.parc == "atacama"]])
+
+
+def afterwards(d, m):
+    """Contrôles choisis après avoir vu le résultat ; le vent est celui d'ERA5, à 100 m, à l'heure du passage (open-meteo.com)."""
+    a = everything()
+    e = gaps(a, m)[0].merge(pd.read_csv(WIND), on="t", how="left")
+    cross = e[(e.vent >= 275) & (e.vent < 345)]
+    rng, v = np.random.default_rng(0), gaps(d, m)[0].ecart.to_numpy()
+    lo, hi = np.percentile(np.median(rng.choice(v, (4000, len(v))), 1), [2.5, 97.5])
+    return dict(marge_95=[round(float(lo), 1), round(float(hi), 1)], rotor_seul=summary(gaps(d.assign(lu=d.rotor), m)[0]), ombre_seule=summary(gaps(d.assign(lu=d.ombre), m)[0]), toutes_annees=summary(e),
+                vent_en_travers=summary(cross), vent_fort=summary(e[e.vent_ms >= 5]), vent_faible=summary(e[e.vent_ms < 3]), toutes_les_machines={int(k): summary(gaps(a, k)[0]) for k in sorted(a.m.unique())})
+
+
 def judge():
     d = pd.read_csv(READINGS)
     p = d.drop_duplicates("m").set_index("m")
@@ -118,19 +137,112 @@ def judge():
     b["133"] = all(q["dates"] >= 5 and q["mediane"] <= -5 for q in (b["vent_est"], b["vent_ouest"]))
     b["134"] = b["hasard"] <= 0.001 and all(abs(q["mediane"]) < abs(s["mediane"]) for q in rest.values() if q["dates"] >= 10)
     b["135"] = all(q["dates"] >= 10 and q["mediane"] <= -5 for q in pairs.values())
+    b["apres_coup"] = afterwards(d, m)
     REPORT.write_text(json.dumps(b, ensure_ascii=False, indent=1) + "\n", "utf-8")
     return b
 
 
+ORANGE, GREY, INK, SOFT, GRID = "#eb6834", "#8a8984", "#0b0b0b", "#52514e", "#e1e0d9"
+
+
+def figure():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 12, "text.color": INK, "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": SOFT})
+    a = everything()
+    e = gaps(a, 9)[0]
+    x, new = pd.to_datetime(e.t), e.t < UNTIL
+    fig, (one, two) = plt.subplots(1, 2, figsize=(13, 5.8), dpi=160, sharey=True, width_ratios=(1.9, 1))
+    for ax in (one, two):
+        ax.axhline(0, color=SOFT, lw=1.2, zorder=1)
+        ax.grid(axis="y", color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0)
+        for s in ax.spines.values():
+            s.set_visible(False)
+    one.scatter(x[new], e.ecart[new], s=56, color=ORANGE, edgecolor="white", lw=0.9, zorder=3, label=f"images neuves, {int(new.sum())} dates")
+    one.scatter(x[~new], e.ecart[~new], s=50, facecolor="white", edgecolor=ORANGE, lw=1.8, zorder=3, label=f"images qui l'avaient désignée, {int((~new).sum())} dates")
+    mid = float(e.ecart[new].median())
+    one.hlines(mid, x[new].min(), x[new].max(), color=ORANGE, lw=2.5, zorder=2)
+    one.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=2, frameon=False, fontsize=11)
+    one.set_title("La suspecte, date par date", loc="left", fontsize=13)
+    rows = sorted(((k, gaps(a, k)[0].ecart.median()) for k in a.m.unique()), key=lambda r: r[1])
+    for i, (k, v) in enumerate(rows):
+        two.scatter(i, v, s=95, color=ORANGE if k == 9 else GREY, edgecolor="white", lw=0.9, zorder=3)
+    two.text(0.6, rows[0][1], f"la suspecte\n{rows[0][1]:.0f}°".replace("-", "−"), va="center", weight="bold")
+    two.set_xticks([])
+    two.set_title("Les 17 machines du secteur, médiane", loc="left", fontsize=13)
+    one.set_yticks([-40, -20, 0, 20, 40], ["40° à gauche", "20°", "comme\nles voisines", "20°", "40° à droite"])
+    one.set_ylim(-48, 48)
+    fig.text(0.02, 0.945, "Désert d'Atacama : cette éolienne est de travers depuis des années", fontsize=17, weight="bold")
+    fig.text(0.02, 0.895, f"Écart avec ses quatre plus proches voisines. Trait : médiane des images neuves, {mid:.1f}°, du même côté {int((e.ecart[new] < 0).sum())} dates sur {int(new.sum())}.".replace("-", "−").replace(".5°", ",5°"), fontsize=12, color=SOFT)
+    fig.text(0.02, 0.02, "Images CBERS-4A, INPE, CC BY 4.0, lues par l'outil. Règle écrite avant de lire les images neuves (essai 56 du projet Eolien). Rien n'a été mesuré au sol.", fontsize=9.5, color=SOFT)
+    fig.subplots_adjust(left=0.105, right=0.985, top=0.81, bottom=0.17, wspace=0.05)
+    fig.savefig(ROOT / "docs" / "chili_neuf.png")
+
+
+def superposer(a):
+    """Après coup, sans réseau pour la machine regardée : ses dates superposées, le vent des voisines mis en haut ; ce qui ne bouge jamais (le sol) est retiré."""
+    import cv2
+    import rasterio
+    from rasterio.warp import transform
+    d = pd.read_csv(READINGS)
+    files, p, k, R = sorted((a.work / "atacama").glob("[0-9]*.tif")), d.drop_duplicates("m").set_index("m"), 5, 50
+    times = sorted(d.t.unique())
+    if len(files) != len(times):
+        raise SystemExit("images incomplètes : relancer « lire »")
+    pick, tiles = dict(zip(times, files, strict=True)), []
+    yy, xx = np.mgrid[-R:R + 1, -R:R + 1]
+    for m, name in ((9, "LA SUSPECTE"), (10, "voisine 1"), (13, "voisine 2"), (8, "voisine 3"), (12, "voisine 4")):
+        wind, cut, out = gaps(d, m)[0].set_index("t").vent, [], []
+        for t in wind.index:
+            with rasterio.open(pick[t]) as s:
+                (x,), (y,) = transform("EPSG:4326", s.crs, [p.lon[m]], [p.lat[m]])
+                c, r = ~s.transform * (x, y)
+                z = np.log(np.maximum(cv2.getRectSubPix(s.read(1).astype(np.float32), (2 * R + 1, 2 * R + 1), (float(c) - 0.5, float(r) - 0.5)), 1))
+            cut.append((z - np.median(z)) / (1.48 * np.median(np.abs(z - np.median(z)))))
+        cut = np.array(cut) - np.median(cut, 0)
+        for z, w in zip(cut, wind, strict=True):
+            g = cv2.GaussianBlur(z, (0, 0), 1.2)
+            g[np.hypot(xx, yy) > 14] = -9
+            j, i = np.unravel_index(g.argmax(), g.shape)  # le moyeu : le point le plus clair près du mât
+            M = cv2.getRotationMatrix2D((float(i), float(j)), w if w < 180 else w - 180, k)
+            M[:, 2] += [R * k * 0.8 - i, R * k * 0.8 - j]
+            out.append(cv2.warpAffine(np.clip(z, 0, 4), M, (int(R * k * 1.6),) * 2, flags=cv2.INTER_CUBIC))
+        z = np.mean(out, 0)[80:320, 80:320]
+        z = cv2.resize((np.clip(z / np.percentile(z, 98.5), 0, 1) * 255).astype(np.uint8), (480, 480), interpolation=cv2.INTER_CUBIC)
+        tiles.append((name, len(out), z))
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": INK})
+    fig, axes = plt.subplots(1, 5, figsize=(13, 3.9), dpi=160)
+    for ax, (name, n, z) in zip(axes, tiles, strict=True):
+        ax.imshow(z, cmap="gray", vmin=0, vmax=255)
+        ax.axhline(240, xmin=0, xmax=0.16, color=ORANGE, lw=1.6)
+        ax.axhline(240, xmin=0.84, xmax=1, color=ORANGE, lw=1.6)
+        ax.set_title(f"{name}, {n} dates", fontsize=11, loc="left", weight="bold" if name.isupper() else "normal")
+        ax.axis("off")
+    fig.text(0.02, 0.93, "Des dizaines de dates superposées, le vent toujours en haut : le rotor de la suspecte penche", fontsize=15, weight="bold")
+    fig.text(0.02, 0.03, "Repères orange : un rotor bien face au vent. Le sol, qui ne bouge pas, a été retiré. La direction du vent est celle des machines voisines.\nImages CBERS-4A, INPE, CC BY 4.0, modifiées. Vérification faite après coup (essai 56 du projet Eolien).", fontsize=9.5, color=SOFT)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.81, bottom=0.15, wspace=0.04)
+    fig.savefig(ROOT / "docs" / "chili_superposition.png")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("quoi", choices=("lire", "juger"))
+    p.add_argument("quoi", choices=("lire", "juger", "figure", "superposer"))
     p.add_argument("--turbines", type=Path)
     p.add_argument("--work", type=Path, default=Path("cbers_chili"))
     p.add_argument("--processus", type=int, default=4)
     a = p.parse_args()
     if a.quoi == "lire":
         lire(a)
+    elif a.quoi == "figure":
+        figure()
+    elif a.quoi == "superposer":
+        superposer(a)
     else:
         print(json.dumps(judge(), ensure_ascii=False, indent=1))
 

@@ -153,6 +153,10 @@ Un satellite brésilien et chinois, libre et sans compte. L'outil livré le lit,
 
 ![Écart de chaque machine à ses quatre voisines, date par date : la suspecte est à −15° avec CBERS-4A et à −10° sur Google Earth](chili_ecarts.png)
 
+**Et retrouvée sur cinq ans d'images neuves** ([essai 56](protocole_solutions.md#essai-56-résultat--tenu-léolienne-du-chili-est-de-travers-depuis-des-années)), règle écrite d'avance, quatre critères tenus sur quatre : de 2020 à 2025, −13,5°, 36 dates sur 40 du même côté, par vent d'est comme par vent d'ouest. Avec un vent de 5 m/s ou plus : 19 dates sur 19.
+
+![L'écart de la suspecte, date par date de 2020 à 2026, et celui des 17 machines du secteur](chili_neuf.png)
+
 **La cause reste inconnue** : rien n'a été mesuré au sol. **Celle du Brésil n'est pas confirmée** ([essais 23 et 24](protocole_solutions.md#essais-23-et-24-résultat--léolienne-du-brésil-nest-pas-confirmée)) : −5° sur Google Earth au lieu de +8°. Son écart n'est pas durable, il va et vient. Cette règle stricte a été écrite après avoir vu les lectures ; celle de `eolien offsets`, qui trouve les deux mêmes machines, non.
 
 ### 2. Des photos d'avion refaites chaque année : ça marche en Europe, sans défaut prouvé pour l'instant
@@ -335,7 +339,7 @@ Détails : [essai 30](protocole_solutions.md#essai-30-résultat--oui-3-à-4-à-g
 | **La Haute Borne**, France, 4 machines, 2013 à 2014 | 4° à gauche du vent | puissance ; un autre outil trouve pareil ; disparaît à l'automne 2014 | **prouvé**, par les capteurs |
 | **Penmanshiel**, Écosse, 14 machines, depuis 2017 | 3 à 4° à gauche du vent | puissance, cinq années neuves, parc témoin à zéro | **prouvé**, par les capteurs |
 | **Allemagne**, 50,93105 ; 6,27254 | 17,5° à droite de ses voisines, 11 à 12° face aux deux plus régulières | trouvée par l'image ; revue sur Google Earth, 9 dates sur 9 du même côté | **solide, mais sans mesure au sol** |
-| **Chili** (essai 23) | 10 à 15° à gauche de ses voisines | trouvée par l'image, revue sur Google Earth | **solide, mais sans mesure au sol** |
+| **Chili** (essais 23 et 56), −22,88479 ; −68,96099 | 13,5° à gauche de ses voisines, depuis 2017 au moins | trouvée par l'image ; revue sur Google Earth, puis sur 40 dates neuves, par les deux vents | **la plus solide trouvée par l'image, mais sans mesure au sol** |
 | **Chine, un parc de 134 machines**, lieu secret : neuf machines (essai 31) | 4 à 13° et plus, face au vent | puissance, six trimestres de suite du même côté ; le hasard en donnerait 0,07 | **indice fort, pas une preuve** : règle choisie après coup, critère principal manqué. Aucune image possible |
 | **Grèce (10 machines) et Irlande du Nord (6 machines)** : aucune (essai 32) | rien de lisible | puissance, girouette ou laser au sol, six mois | **impossible à juger** : un défaut de 5° y pèse 1 à 2 % de la puissance, l'écart ordinaire entre machines environ 30 % |
 | Wallonie | 13° | dix dates d'avion ; le laser d'un jour ne la voit pas | non tranchée |
@@ -346,7 +350,7 @@ Détails : [essai 30](protocole_solutions.md#essai-30-résultat--oui-3-à-4-à-g
 
 **Cherché encore le 29 décembre 2026, sans succès** ([essais 50](protocole_solutions.md#essai-50-résultat--un-vrai-signal-mais-aucune-machine-à-nommer) [et 51](protocole_solutions.md#essai-51-résultat--trop-peu-de-machines-mesurées-et-un-faux-cas)). Au Danemark, des machines s'écartent bien du même côté d'une année à l'autre, 22 contre 8 sur des photos neuves, mais on ne peut en nommer aucune. En Allemagne, la production publique de la suspecte est celle de son parc, divisée à parts égales : elle ne prouve rien.
 
-**L'Allemagne et le Chili sont les deux exemples à montrer pour l'image. La Haute Borne et Penmanshiel sont les deux défauts prouvés.** Aucun cas ne réunit encore les deux : trouvé par l'image seule, puis prouvé par une mesure au sol. Pour l'Allemagne et le Chili, un vent dévié sur place reste possible : à Hill of Towie, il suffisait à expliquer des écarts de 6 à 14°.
+**L'Allemagne et le Chili sont les deux exemples à montrer pour l'image. La Haute Borne et Penmanshiel sont les deux défauts prouvés.** Aucun cas ne réunit encore les deux : trouvé par l'image seule, puis prouvé par une mesure au sol. Le Chili passe devant depuis l'essai 56 : l'écart y tient par vent d'est et par vent d'ouest, alors que l'Allemagne n'est vue presque que par vent d'est. Un vent dévié sur place reste possible en Allemagne, et peu probable sans être exclu au Chili : à Hill of Towie, il suffisait à expliquer des écarts de 6 à 14°.
 
 **Quarante et une machines, l'image face aux capteurs** (essai 29) : sur huit suspectes désignées par l'image avec 4 à 7 dates, une seule est confirmée. Sur une colline, le vent change d'un bout à l'autre du parc : une machine bien réglée peut regarder à 15° de ses voisines.
 

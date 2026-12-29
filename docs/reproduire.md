@@ -399,6 +399,8 @@ L'éolienne du Brésil (essai 24) : `python scripts/95_brazil_change.py juger` r
 
 L'éolienne du Chili (essai 23) : `python scripts/88_google_earth.py` refait le jugement et `python scripts/94_chile_example.py` le graphique, sans réseau. Les images de Google Earth ne sont pas redistribuées.
 
+La même sur 53 passages neufs (essai 56) : `python scripts/131_chile_unread_years.py juger` refait le jugement et `figure` le graphique, sans réseau. `lire` retélécharge les images (environ 9 Go, 45 minutes), `superposer` refait ensuite l'image superposée.
+
 Des dossiers de l'État vers les images (essais 21 et 22) : `python scripts/92_state_files.py juger` et `python scripts/93_one_image.py juger` refont les résultats sans réseau ; `python scripts/93_one_image.py montrer` refait l'illustration.
 
 Éoliennes arrêtées de France (essai 20) : `python scripts/91_stopped.py juger` et `accidents` refont les résultats sans réseau ; `images` refait les illustrations. Les autres étapes (`tri`, `dossiers`, `vignettes`, `oeil`, `textes`) sont décrites en tête du script. Il faut `pdftotext`, `pdftoppm` et `tesseract` en français pour les documents.
