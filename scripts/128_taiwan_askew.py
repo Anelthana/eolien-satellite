@@ -1,6 +1,6 @@
 """Taïwan : l'image désigne les éoliennes de travers, d'autres vols les confirment (docs/protocole_solutions.md, essai 53).
 
-    pip install pandas scipy opencv-python-headless
+    pip install pandas scipy opencv-python-headless requests
     python scripts/128_taiwan_askew.py choisir --work DOSSIER                                 # positions d'OpenStreetMap -> data/taiwan_eoliennes.csv
     python scripts/128_taiwan_askew.py lire --work DOSSIER --part 0/4 --minutes 1.8           # photos annuelles ; se relance -> DOSSIER/annuel_0.csv
     python scripts/128_taiwan_askew.py designer --work DOSSIER                                # -> results/taiwan_lectures.csv.gz, results/taiwan_designees.csv
@@ -12,10 +12,11 @@ Photos : 內政部國土測繪中心 (NLSC), service WMTS ouvert sans inscriptio
 """
 import argparse
 import concurrent.futures as cf
+import functools
 import json
 import math
+import threading
 import time
-import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -45,12 +46,22 @@ def scale(lat, z=ZOOM):
     return 156543.034 * math.cos(math.radians(lat)) / 2 ** z
 
 
+@functools.cache
+def session(_):
+    import requests
+    s = requests.Session()  # une connexion gardée ouverte par fil : deux fois plus rapide
+    s.headers["User-Agent"] = "eolien-research/1.0"
+    return s
+
+
 def tile(layer, x, y):
     import cv2
     u = f"https://wmts.nlsc.gov.tw/wmts/{layer}/default/GoogleMapsCompatible/{ZOOM}/{y}/{x}"
     for k in range(3):
         try:
-            b = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "eolien-research/1.0"}), timeout=25).read()
+            r = session(threading.get_ident()).get(u, timeout=25)
+            r.raise_for_status()
+            b = r.content
             return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
         except OSError:
             time.sleep(1 + k)
