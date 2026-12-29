@@ -275,14 +275,14 @@ Détails : [essai 30](protocole_solutions.md#essai-30-résultat--oui-3-à-4-à-g
 |---|---|---|---|
 | **La Haute Borne**, France, 4 machines, 2013 à 2014 | 4° à gauche du vent | puissance ; un autre outil trouve pareil ; disparaît à l'automne 2014 | **prouvé**, par les capteurs |
 | **Penmanshiel**, Écosse, 14 machines, depuis 2017 | 3 à 4° à gauche du vent | puissance, cinq années neuves, parc témoin à zéro | **prouvé**, par les capteurs |
-| **Allemagne**, 50,93105 ; 6,27254 | 17,5° à droite de ses voisines | trouvée par l'image ; revue sur Google Earth, 9 dates sur 9 du même côté | **solide, mais sans mesure au sol** |
+| **Allemagne**, 50,93105 ; 6,27254 | 17,5° à droite de ses voisines, 11 à 12° face aux deux plus régulières | trouvée par l'image ; revue sur Google Earth, 9 dates sur 9 du même côté | **solide, mais sans mesure au sol** |
 | **Chili** (essai 23) | 10 à 15° à gauche de ses voisines | trouvée par l'image, revue sur Google Earth | **solide, mais sans mesure au sol** |
 | **Chine, un parc de 134 machines**, lieu secret : neuf machines (essai 31) | 4 à 13° et plus, face au vent | puissance, six trimestres de suite du même côté ; le hasard en donnerait 0,07 | **indice fort, pas une preuve** : règle choisie après coup, critère principal manqué. Aucune image possible |
 | Wallonie | 13° | dix dates d'avion ; le laser d'un jour ne la voit pas | non tranchée |
 | Pays-Bas, 17 machines | 5 à 18° | photo et laser du même côté | **ne prouve rien** : on en attend 14 sans aucun défaut |
 | Illinois, Indiana, Brésil | variable | photos d'avion ou satellite | démenties ou pas confirmées |
 
-**L'Allemagne et le Chili sont les deux exemples à montrer pour l'image. La Haute Borne et Penmanshiel sont les deux défauts prouvés.** Aucun cas ne réunit encore les deux : trouvé par l'image seule, puis prouvé par une mesure au sol.
+**L'Allemagne et le Chili sont les deux exemples à montrer pour l'image. La Haute Borne et Penmanshiel sont les deux défauts prouvés.** Aucun cas ne réunit encore les deux : trouvé par l'image seule, puis prouvé par une mesure au sol. Pour l'Allemagne et le Chili, un vent dévié sur place reste possible : à Hill of Towie, il suffisait à expliquer des écarts de 6 à 14°.
 
 **Quarante et une machines, l'image face aux capteurs** (essai 29) : sur huit suspectes désignées par l'image avec 4 à 7 dates, une seule est confirmée. Sur une colline, le vent change d'un bout à l'autre du parc : une machine bien réglée peut regarder à 15° de ses voisines.
 
