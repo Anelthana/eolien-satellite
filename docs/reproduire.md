@@ -361,6 +361,7 @@ python scripts/123_german_stops.py choisir --registre bnetza_mastr_wind_raw.csv.
 python scripts/124_final_stops.py choisir --registre goal100_mastr_wind_corrected_epsg_25832_2026_02_19.csv    # essai 49 ; puis lire et mesurer --work TRAVAIL --lot jugement, registre, et juger, sans image
 python scripts/125_danish_askew.py juger    # essai 50, sans image ; les étapes d'avant (choisir, lire, confirmer) sont en tête du programme
 python scripts/126_german_askew.py juger    # essai 51, sans image ; les étapes d'avant (choisir, lire, designer, produire) sont en tête du programme
+python scripts/127_corrected_farm.py    # essai 52
 python scripts/111_steered_machine.py --data SMARTEOLE-WFC-open-dataset    # https://zenodo.org/records/7342466, 25 secondes
 python scripts/105_large_farm.py inventer                         # parc inventé, quatre secondes
 python scripts/105_large_farm.py juger --capteurs sdwpf           # fichiers à prendre : en tête du script

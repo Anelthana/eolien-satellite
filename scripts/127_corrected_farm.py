@@ -18,6 +18,9 @@ FARM, MACHINES = "1163_1", [7, 10, 13, 14]  # Champs Perdus, Hangest-en-Santerre
 NEAR, NEIGHBOURS, LEAST = 10.0, 8, 3  # rayon (km), voisines et machines du groupe au moins, par date
 BEFORE, AFTER = ("2015", "2016"), ("2020", "2021", "2022", "2023", "2024", "2025")
 
+REPORT = ROOT / "results/parc_corrige_bilan.json"
+READINGS = ROOT / "results/parc_corrige.csv"
+
 
 def middle(v):
     """Direction médiane, autour de la moyenne vectorielle."""
@@ -64,7 +67,7 @@ def main():
     d = d[d.statut == "ok"].fillna({"utc": ""}).merge(m[["parc", "m", "id", "x", "y"]], on=["parc", "m"])
     farm = m[(m.parc == FARM) & m.m.isin(MACHINES)]
     e = gaps(d, farm)
-    e.to_csv(ROOT / "results/parc_corrige.csv", index=False)
+    e.to_csv(READINGS, index=False)
     before, after, each = periods(e)
     others = []
     spot = d[d.photo.str.startswith("SPOT") & d.photo.str[-4:].isin(BEFORE + AFTER)]
@@ -77,7 +80,7 @@ def main():
     rare = float((np.abs(others) >= abs(change)).mean())
     out = dict(avant=round(before, 1), apres=round(after, 1), changement=round(change, 1), groupes=len(others), changement_ordinaire=round(float(np.std(others)), 1), part_aussi_grande=round(rare, 3),
                critere_120=bool(abs(before) >= 5 and len({np.sign(v) for v in each}) == 1), critere_121=bool(abs(after) <= 3), critere_122=bool(abs(change) >= 5 and rare <= 0.05 and len(others) >= 50))
-    (ROOT / "results/parc_corrige_bilan.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print(e.to_string(index=False), out, sep="\n")
 
 

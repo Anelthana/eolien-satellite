@@ -734,6 +734,16 @@ def test_german_askew(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("allemagne_bilan.json")
 
 
+def test_corrected_farm(tmp_path, monkeypatch):
+    """Essai 52 : le parc au défaut corrigé, relu depuis les lectures publiées."""
+    pytest.importorskip("pandas")
+    s = script("127_corrected_farm")
+    monkeypatch.setattr(s, "REPORT", tmp_path / "bilan.json")
+    monkeypatch.setattr(s, "READINGS", tmp_path / "lectures.csv")
+    s.main()
+    assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("parc_corrige_bilan.json")
+
+
 def test_isolated_machines():
     """Essai 40 : les verdicts publiés suivent la règle des machines isolées, et les 9 nouvelles alertes sont toutes regardées."""
     d = pd.read_csv(ROOT / "results" / "satellite_isolees_verdicts.csv", dtype={"id": str})

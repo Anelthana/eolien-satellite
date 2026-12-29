@@ -2179,6 +2179,20 @@ Les gestionnaires du réseau allemand publient la production **de chaque éolien
 
 Il faut les trois. **Ce qui peut manquer** : si la correction date d'avant septembre 2015, aucune image ne montre le défaut, et l'essai ne dira rien. Deux dates « avant », c'est peu.
 
+### Essai 52, résultat : manqué, cette comparaison est trop bruyante
+
+Lectures du parc date par date dans `results/parc_corrige.csv`, verdict dans `results/parc_corrige_bilan.json`.
+
+| Critère | Demandé | Obtenu | |
+|---|---|---|---|
+| 120. De travers avant | 5° ou plus en moyenne, même côté | −6,2° puis +8,9°, soit +1,4° | **manqué** |
+| 121. Droit après | 3° au plus | −1,9° | tenu |
+| 122. Pas le hasard | changement de 5° ou plus, rare ailleurs | 3,2°, et 77 % des 539 autres groupes changent autant | **manqué** |
+
+**Le défaut mesuré au laser ne se voit pas sur nos images.** La raison est simple : d'un groupe de quatre machines à l'autre, le changement ordinaire entre les deux périodes est de 16°, deux fois le défaut cherché. Deux dates « avant » ne suffisent pas, et comparer un parc à ses voisins jusqu'à 10 km ajoute le vent qui change d'un endroit à l'autre. Le nom du parc est aussi notre déduction, pas une information publiée.
+
+**Ce qu'on en retient** : ne plus comparer un parc à un autre. Il faut comparer une machine à ses voisines du même parc, sur beaucoup de dates.
+
 ## Écarts au protocole
 
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.
