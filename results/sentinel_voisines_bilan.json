@@ -1,0 +1,38 @@
+{
+ "rodage": {
+  "80_a_100_m": {
+   "normal": {
+    "mois": 151,
+    "machines": 29,
+    "signales": 8
+   },
+   "nul": {
+    "mois": 12,
+    "machines": 6,
+    "signales": 8
+   },
+   "presque_nul": {
+    "mois": 4,
+    "machines": 4,
+    "signales": 2
+   }
+  },
+  "autres_tailles": {
+   "normal": {
+    "mois": 431,
+    "machines": 84,
+    "signales": 44
+   },
+   "nul": {
+    "mois": 37,
+    "machines": 19,
+    "signales": 10
+   },
+   "presque_nul": {
+    "mois": 4,
+    "machines": 3,
+    "signales": 2
+   }
+  }
+ }
+}

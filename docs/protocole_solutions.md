@@ -1960,6 +1960,28 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **Ce qui reste établi** : sur des machines de 82 à 92 m, l'arrêt se voit en un seul passage, avec trop de fausses alertes pour une alarme (essai 44). **Ce qui n'est pas établi** : la durée d'un arrêt, sur n'importe quelle machine. La règle des mois n'a été jugée que sur des machines moyennes ; pour les grandes, elle n'a que son réglage.
 
+## Essai 46 : la preuve des pannes, sur les grandes éoliennes
+
+Écrit le 29 décembre 2026 à 13 h 58 UTC, programme et seuil compris (`scripts/121_sentinel_neighbours.py`, `results/sentinel_voisines_modele.json`), avant de chercher les images de jugement. **Pourquoi** : `eolien stopped` dit qu'une machine est de travers, pas qu'elle est en panne.
+
+**La règle.** La note de l'essai 45, sans rien changer. Nouveau : dans chaque image, on retire la médiane des notes des **autres machines du même modèle, à moins de 4 km**. Une machine est signalée pour un mois si la médiane de ses écarts, sur deux vues nettes ou plus, dépasse 1,88. Ce seuil laisse passer 5 % des mois où les machines des trois parcs britanniques tournaient. Il a été réglé en notant chaque parc avec les deux autres.
+
+**Pourquoi les voisines** : en marche, la note habituelle va de −5,5 à +1 selon le modèle. Un seuil commun ne pouvait pas convenir, d'où les 17 % de fausses alertes de l'essai 44.
+
+**Le rodage**, sur les machines danoises de l'essai 43 : de 80 à 100 m, 8 mois arrêtés signalés sur 12, et 8 mois normaux sur 151. Plus petites ou plus grandes, c'est mauvais : 27 % trouvés, 10 % de fausses alertes. **La règle n'est donc jugée que de 80 à 100 m**, la taille des parcs de réglage. Essayé sans gain : ramener les machines à la même échelle, un fond pris à plus de trois mois, comparer aux seules voisines les plus basses.
+
+**La vérité, enfin directe.** L'exploitant de Hill of Towie publie la durée d'arrêt de chaque machine, toutes les dix minutes, d'après ses capteurs et son journal ([Zenodo](https://zenodo.org/records/25017004), CC BY 4.0). On y lit de vraies longues pannes, dont une de 173 jours. **Le jugement**, une seule fois :
+
+- **Hill of Towie, de février à novembre, 2017 à août 2024**, dans les seuls mois que l'essai 44 n'avait pas ouverts. Le parc a servi au réglage ; ces dates, non.
+- **Des machines danoises jamais regardées**, de 80 à 100 m, pour les fausses alertes. Les arrêts y sont trop rares pour juger le reste.
+
+102. **Les pannes se trouvent** : au moins 60 % des mois où l'exploitant déclare la machine arrêtée à tous les passages, sur huit mois au moins.
+103. **Peu de fausses alertes** : au plus 5 % des mois sans arrêt déclaré à aucun passage, sur deux cents au moins.
+104. **Les longues pannes ne passent pas inaperçues** : au moins trois sur quatre, parmi celles de quatorze jours ou plus assez vues, sont signalées au moins un mois. Il en faut quatre.
+105. **Ailleurs aussi, peu de fausses alertes** : au plus 6 % des mois normaux des machines danoises neuves, sur cent au moins.
+
+**Ce que cela ne prouverait pas** : que la règle trouve les pannes d'un parc absent du réglage. Seul le rodage danois va dans ce sens, sur 12 mois.
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.

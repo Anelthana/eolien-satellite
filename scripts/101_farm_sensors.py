@@ -27,8 +27,8 @@ import pandas as pd
 OUT = "results/britanniques_"
 ZENODO = "https://zenodo.org/api/records/"
 AGENT = "eolien-research/1.0"
-TOWIE = {"TimeStamp": "TimeStamp", "StationId": "StationId", "wtc_NacelPos_mean": "nac", "wtc_NacelPos_min": "nmin", "wtc_NacelPos_max": "nmax", "wtc_ActualWindDirection_mean": "wd", "wtc_AcWindSp_mean": "ws"}
-SENVION = {"# Date and time": "t", "Wind speed (m/s)": "ws", "Wind direction (°)": "wd", "Nacelle position (°)": "nac", "Nacelle position, Minimum (°)": "nmin", "Nacelle position, Maximum (°)": "nmax", "Vane position 1+2 (°)": "vane", "Power (kW)": "p"}
+TOWIE = {"TimeStamp": "TimeStamp", "StationId": "StationId", "wtc_NacelPos_mean": "nac", "wtc_NacelPos_min": "nmin", "wtc_NacelPos_max": "nmax", "wtc_ActualWindDirection_mean": "wd", "wtc_AcWindSp_mean": "ws", "wtc_PitcPosA_mean": "pitch"}
+SENVION = {"# Date and time": "t", "Wind speed (m/s)": "ws", "Wind direction (°)": "wd", "Nacelle position (°)": "nac", "Nacelle position, Minimum (°)": "nmin", "Nacelle position, Maximum (°)": "nmax", "Vane position 1+2 (°)": "vane", "Power (kW)": "p", "Blade angle (pitch position) A (°)": "pitch"}
 KEEP = ["id", "t", "p", "nac", "nmin", "nmax", "ws", "wd", "vane"]
 PARKS = {"Kelmarsh": "kel", "Penmanshiel": "pen", "Hill of Towie": "towie"}
 RULE = dict(low=150, high=1500, vane=20.0, still=2.0, loss=0.01, bin=5)  # essai 13
