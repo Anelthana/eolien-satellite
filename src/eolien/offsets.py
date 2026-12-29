@@ -33,7 +33,7 @@ MIN_DATES, MIN_OFFSET = 3, 3.0  # en dessous de 3° : relief et vent local suffi
 SAME_M = 100.0  # deux positions plus éloignées ne sont pas la même machine
 SAME_H = 12.0  # deux images plus proches dans le temps, en heures, sont du même jour
 TURN_LEAST, TURN_GAIN, LEVER = 8, 0.2, 0.8  # virage du vent : machines qu'il faut pour le voir ; baisse d'erreur exigée ; poids d'une machine à l'écart
-PER_WIND, APART, HOLDS = 5, 90.0, 0.5  # deux vents opposés : dates qu'il faut par chacun ; angle qui les sépare ; part du plus grand écart que l'autre doit garder
+PER_WIND, APART, NEAR, HOLDS = 5, 90.0, 60.0, 0.5  # deux vents opposés : dates par chacun ; angle entre eux ; étendue de chacun ; part du plus grand écart que l'autre garde
 NEEDED = ("id", "status", "deviation_deg", "site_support")
 FIELDS = ["id", "scenes", "dates", "offset_deg", "half_width_95_deg", "p_value", "verdict", "wind_turn_deg", "winds", "offset_by_wind"]
 
@@ -125,26 +125,32 @@ def by_day(readings):
 
 
 def opposed(faces):
-    """Partage des dates entre deux vents opposés, d'après la seule direction du parc, jamais d'après l'écart. None s'il manque des dates d'un côté."""
-    faces, best = np.asarray(faces, float), (0, 0.0, None)
+    """Les dates de deux vents opposés, (n,) et (n,), d'après la seule direction du parc, jamais d'après l'écart. None s'il en manque d'un côté.
+
+    Une date à plus de ``NEAR`` de la direction de son groupe n'est comptée nulle part : sinon des dates du vent dominant, mêlées à deux ou trois
+    autres, passeraient pour un second vent."""
+    faces, best = np.asarray(faces, float), None
     if not np.isfinite(faces).all():
         return None
     for axis in range(0, 180, 5):
-        one = np.abs(diff(faces, axis)) < 90
-        least = int(min(one.sum(), (~one).sum()))
-        if least >= PER_WIND and (apart := abs(float(diff(middle(faces[one]), middle(faces[~one]))))) >= APART and (least, apart) > best[:2]:
-            best = least, apart, one
-    return best[2]
+        side = np.abs(diff(faces, axis)) < 90
+        if min(side.sum(), (~side).sum()) < PER_WIND:
+            continue
+        one, two = (g & (np.abs(diff(faces, middle(faces[g]))) <= NEAR) for g in (side, ~side))
+        least = int(min(one.sum(), two.sum()))
+        if least >= PER_WIND and (apart := abs(float(diff(middle(faces[one]), middle(faces[two]))))) >= APART and (best is None or (least, apart) > best[:2]):
+            best = least, apart, one, two
+    return best and best[2:]
 
 
 def both_winds(gaps, faces):
     """L'écart tient-il par des vents opposés ? ``gaps`` : écarts, un par date ; ``faces`` : direction du parc ce jour-là. Renvoie (réponse, détail).
 
     « tient par deux vents » n'est pas une preuve : c'est une raison de douter en moins."""
-    if (one := opposed(faces)) is None:
+    if (groups := opposed(faces)) is None:
         return "un seul vent", ""
     gaps, faces = np.asarray(gaps, float), np.asarray(faces, float)
-    parts = [(middle(faces[g]), float(np.median(gaps[g])), int(g.sum())) for g in (one, ~one)]
+    parts = [(middle(faces[g]), float(np.median(gaps[g])), int(g.sum())) for g in groups]
     small, large = sorted((v for _, v, _ in parts), key=abs)
     return ("tient par deux vents" if small * large > 0 and abs(small) >= HOLDS * abs(large) else "change avec le vent",
             " ; ".join(f"{w:.0f} deg : {v:+.1f} ({n} dates)" for w, v, n in sorted(parts)))

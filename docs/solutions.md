@@ -1,6 +1,6 @@
 # Solutions aux points 1 et 2
 
-Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`blocages.md`](blocages.md). Une seule idée est passée dans l'outil : depuis la 1.6.0, `eolien offsets` retire le virage du vent. Critères écrits avant de mesurer, puis résultats un par un, échecs compris : [`protocole_solutions.md`](protocole_solutions.md).
+Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`blocages.md`](blocages.md). **Le meilleur résultat : [l'éolienne du Chili](chili.md).** Deux idées servent à l'outil : depuis la 1.6.0, `eolien offsets` retire le virage du vent ; la prochaine version dira si un écart tient par des vents opposés ([essai 57](protocole_solutions.md#essai-57-résultat--tenu-la-commande-distingue-un-gros-défaut-dun-vent-local)). Critères écrits avant de mesurer, puis résultats un par un, échecs compris : [`protocole_solutions.md`](protocole_solutions.md).
 
 ## En bref
 
@@ -153,7 +153,7 @@ Un satellite brésilien et chinois, libre et sans compte. L'outil livré le lit,
 
 ![Écart de chaque machine à ses quatre voisines, date par date : la suspecte est à −15° avec CBERS-4A et à −10° sur Google Earth](chili_ecarts.png)
 
-**Et retrouvée sur cinq ans d'images neuves** ([essai 56](protocole_solutions.md#essai-56-résultat--tenu-léolienne-du-chili-est-de-travers-depuis-des-années)), règle écrite d'avance, quatre critères tenus sur quatre : de 2020 à 2025, −13,5°, 36 dates sur 40 du même côté, par vent d'est comme par vent d'ouest. Avec un vent de 5 m/s ou plus : 19 dates sur 19.
+**Le dossier complet tient en une page : [l'éolienne du Chili](chili.md).** Elle est aussi retrouvée sur cinq ans d'images neuves ([essai 56](protocole_solutions.md#essai-56-résultat--tenu-léolienne-du-chili-est-de-travers-depuis-des-années)), règle écrite d'avance, quatre critères tenus sur quatre : de 2020 à 2025, −13,5°, 36 dates sur 40 du même côté, par vent d'est comme par vent d'ouest. Avec un vent de 5 m/s ou plus : 19 dates sur 19.
 
 ![L'écart de la suspecte, date par date de 2020 à 2026, et celui des 17 machines du secteur](chili_neuf.png)
 
@@ -343,6 +343,7 @@ Détails : [essai 30](protocole_solutions.md#essai-30-résultat--oui-3-à-4-à-g
 | **Chine, un parc de 134 machines**, lieu secret : neuf machines (essai 31) | 4 à 13° et plus, face au vent | puissance, six trimestres de suite du même côté ; le hasard en donnerait 0,07 | **indice fort, pas une preuve** : règle choisie après coup, critère principal manqué. Aucune image possible |
 | **Grèce (10 machines) et Irlande du Nord (6 machines)** : aucune (essai 32) | rien de lisible | puissance, girouette ou laser au sol, six mois | **impossible à juger** : un défaut de 5° y pèse 1 à 2 % de la puissance, l'écart ordinaire entre machines environ 30 % |
 | Wallonie | 13° | dix dates d'avion ; le laser d'un jour ne la voit pas | non tranchée |
+| Taïwan, 2 machines ([essai 53](protocole_solutions.md#essai-53-résultat--deux-machines-passent-la-règle-aucune-nest-mal-réglée)) | variable | photos d'État de 15 cm, 119 machines mesurées | **écartées** : l'une ne s'écarte que par vent du nord, l'autre change de côté |
 | Pays-Bas, 17 machines | 5 à 18° | photo et laser du même côté | **ne prouve rien** : on en attend 14 sans aucun défaut |
 | Illinois, Indiana, Brésil | variable | photos d'avion ou satellite | démenties ou pas confirmées |
 

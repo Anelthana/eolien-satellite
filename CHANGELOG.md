@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 1.9.0 (prête, pas encore livrée)
+
+Seule `eolien offsets` change. Mêmes réseaux, mêmes directions, mêmes marges et **mêmes alertes** que la 1.8.0.
+
+- **Un écart tient-il par des vents opposés ?** Un défaut suit la machine par tous les vents ; une colline ou une voisine ne dévie le vent que d'un côté. Deux colonnes le disent pour chaque machine signalée : `winds` (« tient par deux vents », « change avec le vent », « un seul vent ») et `offset_by_wind`. Le résumé affiche aussi `tiennent_par_deux_vents`.
+- **Ce que ça vaut** (essai 57, 227 machines, défauts ajoutés à de vraies lectures) : un défaut de 15° « tient » dans 84 % des alertes, un écart par un seul vent dans 8 %. À 10° : 74 et 21 %, moins sûr. Souvent, les images ne montrent qu'un seul vent, et la réponse est « un seul vent ».
+
+### Études faites depuis la 1.8.0
+
+- **L'éolienne du Chili est retrouvée sur 40 dates neuves, de 2020 à 2025** : 13,5° à gauche de ses voisines, 36 fois du même côté, par vent d'est comme par vent d'ouest. Quatre critères écrits d'avance, quatre tenus (essai 56, `docs/chili.md`). Cause inconnue : rien n'a été mesuré au sol.
+- **Taïwan** : aucune machine mal alignée établie, ni par l'image (essai 53), ni en partant du compteur (essai 54). L'essai 55, sur Google Earth, est arrêté : trop d'images pour leurs règles.
+- **Autres essais** (42 à 52) : gros plan, arrêts et disparitions vus par Sentinel-2, moyeu, Danemark, Allemagne, un parc français corrigé. Rien n'en est livré ; les résultats, échecs compris, sont dans `docs/protocole_solutions.md`.
+
 ## 1.8.0
 
 Seule `eolien stopped` change. Mêmes réseaux, mêmes directions et mêmes marges que la 1.6.1 et la 1.7.0 : les chiffres mesurés avec elles restent valables.

@@ -1,0 +1,139 @@
+{
+ "amerique_du_sud": {
+  "sans_defaut_ajoute": {
+   "change avec le vent": 2,
+   "machines_essayees": 109,
+   "tient par deux vents": 4,
+   "un seul vent": 21
+  },
+  "defaut_ajoute": {
+   "10 deg, tous_les_vents": {
+    "change avec le vent": 44,
+    "essais": 218,
+    "signales": 175,
+    "tient par deux vents": 129,
+    "un seul vent": 2,
+    "part_qui_tient": 0.737
+   },
+   "10 deg, un_seul_vent": {
+    "change avec le vent": 109,
+    "essais": 436,
+    "signales": 131,
+    "tient par deux vents": 22,
+    "part_qui_tient": 0.168
+   },
+   "15 deg, tous_les_vents": {
+    "change avec le vent": 30,
+    "essais": 218,
+    "signales": 212,
+    "tient par deux vents": 177,
+    "un seul vent": 5,
+    "part_qui_tient": 0.835
+   },
+   "15 deg, un_seul_vent": {
+    "change avec le vent": 222,
+    "essais": 436,
+    "signales": 241,
+    "tient par deux vents": 18,
+    "un seul vent": 1,
+    "part_qui_tient": 0.075
+   }
+  }
+ },
+ "pays_bas_et_flandre": {
+  "sans_defaut_ajoute": {
+   "change avec le vent": 1,
+   "machines_essayees": 118,
+   "tient par deux vents": 2,
+   "un seul vent": 36
+  },
+  "defaut_ajoute": {
+   "10 deg, tous_les_vents": {
+    "change avec le vent": 35,
+    "essais": 236,
+    "signales": 171,
+    "tient par deux vents": 127,
+    "un seul vent": 9,
+    "part_qui_tient": 0.743
+   },
+   "10 deg, un_seul_vent": {
+    "change avec le vent": 62,
+    "essais": 472,
+    "signales": 90,
+    "tient par deux vents": 25,
+    "un seul vent": 3,
+    "part_qui_tient": 0.278
+   },
+   "15 deg, tous_les_vents": {
+    "change avec le vent": 17,
+    "essais": 236,
+    "signales": 226,
+    "tient par deux vents": 191,
+    "un seul vent": 18,
+    "part_qui_tient": 0.845
+   },
+   "15 deg, un_seul_vent": {
+    "change avec le vent": 181,
+    "essais": 472,
+    "signales": 211,
+    "tient par deux vents": 16,
+    "un seul vent": 14,
+    "part_qui_tient": 0.076
+   }
+  }
+ },
+ "ensemble": {
+  "sans_defaut_ajoute": {
+   "change avec le vent": 3,
+   "machines_essayees": 227,
+   "tient par deux vents": 6,
+   "un seul vent": 57
+  },
+  "defaut_ajoute": {
+   "10 deg, tous_les_vents": {
+    "change avec le vent": 79,
+    "essais": 454,
+    "signales": 346,
+    "tient par deux vents": 256,
+    "un seul vent": 11,
+    "part_qui_tient": 0.74
+   },
+   "10 deg, un_seul_vent": {
+    "change avec le vent": 171,
+    "essais": 908,
+    "signales": 221,
+    "tient par deux vents": 47,
+    "un seul vent": 3,
+    "part_qui_tient": 0.213
+   },
+   "15 deg, tous_les_vents": {
+    "change avec le vent": 47,
+    "essais": 454,
+    "signales": 438,
+    "tient par deux vents": 368,
+    "un seul vent": 23,
+    "part_qui_tient": 0.84
+   },
+   "15 deg, un_seul_vent": {
+    "change avec le vent": 403,
+    "essais": 908,
+    "signales": 452,
+    "tient par deux vents": 34,
+    "un seul vent": 15,
+    "part_qui_tient": 0.075
+   }
+  }
+ },
+ "136": true,
+ "137": true,
+ "138": true,
+ "chili": [
+  {
+   "machine": 9,
+   "dates": 49,
+   "ecart": -15.9,
+   "vents": "tient par deux vents",
+   "par_vent": "58 deg : -16.1 (24 dates) ; 278 deg : -14.9 (23 dates)"
+  }
+ ]
+}

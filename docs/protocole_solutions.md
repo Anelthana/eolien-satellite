@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. Sur quatre-vingt-trois critères jugés, quarante-six sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50, 52 à 58, 62, 65, 66, 68, 69, 71, 74, 77, 79, 80 et 82). Trente sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), deux fragiles (42 et 63) et un dont la seule machine a été démentie ensuite (30). Six n'ont pas pu être mesurés (19, 37, 39, 40, 61 et 67) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. **Compte arrêté à l'essai 39** ; les suivants, 40 à 57, ont chacun leur tableau plus bas. Sur quatre-vingt-trois critères jugés, quarante-six sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50, 52 à 58, 62, 65, 66, 68, 69, 71, 74, 77, 79, 80 et 82). Trente sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), deux fragiles (42 et 63) et un dont la seule machine a été démentie ensuite (30). Six n'ont pas pu être mesurés (19, 37, 39, 40, 61 et 67) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -2309,7 +2309,7 @@ Un défaut présenté comme exemple devra tenir les trois. Les images de Google 
 
 ## Essai 57 : la commande peut-elle dire si un écart vient de la machine ou du vent local ?
 
-Écrit le 29 décembre 2026, programme et seuils compris (`scripts/132_two_winds.py`), **avant de lancer le calcul**. **Pourquoi** : à Taïwan (essai 53), les deux machines désignées ne s'écartaient que par un seul vent : c'était le lieu, pas la machine. Au Chili (essai 56), l'écart tient par vent d'est et par vent d'ouest. `eolien offsets` doit le dire tout seul.
+Écrit le 29 décembre 2026, programme et seuils compris (`scripts/132_two_winds.py`), **avant de lancer le calcul**. **Pourquoi** : à Taïwan (essai 53), la plus belle des deux machines retenues ne s'écartait que par un seul vent : c'était le lieu, pas la machine. Au Chili (essai 56), l'écart tient par vent d'est et par vent d'ouest. `eolien offsets` doit le dire tout seul.
 
 - **Ce qui est ajouté** : deux colonnes, `winds` et `offset_by_wind`. Le verdict ne change pas. Les dates d'une machine signalée sont partagées en deux vents opposés, d'après la seule direction du parc : 5 dates ou plus de chaque côté, à 90° ou plus l'un de l'autre. « Tient par deux vents » : même côté, et le plus petit écart vaut au moins la moitié du plus grand. Sinon « change avec le vent », ou « un seul vent » s'il manque des dates.
 - **L'essai** : les lectures publiées d'Amérique du Sud, des Pays-Bas et de Flandre. Sur chaque machine non signalée, avec 10 dates utiles et deux vents opposés, 15° sont ajoutés, des deux côtés : par tous les vents, comme un défaut, ou par un seul, comme un vent dévié. Idem avec 10°, pour information.
@@ -2321,8 +2321,25 @@ Un défaut présenté comme exemple devra tenir les trois. Les images de Google 
 
 Si 137 ou 138 est manqué, les colonnes ne sont pas proposées.
 
+### Essai 57, résultat : tenu, la commande distingue un gros défaut d'un vent local
+
+227 machines essayées, 109 en Amérique du Sud, 118 aux Pays-Bas et en Flandre (`results/deux_vents_bilan.json`). Chiffres de la règle corrigée ([écarts au protocole](#écarts-au-protocole)).
+
+| Critère | Obtenu | |
+|---|---|---|
+| 136. 100 machines ou plus | 227 | tenu |
+| 137. Un défaut de 15° « tient par deux vents » : 80 % des alertes | 368 sur 438, soit 84 % | tenu |
+| 138. Un écart de 15° par un seul vent « tient » : 10 % au plus | 34 sur 452, soit 8 % | tenu |
+
+- **À 10°, c'est moins net** (pour information) : 74 % et 21 %. La colonne trie bien les gros écarts, mal les moyens.
+- **Sur les vraies alertes de ces parcs, 57 sur 66 n'ont qu'un seul vent** : la question reste ouverte. 6 tiennent, 3 changent avec le vent. Aucune n'est un défaut prouvé.
+- **Au Chili, sur toutes les dates, de 2020 à 2026, la commande ne signale qu'une machine sur les 17 lues : la bonne.** −15,9° sur 49 dates ; −16,1° face à l'est, −14,9° face à l'ouest. Son écart est compté face au parc, non aux quatre voisines, d'où la petite différence avec l'essai 56.
+- **Limite** : les défauts sont ajoutés aux lectures, pas vus sur le terrain. Un vent dévié du même côté par les deux vents passerait inaperçu.
+
 ## Écarts au protocole
 
+- **Essai 57, règle corrigée après le premier calcul.** Un test a montré que la première version pouvait fabriquer un faux second vent, en mêlant deux ou trois dates d'ouest à des dates d'est. Chaque date doit maintenant être à 60° ou moins de la direction de son groupe. Le premier calcul donnait 378 machines, 86 % et 9 % ; le second 227, 84 % et 8 %. Les trois critères sont tenus les deux fois.
+- **Essai 57, une phrase corrigée après coup.** Le « Pourquoi » disait que les deux machines de Taïwan ne s'écartaient que par un seul vent. C'est vrai d'une seule ; l'autre changeait de côté d'un vol à l'autre. Ni la règle ni les seuils ne changent.
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.
 - **Essai 48, un premier calcul arrêté par une erreur.** Le programme de jugement s'est arrêté sur un arrêt sans aucune vue. Les écarts par trimestre ont donc été affichés avant le verdict. La correction ne touche ni la règle, ni le seuil, ni les critères.
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.

@@ -226,6 +226,7 @@ def offsets(a):
     write(rows, a.out)
     found = [r for r in rows if r["verdict"] == "écart persistant"]
     print(json.dumps(dict(machines=len(rows), scenes=len(a.results), dispersion_deg=round(sigma, 1), ecarts_persistants=[r["id"] for r in found],
+                          tiennent_par_deux_vents=[r["id"] for r in found if r["winds"] == "tient par deux vents"],
                           dates_pour_detecter={f"{d} deg": dates_needed(d, sigma, len(rows)) for d in (5, 10, 15)}, out=a.out), ensure_ascii=False))
     return 0
 

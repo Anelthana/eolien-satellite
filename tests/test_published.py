@@ -773,6 +773,17 @@ def test_chile_unread_years(tmp_path, monkeypatch):
     assert (got["mediane"], got["a_gauche"], got["dates"]) == (-13.5, 36, 40)
 
 
+def test_two_winds(tmp_path, monkeypatch):
+    """Essai 57 : le bilan se refait, et la commande ne signale au Chili que la machine 9, par les deux vents."""
+    pytest.importorskip("pandas")
+    s = script("132_two_winds")
+    monkeypatch.setattr(s, "REPORT", tmp_path / "bilan.json")
+    s.judge()
+    got = json.loads((tmp_path / "bilan.json").read_text("utf-8"))
+    assert got == published("deux_vents_bilan.json") and all(got[k] for k in ("136", "137", "138"))
+    assert [(r["machine"], r["vents"]) for r in got["chili"]] == [(9, "tient par deux vents")]
+
+
 def test_isolated_machines():
     """Essai 40 : les verdicts publiés suivent la règle des machines isolées, et les 9 nouvelles alertes sont toutes regardées."""
     d = pd.read_csv(ROOT / "results" / "satellite_isolees_verdicts.csv", dtype={"id": str})

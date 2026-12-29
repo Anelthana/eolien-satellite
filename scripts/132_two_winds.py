@@ -43,9 +43,11 @@ def trial(d):
         before = command(gaps, faces, at)
         plain.update(r["winds"] for r in before.values() if r["verdict"] == ALERT)
         for m, r in before.items():
-            one = o.opposed(faces[m]) if r["dates"] >= LEAST and r["verdict"] != ALERT else None
-            if one is None:
+            groups = o.opposed(faces[m]) if r["dates"] >= LEAST and r["verdict"] != ALERT else None
+            if groups is None:
                 continue
+            near, far = (np.abs(o.diff(faces[m], o.middle(faces[m][g]))) for g in groups)
+            one = near < far
             plain["machines_essayees"] += 1
             for size in SIZES:
                 for sign in (-1, 1):
@@ -66,8 +68,17 @@ def judge():
     out["ensemble"] = shown(all_plain, every)
     share = {kind: every[JUDGED, kind][HOLDS] / max(every[JUDGED, kind]["signales"], 1) for kind in ("tous_les_vents", "un_seul_vent")}
     out |= {"136": all_plain["machines_essayees"] >= 100, "137": share["tous_les_vents"] >= 0.8, "138": share["un_seul_vent"] <= 0.1}
+    out["chili"] = chile()
     REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return out
+
+
+def chile():
+    """Le parc de l'essai 56, toutes dates réunies, par la commande elle-même : les machines qu'elle signale."""
+    d = table(("cbers_lectures.csv", "chili_2020_lectures.csv")).query("parc == 'atacama'")
+    by = dict(list(d.groupby("m")))
+    rows = command({m: q.ecart_outil.to_numpy() for m, q in by.items()}, {m: q.face.to_numpy() for m, q in by.items()}, {m: (q.lon.iloc[0], q.lat.iloc[0]) for m, q in by.items()})
+    return [dict(machine=int(m), dates=r["dates"], ecart=round(r["offset_deg"], 1), vents=r["winds"], par_vent=r["offset_by_wind"]) for m, r in rows.items() if r["verdict"] == ALERT]
 
 
 def shown(plain, seen):
