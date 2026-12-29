@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. Sur soixante critères jugés, trente-cinq sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50 et 52 à 58). Dix-huit sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), un fragile (42) et un dont la seule machine a été démentie ensuite (30). Cinq n'ont pas pu être mesurés (19, 37, 39, 40 et 61) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. Sur soixante-trois critères jugés, trente-six sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50, 52 à 58 et 62). Vingt sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), deux fragiles (42 et 63) et un dont la seule machine a été démentie ensuite (30). Cinq n'ont pas pu être mesurés (19, 37, 39, 40 et 61) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -1310,6 +1310,40 @@ Sur un parc inventé (`results/grand_parc_simulation.json`), la méthode retrouv
 64. **Il ne vient pas d'une voisine.** Refait avec deux moitiés différentes des voisines, le défaut reste à 3° ou plus du même côté dans les deux cas, pour au moins 80 % des machines retenues.
 
 **Ce qui peut fausser.** Les sillages ne sont pas retirés : les machines sont à 480 m l'une de l'autre, presque toutes les directions seraient exclues. Une girouette affaiblie donnerait des défauts trop petits, comme à Hill of Towie. La cause d'un défaut restera inconnue, et rien n'aura été mesuré au sol.
+
+### Essai 31, résultat : le critère principal est manqué, mais neuf machines restent de travers dix-huit mois
+
+Calculé le 29 décembre 2026 (`results/grand_parc_machines.csv`, `_bilan.json`).
+
+| Critère | Demandé | Mesuré | |
+|---|---|---|---|
+| 62. Le défaut se répète de 2020 à 2021 | corrélation 0,7 ; écart médian 1,5° | 0,42 ; 4,2° | **manqué** |
+| 63. Dix machines de plus que le hasard | dix | 30 retenues, 15 attendues par hasard, soit 15 de plus | **tenu, mais fragile** : la moitié des 30 sont dues au hasard |
+| 64. Pas la faute d'une voisine | 80 % | 100 % | **tenu** |
+
+Avec le critère 62 manqué, **ces trente machines ne sont pas une liste de défauts prouvés**.
+
+**Pourquoi il est manqué (après coup).** Refait trimestre par trimestre (`trimestres`, `results/grand_parc_trimestres.csv`) : au premier semestre 2020, une partie des relevés est à 30 minutes, et l'effet de la girouette sur la puissance y est quatre à six fois plus faible. Les défauts calculés n'y ont pas de sens (jusqu'à 155°). Depuis juillet 2020, il est normal, et le défaut se répète d'un trimestre au suivant : corrélation de 0,47 au début, 0,88 à la fin.
+
+**Neuf machines sont à 3° ou plus du même côté pendant les six trimestres, de juillet 2020 à décembre 2021.** En mélangeant les machines, on en attend 0,07.
+
+| Machine | Défaut, médiane des six trimestres | Du plus petit au plus grand |
+|---|---|---|
+| 78 | **12° à droite du vent** | 11 à 16° |
+| 111 | 11° à droite | 8 à 14° |
+| 45 | 8° à droite | 4 à 27° |
+| 117 | 8° à droite | 5 à 9° |
+| 7 | 7° à droite | 4 à 8° |
+| 104 | 5° à gauche | 4 à 8° |
+| 127 | 4° à gauche | 4 à 6° |
+| 120 | 13° à droite | 5 à 28° |
+| 92 | 22° à droite | 6 à 35° |
+
+**C'est un indice fort, pas une preuve** : la règle « six trimestres » a été choisie après avoir vu les chiffres. Il ne reste pas de données fermées pour la vérifier sur ce parc.
+
+- Au-delà d'une dizaine de degrés, la valeur est prolongée hors de ce que la girouette montre vraiment (3° d'écart-type) : retenir « beaucoup », pas « 22° ».
+- Les sillages et le relief, propres à chaque emplacement, peuvent compter pour une partie. La cause est inconnue.
+- Le lieu est secret : on ne peut ni montrer ces machines, ni dire si l'image les verrait.
 
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 

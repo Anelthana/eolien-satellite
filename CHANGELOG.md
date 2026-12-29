@@ -2,11 +2,12 @@
 
 ## Études faites depuis la 1.6.1
 
-Nouveaux scripts (85 à 104), textes et tests. L'outil ne change pas.
+Nouveaux scripts (85 à 105), textes et tests. L'outil ne change pas.
 
 - **Un parc entier tourné de 3 à 4° à gauche du vent, prouvé par ses capteurs publics** : Penmanshiel, en Écosse, chaque année depuis 2017 (essai 30, `docs/penmanshiel_defaut.png`). L'image va dans le même sens, mais ne l'aurait pas trouvé seule.
 - **L'éolienne suspecte d'Allemagne est retrouvée** sur des images neuves : 17,5° à droite de ses voisines, neuf dates sur neuf (essai 26). Cause inconnue : rien n'a été mesuré au sol.
 - **Quarante et une éoliennes britanniques, l'image face aux capteurs** (essai 29) : les trois critères sont manqués, une suspecte sur huit est confirmée.
+- **Un parc chinois de 134 éoliennes, capteurs publics** (essai 31) : le critère principal est manqué. Neuf machines restent décalées du même côté pendant dix-huit mois, un indice fort trouvé après coup.
 - **Les Pays-Bas, 2 860 éoliennes, photos et laser** (essai 28) : 0,5 % des machines au plus s'écartent durablement de plus de 10° de leurs voisines. Aucun mauvais réglage établi.
 
 - **États-Unis, 26 684 éoliennes**, photos d'avion de 2010 à 2025 et laser public (`docs/protocole_solutions.md`, essai 17) : aucune machine mal alignée n'est établie. Sur 16 suspectes des photos, le laser n'en retrouve que 1,9° en moyenne au lieu de 17°.

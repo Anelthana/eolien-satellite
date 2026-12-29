@@ -277,6 +277,7 @@ Détails : [essai 30](protocole_solutions.md#essai-30-résultat--oui-3-à-4-à-g
 | **Penmanshiel**, Écosse, 14 machines, depuis 2017 | 3 à 4° à gauche du vent | puissance, cinq années neuves, parc témoin à zéro | **prouvé**, par les capteurs |
 | **Allemagne**, 50,93105 ; 6,27254 | 17,5° à droite de ses voisines | trouvée par l'image ; revue sur Google Earth, 9 dates sur 9 du même côté | **solide, mais sans mesure au sol** |
 | **Chili** (essai 23) | 10 à 15° à gauche de ses voisines | trouvée par l'image, revue sur Google Earth | **solide, mais sans mesure au sol** |
+| **Chine, un parc de 134 machines**, lieu secret : neuf machines (essai 31) | 4 à 13° et plus, face au vent | puissance, six trimestres de suite du même côté ; le hasard en donnerait 0,07 | **indice fort, pas une preuve** : règle choisie après coup, critère principal manqué. Aucune image possible |
 | Wallonie | 13° | dix dates d'avion ; le laser d'un jour ne la voit pas | non tranchée |
 | Pays-Bas, 17 machines | 5 à 18° | photo et laser du même côté | **ne prouve rien** : on en attend 14 sans aucun défaut |
 | Illinois, Indiana, Brésil | variable | photos d'avion ou satellite | démenties ou pas confirmées |

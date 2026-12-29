@@ -412,6 +412,19 @@ def test_netherlands():
     assert level["trouvees"] == len(listed) == 17 and 12 < level["ecarts_ordinaires"] < 17
 
 
+def test_large_farm():
+    """Essai 31 : la méthode sur le parc inventé, puis les critères et le compte après coup, depuis une ligne par machine."""
+    pytest.importorskip("pandas")
+    s, old, late = script("105_large_farm"), published("grand_parc_bilan.json"), published("grand_parc_trimestres.json")
+    t = pd.read_csv(ROOT / "results/grand_parc_machines.csv")
+    new = json.loads(json.dumps(s.report(t, [2020, 2021], old["courbure"], old["girouette_pente"])))
+    assert new == old and list(new["criteres"].values()) == [False, True, True]
+    q = pd.read_csv(ROOT / "results/grand_parc_trimestres.csv", index_col=0)
+    assert json.loads(json.dumps(s.lasting(q, late["courbure"]))) == late and len(late["stables"]) == 9
+    fake = published("grand_parc_simulation.json")
+    assert np.abs(np.subtract(fake["trouves"], fake["vrais_defauts"])).max() < 0.8 and fake["droites_retenues"] == 0
+
+
 def test_yearly_laser(monkeypatch):
     """Les écarts lus sur ces photos, contrôlés au laser des Pays-Bas : critère 15."""
     pytest.importorskip("pandas")

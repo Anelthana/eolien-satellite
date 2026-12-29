@@ -3,12 +3,14 @@
     pip install pandas pyarrow
     python scripts/105_large_farm.py inventer                    # parc inventé, défauts connus -> results/grand_parc_simulation.json
     python scripts/105_large_farm.py juger --capteurs DOSSIER    # -> results/grand_parc_machines.csv et _bilan.json
+    python scripts/105_large_farm.py trimestres --capteurs DOSSIER    # après coup -> results/grand_parc_trimestres.csv et .json
 
 DOSSIER : ``complet.parquet`` et ``lieux.csv``, fichiers sdwpf_2001_2112_full.parquet et sdwpf_turb_location_elevation.csv de SDWPF (Zhou et al., Scientific Data, 2024, figshare 24798654).
 
 Une machine produit le plus face au vent. On compare chaque machine à ses voisines, enregistrement par enregistrement : l'angle de girouette où elle produit le plus, moins celui où elle travaille en moyenne, est son défaut. Ni image, ni nord.
 """
 import argparse
+import itertools
 import json
 from pathlib import Path
 
@@ -87,12 +89,12 @@ def solve(H, R, average):
     return out - average, b[-1]
 
 
-def defects(P, V, wind, pairs):
+def defects(P, V, wind, pairs, times=DRAWS):
     H, R, count = equations(P, V, wind, pairs)
     average, rng = np.nanmean(np.where(np.isfinite(P), V, np.nan), 0), np.random.default_rng(31)
     best, curve = solve(H.sum(0), R.sum(0), average)
     draws = []
-    for _ in range(DRAWS):
+    for _ in range(times):
         w = np.bincount(rng.integers(len(H), size=len(H)), minlength=len(H)).astype(float)
         draws.append(solve(np.tensordot(w, H, 1), np.tensordot(w, R, 1), average)[0])
     low, high = np.nanquantile(draws, (0.025, 0.975), axis=0)
@@ -110,12 +112,16 @@ def follow(Y, V):
     return round(float(np.median(out)), 2) if out else float("nan")
 
 
+def keep(P, V, Y):
+    turned = np.maximum(np.abs(cd(np.roll(Y, 1, 0), Y)), np.abs(cd(np.roll(Y, -1, 0), Y)))
+    good = (P >= LOW) & (P <= HIGH) & (np.abs(V) <= VANE) & (turned <= STILL)
+    return np.where(good, P, np.nan), np.where(good, V, np.nan)
+
+
 def judge(P, V, Y, year, place):
     """P, V, Y : un relevé par ligne, une machine par colonne. ``year`` : l'année de chaque ligne."""
     wind, pairs, slope = farm_wind(Y), mates(place), follow(Y, V)
-    turned = np.maximum(np.abs(cd(np.roll(Y, 1, 0), Y)), np.abs(cd(np.roll(Y, -1, 0), Y)))
-    good = (P >= LOW) & (P <= HIGH) & (np.abs(V) <= VANE) & (turned <= STILL)
-    P, V = np.where(good, P, np.nan), np.where(good, V, np.nan)
+    P, V = keep(P, V, Y)
     years = sorted(np.unique(year))
     t, curve = defects(P, V, wind, pairs)
     t.insert(0, "machine", place.TurbID.to_numpy())
@@ -177,13 +183,46 @@ def inventer():
     print(json.dumps(r, ensure_ascii=False))
 
 
-def juger(folder):
+def steady(t):
+    """Machines au moins à ``EACH`` degrés du même côté à chaque trimestre depuis juillet 2020."""
+    q = t[[c for c in t if c >= "2020Q3"]].to_numpy()
+    return (np.abs(q) >= EACH).all(1) & (np.abs(np.sign(q).sum(1)) == q.shape[1])
+
+
+def lasting(t, curves):
+    late, rng = [c for c in t if c >= "2020Q3"], np.random.default_rng(3)
+    luck = [int(steady(pd.DataFrame({c: rng.permutation(t[c].to_numpy()) for c in late})).sum()) for _ in range(2000)]
+    follows = {f"{a} et {b}": round(float(t[a].corr(t[b])), 2) for a, b in itertools.pairwise(t.columns)}
+    return dict(courbure=curves, correlation_d_un_trimestre_au_suivant=follows, stables=[int(m) for m in t.index[steady(t)]], hasard=round(float(np.mean(luck)), 2))
+
+
+def trimestres(folder):
+    """Après coup : le défaut de chaque machine, trimestre par trimestre."""
+    place, when, P, V, Y = read(folder)
+    wind, pairs, when = farm_wind(Y), mates(place), when.to_period("Q").astype(str).to_numpy()
+    P, V = keep(P, V, Y)
+    done = {q: defects(P[when == q], V[when == q], wind[when == q], pairs, 2) for q in np.unique(when)}
+    t = pd.DataFrame({q: d.defaut.to_numpy() for q, (d, _) in done.items()}, index=pd.Index(place.TurbID, name="machine"))
+    t.to_csv(RESULTS / "grand_parc_trimestres.csv")
+    r = lasting(t, {q: c for q, (_, c) in done.items()})
+    (RESULTS / "grand_parc_trimestres.json").write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(r, ensure_ascii=False), t[steady(t)].to_string(), sep="\n")
+
+
+def read(folder):
     place = pd.read_csv(folder / "lieux.csv")
     d = pd.read_parquet(folder / "complet.parquet", columns=["TurbID", "Tmstamp", "Wdir", "Ndir", "Pab1", "Patv"])
     d = d[(d.Pab1 <= PITCH) & (d.Ndir.abs() <= 720) & (d.Wdir.abs() <= 180)]
-    when = pd.date_range(d.Tmstamp.min(), d.Tmstamp.max(), freq="10min")
-    P, V, Y = (d.pivot_table(index="Tmstamp", columns="TurbID", values=c).reindex(index=when, columns=place.TurbID).to_numpy() for c in ("Patv", "Wdir", "Ndir"))
-    t, r = judge(P, V, Y % 360, when.year.to_numpy(), place)
+    when = pd.DatetimeIndex(np.sort(d.Tmstamp.unique()))  # une partie de 2020 est relevée toutes les 30 minutes
+    d = d.drop_duplicates(["TurbID", "Tmstamp"])
+    when = when[when.year < 2022]
+    P, V, Y = (d.pivot(index="Tmstamp", columns="TurbID", values=c).reindex(index=when, columns=place.TurbID).to_numpy() for c in ("Patv", "Wdir", "Ndir"))
+    return place, when, P, V, Y % 360
+
+
+def juger(folder):
+    place, when, P, V, Y = read(folder)
+    t, r = judge(P, V, Y, when.year.to_numpy(), place)
     t.to_csv(RESULTS / "grand_parc_machines.csv", index=False)
     (RESULTS / "grand_parc_bilan.json").write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(r, ensure_ascii=False))
@@ -191,7 +230,7 @@ def juger(folder):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["inventer", "juger"])
+    ap.add_argument("etape", choices=["inventer", "juger", "trimestres"])
     ap.add_argument("--capteurs", type=Path)
     a = ap.parse_args()
-    juger(a.capteurs) if a.etape == "juger" else inventer()
+    inventer() if a.etape == "inventer" else dict(juger=juger, trimestres=trimestres)[a.etape](a.capteurs)
