@@ -1,0 +1,41 @@
+{
+ "Kelmarsh": {
+  "vues": 582,
+  "avec_vent_arretees": 7,
+  "avec_vent_trouvees": 6,
+  "avec_vent_en_marche": 353,
+  "avec_vent_fausses": 30,
+  "auc": 0.883,
+  "memes_images": 6,
+  "auc_meme_image": 0.958,
+  "sans_vent_arretees": 110,
+  "sans_vent_trouvees": 71
+ },
+ "Hill of Towie": {
+  "vues": 1136,
+  "avec_vent_arretees": 24,
+  "avec_vent_trouvees": 19,
+  "avec_vent_en_marche": 648,
+  "avec_vent_fausses": 142,
+  "auc": 0.812,
+  "memes_images": 14,
+  "auc_meme_image": 0.844,
+  "sans_vent_arretees": 342,
+  "sans_vent_trouvees": 125
+ },
+ "ensemble": {
+  "vues": 1718,
+  "avec_vent_arretees": 31,
+  "avec_vent_trouvees": 25,
+  "avec_vent_en_marche": 1001,
+  "avec_vent_fausses": 172,
+  "auc": 0.837,
+  "memes_images": 20,
+  "auc_meme_image": 0.867,
+  "sans_vent_arretees": 452,
+  "sans_vent_trouvees": 196
+ },
+ "critere_96": false,
+ "critere_97": true,
+ "critere_98": false
+}

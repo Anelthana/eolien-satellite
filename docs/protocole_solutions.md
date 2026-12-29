@@ -1918,6 +1918,20 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **Ce que cela ne prouverait pas** : que ça marche ailleurs qu'au Royaume-Uni, sur des machines de moins de 80 m de rotor, ou par vent faible, où une machine à l'arrêt tourne souvent encore au ralenti (89 trouvées sur 189 à Penmanshiel).
 
+### Essai 44, résultat : on voit si elle tourne, mais trop de fausses alertes dans un parc
+
+1 718 vues nettes (`results/sentinel_tourne_kel.csv`, `_towie.csv`, `results/sentinel_tourne_bilan.json`).
+
+- **Critère 96 : manqué.** Les arrêts sont bien trouvés, **25 sur 31** (81 %, il en fallait 70). Mais 172 machines en marche sur 1 001 sont signalées à tort : 17 %, pour 10 % permis.
+- **Critère 97 : tenu.** Dans une même image, la machine arrêtée a la note la plus haute 87 fois sur 100, sur 20 images. Ce n'est donc pas la météo du jour.
+- **Critère 98 : manqué.** Kelmarsh 0,88 ; Hill of Towie 0,81, pour 0,85 demandés.
+
+**Regardé après coup** (rien de ce qui suit n'est prouvé par cet essai) :
+
+- **Les pales comptent plus que l'arrêt.** Les 3 arrêts les plus mal notés de Hill of Towie avaient les pales ouvertes, à 10 à 15° : sans produire, elles tournaient sans doute encore. Pales rentrées, 56 arrêts sur 66 sont trouvés dans les trois parcs réunis, Penmanshiel compris, qui a servi au réglage.
+- **Un seuil commun ne convient pas.** Les machines en marche de Hill of Towie ont des notes plus hautes que celles de Penmanshiel. En comparant chaque machine à sa propre habitude, les fausses alertes tombent à 7 %, mais on n'y trouve plus que 12 arrêts sur 24.
+- **Une machine arrêtée depuis des mois se cache dans son propre fond**, puisque les autres dates la montrent arrêtée aussi. C'est le cas d'une machine de Hill of Towie, arrêtée depuis plus d'un mois.
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.

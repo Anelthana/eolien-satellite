@@ -43,12 +43,12 @@ def table(k):
     return pd.read_csv(ROOT / "results" / f"sentinel_tourne_{k}.csv", parse_dates=["heure"])
 
 
-def scenes(k):
+def search(lon, lat, spans, clouds=CLOUDS):
+    """Passages de Sentinel-2 sur un point, un seul par survol ; « spans » : couples (début, fin) de dates."""
     import requests
-    m = machines(k)
 
-    def ask(year, a, b):
-        q = dict(collections=["sentinel-2-l2a"], intersects=dict(type="Point", coordinates=[m.lon.mean(), m.lat.mean()]), datetime=f"{year}-{a}T00:00:00Z/{year}-{b}T23:59:59Z", limit=250, query={"eo:cloud_cover": {"lt": CLOUDS}})
+    def ask(span):
+        q = dict(collections=["sentinel-2-l2a"], intersects=dict(type="Point", coordinates=[lon, lat]), datetime=f"{span[0]}T00:00:00Z/{span[1]}T23:59:59Z", limit=250, query={"eo:cloud_cover": {"lt": clouds}})
         for wait in (3, 10, 30, None):
             try:
                 r = requests.post(STAC, json=q, timeout=60, headers={"User-Agent": "eolien-research/1.0"})
@@ -60,11 +60,16 @@ def scenes(k):
                 time.sleep(wait)
 
     with ThreadPoolExecutor(8) as ex:
-        parts = list(ex.map(lambda t: ask(*t), [(y, *h) for y in YEARS for h in (("01-01", "06-30"), ("07-01", "12-31"))]))
+        parts = list(ex.map(ask, spans))
     d = pd.DataFrame([r for p in parts for r in p])
     d["heure"] = pd.to_datetime(d.heure, format="ISO8601").dt.tz_localize(None).astype("datetime64[ns]")
     d = d.sort_values("heure", ignore_index=True)
     return d[~(d.heure.diff() < pd.Timedelta("2min"))].reset_index(drop=True)  # même passage livré en deux carreaux
+
+
+def scenes(k):
+    m = machines(k)
+    return search(m.lon.mean(), m.lat.mean(), [(f"{y}-{a}", f"{y}-{b}") for y in YEARS for a, b in (("01-01", "06-30"), ("07-01", "12-31"))])
 
 
 def passages(a):
@@ -89,42 +94,44 @@ def passages(a):
         print(k, len(s), "passages", e.etat.value_counts().to_dict(), flush=True)
 
 
-def lire(a):
-    os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="1", GDAL_CACHEMAX="256")
+def crop(d, c, w, r):
+    """Un seul morceau pour toutes les machines, puis une vignette pour chacune."""
+    from rasterio.windows import Window
+    c, w = np.floor(c).astype(int), np.floor(w).astype(int)
+    q = d.read(1, window=Window(c.min() - r, w.min() - r, np.ptp(c) + 2 * r + 1, np.ptp(w) + 2 * r + 1), boundless=True)
+    c, w = c - c.min(), w - w.min()
+    return np.stack([q[j:j + 2 * r + 1, i:i + 2 * r + 1] for i, j in zip(c, w)])
+
+
+def chips(r, lon, lat):
+    """Vignettes d'un passage : (rang de la machine, image à quatre bandes), ou le texte de l'erreur."""
     import rasterio
     from pyproj import Transformer
-    from rasterio.windows import Window
+    os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="1", GDAL_CACHEMAX="256")
+    try:
+        with rasterio.open(r.scl) as d:
+            x, y = Transformer.from_crs(4326, d.crs, always_xy=True).transform(lon, lat)
+            ok = np.flatnonzero(~np.isin(crop(d, *(~d.transform * (x, y)), 1), BAD).any((1, 2)))
+        if not len(ok):
+            return []
+        im = []
+        for b in BANDS:
+            with rasterio.open(getattr(r, b)) as d:
+                im.append(crop(d, *(~d.transform * (x, y)), HALF))
+        im = np.stack(im, 1)
+        return [(j, im[j]) for j in ok if (im[j] > 0).all()]
+    except rasterio.errors.RasterioError as e:
+        return str(e)
+
+
+def lire(a):
     part, parts = map(int, a.part.split("/"))
     m, seen = machines(a.parc), set(pd.read_parquet(a.work / f"etats_{a.parc}.parquet").scene)
     s = pd.read_parquet(a.work / f"passages_{a.parc}.parquet")
     s = s[s.scene.isin(seen)].iloc[part::parts]
-
-    def crop(d, c, w, r):
-        """Un seul morceau pour tout le parc, puis une vignette par machine."""
-        c, w = np.floor(c).astype(int), np.floor(w).astype(int)
-        q = d.read(1, window=Window(c.min() - r, w.min() - r, np.ptp(c) + 2 * r + 1, np.ptp(w) + 2 * r + 1), boundless=True)
-        c, w = c - c.min(), w - w.min()
-        return np.stack([q[j:j + 2 * r + 1, i:i + 2 * r + 1] for i, j in zip(c, w)])
-
-    def one(r):
-        try:
-            with rasterio.open(r.scl) as d:
-                x, y = Transformer.from_crs(4326, d.crs, always_xy=True).transform(m.lon.to_numpy(), m.lat.to_numpy())
-                ok = np.flatnonzero(~np.isin(crop(d, *(~d.transform * (x, y)), 1), BAD).any((1, 2)))
-            if not len(ok):
-                return []
-            im = []
-            for b in BANDS:
-                with rasterio.open(getattr(r, b)) as d:
-                    im.append(crop(d, *(~d.transform * (x, y)), HALF))
-            im = np.stack(im, 1)
-            return [(m.id[j], r.scene, im[j]) for j in ok if (im[j] > 0).all()]
-        except rasterio.errors.RasterioError as e:
-            return str(e)
-
     with ThreadPoolExecutor(16) as ex:
-        got = list(ex.map(one, s.itertuples()))
-    rows = [q for g in got if not isinstance(g, str) for q in g]
+        got = list(ex.map(lambda r: chips(r, m.lon.to_numpy(), m.lat.to_numpy()), s.itertuples()))
+    rows = [(m.id[j], r.scene, im) for r, g in zip(s.itertuples(), got) if not isinstance(g, str) for j, im in g]
     np.savez_compressed(a.work / f"vignettes_{a.parc}_{part}.npz", id=[q[0] for q in rows], scene=[q[1] for q in rows], im=[q[2] for q in rows])
     print(a.parc, a.part, len(s), "passages", len(rows), "vignettes", sum(isinstance(g, str) for g in got), "erreurs")
 
