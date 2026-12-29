@@ -1,6 +1,6 @@
 # Un exemple complet
 
-Ce que l'outil permet de faire, du début à la fin, du point de vue de quelqu'un qui s'en sert. Tout est vrai : vraies images, vraies commandes, fichiers réellement obtenus, avec la version 1.5.1 puis de nouveau avec la 1.6.0 : mêmes résultats.
+Ce que l'outil permet de faire, du début à la fin, du point de vue de quelqu'un qui s'en sert. Tout est vrai : vraies images, vraies commandes, fichiers réellement obtenus, avec la version 1.5.1 puis de nouveau avec la 1.6.0 : mêmes résultats. L'étape 6 demande la commande `stopped`, pas encore dans une version livrée.
 Ce sont des cas qui marchent bien, choisis pour être clairs. Les échecs et les chiffres d'ensemble sont dans le [README](../README.md) et dans [`solutions.md`](solutions.md).
 
 | Étape | On donne | On obtient |
@@ -10,6 +10,7 @@ Ce sont des cas qui marchent bien, choisis pour être clairs. Les échecs et les
 | 3. Se passer de liste | l'image seule | 73 éoliennes trouvées puis lues, en 35 secondes |
 | 4. Lire neuf années | neuf photos du même parc | 192 directions, en 20 secondes |
 | 5. Chercher une machine mal alignée | les neuf résultats | deux machines à inspecter, sur 24 |
+| 6. Chercher les machines à l'arrêt | le résultat de l'étape 1 | aucune, sur 67 ; et trois cas danois, dont un piège |
 
 Durées mesurées sur un ordinateur à 4 cœurs, sans carte graphique.
 
@@ -139,6 +140,28 @@ Neuf fois sur neuf, elle est tournée du même côté. La photo de 2017 n'entre 
 
 Avec 3 à 9 photos, un défaut de 15° est signalé deux fois sur trois, un défaut de 5° une fois sur dix. Avec 10 à 19 dates, 15° est signalé plus de neuf fois sur dix.
 
+## 6. Chercher les machines à l'arrêt
+
+Une seule image suffit. Reprenons celle de l'étape 1, au Dakota du Sud :
+
+```bash
+eolien stopped lectures/2022-07-30.csv --out arretees.csv
+```
+
+La commande va chercher le vent de ce jour-là, et le dit : 10,8 m/s, venu de 206°. Réponse : **les 67 machines lues regardent le vent, à 35° près au plus. Aucune alerte.** Les 2 machines en dehors de l'image sont marquées « non jugée », avec la raison.
+
+**Quand il y a une alerte**, voici ce que ça donne au Danemark, sur trois photos aériennes réduites à la finesse d'un satellite (50 cm) :
+
+![Trois éoliennes danoises et la réponse de la commande : à gauche une machine de travers avec un camion-grue à ses pieds, au milieu une machine dont une pale est posée au sol, à droite une machine face au vent lue à l'envers](arretees_commande.jpg)
+
+Flèche bleue : d'où vient le vent. Flèche orange : la direction lue.
+
+- **À gauche, une vraie alerte.** La machine tourne le dos au vent et à ses 15 voisines, et un camion-grue est à ses pieds.
+- **Au milieu, un vrai arrêt que la commande n'affirme pas** : une pale est posée au sol, mais deux voisines ne suffisent pas pour vérifier le vent.
+- **À droite, un piège.** La machine regarde bien le vent, et l'outil l'a lue à l'envers. La première version de la commande donnait l'alerte ; la version actuelle répond « à vérifier », parce que l'image n'est pas certaine du sens.
+
+Sur 8 068 lectures danoises, la commande a donné 20 alertes, toutes vraies à l'œil d'une IA. Le [mode d'emploi](exploitation.md#chercher-les-machines-à-larrêt) explique chaque réponse.
+
 ## Ce qu'il sait faire d'autre
 
 | Besoin | Commande |
@@ -161,4 +184,4 @@ python scripts/73_example.py photos --work exemple
 
 Ce script télécharge les images et les listes, en une minute. Il les range dans `exemple/satellite` et `exemple/avion`, d'où se lancent les commandes ci-dessus.
 
-Sources : satellite [Satellogic EarthView](https://registry.opendata.aws/satellogic-earthview/), CC BY 4.0 ; photos aériennes [Beeldmateriaal Nederland](https://data.overheid.nl/en/dataset/54436-luchtfoto-beeldmateriaal-2024-25cm-rgb-open-data), par PDOK, CC BY 4.0 ; positions OpenStreetMap, par Overture Maps, ODbL. Images recadrées et annotées.
+Sources : satellite [Satellogic EarthView](https://registry.opendata.aws/satellogic-earthview/), CC BY 4.0 ; photos aériennes [Beeldmateriaal Nederland](https://data.overheid.nl/en/dataset/54436-luchtfoto-beeldmateriaal-2024-25cm-rgb-open-data), par PDOK, CC BY 4.0 ; photos danoises [Klimadatastyrelsen](https://klimadatastyrelsen.dk/), Skråfoto, 2017 et 2021 ; vent ERA5 (Copernicus), par [Open-Meteo](https://open-meteo.com/), CC BY 4.0 ; positions OpenStreetMap, par Overture Maps, ODbL. Images recadrées et annotées.

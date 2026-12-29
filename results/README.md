@@ -48,6 +48,7 @@ Aucune image ici : des lectures (une ligne par machine et par photo) et des bila
 | `suisse_defaut_impose.json`, `smarteole_defaut_impose.json` | deux éoliennes mises de travers exprès : ce que retrouvent le calcul par la puissance et `eolien offsets` | 109, 111 | [essais 33 et 35](../docs/protocole_solutions.md) |
 | `danemark_alertes_*` | machines danoises jamais vues : alertes « à l'arrêt » et « disparue » face aux registres de l'État, contrôle à l'aveugle | 110 | [essai 34](../docs/protocole_solutions.md) |
 | `danemark_disparues.csv` | machines danoises comparées entre 2017 et 2021 : vues ou non, date de radiation | 110 | [essai 36](../docs/protocole_solutions.md) |
+| `danemark_commande_*`, `danemark_corrigee_*` | la commande `eolien stopped` jugée au Danemark : un verdict par photo, contrôle à l'aveugle, bilan ; avant et après sa correction | 113 | [essais 38 et 39](../docs/protocole_solutions.md) |
 | `satellite_arret_*` | la même règle « à l'arrêt » sur des images satellite de 50 pays, lecture à l'aveugle | 112 | [essai 37](../docs/protocole_solutions.md) |
 | `grand_parc_*` | un parc chinois de 134 machines : défaut de chacune par la puissance, bilan, essai sur un parc inventé ; `_trimestres.*` : après coup | 105 | [essai 31](../docs/protocole_solutions.md) |
 | `deux_parcs_*` | un parc grec et un parc d'Irlande du Nord : défaut de chaque machine par la puissance, bilan, essai sur un parc inventé ; `_apres_coup.csv` : horloges et nord corrigés | 106 | [essai 32](../docs/protocole_solutions.md) |

@@ -346,6 +346,8 @@ python scripts/109_known_offset.py lire --data train.parquet --out ost    # http
 python scripts/110_danish_alerts.py lire --data vinddata.xlsx --passe historique.xlsx --work dk    # 2 973 machines, 20 minutes en quatre lots (--part 0/4) ; puis reunir, vignettes, oeil, juger
 python scripts/110_danish_alerts.py lire --annees 2017 2021 --data vinddata.xlsx --passe historique.xlsx --work dk2    # essai 36 ; puis disparues, mêmes options, puis juger
 python scripts/112_satellite_stopped.py vignettes --images monde/img --work sat    # images fMoW ; puis oeil --work sat, puis juger, sans image
+python scripts/113_judge_stopped.py lire --data vinddata.xlsx --passe historique.xlsx --work dk3    # essai 38 ; --essai 39 à chaque étape pour le suivant ; quatre lots (--part 0/4), 10 à 20 minutes
+eolien stopped dk3/lu/*.csv --out dk3/verdicts.csv                # la commande jugée ; puis vignettes, oeil (--work dk3), et juger, sans image
 python scripts/111_steered_machine.py --data SMARTEOLE-WFC-open-dataset    # https://zenodo.org/records/7342466, 25 secondes
 python scripts/105_large_farm.py inventer                         # parc inventé, quatre secondes
 python scripts/105_large_farm.py juger --capteurs sdwpf           # fichiers à prendre : en tête du script

@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. Sur soixante-dix-neuf critères jugés, quarante-cinq sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50, 52 à 58, 62, 65, 66, 68, 69, 71, 74, 77, 79 et 80). Vingt-sept sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), deux fragiles (42 et 63) et un dont la seule machine a été démentie ensuite (30). Six n'ont pas pu être mesurés (19, 37, 39, 40, 61 et 67) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. Sur quatre-vingt-trois critères jugés, quarante-six sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50, 52 à 58, 62, 65, 66, 68, 69, 71, 74, 77, 79, 80 et 82). Trente sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), deux fragiles (42 et 63) et un dont la seule machine a été démentie ensuite (30). Six n'ont pas pu être mesurés (19, 37, 39, 40, 61 et 67) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -1582,6 +1582,19 @@ Le premier essai de la commande a aussi montré qu'une seule lenteur du service 
 Publiés sans critère : les mêmes comptes qu'à l'essai 38 et, pour 2023 et 2025, la production du mois des machines signalées.
 
 **S'il est manqué**, je ne propose pas de livrer la commande. Je ne la corrigerai pas une troisième fois sur les mêmes photos.
+
+### Essai 39, résultat : tenu, avec la correction
+
+- **84, tenu.** 20 alertes sur 20 vraies à l'œil, à l'aveugle, sur 18 jours différents (`results/danemark_corrigee_bilan.json`).
+- **85, tenu.** Aucun des 20 témoins n'est de travers.
+
+8 068 lectures : 4 791 « pas d'alerte », 20 « sans doute à l'arrêt », 11 « à vérifier », 3 « vent douteux », 3 243 « non jugées » : vent sous 5 m/s 2 512, lecture à vérifier 400, aucune éolienne vue 331.
+
+- **La correction a servi.** Sept alertes de plus auraient été données sans elle, dont quatre fausses : 23 vraies sur 27, soit 85 %, sous les 90 %.
+- **« À vérifier » porte bien son nom** : 5 vraies sur 11. Les six autres sont des machines face au vent, lues à l'envers.
+- **La production ne confirme rien ici.** L'État ne la publie que pour 2 des 20 machines, et elle était normale ce mois-là (96 et 97 % de l'habitude) : de travers le jour de la photo, donc sans doute arrêtées quelques heures ou quelques jours. Les machines restées longtemps en panne avaient presque toutes été trouvées à l'essai 34, donc retirées d'ici.
+
+**Limites.** Vingt alertes, c'est peu : avec 20 sur 20, la vraie part peut encore descendre à 86 % (borne basse à 95 %). Une IA a regardé, pas un humain. Ce sont des photos d'avion réduites à 50 cm. Et sur une image de satellite, le sens est moins souvent certain : plus de machines iront dans « à vérifier », ce qui n'a pas été compté.
 
 ## Essai 35 : une vraie machine mise de travers exprès, l'écart aux voisines la trahit-il ?
 

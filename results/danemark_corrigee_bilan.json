@@ -1,0 +1,40 @@
+{
+ "lectures": 8068,
+ "verdicts": {
+  "pas d'alerte": 4791,
+  "non jugée": 3243,
+  "de travers, sans doute à l'arrêt": 20,
+  "de travers, à vérifier": 11,
+  "vent douteux": 3
+ },
+ "non_jugees": {
+  "vent sous 5 m/s": 2512,
+  "lecture à vérifier": 400,
+  "aucune éolienne vue": 331
+ },
+ "machines_signalees": 20,
+ "jours": 18,
+ "alertes_regardees": 20,
+ "alertes_vraies": 20,
+ "alertes_illisibles": 0,
+ "temoins": 20,
+ "temoins_de_travers": 0,
+ "a_verifier_regardees": 11,
+ "a_verifier_vraies": 5,
+ "critere_84": true,
+ "critere_85": true,
+ "production": {
+  "alertes": {
+   "connues": 2,
+   "perte_de_20_pourcent": 0
+  },
+  "pas_d_alerte": {
+   "connues": 1149,
+   "perte_de_20_pourcent": 84
+  }
+ },
+ "sans_la_correction": {
+  "alertes": 27,
+  "vraies": 23
+ }
+}

@@ -2,7 +2,7 @@
 
     python scripts/113_judge_stopped.py lire --data vinddata.xlsx --passe historique.xlsx --work DOSSIER --part 0/4    # une photo par machine et par année -> CSV de « eolien run »
     eolien stopped DOSSIER/lu/*.csv --out DOSSIER/verdicts.csv                                                         # la commande jugée, sans rien d'autre
-    python scripts/113_judge_stopped.py vignettes --work DOSSIER [--nettes DOSSIER_ESSAI_36/vues] ; puis oeil --work DOSSIER    # contrôle à l'aveugle
+    python scripts/113_judge_stopped.py vignettes --work DOSSIER [--nettes DOSSIER_ESSAI_36/vues] ; puis oeil --work DOSSIER    # contrôle à l'aveugle ; montrer : docs/arretees_commande.jpg
     python scripts/113_judge_stopped.py juger                                                                         # sans image -> results/danemark_commande_bilan.json
 
 Ajouter ``--essai 39`` partout pour la commande corrigée, sur les photos de 2019, 2023 et 2025 -> results/danemark_corrigee_*.
@@ -26,6 +26,9 @@ ROOT = Path(__file__).resolve().parents[1]
 READ, EYE, REPORT = (ROOT / "results" / f"danemark_commande_{f}" for f in ("verdicts.csv", "a_l_oeil.csv", "bilan.json"))
 REREAD, REEYE, REREPORT = (ROOT / "results" / f"danemark_corrigee_{f}" for f in ("verdicts.csv", "a_l_oeil.csv", "bilan.json"))
 TRIAL, YEARS, GSD, SIZE, MOST, LEAST, TRUE = 38, (2017, 2021), 0.5, 600, 60, 20, 45  # m par pixel ; pixels ; alertes regardées au plus ; au moins ; écart au vent vu à l'œil (degrés)
+
+SHOWN = [(("570715000000017872", 2017), "de travers, sans doute à l'arrêt", "camion-grue au pied de la machine"), (("570715000000025907", 2021), "de travers, à vérifier", "une pale au sol ; deux voisines seulement"),
+         (("570714700000003899", 2017), "de travers, à vérifier", "face au vent, mais lue à l'envers")]
 
 
 def sibling(name):
@@ -118,6 +121,21 @@ def read(a):
         print(len(m), "machines", pd.Series(list(ex.map(one, [(t, y) for t in m.itertuples() for y in YEARS]))).value_counts().to_dict())
 
 
+def sharp(a, r):
+    """Vignette à 20 cm de la photo lue, prise dans ``--nettes`` ou téléchargée ; None si elle manque."""
+    import cv2
+    from pyproj import Transformer
+    P, scene = sibling("98_danish_photos"), json.loads((a.work / "lu" / f"{r.id}_{r.annee}.report.json").read_text())["scene"]
+    f = a.nettes / f"{r.id}_{scene}.jpg"
+    if not f.exists():
+        x, y = Transformer.from_crs(4326, 25832, always_xy=True).transform(r.lon, r.lat)
+        im = P.chip(next(i for i in P.photos(r.lon, r.lat, r.annee, a.work / "cat") if i["id"] == scene), x, y, P.GROUND + 50)[0]
+        if im is None:
+            return None
+        cv2.imwrite(str(f), im, [cv2.IMWRITE_JPEG_QUALITY, 88])
+    return cv2.imread(str(f))
+
+
 def sheets(a):
     """Alertes et témoins mélangés, numérotés, sans rien qui les distingue. La clé reste à part, dans ``cle.csv``."""
     import cv2
@@ -127,14 +145,11 @@ def sheets(a):
     alert, calm, check = (v[v.verdict == k] for k in (stopped.ALERT, stopped.FINE, stopped.CHECK))
     n = min(len(alert), MOST)
     both = pd.concat([alert.sample(n, random_state=82), calm.sample(n, random_state=82), check.sample(min(len(check), 24), random_state=82)]).sample(frac=1, random_state=82).reset_index(drop=True)
+    with cf.ThreadPoolExecutor(8) as ex:  # la même photo, à sa finesse d'origine, pour mieux voir à l'œil
+        fine = list(ex.map(lambda r: sharp(a, r), both.itertuples())) if a.nettes else [None] * len(both)
     tiles = []
     for k, r in enumerate(both.itertuples()):
-        f = a.work / "lu" / f"{r.id}_{r.annee}.report.json"
-        fine = a.nettes / f"{r.id}_{json.loads(f.read_text())['scene']}.jpg" if a.nettes else None
-        if fine and fine.exists():
-            im = cv2.imread(str(fine))[95:545, 95:545]
-        else:
-            im = cv2.imread(str(a.work / "sol" / f"{r.id}_{r.annee}.jpg"))[210:390, 210:390]
+        im = fine[k][95:545, 95:545] if fine[k] is not None else cv2.imread(str(a.work / "sol" / f"{r.id}_{r.annee}.jpg"))[210:390, 210:390]
         im = cv2.resize(im, (450, 450), interpolation=cv2.INTER_CUBIC)
         cv2.putText(im, str(k), (8, 34), 0, 1.1, (0, 0, 255), 3)
         tiles.append(im)
@@ -161,12 +176,41 @@ def judge():
                temoins=len(c), temoins_de_travers=int(c.de_travers.sum()), a_verifier_regardees=len(k), a_verifier_vraies=int(k.de_travers.sum()))
     first = 82 if TRIAL == 38 else 84
     out |= {f"critere_{first}": bool(len(a) >= LEAST and a.de_travers.mean() >= 0.9), f"critere_{first + 1}": bool(c.de_travers.mean() <= 0.05)}
+    if TRIAL == 39:  # sans critère : la production du mois, puis ce qu'aurait donné la commande de l'essai 38
+        made = pd.read_csv(ROOT / "results" / "danemark_alertes_lectures.csv", dtype={"gsrn": str})[["gsrn", "annee", "production"]].dropna()
+        m = v.merge(made, left_on=["id", "annee"], right_on=["gsrn", "annee"])
+        both = m[m.verdict == stopped.ALERT], m[m.verdict == stopped.FINE]
+        out["production"] = {n: dict(connues=len(d), perte_de_20_pourcent=int((d.production < 0.8).sum())) for n, d in zip(("alertes", "pas_d_alerte"), both, strict=True)}
+        back = k.merge(v[v.reason.fillna("").str.contains("envers") & (v.off_neighbours_deg.abs() >= stopped.NEXT)][["id", "annee"]], on=["id", "annee"])
+        out["sans_la_correction"] = dict(alertes=len(a) + len(back), vraies=int(a.de_travers.sum() + back.de_travers.sum()))
     if TRIAL == 38:  # après coup : ce que la correction aurait gardé
         w = a.merge(v[["id", "annee", "off_wind_deg", "off_neighbours_deg"]], on=["id", "annee"])
         kept = w[(w[["off_wind_deg", "off_neighbours_deg"]].abs().max(axis=1) < stopped.FACING) | (w.p_front >= stopped.SURE)]
         out["apres_coup"] = dict(gardees=len(kept), vraies=int(kept.de_travers.sum()), fausses_au_sens_le_moins_sur=round(float(w.p_front[~w.de_travers].max()), 4))
     REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+def picture(a):
+    """Trois réponses de la commande, sur les photos de l'essai 38 -> docs/arretees_commande.jpg. Bleu : d'où vient le vent. Orange : direction lue."""
+    from PIL import Image, ImageDraw, ImageFont
+    v = pd.read_csv(READ, dtype={"id": str}).set_index(["id", "annee"])
+    font, out = ImageFont.truetype("DejaVuSans-Bold.ttf", 16), Image.new("RGB", (3 * 420 + 20, 510), "white")
+    for n, (key, verdict, more) in enumerate(SHOWN):
+        t = v.loc[key]
+        scene = json.loads((a.work / "lu" / f"{key[0]}_{key[1]}.report.json").read_text())["scene"]
+        im = Image.open(a.nettes / f"{key[0]}_{scene}.jpg").crop((110, 110, 530, 530))
+        d = ImageDraw.Draw(im)
+        for angle, colour, at in ((t.wind_from_deg, (40, 110, 255), (55, 365)), (t.yaw_deg, (255, 130, 0), (130, 365))):
+            u = np.array([np.sin(np.radians(angle)), -np.cos(np.radians(angle))])
+            p, b, w = np.array(at) - 30 * u, np.array(at) + 30 * u, np.array([-u[1], u[0]])
+            d.ellipse([at[0] - 36, at[1] - 36, at[0] + 36, at[1] + 36], fill="white")
+            d.line([*p, *(b - 10 * u)], fill=colour, width=6)
+            d.polygon([tuple(b), tuple(b - 17 * u + 10 * w), tuple(b - 17 * u - 10 * w)], fill=colour)
+        out.paste(im, (n * 430, 0))
+        day = t.acquired[:10].split("-")
+        ImageDraw.Draw(out).multiline_text((n * 430 + 4, 426), f"{'/'.join(day[::-1])}, lue à {abs(t.off_wind_deg):.0f}° du vent\n« {verdict} »\n{more}", fill="black", font=font, spacing=5)
+    out.save(ROOT / "docs" / "arretees_commande.jpg", quality=85)
 
 
 def second():
@@ -177,7 +221,7 @@ def second():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("lire", "vignettes", "oeil", "juger"))
+    ap.add_argument("cmd", choices=("lire", "vignettes", "oeil", "juger", "montrer"))
     for k in ("--data", "--passe", "--work", "--nettes"):
         ap.add_argument(k, type=Path)
     ap.add_argument("--part", default="0/1")
@@ -186,7 +230,7 @@ def main():
     a = ap.parse_args()
     if a.essai == 39:
         second()
-    judge() if a.cmd == "juger" else dict(lire=read, vignettes=sheets, oeil=eye)[a.cmd](a)
+    judge() if a.cmd == "juger" else dict(lire=read, vignettes=sheets, oeil=eye, montrer=picture)[a.cmd](a)
 
 
 if __name__ == "__main__":

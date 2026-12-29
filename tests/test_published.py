@@ -671,6 +671,21 @@ def test_stopped_and_gone_machines(name, report, tmp_path, monkeypatch):
     assert json.loads((tmp_path / report).read_text("utf-8")) == published(report)
 
 
+def test_corrected_command(tmp_path, monkeypatch):
+    """Essai 39 : le bilan se refait, et les verdicts publiés suivent la règle livrée."""
+    pytest.importorskip("pandas")
+    s = script("113_judge_stopped")
+    s.second()
+    monkeypatch.setattr(s, "REPORT", tmp_path / "bilan.json")
+    s.judge()
+    assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("danemark_corrigee_bilan.json")
+    v = pd.read_csv(s.READ, dtype={"id": str})
+    a = v[v.verdict == stopped.ALERT]
+    far = a[["off_wind_deg", "off_neighbours_deg"]].abs()
+    assert (a.wind_speed_ms >= stopped.WIND).all() and (far.off_wind_deg >= stopped.OFF).all() and (far.off_neighbours_deg >= stopped.NEXT).all() and (a.neighbours >= stopped.OTHERS).all()
+    assert ((far.max(axis=1) < stopped.FACING) | (a.p_front >= stopped.SURE)).all() and v[v.verdict == stopped.UNJUDGED].reason.notna().all()
+
+
 def test_stopped_command_follows_the_exam(tmp_path):
     """« eolien stopped » applique la règle de l'essai 37 : mêmes lectures jugées, mêmes alertes, mêmes voisines, quand le sens est certain."""
     pytest.importorskip("pandas")
