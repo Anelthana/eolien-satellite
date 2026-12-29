@@ -1,0 +1,105 @@
+[
+ {
+  "titre": "13 mai 2025, 8 h 01 UTC : quatre machines sur la même photo",
+  "suspecte": 1152,
+  "vues": [
+   {
+    "m": 1147,
+    "nom": "2025_602010450_RGB_lrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2025/Stereo/9/2/beelden_RGB_8bit/2025_602010450_RGB_lrl.tif",
+     "x": 151024.752,
+     "y": 487272.302,
+     "z": 5574.942,
+     "ka": -90.231,
+     "bin": 0.0,
+     "fpx": 24077.7126
+    }
+   },
+   {
+    "m": 1148,
+    "nom": "2025_602010450_RGB_lrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2025/Stereo/9/2/beelden_RGB_8bit/2025_602010450_RGB_lrl.tif",
+     "x": 151024.752,
+     "y": 487272.302,
+     "z": 5574.942,
+     "ka": -90.231,
+     "bin": 0.0,
+     "fpx": 24077.7126
+    }
+   },
+   {
+    "m": 1149,
+    "nom": "2025_602010450_RGB_lrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2025/Stereo/9/2/beelden_RGB_8bit/2025_602010450_RGB_lrl.tif",
+     "x": 151024.752,
+     "y": 487272.302,
+     "z": 5574.942,
+     "ka": -90.231,
+     "bin": 0.0,
+     "fpx": 24077.7126
+    }
+   },
+   {
+    "m": 1152,
+    "nom": "2025_602010450_RGB_lrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2025/Stereo/9/2/beelden_RGB_8bit/2025_602010450_RGB_lrl.tif",
+     "x": 151024.752,
+     "y": 487272.302,
+     "z": 5574.942,
+     "ka": -90.231,
+     "bin": 0.0,
+     "fpx": 24077.7126
+    }
+   }
+  ]
+ },
+ {
+  "titre": "1er septembre 2024, 8 h 17 UTC : trois machines en onze secondes",
+  "suspecte": 1152,
+  "vues": [
+   {
+    "m": 1147,
+    "nom": "2024_106373819_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2024/Stereo/1/06/beelden_RGB_8bit/2024_106373819_hrl.tif",
+     "x": 150618.731,
+     "y": 485838.227,
+     "z": 4481.644,
+     "ka": -179.733,
+     "bin": 270.0,
+     "fpx": 52971.3857
+    }
+   },
+   {
+    "m": 1148,
+    "nom": "2024_106373818_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2024/Stereo/1/06/beelden_RGB_8bit/2024_106373818_hrl.tif",
+     "x": 150860.861,
+     "y": 485838.7,
+     "z": 4481.824,
+     "ka": -179.5488,
+     "bin": 270.0,
+     "fpx": 52971.3857
+    }
+   },
+   {
+    "m": 1152,
+    "nom": "2024_106373816_hrl",
+    "photo": {
+     "url": "https://fsn1.your-objectstorage.com/hwh-stereo/2024/Stereo/1/06/beelden_RGB_8bit/2024_106373816_hrl.tif",
+     "x": 151345.251,
+     "y": 485839.913,
+     "z": 4481.235,
+     "ka": -179.9131,
+     "bin": 270.0,
+     "fpx": 52971.3857
+    }
+   }
+  ]
+ }
+]

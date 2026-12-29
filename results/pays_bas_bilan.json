@@ -1,0 +1,403 @@
+{
+ "machines": 2860,
+ "ecarts": 13460,
+ "jours": {
+  "laser": {
+   "count": 1712.0,
+   "mean": 1.9,
+   "50%": 2.0
+  },
+  "photo": {
+   "count": 1954.0,
+   "mean": 5.2,
+   "50%": 4.0
+  }
+ },
+ "dispersion": {
+  "AHN3": 3.2,
+  "AHN4": 4.1,
+  "AHN5": 3.6,
+  "AHN6": 3.7,
+  "HRL2024": 4.3,
+  "HRL2025": 4.2,
+  "HRL2026": 5.5,
+  "LRL2024": 4.3,
+  "LRL2025": 4.8,
+  "annuel": 5.8
+ },
+ "produit": {
+  "machines": 1567,
+  "produit": 4.98,
+  "intervalle_95": [
+   3.68,
+   6.23
+  ]
+ },
+ "produit_voisine": {
+  "machines": 1747,
+  "produit": 1.23,
+  "intervalle_95": [
+   -0.23,
+   2.76
+  ]
+ },
+ "ecart_durable": 2.2,
+ "parts": {
+  "plus_de_5": [
+   2.51,
+   3.39
+  ],
+  "plus_de_8": [
+   0.03,
+   0.71
+  ],
+  "plus_de_10": [
+   0.0,
+   0.32
+  ]
+ },
+ "parts_basses": {
+  "plus_de_5": [
+   0.91,
+   2.11
+  ],
+  "plus_de_8": [
+   0.0,
+   0.41
+  ],
+  "plus_de_10": [
+   0.0,
+   0.18
+  ]
+ },
+ "parts_hautes": {
+  "plus_de_5": [
+   4.52,
+   4.72
+  ],
+  "plus_de_8": [
+   0.14,
+   1.06
+  ],
+  "plus_de_10": [
+   0.01,
+   0.48
+  ]
+ },
+ "machines_a_8_jours": 569,
+ "designees": [
+  {
+   "m": 88,
+   "jours": 9,
+   "photo": -7.2,
+   "cote": 0.89,
+   "sans_amont": -9.3,
+   "laser_jours": 2,
+   "laser": 3.6,
+   "verdict": "dementie",
+   "id": "feb752d4-82ad-337a-89a4-1a0548f8af8b",
+   "lon": 3.704429,
+   "lat": 51.438137
+  },
+  {
+   "m": 158,
+   "jours": 8,
+   "photo": 14.7,
+   "cote": 0.88,
+   "sans_amont": 13.0,
+   "laser_jours": 1,
+   "laser": 8.4,
+   "verdict": "non tranchee",
+   "id": "704b7385-7ab3-3879-8d30-faca00030b50",
+   "lon": 4.241481,
+   "lat": 51.414211
+  },
+  {
+   "m": 1833,
+   "jours": 8,
+   "photo": 10.5,
+   "cote": 1.0,
+   "sans_amont": 5.4,
+   "laser_jours": 2,
+   "laser": -22.6,
+   "verdict": "dementie",
+   "id": "dcfdf9b1-bb0e-3571-8eec-7a5b274d2fa2",
+   "lon": 5.42376,
+   "lat": 53.044022
+  },
+  {
+   "m": 1908,
+   "jours": 10,
+   "photo": 8.1,
+   "cote": 0.8,
+   "sans_amont": 9.1,
+   "laser_jours": 0,
+   "laser": NaN,
+   "verdict": "non tranchee",
+   "id": "303dd1e4-0e6b-36a5-a059-b2eed412878d",
+   "lon": 5.521402,
+   "lat": 53.211624
+  }
+ ],
+ "jugeables": 2,
+ "confirmees": 0,
+ "dementies": 2,
+ "part_confirmee": 0.0,
+ "au_dela_du_hasard": -0.2,
+ "droites": 183,
+ "droites_qui_passent": 0.1,
+ "reparations": {
+  "reparees": [
+   {
+    "m": 32,
+    "annee": 2023,
+    "avant": -7.4,
+    "apres": -1.8,
+    "nettete": 0.44,
+    "laser": false
+   },
+   {
+    "m": 55,
+    "annee": 2023,
+    "avant": -9.6,
+    "apres": -1.5,
+    "nettete": 1.93,
+    "laser": false
+   },
+   {
+    "m": 80,
+    "annee": 2023,
+    "avant": 7.2,
+    "apres": -2.1,
+    "nettete": 2.25,
+    "laser": true
+   },
+   {
+    "m": 155,
+    "annee": 2021,
+    "avant": 8.3,
+    "apres": 1.9,
+    "nettete": 1.61,
+    "laser": false
+   },
+   {
+    "m": 272,
+    "annee": 2023,
+    "avant": 7.1,
+    "apres": 2.3,
+    "nettete": 1.98,
+    "laser": false
+   },
+   {
+    "m": 387,
+    "annee": 2023,
+    "avant": 7.8,
+    "apres": -2.7,
+    "nettete": 3.96,
+    "laser": false
+   },
+   {
+    "m": 474,
+    "annee": 2021,
+    "avant": 7.3,
+    "apres": -2.9,
+    "nettete": 1.92,
+    "laser": false
+   },
+   {
+    "m": 478,
+    "annee": 2020,
+    "avant": -7.3,
+    "apres": -1.1,
+    "nettete": 1.94,
+    "laser": true
+   },
+   {
+    "m": 573,
+    "annee": 2021,
+    "avant": -7.7,
+    "apres": 3.0,
+    "nettete": 0.26,
+    "laser": false
+   },
+   {
+    "m": 834,
+    "annee": 2021,
+    "avant": 12.4,
+    "apres": -1.6,
+    "nettete": 2.36,
+    "laser": false
+   },
+   {
+    "m": 837,
+    "annee": 2021,
+    "avant": 14.0,
+    "apres": -0.4,
+    "nettete": 1.66,
+    "laser": false
+   },
+   {
+    "m": 840,
+    "annee": 2022,
+    "avant": -7.5,
+    "apres": 0.6,
+    "nettete": 1.7,
+    "laser": false
+   },
+   {
+    "m": 994,
+    "annee": 2022,
+    "avant": -12.1,
+    "apres": -2.3,
+    "nettete": 1.95,
+    "laser": false
+   },
+   {
+    "m": 1178,
+    "annee": 2023,
+    "avant": -12.7,
+    "apres": 0.6,
+    "nettete": 1.61,
+    "laser": false
+   },
+   {
+    "m": 1228,
+    "annee": 2024,
+    "avant": -7.7,
+    "apres": -1.2,
+    "nettete": 0.14,
+    "laser": false
+   },
+   {
+    "m": 1271,
+    "annee": 2021,
+    "avant": 7.0,
+    "apres": -1.2,
+    "nettete": 1.64,
+    "laser": false
+   },
+   {
+    "m": 1346,
+    "annee": 2023,
+    "avant": -8.9,
+    "apres": -2.3,
+    "nettete": 1.45,
+    "laser": false
+   },
+   {
+    "m": 1415,
+    "annee": 2023,
+    "avant": 12.2,
+    "apres": -1.5,
+    "nettete": 2.53,
+    "laser": false
+   },
+   {
+    "m": 1528,
+    "annee": 2023,
+    "avant": -8.8,
+    "apres": 1.9,
+    "nettete": 1.15,
+    "laser": false
+   },
+   {
+    "m": 1562,
+    "annee": 2023,
+    "avant": -8.4,
+    "apres": -1.0,
+    "nettete": 2.01,
+    "laser": false
+   },
+   {
+    "m": 1773,
+    "annee": 2021,
+    "avant": -8.3,
+    "apres": 1.0,
+    "nettete": 2.83,
+    "laser": false
+   },
+   {
+    "m": 1786,
+    "annee": 2021,
+    "avant": -9.8,
+    "apres": 0.3,
+    "nettete": 2.4,
+    "laser": false
+   },
+   {
+    "m": 1802,
+    "annee": 2021,
+    "avant": 12.7,
+    "apres": 0.5,
+    "nettete": 2.18,
+    "laser": false
+   },
+   {
+    "m": 2630,
+    "annee": 2022,
+    "avant": 7.9,
+    "apres": -1.6,
+    "nettete": 1.14,
+    "laser": false
+   },
+   {
+    "m": 2762,
+    "annee": 2023,
+    "avant": -10.5,
+    "apres": -2.1,
+    "nettete": 1.64,
+    "laser": false
+   },
+   {
+    "m": 2854,
+    "annee": 2022,
+    "avant": -10.6,
+    "apres": -0.1,
+    "nettete": 2.3,
+    "laser": false
+   }
+  ],
+  "seuil": 3.5,
+  "prouvees": 0,
+  "hasard_sans_seuil": 2.01,
+  "hasard": 0.05
+ },
+ "moins_de_jours": {
+  "3": {
+   "machines": 1362,
+   "designees": 35.1,
+   "confirmees": 4.2,
+   "dementies": 9.3
+  },
+  "5": {
+   "machines": 949,
+   "designees": 19.1,
+   "confirmees": 1.7,
+   "dementies": 5.5
+  },
+  "8": {
+   "machines": 569,
+   "designees": 4.0,
+   "confirmees": 0.2,
+   "dementies": 1.9
+  },
+  "12": {
+   "machines": 80,
+   "designees": 0.0,
+   "confirmees": 0.0,
+   "dementies": 0.0
+  },
+  "16": {
+   "machines": 0,
+   "designees": 0.0,
+   "confirmees": 0.0,
+   "dementies": 0.0
+  }
+ },
+ "criteres": {
+  "51": true,
+  "52": false,
+  "53": false,
+  "54": false
+ }
+}

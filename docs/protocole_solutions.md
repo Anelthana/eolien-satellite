@@ -1173,6 +1173,42 @@ Droites (critère 57) : 18 machines, colonne `droite` de `results/britanniques_d
 - **Puissance** : pour chaque machine, un seul défaut ajusté sur l'ensemble des périodes de six mois centrées sur ses dates d'image. Intervalle par tirage de semaines entières.
 - **Le relief peut désigner à tort.** À Hill of Towie, le vent change de direction d'une machine à l'autre. La puissance, elle, ne dépend pas du relief : c'est elle qui tranche.
 
+### Essai 29, résultat
+
+Calculé le 29 décembre 2026. Tableaux : `results/britanniques_nord.csv`, `_puissance.csv`, `_ecarts.csv`, `_bilan.json`.
+
+| Critère | Demandé | Mesuré | |
+|---|---|---|---|
+| 55. L'image dit vrai | 60 lectures, 5° au plus en médiane, 80 % à moins de 10° | 32 lectures, 4,5°, 72 % ; aucune à l'envers | **manqué** |
+| 56. L'image trouve, la puissance prouve | au moins une, et la moitié des huit | une sur huit : Penmanshiel T08 | **manqué** |
+| 57. Une machine droite est droite | 80 % sous 3° de défaut | 3 sur 18 | **manqué** |
+
+**Les huit suspectes, une par une.** « Face à sa nacelle » : l'image comparée à la nacelle calée par les sillages, au même moment.
+
+| Machine | L'image, face au parc | L'image, face à sa nacelle | La puissance | Verdict |
+|---|---|---|---|---|
+| Hill of Towie T12 | +13,9° | −1° (1 date) | +0,7°* | démentie : la nacelle montre le même écart, c'est le vent sur la colline |
+| Hill of Towie T01 | −7,9° | −1° (4) | +0,3°* | démentie, même raison |
+| Hill of Towie T07 | −6,8° | −4° (5) | +0,4°* | démentie en grande partie |
+| Hill of Towie T11 | +6,2° | +2° (2) | +0,6°* | démentie |
+| Kelmarsh KWF6 | +10,0° | −1° (2) | +0,5° [−0,6 ; +1,4] | démentie |
+| Kelmarsh KWF5 | −8,5° | −4° (1) | −1,2° [−2,0 ; −0,6] | bon côté, mais petit |
+| Penmanshiel T06 | +7,8° | −8° (2) | −3,0° [−3,9 ; −2,0] | démentie : elle est à gauche, pas à droite |
+| Penmanshiel T08 | −5,4° | −16° (1) | **−4,5° [−5,9 ; −3,2]** | **prouvée, au sens de la règle** |
+
+\* Limite de 15° au lieu de 2°, et valeur sous-estimée d'un facteur 2 à 4 : voir plus bas.
+
+**T08 n'est pas le bel exemple qu'il paraît.** Elle est bien tournée de 4 à 5° à gauche du vent. Mais ses treize voisines aussi, ou presque. L'image l'a désignée parce qu'elle s'écartait de 5° de ses voisines, alors que la puissance ne trouve qu'un degré de différence. La chance y est pour beaucoup. La vraie découverte est ailleurs : tout le parc penche (essai 30).
+
+**Pourquoi l'image se trompe de suspectes.** Quatre à sept dates ne suffisent pas, et le vent n'a pas la même direction d'un bout à l'autre d'un parc. À Hill of Towie, sur une colline, une nacelle bien réglée peut regarder à 10 ou 15° de ses voisines.
+
+**Ce qui n'a pas marché dans la règle elle-même, et ce qui a été changé après :**
+
+- *Nacelle immobile à 2° près* : à Hill of Towie, les extrêmes enregistrés sont bruités, et cette limite n'y garde que 5 % des relevés. Les défauts calculés n'y ont alors aucun sens (intervalles de plus de 30°), d'où le critère 57 manqué. Avec une limite de 15°, choisie après avoir vu cet échec mais avant toute comparaison aux images, 16 machines droites sur 18 sont sous 3°. Les verdicts des huit suspectes ne changent pas.
+- *La girouette de Hill of Towie est affaiblie.* Pour 1° lu, la nacelle tourne ensuite de 2,5° (0,9° dans les deux autres parcs). Un défaut y est donc sous-estimé, d'un facteur 2 à 4. On peut y exclure un gros défaut, pas un petit.
+- *Heure des images* : avec les nacelles qui ont tourné de 20° au plus, il reste 106 lectures, à 3,5° en médiane, 86 % à moins de 10°, aucune à l'envers. À Hill of Towie seul, l'écart moyen est de −0,2°. C'est la meilleure mesure de l'outil face à de vrais capteurs, mais elle est faite après coup.
+- *Nord des nacelles* : un arrêt de quelques jours était pris pour un changement de nord. Corrigé avant de comparer aux images.
+
 ## Essai 30 : à Penmanshiel, tout le parc regarde-t-il à gauche du vent ?
 
 Écrit le 29 décembre 2026 à 00 h 42 UTC, **avant d'ouvrir les années dont il parle**.

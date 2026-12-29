@@ -1,6 +1,6 @@
 {
  "critere_55": {
-  "lectures": 175,
+  "lectures": 180,
   "comparables": 32,
   "mediane": 4.5,
   "a_moins_de_10": 0.72,
@@ -72,7 +72,7 @@
    {
     "turbine": "P06",
     "image": 7.8,
-    "puissance": -3.0,
+    "puissance": -3.1,
     "intervalle_95": [
      -3.9,
      -2.0
@@ -82,10 +82,10 @@
    {
     "turbine": "P08",
     "image": -5.4,
-    "puissance": -4.5,
+    "puissance": -4.6,
     "intervalle_95": [
      -5.9,
-     -3.2
+     -3.4
     ],
     "prouvee": true
    }
@@ -107,17 +107,102 @@
     "a_l_envers": 0
    },
    "rotation_10": {
-    "lectures": 42,
-    "mediane": 5.3,
+    "lectures": 43,
+    "mediane": 5.5,
     "a_moins_de_10": 0.74,
     "a_l_envers": 0
    },
    "rotation_20": {
-    "lectures": 106,
+    "lectures": 109,
     "mediane": 3.5,
-    "a_moins_de_10": 0.86,
+    "a_moins_de_10": 0.85,
     "a_l_envers": 0
    }
+  },
+  "par_image": {
+   "images": [
+    [
+     "Hill of Towie",
+     "2018-06-25",
+     10,
+     0.3
+    ],
+    [
+     "Hill of Towie",
+     "2019-04-09",
+     5,
+     0.4
+    ],
+    [
+     "Hill of Towie",
+     "2020-05-30",
+     16,
+     -0.6
+    ],
+    [
+     "Hill of Towie",
+     "2022-07-12",
+     16,
+     -1.1
+    ],
+    [
+     "Hill of Towie",
+     "2022-08-11",
+     11,
+     -0.1
+    ],
+    [
+     "Hill of Towie",
+     "2025-05-12",
+     13,
+     -2.7
+    ],
+    [
+     "Kelmarsh",
+     "2016-09-13",
+     2,
+     -10.7
+    ],
+    [
+     "Kelmarsh",
+     "2017-04-08",
+     4,
+     -4.5
+    ],
+    [
+     "Kelmarsh",
+     "2020-05-31",
+     6,
+     0.2
+    ],
+    [
+     "Penmanshiel",
+     "2019-10-11",
+     9,
+     -11.6
+    ],
+    [
+     "Penmanshiel",
+     "2021-04-19",
+     2,
+     -8.8
+    ],
+    [
+     "Penmanshiel",
+     "2022-02-25",
+     12,
+     -6.0
+    ],
+    [
+     "Penmanshiel",
+     "2024-05-15",
+     3,
+     -9.9
+    ]
+   ],
+   "penmanshiel": -9.1,
+   "autres": -2.1,
+   "hasard": 0.007
   },
   "designees": {
    "H01": {
@@ -161,7 +246,7 @@
     "image_face_a_sa_nacelle": -15.8
    }
   },
-  "machines_vues_trois_fois": 18,
+  "machines_vues_trois_fois": 20,
   "ecart_durable_a_la_nacelle": {
    "KWF1": [
     3,
@@ -170,6 +255,14 @@
    "KWF2": [
     3,
     -5.6
+   ],
+   "P13": [
+    3,
+    -10.2
+   ],
+   "P14": [
+    3,
+    -9.9
    ]
   },
   "critere_56": {
@@ -237,9 +330,9 @@
     {
      "turbine": "P06",
      "image": 7.8,
-     "puissance": -2.3,
+     "puissance": -2.4,
      "intervalle_95": [
-      -3.0,
+      -3.1,
       -1.7
      ],
      "prouvee": false
@@ -247,10 +340,10 @@
     {
      "turbine": "P08",
      "image": -5.4,
-     "puissance": -3.6,
+     "puissance": -3.7,
      "intervalle_95": [
-      -4.7,
-      -2.5
+      -4.8,
+      -2.7
      ],
      "prouvee": true
     }

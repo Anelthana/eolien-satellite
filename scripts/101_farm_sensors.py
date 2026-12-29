@@ -9,6 +9,7 @@ Les directions des capteurs sont calées par les creux de sillage : une nacelle 
 """
 import argparse
 import io
+import itertools
 import json
 import re
 import struct
@@ -351,6 +352,7 @@ def _north(a, half=HALF):
 def nord(folder):
     with ProcessPoolExecutor(2) as ex:
         t = pd.concat([q for q in ex.map(_north, [(folder, p, j) for p, j, _ in windows()]) if q is not None])
+    t = t[t.enregistrements > 0]
     t["sur"] = (t.p95 - t.p5 <= 6) & (t.explique >= 0.2) & (t.enregistrements >= 1500)
     t.to_csv(OUT + "nord.csv", index=False)
     print(t.groupby(["parc", "jour"]).agg(machines=("sur", "size"), sures=("sur", "sum"), incertitude=("incertitude", "median"), explique=("explique", "median")))
@@ -488,8 +490,12 @@ def after(d, soft, T):
     wider = {f"rotation_{k}": dict(lectures=len(g), mediane=round(float(g.median()), 1), a_moins_de_10=round(float((g < 10).mean()), 2), a_l_envers=int((g > 150).sum())) for k in (5, 10, 20) for g in [d[d.nord_sur & (d.rotation <= k)].ecart.abs()]}
     q = d[d.nord_sur & (d.rotation <= 20)].groupby("turbine").ecart.agg(["size", "median", "min", "max"])
     named = {r.turbine: dict(image_face_au_parc=r.ecart_median, dates=int(q["size"][r.turbine]), image_face_a_sa_nacelle=round(float(q["median"][r.turbine]), 1)) for r in T.itertuples() if r.designee and r.turbine in q.index}
+    views = d[d.nord_sur & (d.rotation <= 20)].groupby(["parc", "jour"]).ecart.agg(["size", "median"]).reset_index()
+    pen, v = np.flatnonzero(views.parc == "Penmanshiel"), views["median"].to_numpy()
+    pick = [v[list(c)].mean() for c in itertools.combinations(range(len(v)), len(pen))]
+    luck = dict(images=[[p, j, int(n), round(float(m), 1)] for p, j, n, m in views.itertuples(index=False)], penmanshiel=round(float(v[pen].mean()), 1), autres=round(float(np.delete(v, pen).mean()), 1), hasard=round(float(np.mean(np.array(pick) <= v[pen].mean() + 1e-9)), 4))
     lasting = q[(q["size"] >= 3) & (q["median"].abs() >= 5) & (np.sign(q["min"]) == np.sign(q["max"]))]
-    return dict(image_face_a_la_nacelle=wider, designees=named, machines_vues_trois_fois=int((q["size"] >= 3).sum()), ecart_durable_a_la_nacelle={i: [int(r["size"]), round(float(r["median"]), 1)] for i, r in lasting.iterrows()}, critere_56=soft["critere_56"], critere_57=soft["critere_57"])
+    return dict(image_face_a_la_nacelle=wider, par_image=luck, designees=named, machines_vues_trois_fois=int((q["size"] >= 3).sum()), ecart_durable_a_la_nacelle={i: [int(r["size"]), round(float(r["median"]), 1)] for i, r in lasting.iterrows()}, critere_56=soft["critere_56"], critere_57=soft["critere_57"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,26 @@
+{
+ "machines": 705,
+ "seuils": {
+  "2": {
+   "trouvees": 23,
+   "hasard": 7.73
+  },
+  "2.5": {
+   "trouvees": 19,
+   "hasard": 4.54
+  },
+  "3": {
+   "trouvees": 17,
+   "hasard": 2.23
+  },
+  "3.5": {
+   "trouvees": 11,
+   "hasard": 0.99
+  },
+  "4": {
+   "trouvees": 5,
+   "hasard": 0.47
+  }
+ },
+ "retenues": 17
+}

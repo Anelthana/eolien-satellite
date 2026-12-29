@@ -3,6 +3,7 @@
     python scripts/99_netherlands.py reunir --work DOSSIER   # lectures laser et photos -> results/pays_bas_*.csv
     python scripts/99_netherlands.py simuler                 # le jugement sur des données inventées -> results/pays_bas_simulation.json
     python scripts/99_netherlands.py juger                   # sans image -> results/pays_bas_bilan.json
+    python scripts/99_netherlands.py suspectes               # après coup -> results/pays_bas_suspectes.csv et .json
 
 Laser : AHN3 à AHN6. Photos : Beeldmateriaal, prises une par une, CC BY 4.0 (basisdata.nl). Photos annuelles : essai 8.
 """
@@ -18,7 +19,7 @@ from eolien.fusion import diff
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
-MACHINES, LASER, PHOTOS, GAPS, REPORT, FAKE, YEARLY = (RESULTS / f for f in ("pays_bas_machines.csv", "pays_bas_laser.csv", "pays_bas_photos.csv", "pays_bas_ecarts.csv", "pays_bas_bilan.json", "pays_bas_simulation.json", "annuel_lectures.csv"))
+MACHINES, LASER, PHOTOS, GAPS, REPORT, FAKE, YEARLY, LIST = (RESULTS / f for f in ("pays_bas_machines.csv", "pays_bas_laser.csv", "pays_bas_photos.csv", "pays_bas_ecarts.csv", "pays_bas_bilan.json", "pays_bas_simulation.json", "annuel_lectures.csv", "pays_bas_suspectes.csv"))
 AROUND, MINUTES, STRIP, OTHERS, AGREE, CLOSE, STOPPED = 2500, 15, 400, 3, 0.8, 20, 45  # mètres ; minutes ; photos d'une même bande, faute d'heure ; voisines ; part d'accord, à tant de degrés ; machine arrêtée au-delà
 DAYS, ASKEW, SIDE, BESIDE, UPWIND, FREE = 8, 7, 0.8, 5, 1500, 3  # désignée : jours de photo, degrés, part du même côté, degrés face aux deux plus proches, amont (m), jours sans amont
 CHANCE = 0.05  # machines « réparées et prouvées » que des dates mélangées donneraient en moyenne dans tout le pays
@@ -61,7 +62,10 @@ def readings():
     timed = p.sec.notna()
     p = pd.DataFrame(dict(m=p.m, jour=p.jour.fillna("") + p.vol, genre="photo", source=p.vol, groupe=(p.vol + p.jour.fillna("")).where(timed, strip.str[0]), t=(p.sec / 60).where(timed, strip.str[1].astype(float)), large=np.where(timed, MINUTES, STRIP), lu=p.lu))
     y = pd.read_csv(YEARLY)
-    y = y[(y.source == "nl") & (y.statut == "accepte")].merge(pd.read_csv(MACHINES)[["m", "id"]], on="id", suffixes=("_x", ""))
+    y, m = y[(y.source == "nl") & (y.statut == "ok")], pd.read_csv(MACHINES)
+    dx, dy = np.subtract.outer(y.lon.to_numpy(), m.lon.to_numpy()) * 68500, np.subtract.outer(y.lat.to_numpy(), m.lat.to_numpy()) * 111200  # même machine : à moins de 30 m (la liste a changé de numéros)
+    far = np.hypot(dx, dy)
+    y = y.assign(m=m.m.to_numpy()[far.argmin(1)])[far.min(1) < 30].drop_duplicates(["m", "photo"])
     new = y.photo.str[:4].astype(int) * 10 + y.photo.str.contains("HR", case=False)
     y = y[~new.isin([20240, 20241, 20250, 20251, 20261])]  # mêmes vols que les photos prises une par une
     y = pd.DataFrame(dict(m=y.m, jour=y.photo, genre="photo", source="annuel", groupe=y.photo, t=0.0, large=1, lu=y.lu))
@@ -235,6 +239,28 @@ def fewer(photo, beam, draws=20):
     return out
 
 
+def both(v, laser, bar=5):
+    """Netteté d'un écart vu des deux côtés : zéro si la médiane des photos et celle du laser ne sont pas à ``bar`` ou plus du même côté."""
+    p, a = v[~laser], v[laser]
+    s = np.sign(np.median(p))
+    return float(abs(v.mean()) / (max(v.std(ddof=1), 5) / len(v) ** 0.5)) if min(s * np.median(p), s * np.median(a)) >= bar else 0.0
+
+
+def suspectes(draws=1000):
+    """Après coup : machines qui s'écartent du même côté sur les photos et au laser, et combien le hasard en donnerait (signe de chaque jour tiré à pile ou face)."""
+    e, m, rng = pd.read_csv(GAPS), pd.read_csv(MACHINES).set_index("m"), np.random.default_rng(28)
+    sets = {i: (q.ecart.to_numpy(), (q.genre == "laser").to_numpy(), q) for i, q in e.groupby("m") if len(q) >= 6 and (q.genre == "laser").sum() >= 2 and (q.genre == "photo").sum() >= 4}
+    seen = {i: both(v, a) for i, (v, a, _) in sets.items()}
+    luck = np.array([[both(v * rng.choice([-1, 1], len(v)), a) for v, a, _ in sets.values()] for _ in range(draws)])
+    levels = {str(h): dict(trouvees=sum(t >= h for t in seen.values()), hasard=round(float((luck >= h).sum(1).mean()), 2)) for h in (2, 2.5, 3, 3.5, 4)}
+    rows = [dict(m=i, lat=m.lat[i], lon=m.lon[i], jours=len(q), jours_laser=int(a.sum()), moyenne=round(float(v.mean()), 1), photo=round(float(np.median(v[~a])), 1), laser=round(float(np.median(v[a])), 1), meme_cote=round(float((np.sign(v) == np.sign(np.median(v))).mean()), 2), voisine_1=round(float(q.b1.median()), 1), voisine_2=round(float(q.b2.median()), 1),
+                 premier=min((d for d in q.jour.str[:4] if d.isdigit()), default=""), dernier=max((d for d in q.jour.str[:4] if d.isdigit()), default=""), nettete=round(seen[i], 1)) for i, (v, a, q) in sets.items() if seen[i] >= 3]
+    pd.DataFrame(rows).sort_values("nettete", ascending=False).to_csv(LIST, index=False)
+    out = dict(machines=len(sets), seuils=levels, retenues=len(rows))
+    LIST.with_suffix(".json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return out
+
+
 def invent(m, own, common, wind, seed=1, photos=14, lasers=4, noise=7):
     """Lectures inventées. ``own`` : écart durable ordinaire (écart type) ; ``common`` : part de machines faussées de 12° ; ``wind`` : écart durable du vent local, partagé entre voisines."""
     r, n = np.random.default_rng(seed), len(m)
@@ -269,10 +295,10 @@ def simuler():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=("reunir", "simuler", "juger"))
+    ap.add_argument("etape", choices=("reunir", "simuler", "juger", "suspectes"))
     ap.add_argument("--work", type=Path)
     a = ap.parse_args()
     if a.etape == "reunir":
         reunir(a.work)
     else:
-        print(json.dumps(juger() if a.etape == "juger" else simuler(), ensure_ascii=False))
+        print(json.dumps(dict(juger=juger, simuler=simuler, suspectes=suspectes)[a.etape](), ensure_ascii=False))
