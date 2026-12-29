@@ -1932,6 +1932,22 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 - **Un seuil commun ne convient pas.** Les machines en marche de Hill of Towie ont des notes plus hautes que celles de Penmanshiel. En comparant chaque machine à sa propre habitude, les fausses alertes tombent à 7 %, mais on n'y trouve plus que 12 arrêts sur 24.
 - **Une machine arrêtée depuis des mois se cache dans son propre fond**, puisque les autres dates la montrent arrêtée aussi. C'est le cas d'une machine de Hill of Towie, arrêtée depuis plus d'un mois.
 
+## Essai 45 : trouver les mois sans production
+
+Écrit le 29 décembre 2026 à 13 h 34 UTC, programme, réglages et seuil compris (`scripts/120_sentinel_long_stops.py`, `results/sentinel_mois_modele.json`), avant de chercher une seule image des machines de jugement. **Pourquoi** : l'essai 44 lit un instant. Ce qui manque à `eolien stopped` est la durée.
+
+**La note.** Mêmes 21 mesures. Réglées cette fois sur les trois parcs britanniques, donc l'essai 44 ne les juge plus, et sur les vrais arrêts seulement : pales rentrées, 50° ou plus. Un mois est noté par la médiane de ses vues nettes, deux au moins. **Le seuil** laisse passer 10 % des mois normaux des 45 machines danoises de l'essai 43 qui ont repris après leur arrêt : 41 mois nuls trouvés sur 73, classement de 0,82.
+
+**Essayé et écarté pendant le réglage** : ne garder que les passages avec du vent, comparer la machine à sa propre habitude, un fond plus sombre, apprendre aussi sur les mois danois. Rien n'était nettement meilleur.
+
+**Le jugement**, une seule fois : toutes les machines danoises de 50 à 70 m de rotor qui ont eu un mois sans production, d'avril à septembre, puis ont repris. Aucune n'a été regardée. Elles sont **plus petites** que celles du réglage, donc plus difficiles. Tous leurs mois sont jugés, de huit mois avant à huit mois après.
+
+99. **Les arrêts longs se trouvent** : au moins la moitié des mois sans production, sur trente au moins.
+100. **Peu de fausses alertes** : au plus 15 % des mois normaux, sur cinquante au moins.
+101. **La note classe bien** : 0,80 ou plus.
+
+**Même s'ils sont tenus, ce ne sera pas une alarme.** Un arrêt d'un mois est rare : à 10 % de fausses alertes, presque toutes les alertes d'un pays entier seraient fausses. L'usage visé est la **confirmation** : une machine déjà vue de travers par `eolien stopped`, puis regardée sur Sentinel-2.
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.

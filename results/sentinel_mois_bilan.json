@@ -1,0 +1,11 @@
+{
+ "reglage": {
+  "mois_nuls": 73,
+  "machines_arretees": 35,
+  "trouves": 41,
+  "machines_trouvees": 23,
+  "mois_normaux": 166,
+  "fausses": 17,
+  "auc": 0.819
+ }
+}

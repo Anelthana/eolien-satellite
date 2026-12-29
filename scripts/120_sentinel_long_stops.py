@@ -2,10 +2,11 @@
 
     python scripts/120_sentinel_long_stops.py lire --lot reglage --data vinddata.xlsx --passe historique.xlsx --work T [--part 0/4]
     python scripts/120_sentinel_long_stops.py mesurer --lot reglage --data vinddata.xlsx --passe historique.xlsx --work T    # -> results/sentinel_mois_reglage.csv
+    python scripts/120_sentinel_long_stops.py regler                                                                         # sans image -> results/sentinel_mois_modele.json
     python scripts/120_sentinel_long_stops.py juger                                                                          # sans image -> results/sentinel_mois_bilan.json
 
 Lots : « reglage », les 52 machines de l'essai 43 (rotor de 70 m ou plus) ; « jugement », des machines jamais regardées, de 50 à 70 m.
-Les mesures et la note d'un passage sont celles de scripts/119_sentinel_spinning.py, réglées sur les capteurs de Penmanshiel.
+Les mesures d'un passage sont celles de scripts/119_sentinel_spinning.py. La note est réglée sur les capteurs des trois parcs britanniques, le seuil d'un mois sur le lot de réglage.
 """
 import argparse
 import importlib.util
@@ -17,10 +18,10 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "results" / "sentinel_mois_bilan.json"
+MODEL, REPORT = (ROOT / "results" / f"sentinel_mois_{n}.json" for n in ("modele", "bilan"))
 NONE, USUAL, SUMMER = 0.02, (0.8, 1.25), range(4, 10)
-AROUND, CLOUDS, PASSES, SEED = 8, 50, 3, 45  # mois de chaque côté ; nuages (%) ; vues nettes par mois ; tirage
-LIMIT = None
+AROUND, CLOUDS, PASSES, SEED = 8, 50, 2, 45  # mois de chaque côté ; nuages (%) ; vues nettes par mois ; tirage
+FEATHERED, RIDGE, FALSE = 50, 30, 0.10  # pales rentrées (degrés) : un vrai arrêt ; frein du réglage ; mois normaux au-dessus du seuil, au réglage
 
 
 def load(n):
@@ -75,34 +76,63 @@ def mesurer(a):
     d = pd.DataFrame({c: np.concatenate([p[c] for p in parts]) for c in ("id", "scene", "heure")})
     x, d["fond"] = s119.residues(d, np.concatenate([p["im"] for p in parts]).astype("float32"))
     f = pd.DataFrame([s119.features(q) for q in x])
-    d["note"] = s119.score(json.loads(s119.MODEL.read_text("utf-8")), s119.inputs(f)).round(3)
-    d["pic8"] = f.pic8.round(1)
+    d["fond"] = d.fond.round(3)
+    for c in s119.COLS:
+        d[c] = [float(f"{v:.4g}") for v in f[c]]
     d["mois"] = d.heure.dt.strftime("%Y-%m")
     d["production"] = [round(share.at[g, k], 3) if k in share.columns else np.nan for g, k in zip(d.id, d.mois)]
     d = d.merge(m[["gsrn", "rotor", "vise"]], left_on="id", right_on="gsrn").drop(columns="gsrn")
-    d["fond"] = d.fond.round(3)
     d.sort_values(["id", "heure"]).to_csv(ROOT / "results" / f"sentinel_mois_{a.lot}.csv", index=False)
     print(a.lot, len(d), "vues")
 
 
-def monthly(d, clear):
-    """La note d'un mois : médiane de ses vues nettes, moins la médiane des autres mois de la même machine."""
-    d, out = d[d.fond > clear], []
-    for g, w in d.groupby("id"):
-        for k, v in w.groupby("mois"):
-            rest = w[w.mois != k]
-            if len(v) >= PASSES and len(rest) >= 10:
-                out.append(dict(id=g, mois=k, vues=len(v), production=v.production.iloc[0], note=v.note.median() - rest.note.median(), brute=v.note.median(), pic=v.pic8.median() / max(rest.pic8.median(), 50)))
-    return pd.DataFrame(out)
+def regler():
+    s119 = load("119_sentinel_spinning.py")
+    d = s119.clear(pd.concat([s119.table(k).assign(parc=k) for k in s119.FARMS]))
+    d = d[(d.etat == "marche") | (d.pale >= FEATHERED)]
+    model = dict(vues=len(d), arrets=int((d.etat == "arret").sum()), **s119.fit(s119.inputs(d), (d.etat == "arret").to_numpy(), RIDGE))
+    model["seuil"] = float(monthly("reglage", model).query("etat == 'normal'").note.quantile(1 - FALSE))
+    MODEL.write_text(json.dumps(model, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def monthly(lot, model):
+    """La note d'un mois : médiane de ses vues nettes, deux au moins."""
+    s119 = load("119_sentinel_spinning.py")
+    d = pd.read_csv(ROOT / "results" / f"sentinel_mois_{lot}.csv", dtype={"id": str})
+    d = d[d.fond > s119.CLEAR].reset_index(drop=True)
+    d["note"] = s119.score(model, s119.inputs(d))
+    q = d.groupby(["id", "mois"]).agg(vues=("note", "size"), note=("note", "median"), production=("production", "first")).reset_index()
+    q["etat"] = np.where(q.production < NONE, "nul", np.where(q.production.between(*USUAL), "normal", "autre"))
+    return q[q.vues >= PASSES]
+
+
+def juger():
+    s119, model, out = load("119_sentinel_spinning.py"), json.loads(MODEL.read_text("utf-8")), {}
+    for lot in ("reglage", "jugement"):
+        if (ROOT / "results" / f"sentinel_mois_{lot}.csv").exists():
+            q = monthly(lot, model)
+            a, b = q[q.etat == "nul"], q[q.etat == "normal"]
+            hit = a.note > model["seuil"]
+            out[lot] = dict(mois_nuls=len(a), machines_arretees=a.id.nunique(), trouves=int(hit.sum()), machines_trouvees=a[hit].id.nunique(), mois_normaux=len(b), fausses=int((b.note > model["seuil"]).sum()), auc=round(s119.auc(a.note, b.note), 3))
+    if "jugement" in out:
+        q = out["jugement"]
+        out["critere_99"] = bool(q["mois_nuls"] >= 30 and q["trouves"] >= 0.5 * q["mois_nuls"])
+        out["critere_100"] = bool(q["mois_normaux"] >= 50 and q["fausses"] <= 0.15 * q["mois_normaux"])
+        out["critere_101"] = bool(q["auc"] >= 0.8)
+    REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(REPORT.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["lire", "mesurer", "juger"])
+    ap.add_argument("etape", choices=["lire", "mesurer", "regler", "juger"])
     ap.add_argument("--lot", choices=["reglage", "jugement"])
     ap.add_argument("--data", type=Path)
     ap.add_argument("--passe", type=Path)
     ap.add_argument("--work", type=Path)
     ap.add_argument("--part", default="0/1")
     o = ap.parse_args()
-    dict(lire=lire, mesurer=mesurer)[o.etape](o)
+    if o.etape in ("lire", "mesurer"):
+        dict(lire=lire, mesurer=mesurer)[o.etape](o)
+    else:
+        dict(regler=regler, juger=juger)[o.etape]()
