@@ -15,7 +15,7 @@ Le responsable prépare le **graphisme** dans une autre conversation, à partir 
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Rien en cours | | |
+| **Pourquoi l'éolienne du Chili est-elle de travers ?** Éliminer les causes une par une (essai 58) et chercher des documents | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 57, `docs/protocole_solutions.md`) :
 

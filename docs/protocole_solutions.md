@@ -2336,6 +2336,31 @@ Si 137 ou 138 est manqué, les colonnes ne sont pas proposées.
 - **Au Chili, sur toutes les dates, de 2020 à 2026, la commande ne signale qu'une machine sur les 17 lues : la bonne.** −15,9° sur 49 dates ; −16,1° face à l'est, −14,9° face à l'ouest. Son écart est compté face au parc, non aux quatre voisines, d'où la petite différence avec l'essai 56.
 - **Limite** : les défauts sont ajoutés aux lectures, pas vus sur le terrain. Un vent dévié du même côté par les deux vents passerait inaperçu.
 
+## Essai 58 : pourquoi l'éolienne du Chili est-elle de travers ?
+
+Écrit le 29 décembre 2026, avant les calculs.
+
+**Le but.** Personne ne peut aller mesurer. Mais chaque cause laisse une trace différente dans les 59 dates déjà lues. On élimine celles dont la trace manque.
+
+**Déjà connu, donc pas une découverte ici** : l'écart existe par vent d'est et par vent d'ouest, chaque année, et quand le vent tourne dans un sens ou dans l'autre ; un calcul du relief et des sillages ne l'expliquait pas (critère 9). **Pas encore regardé** : si la machine suit le vent degré pour degré, si son écart est plus dispersé que celui des autres, s'il dépend de la direction exacte, de la force du vent ou du temps qui passe.
+
+| Cause possible | Trace attendue |
+|---|---|
+| Girouette mal calée, ou mauvaise correction enregistrée | écart fixe ; la machine suit le vent comme les autres |
+| Orientation bloquée ou paresseuse | elle suit moins que les autres ; écart bien plus dispersé |
+| Panne intermittente d'un capteur | écart tantôt nul, tantôt grand ; dispersion bien plus forte |
+| Usure ou glissement progressif | l'écart grandit avec les années |
+| Relief ou sillage d'une voisine | l'écart dépend de la direction du vent |
+
+Mesures, contre la médiane des quatre plus proches voisines comme à l'essai 56, et les mêmes calculs sur les 16 autres machines pour savoir ce qui est normal :
+
+139. **Elle suit le vent.** Quand les voisines tournent d'un degré, elle tourne de 0,9 à 1,1 degré (marge à 95 % comprise dans 0,8 à 1,2).
+140. **Son écart n'est pas plus dispersé que la normale.** L'écart absolu médian autour de sa propre médiane ne dépasse pas celui de la plus dispersée des 16 autres.
+141. **Son écart ne change pas avec le temps.** La pente, en degrés par an, a une marge à 95 % qui contient zéro et reste dans ±3° par an.
+142. **Son écart ne dépend pas de la direction du vent.** Un écart variable selon la direction n'explique pas mieux les dates qu'un écart fixe : hasard supérieur à 5 % en mélangeant les dates.
+
+Les quatre tenus : un décalage fixe de la mesure du vent par la machine est la seule cause de la liste qui reste. **Ce ne serait pas une preuve** : on ne saurait dire ni quelle pièce, ni quand, ni pourquoi. Un critère manqué est publié, avec la cause qu'il laisse ouverte.
+
 ## Écarts au protocole
 
 - **Essai 57, règle corrigée après le premier calcul.** Un test a montré que la première version pouvait fabriquer un faux second vent, en mêlant deux ou trois dates d'ouest à des dates d'est. Chaque date doit maintenant être à 60° ou moins de la direction de son groupe. Le premier calcul donnait 378 machines, 86 % et 9 % ; le second 227, 84 % et 8 %. Les trois critères sont tenus les deux fois.
