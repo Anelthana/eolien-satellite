@@ -2079,8 +2079,23 @@ La position du mât est recalée de 40 m au plus sur une vue sur deux d'avant l'
 
 **Limites connues d'avance** : une machine arrêtée peut rester debout plus d'un an, et comptera comme une erreur. Une remplaçante trop récente pour notre copie du registre aussi. Près de l'équateur, l'ombre de midi est trop courte. Les petites machines ne sont pas jugées : ici, les rotors font 70 m ou plus.
 
+### Essai 49, résultat : la disparition se voit, mais un critère est manqué de deux machines
+
+46 lieux jamais ouverts, 339 machines jugées sur 383 qui avaient des images (`results/mats_jugement.csv`, `results/mats_registre.csv`, `results/mats_bilan.json`).
+
+| Critère | Demandé | Obtenu | |
+|---|---|---|---|
+| 112. Machines démontées dites disparues | 85 % | 47 sur 57, soit 82 % | **manqué** |
+| 113. Machines en service dites disparues à tort | 3 % au plus | 5 sur 235, soit 2,1 % | tenu |
+| 114. Machines jugeables | 60 % | 339 sur 383, soit 89 % | tenu |
+
+**Après coup, donc sans changer le verdict** : une IA a regardé les 15 erreurs. Sur au moins quatre des dix machines « démontées » mais non signalées, **un mât est bien debout un an après, avec son ombre** : l'ancienne machine, ou une remplaçante que notre copie du registre ne connaît pas. Sur les cinq fausses alertes, une haie, un nuage mal filtré ou une ombre tombée sur un champ sombre cachent le mât.
+
+**Ce qu'on en retient** : avec des images gratuites et mondiales, sans apprentissage, on sait dire si une grande éolienne est encore là, avec environ une fausse alerte sur cinquante. C'est utile pour nettoyer une carte ou un registre. **Ce que cela ne prouve pas** : que cela marche hors d'Allemagne, sur de petites machines ou près de l'équateur. Et une machine disparue n'est ni en panne, ni mal réglée. Rien n'est ajouté à l'outil.
+
 ## Écarts au protocole
 
+- **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.
 - **Essai 48, un premier calcul arrêté par une erreur.** Le programme de jugement s'est arrêté sur un arrêt sans aucune vue. Les écarts par trimestre ont donc été affichés avant le verdict. La correction ne touche ni la règle, ni le seuil, ni les critères.
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.
 - **Essai 8, une série relue.** Une panne du serveur sur une série de photos sur 1 680 aurait tout fait perdre à la fin de la lecture. Les 1 679 autres ont été sauvées depuis la mémoire du programme, et la série manquante a été relue avec la même fonction. Le script résiste maintenant aux pannes.

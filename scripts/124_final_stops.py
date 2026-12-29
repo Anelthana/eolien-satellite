@@ -163,7 +163,7 @@ def registre(a):
         find = urllib.parse.urlencode(dict(page=1, pageSize=5, filter=f"MaStR-Nr. der Einheit~eq~'{q.id}'"))
         with urllib.request.urlopen(urllib.request.Request(f"{SITE}?{find}", headers={"User-Agent": "eolien-research/1.0"}), timeout=40) as f:
             text = f.read()
-        k = next(x for x in json.loads(text)["Data"] if x["MaStRNummer"] == q.id)
+        k = next((x for x in json.loads(text)["Data"] if x["MaStRNummer"] == q.id), dict(BetriebsStatusName="absente du registre", EndgueltigeStilllegungDatum=None))
         gone = k["EndgueltigeStilllegungDatum"]
         far = np.hypot((lon - q.lon) * np.cos(np.radians(q.lat)), lat - q.lat) * 111320
         twin = far[(far < TWIN) & (r.einheit_mastr_nummer != q.id) & (r.einheit_betriebsstatus == "In Betrieb") & ~(end < pd.Timestamp(q.fin))]

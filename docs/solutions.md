@@ -246,6 +246,8 @@ Aucune publication trouvée sur la lecture de l'orientation avec ces deux satell
 
 **Un long arrêt, pris en entier, ressort mieux** ([essai 48](protocole_solutions.md#essai-48-résultat--pas-assez-de-vues-pour-conclure-mais-les-arrêts-vus-ressortent-tous)). Le registre officiel allemand donne les dates d'arrêt de grandes éoliennes. Les deux arrêts assez vus sont trouvés, sans fausse alerte chez leurs voisines ; il en fallait cinq pour conclure. Avec un filtre moins sévère, choisi après coup, quatre sur cinq ressortent, mais l'un des quatre est un chantier, pas une machine immobile.
 
+**Une éolienne est-elle encore debout ? Sentinel-2 le dit souvent** ([essai 49](protocole_solutions.md#essai-49-résultat--la-disparition-se-voit-mais-un-critère-est-manqué-de-deux-machines)). L'ombre du mât s'efface quand la machine est démontée. Dans 46 lieux d'Allemagne jamais regardés, 47 machines démontées sur 57 sont trouvées (il en fallait 85 %), avec 5 fausses alertes sur 235. Le critère principal est manqué de deux machines. Rien n'est ajouté à l'outil.
+
 ## Un vrai défaut, confirmé sans image
 
 À La Haute Borne, un parc de quatre machines dont les capteurs sont publics, trois lectures de 2014, sur deux machines à l'arrêt, les montraient tournées 7° à gauche du vent. Celles de 2016 et 2017 ne montraient presque plus rien (−2,0 et +0,6°). Était-ce un vrai défaut, ou une erreur de lecture ?

@@ -698,6 +698,15 @@ def test_german_stops(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("arrets_allemands_bilan.json")
 
 
+def test_masts(tmp_path, monkeypatch):
+    """Essai 49 : le bilan des mâts se refait à partir des mesures publiées, sans image."""
+    pytest.importorskip("pandas")
+    s = script("124_final_stops")
+    monkeypatch.setattr(s, "REPORT", tmp_path / "bilan.json")
+    s.juger()
+    assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("mats_bilan.json")
+
+
 def test_isolated_machines():
     """Essai 40 : les verdicts publiés suivent la règle des machines isolées, et les 9 nouvelles alertes sont toutes regardées."""
     d = pd.read_csv(ROOT / "results" / "satellite_isolees_verdicts.csv", dtype={"id": str})
