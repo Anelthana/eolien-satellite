@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Rien | | |
+| Sauvegarder nos images sur Zenodo, en brouillon (`scripts/116_zenodo_archive.py`) : 1 663 photos d'Espagne avec leur vérité laser, 45 265 du Danemark, toutes en CC BY 4.0. Tout est prêt ; il manque la clé du responsable, à enregistrer dans l'environnement « eolien » pour `zenodo.org`, droit `deposit:write` seulement | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 41, `docs/protocole_solutions.md`) :
 

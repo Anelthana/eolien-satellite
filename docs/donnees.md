@@ -70,6 +70,7 @@ Les images fMoW ne doivent pas être redistribuées. Dans tous les cas, publier 
 Les images ne sont pas dans le dépôt, et les machines de calcul sont effacées après chaque session. Deux endroits gratuits conviennent : [Zenodo](https://help.zenodo.org/docs/deposit/manage-quota/) (50 Go par dépôt,
 identifiant citable) et [Hugging Face](https://huggingface.co/docs/hub/en/storage-limits) (public, sans garantie de durée). Les vignettes espagnoles et leur vérité laser y ont leur place : licence CC BY 4.0, quelques
 centaines de Mo. **Il faut un compte au nom du responsable.**
+Le programme `scripts/116_zenodo_archive.py` prépare et envoie les images d'Espagne et du Danemark, en brouillon : seul le responsable peut publier. La réserve laser n'y est pas.
 
 ## Pièges rencontrés
 
