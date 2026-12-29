@@ -342,6 +342,9 @@ python scripts/103_penmanshiel_figure.py
 python scripts/105_large_farm.py inventer                         # parc inventé, quatre secondes
 python scripts/105_large_farm.py juger --capteurs sdwpf           # fichiers à prendre : en tête du script
 python scripts/105_large_farm.py trimestres --capteurs sdwpf      # après coup
+python scripts/106_two_farms.py inventer                          # parc inventé, deux secondes
+python scripts/106_two_farms.py lire --grece grece                # fichiers à prendre : en tête du script
+python scripts/106_two_farms.py juger --grece grece --irlande altahullion
 python scripts/99_netherlands.py juger                            # sans image, une minute
 python scripts/99_netherlands.py suspectes                        # après coup
 python scripts/104_dutch_example.py                               # l'illustration

@@ -7,7 +7,7 @@
 
 Grèce : SCADA__monitoring_dataset_2020.xlsx, Zenodo 14546480, CC BY 4.0. Irlande du Nord : Altahullion, Zenodo 19948235, CC BY 4.0 (RES pour TRIG) ; ouvrir turbine_data.zip et lidar_data.zip dans le même dossier.
 
-La méthode est celle de l'essai 31 (scripts/105_large_farm.py). En Irlande, une seule machine a une girouette publiée : le vent vient d'un laser posé au sol, donc sans girouette.
+La méthode est celle de l'essai 31 (scripts/105_large_farm.py). En Irlande, la seule girouette publiée est vide : le vent vient d'un laser posé au sol, donc sans girouette.
 """
 import argparse
 import importlib.util
@@ -24,7 +24,7 @@ import pandas as pd
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 FILE = "SCADA__monitoring_dataset_2020.xlsx"
 WANTED = {"Timestamp": "t", "Avg. direction [°]": "nac", "Ambient WindDir Relative Avg. [°]": "vane", "Grid Production Power Avg. [W]": "p", "Blades PitchAngle Avg. [°]": "pas", "Active power limit [W]": "limite"}
-HUB, WAKE, WIDE = "Wind Direction (deg) at 48m", 400, 25  # moyeu à 49 m ; le laser est dans le sillage d'une machine à moins de tant de mètres, à tant de degrés près
+HUB, SPEED, WAKE, WIDE = "Wind Direction (deg) at 48m", "Horizontal Wind Speed (m/s) at 48m", 400, 25  # moyeu à 49 m ; le laser est dans le sillage d'une machine à moins de tant de mètres, à tant de degrés près
 LIDAR = (54.953964, -7.0326111)
 BIG, TWICE = 3.0, 2.0  # défaut d'une machine ; défaut d'un parc entier
 
@@ -44,9 +44,9 @@ def everyone(n):
     return [(i, j, 0) for i in range(n) for j in range(i + 1, n)]
 
 
-def halves(P, V, wind, late, names, sign=1):
+def halves(P, V, wind, late, names, sign=1, pairs=None):
     """Défaut de chaque machine sur toute la période, puis sur chaque moitié."""
-    pairs, out = everyone(len(names)), None
+    pairs, out = pairs or everyone(len(names)), None
     for word, k in (("", np.ones(len(late), bool)), ("_1", ~late), ("_2", late)):
         q, curve = G.defects(P[k], V[k], wind[k], pairs)
         if sign < 0:
@@ -57,6 +57,38 @@ def halves(P, V, wind, late, names, sign=1):
     return out
 
 
+def alike(P):
+    """Après coup : chaque machine avec les quatre dont la puissance lui ressemble le plus. Le plan du parc grec n'est pas donné."""
+    c = pd.DataFrame(P).corr().to_numpy()
+    return [(i, j, 0) for i, j in sorted({(min(i, j), max(i, j)) for i in range(len(c)) for j in np.argsort(-c[i])[1:5]})]
+
+
+def middle(Y):
+    """Après coup : vent du parc, médiane des nacelles. Une nacelle dont le nord a sauté de 100° ne le déplace plus."""
+    first = Y[:, [int(np.isfinite(Y).sum(0).argmax())]]
+    X = G.cd(Y, first)
+    return (first[:, 0] + np.nanmedian(X - np.nanmedian(X, 0), 1)) % 360
+
+
+def clocks(d, lid, speed, stations):
+    """Après coup : remet chaque machine à l'heure du laser. Le décalage se lit sur la vitesse du vent, avant et après le passage à l'heure d'hiver."""
+    out, moved = {}, {}
+    summer = d.index < pd.Timestamp("2025-10-26")
+    for s in stations:
+        wind = d[(s, "AcWindSp_AcWindSp_mean")]
+        shift = np.zeros(len(d), int)
+        for word, k in (("été", summer), ("hiver", ~summer)):
+            fit = {n: wind[k].corr(speed.shift(n, freq="10min").reindex(d.index[k])) for n in range(-12, 13)}
+            shift[k] = max(fit, key=lambda q: fit[q])
+            moved.setdefault(s, {})[word] = int(10 * shift[k][0])
+        for c in ("ActPower_Value_mean", "YawPos_Value_mean", "FTAnem1_WndDirec_mean"):
+            if (s, c) in d.columns:
+                out[(s, c)] = d[(s, c)].reindex(d.index + pd.to_timedelta(10 * shift, unit="min")).to_numpy()
+    q = pd.DataFrame(list(out.values()), columns=d.index).T
+    q.columns = pd.Index(list(out), tupleize_cols=False)
+    return q, moved
+
+
 def alone(P, X, wind, late, names):
     """Chaque machine à son tour : son seul angle au laser, face à la puissance des autres. Une erreur commune du laser grossit alors l'écart mais n'accuse pas une machine droite, au contraire du calcul d'ensemble (vu sur le parc inventé)."""
     rows = []
@@ -65,6 +97,16 @@ def alone(P, X, wind, late, names):
         x[:, i] = X[:, i]
         rows.append(halves(np.where(np.isfinite(X[:, [i]]), P, np.nan), x, wind, late, names).iloc[[i]])
     return pd.concat(rows, ignore_index=True)
+
+
+def strength(P, X, wind, pairs):
+    """Ce qu'un défaut de 5° change à la puissance d'un relevé à l'autre, face à l'écart ordinaire entre deux machines, dans un même secteur de vent."""
+    L, noise = np.log(P), []
+    for i, j, _ in pairs:
+        d = pd.Series(L[:, i] - L[:, j])
+        noise.append(float((d - d.groupby(np.nan_to_num(wind) // G.SECTOR).transform("mean")).std()))
+    spread = float(np.nanmedian(np.nanstd(np.where(np.isfinite(P), X, np.nan), 0)))
+    return dict(angle_ecart_type=round(spread, 1), effet_5_degres_pct=round(100 * 2 * 1.4 * np.radians(5) * np.radians(spread), 1), ecart_ordinaire_pct=round(100 * float(np.median(noise))))
 
 
 def named(t):
@@ -83,12 +125,11 @@ def whole(t):
 
 
 def report(t):
-    gr, ir, one = (t[t.parc == p].reset_index(drop=True) for p in ("Grèce", "Altahullion, laser", "Altahullion, girouette"))
+    gr, ir = (t[t.parc == p].reset_index(drop=True) for p in ("Grèce", "Altahullion"))
     apart = round(float((gr.defaut_1 - gr.defaut_2).abs().median()), 1)
-    a, b = float(one.defaut.iloc[0]), float(ir[ir.machine == "T11"].defaut.iloc[0])
     out = dict(critere_65=dict(ecart_median_entre_moities=apart, tenu=bool(apart <= 1.5)),
                critere_66=dict(machines=gr.machine[named(gr)].tolist(), mediane=round(float(gr.defaut.median()), 1), parc_entier=whole(gr), tenu=bool(named(gr).any() or whole(gr))),
-               critere_67=dict(T11_girouette=round(a, 1), T11_laser=round(b, 1), tenu=bool(max(abs(a), abs(b)) < BIG or (a * b > 0 and min(abs(a), abs(b)) >= BIG))),
+               critere_67=dict(tenu=None, pourquoi="la girouette de T11 est vide : sept relevés, tous à zéro"),
                critere_68=dict(machines=ir.machine[named(ir)].tolist(), mediane=round(float(ir.defaut.median()), 1), tenu=bool(named(ir).any())))
     return out
 
@@ -100,50 +141,46 @@ def behind(places):
     return np.degrees(np.arctan2(east, north))[np.hypot(east, north) < WAKE] % 360
 
 
-def against(laser, Y):
-    """Angle du vent vu par le laser, face à chaque nacelle, centré. Le laser confond parfois l'avant et l'arrière : on suit la majorité des nacelles."""
+def against(laser, Y, block=0):
+    """Angle du vent vu par le laser, face à chaque nacelle, centré. Le laser confond parfois l'avant et l'arrière : on suit la majorité des nacelles. ``block`` : recentre tous les tant de relevés, si le nord des nacelles bouge."""
     for _ in range(3):
         X = G.cd(laser[:, None], Y)
         mid = G.around(X, 0)
         back = np.abs(np.nanmedian(G.cd(X, mid), 1)) > 90
         laser = np.where(back, (laser + 180) % 360, laser)
     X = G.cd(laser[:, None], Y)
-    return laser, G.cd(X, G.around(X, 0))
+    part = np.arange(len(X)) // block if block else np.zeros(len(X), int)
+    for b in np.unique(part):
+        X[part == b] = G.cd(X[part == b], G.around(X[part == b], 0))
+    return laser, X
 
 
-def ireland(folder):
+def ireland(folder, fixed=False):
     places = pd.read_csv(folder / "Altahullion_turbine_metadata.csv", encoding="utf-8-sig")
     ids = places.dropna(subset=["Station ID"]).assign(s=lambda q: q["Station ID"].astype(int).astype(str)).set_index("s")["Turbine Name"]
     d = pd.read_parquet(next(folder.rglob("scada_df_ALTA2_*.parquet")))
     d = d.set_index("TimeStamp") if "TimeStamp" in d.columns else d
     d.columns = [tuple(re.findall(r"'([^']+)'", c)) if isinstance(c, str) else c for c in d.columns]
     stations = [s for s in ids.index if (s, "YawPos_Value_mean") in d.columns]
-    lid = pd.concat([pd.read_parquet(f, columns=["Time and Date", HUB]) for f in sorted(folder.rglob("Wind10_*.parquet"))])
-    lid = lid.assign(t=pd.to_datetime(lid["Time and Date"])).drop_duplicates("t").set_index("t")[HUB]
+    lid = pd.concat([pd.read_parquet(f, columns=["Time and Date", HUB, SPEED]) for f in sorted(folder.rglob("Wind10_*.parquet"))])
+    lid = lid.assign(t=pd.to_datetime(lid["Time and Date"])).drop_duplicates("t").set_index("t").sort_index()
+    speed, lid = lid[SPEED].where(lid[SPEED].between(0, 60)), lid[HUB]
     d.index = pd.to_datetime(d.index).tz_localize(None) if pd.to_datetime(d.index).tz is None else pd.to_datetime(d.index).tz_convert(None)
-    d = d[~d.index.duplicated()].join(lid.where(lid.between(0, 360)), how="inner").sort_index()
+    d, moved = d[~d.index.duplicated()].sort_index(), None
+    if fixed:
+        d, moved = clocks(d, lid, speed, stations)
+    d = d.join(lid.where(lid.between(0, 360)), how="inner").sort_index()
     P, Y = (d[[(s, c) for s in stations]].to_numpy(float) for c in ("ActPower_Value_mean", "YawPos_Value_mean"))
-    laser, X = against(d[HUB].to_numpy(float), Y % 360)
+    laser, X = against(d[HUB].to_numpy(float), Y % 360, 2016 if fixed else 0)
     for b in behind(places):
         laser[np.abs(G.cd(laser, b)) <= WIDE] = np.nan
     X[~np.isfinite(laser)] = np.nan
     late, names = (d.index >= "2025-12-01"), [ids[s] for s in stations]
     p, x = G.keep(P * 1500 / 1330, X, Y % 360)
     t = alone(p, x, laser, late, names)
-    own = np.zeros_like(X)
-    k = names.index("T11")
-    vane = d[(stations[k], "FTAnem1_WndDirec_mean")].to_numpy(float)
-    own[:, k] = G.cd(vane, 0)
-    p, v = G.keep(P * 1500 / 1330, own, Y % 360)
-    slope = G.follow((Y % 360)[:, [k]], own[:, [k]])
-    one = halves(p, v, laser, late, names, 1 if slope > 0 else -1).iloc[[k]]
-    return t, one, dict(releves=len(d), jours_communs=int(d.index.normalize().nunique()), girouette_pente=slope, laser_sur_girouette=dilution(own[:, k], x[:, k]))
-
-
-def dilution(vane, x):
-    """Pente de l'angle du laser selon la girouette de T11 : contrôle de signe et de cohérence."""
-    k = np.isfinite(vane + x) & (np.abs(vane) < 20)
-    return round(float(np.polyfit(vane[k], x[k], 1)[0]), 2) if k.sum() > 100 else None
+    vane = d[(stations[names.index("T11")], "FTAnem1_WndDirec_mean")]
+    kept = np.isfinite(p).sum(0)
+    return t, dict(releves=len(d), jours_communs=int(d.index.normalize().nunique()), releves_utiles=int(np.median(kept)), force=strength(p, x, laser, everyone(len(names))), girouette_T11=dict(releves=int(vane.notna().sum()), differents_de_zero=int((vane.fillna(0) != 0).sum())), decalages_minutes=moved and {ids[k]: v for k, v in moved.items()})
 
 
 def _sheet(a):
@@ -181,7 +218,7 @@ def lire(folder):
         pd.concat(ex.map(_sheet, todo)).to_parquet(folder / "grece.parquet", index=False)
 
 
-def greece(folder):
+def greece(folder, fixed=False):
     d = pd.read_parquet(folder / "grece.parquet").dropna(subset=["t"]).drop_duplicates(["machine", "t"])
     rated, names = float(d.p.quantile(0.999)), sorted(d.machine.unique())
     free = d.limite.isna() | (d.limite >= 0.98 * d.limite.max())  # production non bridée par le réseau
@@ -189,20 +226,21 @@ def greece(folder):
     when = pd.DatetimeIndex(np.sort(d.t.unique()))
     P, V, Y = (d.pivot(index="t", columns="machine", values=c).reindex(index=when, columns=names).to_numpy() for c in ("p", "vane", "nac"))
     Y, V = Y % 360, G.cd(V, 0)
-    wind, slope = G.farm_wind(Y), G.follow(Y, V)
+    wind, slope, pairs = middle(Y) if fixed else G.farm_wind(Y), G.follow(Y, V), alike(P) if fixed else None
     P, V = G.keep(P * 1500 / rated, V, Y)
-    return halves(P, V, wind, when >= "2020-04-01", names, 1 if slope > 0 else -1), dict(puissance_maximale_kw=round(rated / 1000), releves=len(when), girouette_pente=slope)
+    return halves(P, V, wind, when >= "2020-04-01", names, 1 if slope > 0 else -1, pairs), dict(puissance_maximale_kw=round(rated), releves=len(when), releves_utiles=int(np.median(np.isfinite(P).sum(0))), girouette_pente=slope, force=strength(P, V, wind, pairs or everyone(len(names))))
 
 
 def juger(greek, irish):
-    a, info = greece(greek)
-    b, one, more = ireland(irish)
-    t = pd.concat([a.assign(parc="Grèce"), b.assign(parc="Altahullion, laser"), one.assign(parc="Altahullion, girouette")])
-    t = t[["parc", *t.columns.drop("parc")]].round(2)
-    t.to_csv(RESULTS / "deux_parcs_machines.csv", index=False)
-    r = report(t) | dict(grece=info, irlande=more)
-    (RESULTS / "deux_parcs_bilan.json").write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(t.to_string(), json.dumps(r, ensure_ascii=False), sep="\n")
+    out = {}
+    for name, fixed in (("regle", False), ("apres_coup", True)):
+        (a, info), (b, more) = greece(greek, fixed), ireland(irish, fixed)
+        t = pd.concat([a.assign(parc="Grèce"), b.assign(parc="Altahullion")])
+        t = t[["parc", *t.columns.drop("parc")]].round(2)
+        t.to_csv(RESULTS / ("deux_parcs_machines.csv" if name == "regle" else "deux_parcs_apres_coup.csv"), index=False)
+        out[name] = report(t) | dict(grece=info, irlande=more)
+        print(t.to_string(), json.dumps(out[name], ensure_ascii=False), sep="\n")
+    (RESULTS / "deux_parcs_bilan.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def inventer():

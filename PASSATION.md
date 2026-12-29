@@ -11,19 +11,20 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| **Chercher un défaut dans deux autres parcs à capteurs publics** : Altahullion (Irlande du Nord) et un parc grec de dix machines (essai 32) | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| Rien en cours | | |
 
-**Faits dans la nuit du 28 au 29 décembre 2026** (essais 26 et 28 à 31 ; tableau de tous les cas dans `docs/solutions.md`, « Ce que les cas étudiés valent aujourd'hui ») :
+**Faits dans la nuit du 28 au 29 décembre 2026 et le matin** (essais 26 et 28 à 32 ; tableau de tous les cas dans `docs/solutions.md`, « Ce que les cas étudiés valent aujourd'hui ») :
 
 - **Penmanshiel, Écosse : 14 éoliennes tournées de 3 à 4° à gauche du vent depuis 2017**, prouvé par les capteurs publics, sur cinq années jamais ouvertes avant la règle, avec un parc témoin à zéro (`docs/penmanshiel_defaut.png`). Critère 58 manqué de peu à cause de 2016. L'image va dans le même sens, mais ne l'aurait pas trouvé seule.
 - **Allemagne : la suspecte est retrouvée** sur des images neuves, 17,5° à droite, neuf dates sur neuf. Pas de mesure au sol.
 - **41 machines britanniques, image face aux capteurs** : trois critères manqués, une suspecte sur huit confirmée.
 - **Pays-Bas, 2 860 machines** : aucun mauvais réglage établi ; 0,5 % au plus des machines à plus de 10°. La liste `results/pays_bas_suspectes.csv` ne prouve rien : on en attend presque autant avec les écarts ordinaires entre voisines.
 - **Un parc chinois de 134 machines, lieu secret, capteurs publics** (essai 31) : critère principal manqué. Après coup, neuf machines restent de travers du même côté pendant dix-huit mois : indice fort, pas une preuve.
+- **Un parc grec et un parc d'Irlande du Nord** (essai 32) : aucun défaut trouvé, et les données ne permettaient pas d'en voir un. Un défaut de 5° y change la puissance de 1 à 2 %, l'écart ordinaire entre machines est d'environ 30 %.
 
 Problèmes ouverts :
 
-- autres capteurs publics, repérés et pas exploités : [Altahullion](https://zenodo.org/records/19948235) (Irlande du Nord, sept machines, une seule girouette, un laser de vent au sol) et [un parc grec de dix machines](https://zenodo.org/records/14546480), six mois chacun ;
+- avant de juger un nouveau parc par ses capteurs, regarder l'écart-type de l'angle au vent, la durée, les horloges et le nord des nacelles : l'essai 32 a échoué sur ces quatre points. Pas essayé : les relevés à la minute de T11 (Altahullion), une seule machine, sans voisine à la même cadence ;
 - le calage des nacelles par les sillages (`scripts/33_north_by_wakes.py`, `scripts/101_farm_sensors.py`) semble faux d'environ 4° à Kelmarsh, d'après un seul jour de laser. La Haute Borne a été calée de la même façon : ses comparaisons entre l'image et la nacelle peuvent porter la même erreur, pas son défaut par la puissance. Pas creusé ;
 - aucun cas n'est encore à la fois trouvé par l'image seule et prouvé par une mesure au sol ;
 - les capteurs (Zenodo) et les photos ne sont pas dans le dépôt : `docs/reproduire.md` dit comment les reprendre.
@@ -44,7 +45,7 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 - **Cinquième essai laser** (`docs/protocole_laser.md`) : Espagne, Canaries, Flandre, Luxembourg, Japon, machines absentes de l'apprentissage, critères publiés avant. Cinq critères tenus sur cinq : les nouvelles marges y sont confirmées.
 - **Inventaire des données gratuites** (`docs/donnees.md`, `data/catalogue_donnees.csv`, 106 sources) : à lire avant de dire qu'il manque des données.
 - **Ce qui bloque, et pourquoi** : `docs/blocages.md`. En bref, le frein n'est plus le modèle : il manque des orientations ou des défauts connus au moment d'une image satellite, et assez de dates sur un même parc.
-- **Solutions aux deux premiers blocages** : `docs/solutions.md`. Trente et un essais, soixante-trois critères jugés, trente-six manqués, tous publiés (`docs/protocole_solutions.md`). **États-Unis (essais 17 à 19) : 26 684 machines, aucun exemple établi.** La meilleure, dans l'Illinois, est démentie par Google Earth ; la suivante, Hoosier dans l'Indiana (40,718891 ; −87,255592), n'est pas confirmée. Ce qui n'est pas fait : le critère 34, lire trois machines sur Google Earth ; il ne donnerait plus un exemple à lui seul. Le seizième, Google Earth sur la machine de Wallonie, ne tranche pas : +10 et +20° aux deux dates utilisables, quatre demandées.
+- **Solutions aux deux premiers blocages** : `docs/solutions.md`. Trente-deux essais, soixante-six critères jugés, trente-neuf manqués, tous publiés (`docs/protocole_solutions.md`). **États-Unis (essais 17 à 19) : 26 684 machines, aucun exemple établi.** La meilleure, dans l'Illinois, est démentie par Google Earth ; la suivante, Hoosier dans l'Indiana (40,718891 ; −87,255592), n'est pas confirmée. Ce qui n'est pas fait : le critère 34, lire trois machines sur Google Earth ; il ne donnerait plus un exemple à lui seul. Le seizième, Google Earth sur la machine de Wallonie, ne tranche pas : +10 et +20° aux deux dates utilisables, quatre demandées.
   - *Trouver une machine mal alignée* : possible pour 10 à 15°, avec 10 à 20 dates gratuites, l'outil livré et `eolien offsets`. Mesuré sur deux continents : satellite CBERS-4A à 2 m en Amérique du Sud ; photos d'avion annuelles aux Pays-Bas, en Flandre, en Wallonie et au Mecklembourg.
   - **Une machine de Wallonie remplit toutes les conditions écrites d'avance** (essai 14) : 50,281731 ; 5,058271, tournée de 13° par rapport à son parc sur 10 dates, retrouvée à l'œil et à l'aveugle (10°). C'est la première. **Une suspecte, pas une preuve** : sa plus proche voisine penche de 11° de l'autre côté (sans elle, l'écart tombe à 10°), il est plus petit depuis 2024, un relevé laser d'un seul jour (4 mars 2022) donne +1°, et rien n'a été mesuré au sol.
   - **Un vrai défaut, prouvé avec l'aide de capteurs** (essai 13) : à La Haute Borne, trois lectures de 2014, sur deux des quatre machines, les montraient 7° à gauche du vent ; la puissance le confirme sans image pour les quatre, 4 à 10° selon la méthode, et montre qu'il a disparu à l'automne 2014.

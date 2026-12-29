@@ -1,0 +1,121 @@
+{
+ "regle": {
+  "critere_65": {
+   "ecart_median_entre_moities": 11.1,
+   "tenu": false
+  },
+  "critere_66": {
+   "machines": [],
+   "mediane": -11.0,
+   "parc_entier": false,
+   "tenu": false
+  },
+  "critere_67": {
+   "tenu": null,
+   "pourquoi": "la girouette de T11 est vide : sept relevés, tous à zéro"
+  },
+  "critere_68": {
+   "machines": [],
+   "mediane": 10.7,
+   "tenu": false
+  },
+  "grece": {
+   "puissance_maximale_kw": 3000,
+   "releves": 22117,
+   "releves_utiles": 6224,
+   "girouette_pente": 1.71,
+   "force": {
+    "angle_ecart_type": 1.7,
+    "effet_5_degres_pct": 0.7,
+    "ecart_ordinaire_pct": 27
+   }
+  },
+  "irlande": {
+   "releves": 25450,
+   "jours_communs": 177,
+   "releves_utiles": 4898,
+   "force": {
+    "angle_ecart_type": 5.4,
+    "effet_5_degres_pct": 2.3,
+    "ecart_ordinaire_pct": 36
+   },
+   "girouette_T11": {
+    "releves": 7,
+    "differents_de_zero": 0
+   },
+   "decalages_minutes": null
+  }
+ },
+ "apres_coup": {
+  "critere_65": {
+   "ecart_median_entre_moities": 19.8,
+   "tenu": false
+  },
+  "critere_66": {
+   "machines": [],
+   "mediane": 305.0,
+   "parc_entier": false,
+   "tenu": false
+  },
+  "critere_67": {
+   "tenu": null,
+   "pourquoi": "la girouette de T11 est vide : sept relevés, tous à zéro"
+  },
+  "critere_68": {
+   "machines": [],
+   "mediane": 5.7,
+   "tenu": false
+  },
+  "grece": {
+   "puissance_maximale_kw": 3000,
+   "releves": 22117,
+   "releves_utiles": 6224,
+   "girouette_pente": 1.71,
+   "force": {
+    "angle_ecart_type": 1.7,
+    "effet_5_degres_pct": 0.7,
+    "ecart_ordinaire_pct": 20
+   }
+  },
+  "irlande": {
+   "releves": 25450,
+   "jours_communs": 177,
+   "releves_utiles": 4882,
+   "force": {
+    "angle_ecart_type": 4.0,
+    "effet_5_degres_pct": 1.7,
+    "ecart_ordinaire_pct": 33
+   },
+   "girouette_T11": {
+    "releves": 7,
+    "differents_de_zero": 0
+   },
+   "decalages_minutes": {
+    "T11": {
+     "été": 10,
+     "hiver": 10
+    },
+    "T15": {
+     "été": 70,
+     "hiver": 10
+    },
+    "T18": {
+     "été": 10,
+     "hiver": 10
+    },
+    "T26": {
+     "été": 70,
+     "hiver": 10
+    },
+    "T27": {
+     "été": 10,
+     "hiver": 10
+    },
+    "T29": {
+     "été": 10,
+     "hiver": 10
+    }
+   }
+  }
+ }
+}

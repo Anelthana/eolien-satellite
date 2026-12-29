@@ -416,7 +416,7 @@ date,source écrite en bas de l'écran,lettre,direction,sur (oui/non)
 
 # Résultats
 
-Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. Sur soixante-trois critères jugés, trente-six sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50, 52 à 58 et 62). Vingt sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), deux fragiles (42 et 63) et un dont la seule machine a été démentie ensuite (30). Cinq n'ont pas pu être mesurés (19, 37, 39, 40 et 61) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
+Mesurés du 27 au 29 décembre 2026, après l'envoi du protocole. Sur soixante-six critères jugés, trente-neuf sont manqués (1, 3, 5, 7, 10, 11, 13 à 18, 20, 21, 23, 25 à 27, 29, 31, 32, 36, 38, 44 à 46, 49, 50, 52 à 58, 62, 65, 66 et 68). Vingt sont tenus, dont un sans valeur (2), un qui n'a pas tenu la seconde fois (8), deux fragiles (42 et 63) et un dont la seule machine a été démentie ensuite (30). Six n'ont pas pu être mesurés (19, 37, 39, 40, 61 et 67) et deux ne tranchent rien (28 et 33). Le 34 attend ses lectures. Ce qu'on en tire : [`solutions.md`](solutions.md).
 
 | Critère | Demandé | Obtenu | |
 |---|---|---|---|
@@ -1364,6 +1364,36 @@ Un défaut **compte** s'il est de 3° ou plus, du même côté dans les deux moi
 68. **Irlande, il y a un défaut** : au moins une machine sur sept, au laser.
 
 **Ce qui peut manquer.** Rien ne dit que ces parcs aient un défaut. Six mois, dont un tiers des vents en Irlande, c'est peu : si les intervalles sont larges, on l'écrira.
+
+### Essai 32, résultat : aucun défaut trouvé, et ces données ne permettaient pas d'en trouver
+
+Mesuré le 29 décembre 2026 (`results/deux_parcs_bilan.json`, une ligne par machine dans `results/deux_parcs_machines.csv`).
+
+| Critère | Demandé | Obtenu | |
+|---|---|---|---|
+| 65. Grèce, le défaut se répète | 1,5° au plus entre les deux moitiés | 11,1° | **manqué** |
+| 66. Grèce, il y a un défaut | une machine ou le parc | aucun | **manqué** |
+| 67. Irlande, laser et girouette d'accord | même verdict pour T11 | la girouette publiée est vide : sept relevés, tous à zéro | **non mesuré** |
+| 68. Irlande, il y a un défaut | une machine sur sept | aucune sur six ; le fichier n'a la nacelle que de six machines | **manqué** |
+
+**Cela ne veut pas dire que ces parcs sont bien réglés.** Les marges se comptent en dizaines de degrés pour presque toutes les machines : la mesure est aveugle.
+
+**Trois anomalies vues après coup**, puis corrigées une seule fois (`results/deux_parcs_apres_coup.csv`) :
+
+- en Irlande, les horloges des machines avancent de 10 minutes sur le laser, et deux d'entre elles (T15, T26) de 70 minutes jusqu'au passage à l'heure d'hiver. Le décalage se lit sur la vitesse du vent, sans regarder les défauts ;
+- en Irlande encore, le nord de certaines nacelles bouge : il est recalé tous les 14 jours ;
+- en Grèce, le nord de plusieurs nacelles saute de 35 à 140° pendant des semaines. Le vent du parc est alors pris à la médiane des nacelles, et chaque machine n'est comparée qu'aux quatre dont la puissance lui ressemble le plus.
+
+**Rien ne change** : toujours aucune machine, mêmes critères manqués. Seules T11 (entre −0,3 et +4,4°) et T26 (entre −3,1 et +2,1°) ont alors une marge étroite. Aucun gros défaut ne s'y voit, sans que ce soit une preuve qu'elles sont droites.
+
+**Pourquoi c'était impossible.** La méthode a besoin que la machine soit souvent un peu de travers, pour voir la puissance baisser de chaque côté.
+
+| | Angle au vent, écart-type | Ce qu'un défaut de 5° change à la puissance | Écart ordinaire entre deux machines |
+|---|---|---|---|
+| Grèce, girouette | 1,7° | 0,7 % | 27 % |
+| Irlande, laser, après correction | 4,0° | 1,7 % | 33 % |
+
+Le signal est donc vingt à quarante fois plus petit que le bruit, et six mois ne suffisent pas à le faire sortir. Le parc inventé ne l'annonçait pas : ses angles variaient plus que ceux des vraies machines. **À faire avant de choisir un parc** : regarder d'abord cet écart-type et la longueur des relevés.
 
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 

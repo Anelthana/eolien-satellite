@@ -425,6 +425,23 @@ def test_large_farm():
     assert np.abs(np.subtract(fake["trouves"], fake["vrais_defauts"])).max() < 0.8 and fake["droites_retenues"] == 0
 
 
+def test_two_farms():
+    """Essai 32 : critères refaits depuis une ligne par machine ; un défaut n'est nommé que s'il existe ; une nacelle au nord faux ne déplace pas le vent du parc."""
+    pytest.importorskip("pandas")
+    s, old = script("106_two_farms"), published("deux_parcs_bilan.json")
+    for name, file in (("regle", "deux_parcs_machines"), ("apres_coup", "deux_parcs_apres_coup")):
+        new = json.loads(json.dumps(s.report(pd.read_csv(ROOT / f"results/{file}.csv"))))
+        assert new == {k: old[name][k] for k in new} and [v["tenu"] for v in new.values()] == [False, False, None, False]
+        assert all(old[name][p]["force"]["ecart_ordinaire_pct"] > 10 * old[name][p]["force"]["effet_5_degres_pct"] for p in ("grece", "irlande"))
+    fake = published("deux_parcs_simulation.json")
+    assert all(set(fake[k]["seule"]["nommees"]) <= {"M0", "M1", "M2"} for k in ("bruit_0", "bruit_3", "bruit_6"))
+    rng = np.random.default_rng(1)
+    wind = rng.uniform(0, 360, 400)
+    Y = (wind[:, None] + rng.normal(0, 2, (400, 7))) % 360
+    Y[200:260, 3] = (Y[200:260, 3] + 120) % 360
+    assert np.abs(s.G.cd(s.middle(Y), wind)).max() < 8
+
+
 def test_yearly_laser(monkeypatch):
     """Les écarts lus sur ces photos, contrôlés au laser des Pays-Bas : critère 15."""
     pytest.importorskip("pandas")
