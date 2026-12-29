@@ -972,7 +972,9 @@ Cela ne dit pas que les 869 sont bien réglées : la règle ne voit que les éca
 
 47. **Allemagne** : cinq dates au moins, une médiane de +8° ou plus, du même côté sur 80 % des dates. Démenti si la médiane est sous +3° avec cinq dates. Sinon, rien n'est tranché.
 
-Message donné au lecteur, tel quel, dans une conversation neuve :
+**Changement de lecteur, écrit le 29 décembre 2026 à 00 h 10 UTC, avant d'ouvrir une image.** Le réseau est maintenant ouvert : les vues sont prises par la machine de calcul, sans passer par le responsable. Comme elle connaît la clé, un œil ne serait pas aveugle. C'est donc **l'outil livré (1.6.1)** qui lit, sans réglage, avec l'heure tirée de l'ombre des mâts comme à l'essai 29. Une seule vue par date montre les cinq machines. Le calcul et le critère 47 ne changent pas ; une lecture refusée par l'outil compte comme « non lue ».
+
+Message prévu au départ, finalement non utilisé :
 
 ```
 Ouvre Google Earth dans le navigateur : https://earth.google.com/web/
