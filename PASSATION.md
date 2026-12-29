@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Sauvegarder nos images sur Zenodo, en brouillon (`scripts/116_zenodo_archive.py`) : 1 663 photos d'Espagne avec leur vérité laser, 45 265 du Danemark, toutes en CC BY 4.0. Tout est prêt ; il manque la clé du responsable, à enregistrer dans l'environnement « eolien » pour `zenodo.org`, droit `deposit:write` seulement | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| Sauvegarder nos images sur Zenodo, en brouillon (`scripts/116_zenodo_archive.py`) : 1 663 photos d'Espagne avec leur vérité laser, 45 265 du Danemark, toutes en CC BY 4.0. Clé enregistrée dans l'environnement « eolien », droit de déposer sans publier. Envoi commencé à 12 h 28 UTC ; relancer la même commande reprend où elle s'est arrêtée, mais il faut garder `brouillons.json`, sinon un second brouillon est créé (celui d'Espagne : 25754190) | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 41, `docs/protocole_solutions.md`) :
 
@@ -54,7 +54,7 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 
 ## État actuel
 
-- **Version 1.8.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : seule `eolien stopped` change, avec une seconde météo (NASA) pour les machines isolées. **Page Release à publier par le responsable** (interdit aux sessions) : `https://github.com/Anelthana/eolien/releases/new?tag=v1.8.0`, texte dans `CHANGELOG.md`.
+- **Version 1.8.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : seule `eolien stopped` change, avec une seconde météo (NASA) pour les machines isolées. [Release publiée](https://github.com/Anelthana/eolien/releases/tag/v1.8.0) par le responsable.
 - **Version 1.7.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : `eolien stopped` en plus, rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien/releases/tag/v1.7.0) par le responsable le même jour.
 - **Version 1.6.1**, livrée le 28 décembre 2026, avec l'accord du responsable : une machine cachée par un bord d'image blanc est « à vérifier », et non plus dite absente. Rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien/releases/tag/v1.6.1) par le responsable le même jour : les sessions Claude Code n'en ont pas le droit.
 - **Version 1.6.0**, livrée la même nuit. Mêmes réseaux et mêmes marges que la 1.5.1, donc **mêmes lectures** : tous les chiffres mesurés avec la 1.5 restent valables. `eolien offsets` retire le virage du vent (19 alertes au lieu de 32 en Amérique du Sud) ; dates, tableaux, fiches du fournisseur et fichiers de sortie sont contrôlés, avec une phrase claire au lieu d'une erreur Python. Une vingtaine de défauts trouvés par des relecteurs automatiques, tous reproduits, corrigés et testés (`CHANGELOG.md`).
