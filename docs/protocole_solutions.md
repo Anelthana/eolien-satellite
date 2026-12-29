@@ -2023,6 +2023,22 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **Limites connues d'avance** : le Danemark est vu d'avion, pas de satellite. Le jugement porte sur le réseau de la machine seul. Dans l'outil entier, l'ombre corrige déjà la plupart de ces erreurs : le gain y sera plus petit, et il faudra le mesurer avant toute livraison.
 
+### Essai 47, résultat : le second point n'aide pas, un simple réentraînement fait mieux
+
+8 856 photos danoises de 1 780 machines (`results/sens_lectures_*.csv`, `results/sens_reglage.json`, `results/sens_bilan.json`).
+
+| | Lues à l'envers | Dont confiance de 0,8 ou plus |
+|---|---|---|
+| Réseau livré | 146 | 55 |
+| Avec les deux points | 116 | 51 |
+| Témoin : même apprentissage, sans les points | 96 | 53 |
+
+- **Critère 106 : manqué.** 30 erreurs de moins, soit 21 % ; il en fallait 33 %. La baisse est réelle (intervalle à 95 % : 17 à 44).
+- **Critère 107 : manqué, et à l'envers.** Les points font 20 erreurs **de plus** que le témoin (8 à 33).
+- **Critère 108 : tenu.** 51 lectures nettes à l'envers, contre 55.
+
+**Ce qu'on en retient** : l'idée est abandonnée. Après coup, le témoin corrige 58 lectures et en gâte 8, soit un tiers d'erreurs en moins. Mais il n'était pas le candidat, il ne change presque rien aux lectures nettes, et l'ombre rattrape déjà la plupart de ces erreurs dans l'outil entier. Il faudrait le rejuger sur d'autres photos, dans l'outil complet. **Rien n'est livré.**
+
 ## Essai 48 : voir un long arrêt, pris en entier
 
 Écrit le 29 décembre 2026 à 14 h 29 UTC, programme et seuil compris (`scripts/123_german_stops.py`), avant de chercher une seule image des machines allemandes. **Pourquoi** : l'essai 46 a manqué de pannes, et l'après-coup montrait qu'un arrêt se voit mieux en entier que mois par mois.

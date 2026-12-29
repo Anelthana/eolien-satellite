@@ -689,6 +689,15 @@ def test_sentinel_spinning(name, model, report, tmp_path, monkeypatch):
     assert json.loads((tmp_path / report).read_text("utf-8")) == published(report)
 
 
+def test_reversed_readings(tmp_path, monkeypatch):
+    """Essai 47 : le bilan des lectures à l'envers se refait à partir des lectures publiées, sans image."""
+    pytest.importorskip("pandas")
+    s = script("122_nacelle_tail")
+    monkeypatch.setattr(s, "REPORT", tmp_path / "bilan.json")
+    s.juger()
+    assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("sens_bilan.json")
+
+
 def test_german_stops(tmp_path, monkeypatch):
     """Essai 48 : le bilan se refait à partir des vues publiées, sans image."""
     pytest.importorskip("pandas")

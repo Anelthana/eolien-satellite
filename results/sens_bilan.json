@@ -1,0 +1,40 @@
+{
+ "photos": 8856,
+ "machines": 1780,
+ "a_l_envers": {
+  "livre": 146,
+  "points": 116,
+  "angle": 96
+ },
+ "a_l_envers_nettes": {
+  "livre": 55,
+  "points": 51,
+  "angle": 53
+ },
+ "photos_nettes": 8489,
+ "corrigees": {
+  "points": 40,
+  "angle": 58
+ },
+ "gatees": {
+  "points": 10,
+  "angle": 8
+ },
+ "points_face_au_livre": {
+  "de_moins": 30,
+  "de_95": [
+   17.0,
+   44.0
+  ]
+ },
+ "points_face_au_temoin": {
+  "de_moins": -20,
+  "de_95": [
+   -33.0,
+   -8.0
+  ]
+ },
+ "critere_106": false,
+ "critere_107": false,
+ "critere_108": true
+}
