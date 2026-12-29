@@ -310,7 +310,7 @@ Ensemble principal (458 couples, 458 machines, photo et laser à 10 minutes au p
 **Limites** : photos d'avion ramenées à 50 cm, et non images satellite. L'Espagne pèse 85 % des couples. Peu de petites machines (24 couples de moins de 15 m de pale). Contrôle à l'œil fait par une IA (Claude).
 
 Détail par pays et par taille : [protocole_laser.md](protocole_laser.md#résultat--les-cinq-critères-sont-tenus). Données : IGN-CNIG (Espagne), Digitaal Vlaanderen, Luxembourg, préfecture de Shizuoka, par le [miroir de Flai](https://github.com/flai-ai/open-lidar-data)
-et [Virtual Shizuoka](https://registry.opendata.aws/virtual-shizuoka/).
+et [Virtual Shizuoka](https://registry.opendata.aws/virtual_shizuoka/).
 
 ### L'image fait-elle mieux que la météo ?
 

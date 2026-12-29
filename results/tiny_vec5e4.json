@@ -2,7 +2,7 @@
  "args": {
   "train": "data/syn/train",
   "test": "data/syn/test",
-  "labels": "/home/user/eolien/data/real_labels.csv",
+  "labels": "data/real_labels.csv",
   "chips": "data/chips",
   "backbone": "tiny",
   "head": "vec",

@@ -7,16 +7,22 @@ Mis à jour le 29 décembre 2026, version 1.9.0.
 Lire vers où sont tournées les éoliennes sur des images satellite ou aériennes, pour des milliers de machines, sur un ordinateur ordinaire.
 Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modèle performant et robuste, avec des preuves.** La vitrine passe après.
 
+## Travail en parallèle
+
+Le responsable prépare le **graphisme** dans une autre conversation, à partir de `main` (1.9.0). Pour ne pas se gêner : le graphisme travaille sur sa propre branche et peut toucher à l'illustration du haut du README et aux images de présentation. Il ne change ni les chiffres, ni les réserves, ni les crédits des photos, ni les graphiques de résultats. La relecture finale corrige les textes.
+
 ## En cours
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| **Relecture finale avant ouverture au public** : secrets et données privées, installation depuis zéro, chiffres du README et du dossier Chili, licences. Pas de réécriture de l'historique sans accord du responsable | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
-| Sauvegarder nos images sur Zenodo, en brouillon (`scripts/116_zenodo_archive.py`) : 1 663 photos d’Espagne avec leur vérité laser (**brouillon complet**, à publier par le responsable), 45 265 du Danemark (envoi en cours), toutes en CC BY 4.0. Clé enregistrée dans l'environnement « eolien », droit de déposer ; il se peut qu'elle permette aussi de publier, donc **ne jamais publier depuis une session** : c'est le responsable qui clique. Envoi commencé à 12 h 28 UTC ; relancer la même commande reprend où elle s'est arrêtée, mais il faut garder `brouillons.json`, sinon un second brouillon est créé. **Espagne, version 1 publiée trop tôt par erreur** ([25754190](https://zenodo.org/records/25754190)) : un morceau sur 27, alors que sa description annonce les 1 663 photos. La version 2 complète s'envoie dans le brouillon 25754705, dont le titre dit « INCOMPLET, NE PAS PUBLIER » jusqu'au dernier fichier. Zenodo est très lent : environ 4 minutes par morceau, 111 morceaux | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| Rien en cours | | |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 57, `docs/protocole_solutions.md`) :
 
 - **L'exemple à montrer : l'éolienne du Chili. Tout est dans [`docs/chili.md`](docs/chili.md)** : preuves, réserves, leçons, commandes (essai 56, `scripts/131_chile_unread_years.py`). Sur 40 dates neuves de 2020 à 2025, −13,5°, 36 fois du même côté, par vent d'est comme d'ouest. Quatre critères écrits d'avance, quatre tenus. **Dire « durablement tournée autrement que ses voisines », jamais « mal réglée, prouvé » : rien n'est mesuré au sol.**
+- **Relecture finale avant ouverture, faite** : toutes les versions de tous les fichiers et tous les messages de commit fouillés, **aucun mot de passe, aucune clé, aucun jeton**. Installation depuis une copie neuve, exemple en ligne et commandes : bons. Chiffres phares du README recalculés depuis les lectures : bons. Corrigés : crédits des photos danoises et néerlandaises, sources manquantes, liens morts, précisions sur les lieux vides et les lectures illisibles.
+- **Une seule donnée personnelle reste : l'adresse du responsable, dans 8 commits de fusion.** Réécrire l'historique ne suffirait pas : GitHub garde les anciens commits dans les demandes de fusion 2 à 9, qui ne se suppriment pas. La voie propre : ouvrir un **nouveau** dépôt public, avec l'historique nettoyé et ses dates, et garder celui-ci privé. À décider par le responsable.
+- **Images sur Zenodo : les deux brouillons sont complets**, en CC BY 4.0, à relire et publier par le responsable : [Espagne](https://zenodo.org/deposit/25754705), 1 663 photos, et [Danemark](https://zenodo.org/deposit/25763992), 45 265 photos. **Ne jamais publier depuis une session.** La version 1 de l'Espagne ([25754190](https://zenodo.org/records/25754190)) a été publiée trop tôt, avec un morceau sur 27 : le brouillon la remplace.
 - **Documents publics du parc chilien : lus, aucun ne parle d'un défaut, aucun ne l'écarte** (`docs/chili.md`, `scripts/133_chile_public_papers.py`). La machine s'appelle **SGE-39**. Le satellite passe quand le vent bascule ; contrôle après coup : l'écart reste à gauche, vent stable (9 dates, −18,2°) ou non (50 dates, −13,7°). Non ouverts : le dossier d'étude environnementale (refuse les visites automatiques) et les mesures brutes de 2017 (liens morts).
 - **Un seul vent ne prouve rien** (essai 57, `scripts/132_two_winds.py`) : un défaut de 15° ajouté est reconnu dans 84 % des alertes, un vent local passe pour un défaut dans 8 %. À 10° : 74 et 21 %. Toute recherche future doit exiger des vents opposés dès la règle.
 - **Pour trouver d'autres cas** : le catalogue de l'INPE (STAC, sans compte, CC BY 4.0) garde des années d'images de 2020 à 2025 jamais lues, pour 117 parcs d'Amérique du Sud déjà lus une fois. Compter 150 Mo par parc et par date. Commencer par le désert d'Atacama : beaucoup de dates, et deux vents opposés.
@@ -193,7 +199,7 @@ Fait depuis : la comparaison avec la météo seule (16,2° contre 2,7° pour l'o
 | 1.5.0 : le premier réseau (`hub`) est la moyenne de l'ancien et du nouveau | Le nouveau seul croyait voir des machines sur du terrain nu |
 | `--close-up` éteint par défaut | Un critère manqué sur quatre : le gain en Inde |
 | Pas de refus automatique des petites machines sans l'heure | Essayé : 13 % de bonnes lectures perdues, 10 % permis (`docs/protocole_petites.md`) |
-| **Rien de payant** (29 décembre 2026) ; pas de dossier à l'ESA | Le responsable : « Je vais pas payer un seul centime » |
+| **Rien de payant** (29 décembre 2026) ; pas de dossier à l'ESA | Décision du responsable |
 | **Aucune étape ne dépend d'un exploitant** (27 décembre 2026) | Le responsable ne peut compter sur aucun. Un défaut doit se prouver avec des données publiques |
 | Le voisinage et le vent choisissent entre deux sens opposés, jamais l'angle | Un parc turc avait de vraies machines opposées ; un consensus les aurait « corrigées » |
 
