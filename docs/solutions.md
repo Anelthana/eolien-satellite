@@ -244,6 +244,8 @@ Aucune publication trouvée sur la lecture de l'orientation avec ces deux satell
 
 **Comparer chaque machine à ses voisines dans la même image n'a pas suffi** ([essai 46](protocole_solutions.md#essai-46-résultat--non-prouvé-trop-peu-de-pannes-vues-et-trop-de-fausses-alertes-au-danemark)). À Hill of Towie, 8 mois sans arrêt sur 218 sont signalés à tort, ce qui est bon. Au Danemark, 10 sur 94, ce qui est trop. Et trois mois de panne seulement ont été assez vus, dont un signalé : la panne n'est pas prouvée. Rien n'est ajouté à l'outil.
 
+**Un long arrêt, pris en entier, ressort mieux** ([essai 48](protocole_solutions.md#essai-48-résultat--pas-assez-de-vues-pour-conclure-mais-les-arrêts-vus-ressortent-tous)). Le registre officiel allemand donne les dates d'arrêt de grandes éoliennes. Les deux arrêts assez vus sont trouvés, sans fausse alerte chez leurs voisines ; il en fallait cinq pour conclure. Avec un filtre moins sévère, choisi après coup, quatre sur cinq ressortent.
+
 ## Un vrai défaut, confirmé sans image
 
 À La Haute Borne, un parc de quatre machines dont les capteurs sont publics, trois lectures de 2014, sur deux machines à l'arrêt, les montraient tournées 7° à gauche du vent. Celles de 2016 et 2017 ne montraient presque plus rien (−2,0 et +0,6°). Était-ce un vrai défaut, ou une erreur de lecture ?

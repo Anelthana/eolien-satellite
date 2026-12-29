@@ -136,6 +136,7 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | [VENµS](https://registry.opendata.aws/venus-l2a-cogs/), © CNES et ISA, et [Sentinel-2](https://registry.opendata.aws/sentinel-2-l2a-cogs/), Copernicus | étude, illustration | CC BY-NC 4.0 ; libre, source à citer |
 | [Global Renewables Watch](https://github.com/microsoft/global-renewables-watch) | positions, pour la liste des vues satellite | MIT |
 | Overture Maps, © contributeurs OpenStreetMap | positions des éoliennes | ODbL |
+| [Marktstammdatenregister](https://www.marktstammdatenregister.de/), © Bundesnetzagentur, par la [copie d'open-MaStR](https://zenodo.org/records/14843222) | étude des longs arrêts (Allemagne) | Datenlizenz Deutschland, Namensnennung 2.0 |
 | [Environment Agency](https://environment.data.gov.uk/survey), photos et laser aériens | contrôle | Open Government Licence v3 |
 | [Maa- ja Ruumiamet](https://geoportaal.maaruum.ee/), photos aériennes et laser (Estonie, 2026) | contrôle | données ouvertes, source à citer |
 | [PNOA-LiDAR](https://pnoa.ign.es/), © IGN-CNIG, laser et photos aériennes (Espagne, 2023-2024), par le [miroir de Flai](https://github.com/flai-ai/open-lidar-data) | contrôle | CC-BY-4.0 |

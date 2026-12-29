@@ -356,6 +356,7 @@ python scripts/119_sentinel_spinning.py passages --capteurs CAPTEURS --work TRAV
 python scripts/120_sentinel_long_stops.py lire --lot jugement --data vinddata.xlsx --passe historique.xlsx --work TRAVAIL    # essai 45 ; puis mesurer, regler et juger, ces deux derniers sans image
 python scripts/121_sentinel_neighbours.py lire --lot jugement --data vinddata.xlsx --passe historique.xlsx --work TRAVAIL    # essai 46 ; puis mesurer
 python scripts/121_sentinel_neighbours.py pannes --arrets ShutdownDuration.csv --work TRAVAIL    # essai 46, Hill of Towie ; puis regler et juger, sans image
+python scripts/123_german_stops.py choisir --registre bnetza_mastr_wind_raw.csv.zip    # essai 48 ; puis lire et mesurer --work TRAVAIL, et regler et juger, sans image
 python scripts/111_steered_machine.py --data SMARTEOLE-WFC-open-dataset    # https://zenodo.org/records/7342466, 25 secondes
 python scripts/105_large_farm.py inventer                         # parc inventé, quatre secondes
 python scripts/105_large_farm.py juger --capteurs sdwpf           # fichiers à prendre : en tête du script

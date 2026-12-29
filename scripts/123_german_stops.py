@@ -13,6 +13,7 @@ import argparse
 import importlib.util
 import json
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from itertools import repeat
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +25,7 @@ MODEL = ROOT / "results" / "sentinel_mois_modele.json"
 END = "2025-02-09"  # date de la copie du registre : après, l'état n'est pas connu
 ROTOR, DAYS, NEAR, SAME, MOST, LEAST = 70, 21, 4000, 2, 8, 3  # rotor (m) ; durée ; voisines : distance (m), écart de rotor (m), nombre au plus et au moins
 BEFORE, AFTER, CLOUDS = 3, 1, 60  # années regardées avant et après ; nuages de la scène (%)
+CLEAR, LOOSE = 0.7, 0.5  # ressemblance au fond d'une vue nette ; filtre plus large, essayé après le verdict
 VUES, LIMIT = 8, 2.0  # vues nettes de l'arrêt entier ; écart à partir duquel une machine est signalée
 
 
@@ -65,7 +67,7 @@ def lire(a):
         cuts = pd.date_range(first, last, freq="182D").tolist() + [last]
         scenes = s119.search(g.lon[0], g.lat[0], [(f"{x:%Y-%m-%d}", f"{y - pd.Timedelta(days=1):%Y-%m-%d}") for x, y in zip(cuts, cuts[1:], strict=False) if (y - x).days > 1], CLOUDS)
         with ThreadPoolExecutor(20) as ex:
-            got = list(ex.map(lambda q, x=g.lon.to_numpy(), y=g.lat.to_numpy(): s119.chips(q, x, y), scenes.itertuples()))
+            got = list(ex.map(lambda q, x, y: s119.chips(q, x, y), scenes.itertuples(), repeat(g.lon.to_numpy()), repeat(g.lat.to_numpy())))
         rows = [(stop, g.id[j], q.scene, q.heure.to_datetime64(), im) for q, h in zip(scenes.itertuples(), got) if not isinstance(h, str) for j, im in h]
         np.savez_compressed(a.work / f"allemagne_{stop}.npz", **{c: [q[k] for q in rows] for k, c in enumerate(("groupe", "id", "scene", "heure", "im"))})
         print(stop, len(scenes), "passages", len(rows), "vignettes", sum(isinstance(h, str) for h in got), "erreurs", flush=True)
@@ -78,8 +80,8 @@ def measure(file):
     q = pd.read_csv(STOPS).set_index("arret").loc[d.groupe[0]].iloc[0]
     d["pendant"] = (d.heure >= q.debut) & (d.heure < q.fin)
     x, fond = s119.residues(d, p["im"].astype("float32"), d.pendant.to_numpy())
-    keep = np.flatnonzero(fond > s119.CLEAR)
-    return d.iloc[keep].assign(note=s119.score(json.loads(MODEL.read_text("utf-8")), s119.inputs(pd.DataFrame([s119.features(x[i]) for i in keep]))).round(3))
+    keep = np.flatnonzero(fond > LOOSE)
+    return d.iloc[keep].assign(fond=fond[keep].round(3), note=s119.score(json.loads(MODEL.read_text("utf-8")), s119.inputs(pd.DataFrame([s119.features(x[i]) for i in keep]))).round(3))
 
 
 def mesurer(a):
@@ -112,12 +114,12 @@ def regler():
     print("machines en marche au-dessus du seuil :", {n: f"{np.mean(np.array(v) > LIMIT):.1%} sur {len(v)}" for n, v in runs.items()})
 
 
-def juger():
-    d, m = pd.read_csv(VIEWS), pd.read_csv(STOPS)
+def judged(d, m):
+    """Le saut de chaque machine assez vue pendant et hors de l'arrêt, puis les trois critères."""
     d = load("121_sentinel_neighbours.py").gaps(d)
     d, out, others = d[d.ecart.notna()], [], []
     for stop, g in d.groupby("groupe"):
-        t, q = g.groupby(["id", "pendant"]).ecart.agg(["size", "median"]).unstack(), m[(m.arret == stop) & m.arretee].iloc[0]
+        t, q = g.groupby(["id", "pendant"]).ecart.agg(["size", "median"]).unstack().reindex(columns=[(k, v) for k in ("size", "median") for v in (False, True)]), m[(m.arret == stop) & m.arretee].iloc[0]
         t = t[(t["size"] >= VUES).all(axis=1)]
         jump = (t["median"][True] - t["median"][False]).round(2)
         if stop in jump.index:
@@ -126,8 +128,14 @@ def juger():
             out.append(dict(machine=stop, modele=q.modele, rotor=float(q.rotor), debut=q.debut, fin=q.fin, vues=int(t["size"][True][stop]), saut=float(jump[stop]), voisines=rest.tolist(), signalee=bool(jump[stop] > LIMIT), premiere=bool((rest < jump[stop]).all())))
     n, false = len(out), sum(v > LIMIT for v in others)
     r = dict(arrets=out, juges=n, signales=sum(q["signalee"] for q in out), premiers=sum(q["premiere"] for q in out), voisines=len(others), voisines_signalees=false)
-    r["critere_109"], r["critere_110"], r["critere_111"] = bool(n >= 5 and r["signales"] >= 0.7 * n), bool(len(others) >= 25 and false <= 0.05 * len(others)), bool(n >= 5 and r["premiers"] >= 0.7 * n)
-    REPORT.write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return r, dict(critere_109=bool(n >= 5 and r["signales"] >= 0.7 * n), critere_110=bool(len(others) >= 25 and false <= 0.05 * len(others)), critere_111=bool(n >= 5 and r["premiers"] >= 0.7 * n))
+
+
+def juger():
+    d, m = pd.read_csv(VIEWS), pd.read_csv(STOPS)
+    r, verdict = judged(d[d.fond > CLEAR], m)
+    out = r | verdict | dict(apres_coup_filtre_large=judged(d, m)[0])
+    REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(REPORT.read_text(encoding="utf-8"))
 
 

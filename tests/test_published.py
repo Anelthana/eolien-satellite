@@ -681,10 +681,21 @@ def test_sentinel_spinning(name, model, report, tmp_path, monkeypatch):
     monkeypatch.setattr(s, "MODEL", tmp_path / model)
     monkeypatch.setattr(s, "REPORT", tmp_path / report)
     s.regler()
-    s.juger()
     mine, theirs = json.loads((tmp_path / model).read_text("utf-8")), published(model)
     assert mine.get("poids") == pytest.approx(theirs.get("poids"), rel=1e-3, abs=1e-4) and mine["seuil"] == pytest.approx(theirs["seuil"], abs=1e-3)
+    # le seuil réappris change de moins d'un millième d'un ordinateur à l'autre, et un mois de rodage tombe dessus : le bilan se refait avec le seuil publié
+    (tmp_path / model).write_text(json.dumps(theirs), encoding="utf-8")
+    s.juger()
     assert json.loads((tmp_path / report).read_text("utf-8")) == published(report)
+
+
+def test_german_stops(tmp_path, monkeypatch):
+    """Essai 48 : le bilan se refait à partir des vues publiées, sans image."""
+    pytest.importorskip("pandas")
+    s = script("123_german_stops")
+    monkeypatch.setattr(s, "REPORT", tmp_path / "bilan.json")
+    s.juger()
+    assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("arrets_allemands_bilan.json")
 
 
 def test_isolated_machines():

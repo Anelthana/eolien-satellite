@@ -1,0 +1,152 @@
+{
+ "arrets": [
+  {
+   "machine": "SEE905282291040",
+   "modele": "NM72 / 1500",
+   "rotor": 72.0,
+   "debut": "2023-04-19",
+   "fin": "2025-02-09",
+   "vues": 19,
+   "saut": 2.58,
+   "voisines": [
+    -0.98,
+    0.4,
+    -1.35
+   ],
+   "signalee": true,
+   "premiere": true
+  },
+  {
+   "machine": "SEE989818639018",
+   "modele": "NM72/1500",
+   "rotor": 72.0,
+   "debut": "2023-04-19",
+   "fin": "2025-02-09",
+   "vues": 17,
+   "saut": 2.43,
+   "voisines": [
+    -0.96,
+    0.48,
+    -1.16
+   ],
+   "signalee": true,
+   "premiere": true
+  }
+ ],
+ "juges": 2,
+ "signales": 2,
+ "premiers": 2,
+ "voisines": 6,
+ "voisines_signalees": 0,
+ "critere_109": false,
+ "critere_110": false,
+ "critere_111": false,
+ "apres_coup_filtre_large": {
+  "arrets": [
+   {
+    "machine": "SEE905282291040",
+    "modele": "NM72 / 1500",
+    "rotor": 72.0,
+    "debut": "2023-04-19",
+    "fin": "2025-02-09",
+    "vues": 32,
+    "saut": 2.77,
+    "voisines": [
+     -0.09,
+     -1.01,
+     -0.65,
+     -1.13,
+     1.93,
+     -0.41,
+     -1.19
+    ],
+    "signalee": true,
+    "premiere": true
+   },
+   {
+    "machine": "SEE913926374813",
+    "modele": "3.4M104",
+    "rotor": 104.0,
+    "debut": "2023-03-15",
+    "fin": "2025-02-09",
+    "vues": 20,
+    "saut": 2.61,
+    "voisines": [
+     -0.31,
+     -0.52,
+     -1.04,
+     1.36,
+     0.01,
+     0.36,
+     -0.67,
+     0.07
+    ],
+    "signalee": true,
+    "premiere": true
+   },
+   {
+    "machine": "SEE956401824243",
+    "modele": "3,2 M 114",
+    "rotor": 114.0,
+    "debut": "2019-04-03",
+    "fin": "2019-09-13",
+    "vues": 12,
+    "saut": 3.64,
+    "voisines": [
+     -0.55,
+     -0.74,
+     -0.4,
+     1.58,
+     -0.22
+    ],
+    "signalee": true,
+    "premiere": true
+   },
+   {
+    "machine": "SEE983235591225",
+    "modele": "V80",
+    "rotor": 80.0,
+    "debut": "2022-10-14",
+    "fin": "2023-09-13",
+    "vues": 12,
+    "saut": 0.87,
+    "voisines": [
+     -0.5,
+     0.04,
+     0.02,
+     -0.09,
+     -0.38,
+     -0.15,
+     -1.28
+    ],
+    "signalee": false,
+    "premiere": true
+   },
+   {
+    "machine": "SEE989818639018",
+    "modele": "NM72/1500",
+    "rotor": 72.0,
+    "debut": "2023-04-19",
+    "fin": "2025-02-09",
+    "vues": 33,
+    "saut": 2.42,
+    "voisines": [
+     -0.17,
+     -0.79,
+     -0.76,
+     -1.89,
+     2.04,
+     -0.07,
+     -0.74
+    ],
+    "signalee": true,
+    "premiere": true
+   }
+  ],
+  "juges": 5,
+  "signales": 4,
+  "premiers": 5,
+  "voisines": 34,
+  "voisines_signalees": 1
+ }
+}

@@ -2041,8 +2041,22 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **Limites connues d'avance** : sept arrêts, c'est peu, et deux sont dans le même parc à la même date. Les dates sont déclarées par les exploitants. La règle connaît d'avance la période de l'arrêt : elle confirme une panne, elle ne la découvre pas.
 
+### Essai 48, résultat : pas assez de vues pour conclure, mais les arrêts vus ressortent tous
+
+1 512 passages, dont 290 comptés deux fois car deux machines sont dans le même parc (`results/arrets_allemands_vues.csv`, `results/arrets_allemands_bilan.json`).
+
+- **Critères 109, 110 et 111 : non tenus, faute de cas.** Deux arrêts seulement ont huit vues nettes, il en fallait cinq ; six voisines, il en fallait vingt-cinq.
+- **Ces deux arrêts sont trouvés**, avec des sauts de 2,6 et 2,4. Chacun est le plus grand de son groupe, et aucune voisine ne saute (de −1,4 à 0,5). Mais c'est le même parc et la même date.
+
+**Notre erreur, encore** : nous avions compté les vues nettes avant de juger, mais pour le groupe entier, pas pour la machine arrêtée. Le filtre de netteté rejette ici plus de la moitié des vues.
+
+**Après coup, donc sans valeur de preuve** : avec un filtre moins sévère (0,5 au lieu de 0,7), cinq arrêts sont jugeables. **Quatre dépassent le seuil, et ces quatre-là sont chacun premiers de leur groupe** ; une voisine sur 34 le dépasse aussi. La cinquième machine, une V80, ne ressort pas. Une réserve : sur les machines danoises déjà connues, ce filtre plus large n'aide pas, 6 arrêts trouvés sur 9 au lieu de 5 sur 5.
+
+**Ce qu'on en retient** : c'est l'indice le plus net que Sentinel-2 peut confirmer un long arrêt, dans un pays jamais vu. Pas encore une preuve. Il faudrait d'autres arrêts : le registre complet de décembre 2026 en contient sans doute, mais son serveur coupe la connexion à notre machine de calcul.
+
 ## Écarts au protocole
 
+- **Essai 48, un premier calcul arrêté par une erreur.** Le programme de jugement s'est arrêté sur un arrêt sans aucune vue. Les écarts par trimestre ont donc été affichés avant le verdict. La correction ne touche ni la règle, ni le seuil, ni les critères.
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.
 - **Essai 8, une série relue.** Une panne du serveur sur une série de photos sur 1 680 aurait tout fait perdre à la fin de la lecture. Les 1 679 autres ont été sauvées depuis la mémoire du programme, et la série manquante a été relue avec la même fonction. Le script résiste maintenant aux pannes.
 - **Essai 8, comptes.** Une case à la frontière est lue dans les deux pays : 120 parcs pour 119 cases, 1 988 machines pour 2 000 lignes. Le laser couvre 77 des 107 parcs néerlandais.
