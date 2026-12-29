@@ -73,16 +73,19 @@ def loss(m, k=0.045, ct=0.8):
     return np.array(out)
 
 
-def load(folder, park, day=None):
+def load(folder, park, day=None, half=HALF):
     """Capteurs d'un parc ; avec « day », seulement les HALF jours de chaque côté."""
     parts = []
     for f in sorted(Path(folder).glob(PARKS[park] + "_*.parquet")):
+        year = re.search(r"_(\d{4})-", f.stem)
+        if day is not None and year and not (day - pd.Timedelta(days=half)).year <= int(year[1]) <= (day + pd.Timedelta(days=half)).year:
+            continue
         month = re.fullmatch(r"towie_(\d{4})_(\d\d)", f.stem)
-        if day is not None and month and abs((pd.Timestamp(int(month[1]), int(month[2]), 15) - day).days) > HALF + 17:
+        if day is not None and month and abs((pd.Timestamp(int(month[1]), int(month[2]), 15) - day).days) > half + 17:
             continue
         q = pd.read_parquet(f).reindex(columns=[c for c in KEEP if month is None or c != "vane"])  # Hill of Towie n'a pas la direction du vent avant 2022
         q["t"] = pd.to_datetime(q.t).astype("datetime64[ns]")
-        parts.append(q if day is None else q[(q.t - day).abs() <= pd.Timedelta(days=HALF)])
+        parts.append(q if day is None else q[(q.t - day).abs() <= pd.Timedelta(days=half)])
     d = pd.concat(parts, ignore_index=True)
     if "vane" not in d:
         d["vane"] = cd(d.wd, d.nac)
@@ -326,10 +329,10 @@ def windows():
     return [(r.parc, pd.Timestamp(r.jour), pd.Timestamp(r.utc)) for r in h.itertuples()]
 
 
-def _north(a):
+def _north(a, half=HALF):
     folder, park, day = a
     m = machines(park)
-    d = load(folder, park, day)
+    d = load(folder, park, day, half)
     if d.empty or not ((d.t - day).abs() < pd.Timedelta("2D")).any():
         return None
     span = steady(d, m, day)
@@ -390,6 +393,43 @@ def _power(a):
     q["girouette_ecart_type"] = round(float(k.vane.clip(-40, 40).std()), 1)
     q["girouette_pente"] = follow(k, m)
     return q
+
+
+def _year(a):
+    """Défaut de chaque machine sur une année entière, au nord calé cette année-là."""
+    folder, park, year = a
+    m, day = machines(park), pd.Timestamp(year, 7, 2)
+    d = load(folder, park, day, 182)
+    n = _north((folder, park, day), 182)
+    d = d[d.vane.notna()]
+    if n is None or d.id.nunique() < 5 or (d.t.max() - d.t.min()).days < 90:
+        return None
+    d = d.assign(nac=(d.nac - d.id.map(n.set_index("turbine").decalage)) % 360)
+    q = misaligned(d, m, np.zeros(len(m)), times=100)
+    q.insert(0, "parc", park)
+    q.insert(1, "annee", year)
+    q["jours"] = q.turbine.map(d.groupby("id").t.agg(lambda t: t.dt.normalize().nunique()))
+    return q
+
+
+def annees(folder):
+    """Essai 30 : Penmanshiel et Kelmarsh, année par année."""
+    with ProcessPoolExecutor(2) as ex:
+        t = pd.concat([q for q in ex.map(_year, [(folder, p, y) for y in range(2016, 2025) for p in ("Penmanshiel", "Kelmarsh")]) if q is not None])
+    t = t.dropna(subset=["defaut", "jours"])
+    t.to_csv(OUT + "annees.csv", index=False)
+    print(t.pivot(index="turbine", columns="annee", values="defaut").to_string())
+    print(json.dumps(closed(t), ensure_ascii=False))
+
+
+def closed(t):
+    """Critères 58 et 59 : les années jamais ouvertes avant la règle."""
+    new = {"Penmanshiel": (2016, 2017, 2018, 2020, 2023, 2024), "Kelmarsh": (2019, 2021, 2023)}
+    g = {p: t[(t.parc == p) & t.annee.isin(y)] for p, y in new.items()}
+    mid = {p: {int(y): round(float(q.defaut.median()), 1) for y, q in d.groupby("annee") if len(q) >= 6} for p, d in g.items()}
+    pen = g["Penmanshiel"][g["Penmanshiel"].annee.isin(mid["Penmanshiel"])]
+    left = round(float((pen.defaut < 0).mean()), 2) if len(pen) else 0.0
+    return dict(critere_58=dict(medianes=mid["Penmanshiel"], valeurs=len(pen), a_gauche=left, tenu=bool(len(pen) and max(mid["Penmanshiel"].values()) <= -2 and left >= 0.8)), critere_59=dict(medianes=mid["Kelmarsh"], tenu=bool(mid["Kelmarsh"] and max(abs(v) for v in mid["Kelmarsh"].values()) <= 1.5)))
 
 
 def puissance(folder):
@@ -454,7 +494,7 @@ def after(d, soft, T):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["telecharger", "nord", "puissance", "juger"])
+    ap.add_argument("etape", choices=["telecharger", "nord", "puissance", "juger", "annees"])
     ap.add_argument("--capteurs", type=Path, required=True)
     a = ap.parse_args()
-    dict(telecharger=telecharger, nord=nord, puissance=puissance, juger=juger)[a.etape](a.capteurs)
+    dict(telecharger=telecharger, nord=nord, puissance=puissance, juger=juger, annees=annees)[a.etape](a.capteurs)
