@@ -1,0 +1,267 @@
+{
+ "critere_55": {
+  "lectures": 175,
+  "comparables": 32,
+  "mediane": 4.5,
+  "a_moins_de_10": 0.72,
+  "a_l_envers": 0.0,
+  "tenu": false
+ },
+ "critere_56": {
+  "designees": [
+   {
+    "turbine": "H01",
+    "image": -7.9,
+    "puissance": -56.7,
+    "intervalle_95": [
+     -18.9,
+     13.8
+    ],
+    "prouvee": false
+   },
+   {
+    "turbine": "H07",
+    "image": -6.8,
+    "puissance": 9.7,
+    "intervalle_95": [
+     -16.4,
+     14.9
+    ],
+    "prouvee": false
+   },
+   {
+    "turbine": "H11",
+    "image": 6.2,
+    "puissance": -42.3,
+    "intervalle_95": [
+     -31.0,
+     25.9
+    ],
+    "prouvee": false
+   },
+   {
+    "turbine": "H12",
+    "image": 13.9,
+    "puissance": -35.8,
+    "intervalle_95": [
+     -16.9,
+     40.7
+    ],
+    "prouvee": false
+   },
+   {
+    "turbine": "KWF5",
+    "image": -8.5,
+    "puissance": -1.2,
+    "intervalle_95": [
+     -2.0,
+     -0.6
+    ],
+    "prouvee": false
+   },
+   {
+    "turbine": "KWF6",
+    "image": 10.0,
+    "puissance": 0.5,
+    "intervalle_95": [
+     -0.6,
+     1.4
+    ],
+    "prouvee": false
+   },
+   {
+    "turbine": "P06",
+    "image": 7.8,
+    "puissance": -3.0,
+    "intervalle_95": [
+     -3.9,
+     -2.0
+    ],
+    "prouvee": false
+   },
+   {
+    "turbine": "P08",
+    "image": -5.4,
+    "puissance": -4.5,
+    "intervalle_95": [
+     -5.9,
+     -3.2
+    ],
+    "prouvee": true
+   }
+  ],
+  "prouvees": 1,
+  "tenu": false
+ },
+ "critere_57": {
+  "droites": 18,
+  "sous_3_degres": 3,
+  "tenu": false
+ },
+ "apres_coup": {
+  "image_face_a_la_nacelle": {
+   "rotation_5": {
+    "lectures": 33,
+    "mediane": 4.4,
+    "a_moins_de_10": 0.73,
+    "a_l_envers": 0
+   },
+   "rotation_10": {
+    "lectures": 42,
+    "mediane": 5.3,
+    "a_moins_de_10": 0.74,
+    "a_l_envers": 0
+   },
+   "rotation_20": {
+    "lectures": 106,
+    "mediane": 3.5,
+    "a_moins_de_10": 0.86,
+    "a_l_envers": 0
+   }
+  },
+  "designees": {
+   "H01": {
+    "image_face_au_parc": -7.9,
+    "dates": 4,
+    "image_face_a_sa_nacelle": -1.1
+   },
+   "H07": {
+    "image_face_au_parc": -6.8,
+    "dates": 5,
+    "image_face_a_sa_nacelle": -3.7
+   },
+   "H11": {
+    "image_face_au_parc": 6.2,
+    "dates": 2,
+    "image_face_a_sa_nacelle": 2.0
+   },
+   "H12": {
+    "image_face_au_parc": 13.9,
+    "dates": 1,
+    "image_face_a_sa_nacelle": -1.2
+   },
+   "KWF5": {
+    "image_face_au_parc": -8.5,
+    "dates": 1,
+    "image_face_a_sa_nacelle": -3.9
+   },
+   "KWF6": {
+    "image_face_au_parc": 10.0,
+    "dates": 2,
+    "image_face_a_sa_nacelle": -1.1
+   },
+   "P06": {
+    "image_face_au_parc": 7.8,
+    "dates": 2,
+    "image_face_a_sa_nacelle": -8.3
+   },
+   "P08": {
+    "image_face_au_parc": -5.4,
+    "dates": 1,
+    "image_face_a_sa_nacelle": -15.8
+   }
+  },
+  "machines_vues_trois_fois": 18,
+  "ecart_durable_a_la_nacelle": {
+   "KWF1": [
+    3,
+    -5.7
+   ],
+   "KWF2": [
+    3,
+    -5.6
+   ]
+  },
+  "critere_56": {
+   "designees": [
+    {
+     "turbine": "H01",
+     "image": -7.9,
+     "puissance": 0.3,
+     "intervalle_95": [
+      0.1,
+      0.5
+     ],
+     "prouvee": false
+    },
+    {
+     "turbine": "H07",
+     "image": -6.8,
+     "puissance": 0.4,
+     "intervalle_95": [
+      0.3,
+      0.6
+     ],
+     "prouvee": false
+    },
+    {
+     "turbine": "H11",
+     "image": 6.2,
+     "puissance": 0.6,
+     "intervalle_95": [
+      0.1,
+      1.3
+     ],
+     "prouvee": false
+    },
+    {
+     "turbine": "H12",
+     "image": 13.9,
+     "puissance": 0.7,
+     "intervalle_95": [
+      0.3,
+      1.3
+     ],
+     "prouvee": false
+    },
+    {
+     "turbine": "KWF5",
+     "image": -8.5,
+     "puissance": -1.1,
+     "intervalle_95": [
+      -1.7,
+      -0.5
+     ],
+     "prouvee": false
+    },
+    {
+     "turbine": "KWF6",
+     "image": 10.0,
+     "puissance": 0.5,
+     "intervalle_95": [
+      -0.5,
+      1.5
+     ],
+     "prouvee": false
+    },
+    {
+     "turbine": "P06",
+     "image": 7.8,
+     "puissance": -2.3,
+     "intervalle_95": [
+      -3.0,
+      -1.7
+     ],
+     "prouvee": false
+    },
+    {
+     "turbine": "P08",
+     "image": -5.4,
+     "puissance": -3.6,
+     "intervalle_95": [
+      -4.7,
+      -2.5
+     ],
+     "prouvee": true
+    }
+   ],
+   "prouvees": 1,
+   "tenu": false
+  },
+  "critere_57": {
+   "droites": 18,
+   "sous_3_degres": 16,
+   "tenu": true
+  }
+ }
+}

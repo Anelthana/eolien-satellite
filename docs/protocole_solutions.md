@@ -1173,6 +1173,29 @@ Droites (critère 57) : 18 machines, colonne `droite` de `results/britanniques_d
 - **Puissance** : pour chaque machine, un seul défaut ajusté sur l'ensemble des périodes de six mois centrées sur ses dates d'image. Intervalle par tirage de semaines entières.
 - **Le relief peut désigner à tort.** À Hill of Towie, le vent change de direction d'une machine à l'autre. La puissance, elle, ne dépend pas du relief : c'est elle qui tranche.
 
+## Essai 30 : à Penmanshiel, tout le parc regarde-t-il à gauche du vent ?
+
+Écrit le 29 décembre 2026 à 00 h 42 UTC, **avant d'ouvrir les années dont il parle**.
+
+**Ce qui a été vu.** L'essai 29 cherchait une machine différente de ses voisines. Il a montré autre chose, qu'il ne cherchait pas : à Penmanshiel, les 14 machines regardent à gauche du vent. Deux mesures indépendantes le disent.
+
+- **La puissance**, sans image : de −2 à −4,6° selon la machine, sur les 14, pour 2019, 2021 et 2022.
+- **L'image**, face à la nacelle calée par les sillages : −10° en médiane, 23 lectures sur 23 du même côté.
+
+Dans les deux autres parcs, les mêmes calculs donnent presque zéro. Mais c'est une découverte faite après coup. Elle ne vaut que si elle se retrouve sur des données jamais ouvertes.
+
+**Encore fermé** : Penmanshiel en 2016, 2017, 2018, 2020, 2023 et 2024 (de 2024, seul le nombre de lignes d'un fichier a été vu) ; Kelmarsh en 2019, 2021 et 2023. L'image du 15 mai 2024 est lue et publiée depuis le 28 décembre, mais n'a pas été comparée aux capteurs.
+
+**Mesure** : `scripts/101_farm_sensors.py`, sans changement. Puissance sur l'année entière, une valeur par machine et par année. Une année sans girouette, ou avec moins de six machines, ne compte pas. Pour l'image, la nacelle a tourné de 20° au plus autour de l'heure (la limite de 2° de l'essai 29 ne garde presque rien).
+
+58. **Le défaut se retrouve à Penmanshiel.** Chaque année nouvelle, la médiane des machines est à −2° ou moins, et au moins 80 % des valeurs de toutes ces années sont négatives.
+59. **Il ne vient pas de la méthode.** À Kelmarsh, mêmes capteurs et même constructeur, la médiane de chaque année nouvelle reste entre −1,5 et +1,5°.
+60. **L'image le voit aussi.** Le 15 mai 2024, la médiane des écarts entre l'image et la nacelle calée est à −3° ou moins, sur trois machines au moins (seules cinq ont des capteurs ce jour-là).
+
+Si une année revient près de zéro, le critère 58 est manqué, mais on cherchera la date du changement : une correction faite par l'exploitant serait la meilleure des preuves.
+
+**Limite connue.** Une image vue de biais peut décaler toutes ses lectures du même côté : les machines d'une même image ne sont pas des preuves séparées. Il y a trois images à Penmanshiel, pas 23.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.

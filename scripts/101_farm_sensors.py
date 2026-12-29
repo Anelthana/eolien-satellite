@@ -275,6 +275,7 @@ def _senvion(a):
         out = folder / f"{f[1][:3].lower()}_{int(f[2]):02d}_{f[3]}.parquet"
         if not out.exists():
             d = pd.read_csv(io.BytesIO(member(url, info)), skiprows=9, usecols=lambda c: c in SENVION).rename(columns=SENVION)
+            d = d[d.nac.notna() | d.p.notna()].copy()  # en 2024, le fichier mêle des relevés d'une autre cadence, sans direction ni puissance
             d["t"], d["id"] = pd.to_datetime(d.t), f"KWF{int(f[2])}" if f[1][0] == "K" else f"P{int(f[2]):02d}"
             d.to_parquet(out)
         names.append(out.name)
@@ -332,6 +333,8 @@ def _north(a):
     if d.empty or not ((d.t - day).abs() < pd.Timedelta("2D")).any():
         return None
     span = steady(d, m, day)
+    if not any(span.values()):
+        return None
     e = pd.concat([g[(g.t >= span[i][0]) & (g.t <= span[i][1] + pd.Timedelta("1D"))].assign(ok=True) for i, g in d.groupby("id") if span.get(i)])
     d = d.merge(e[["id", "t", "ok"]], on=["id", "t"], how="left")
     d.loc[d.ok.isna(), "nac"] = np.nan  # la nacelle ne compte que dans sa période stable ; la puissance compte toujours
@@ -401,10 +404,12 @@ def juger(folder):
     T, rows = pd.read_csv(OUT + "designees.csv"), []
     N = N.set_index(["turbine", "jour"])
     for park in PARKS:
-        table = {j: load(folder, park, pd.Timestamp(j)).set_index(["id", "t"]).sort_index() for j in L[L.parc == park].jour.unique()}
+        table = {j: load(folder, park, pd.Timestamp(j)).astype({"id": str}).set_index(["id", "t"]).sort_index() for j in L[L.parc == park].jour.unique()}
         for r in L[(L.parc == park) & (L.statut == "ok")].itertuples():
             d = table[r.jour]
             t = pd.Timestamp(r.utc)
+            if r.turbine not in d.index.levels[0]:  # capteurs absents ce jour-là
+                continue
             q = d.loc[r.turbine].loc[(t - pd.Timedelta("20min")).floor("10min") + pd.Timedelta("10min"):t + pd.Timedelta("10min")]
             if (r.turbine, r.jour) not in N.index or len(q) < 2 or q.nac.isna().any():
                 continue
