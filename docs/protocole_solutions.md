@@ -1454,6 +1454,20 @@ Le signal est donc vingt à quarante fois plus petit que le bruit, et six mois n
 
 **Faiblesses connues d'avance.** Un arrêt de quelques heures ne se voit pas dans un total mensuel : le critère 73 ne confirmera que les longs arrêts. Une machine en panne peut rester face au vent : on publiera la part des machines sans production que l'image repère. Ces photos sont prises d'avion ; même réduites, elles restent plus propres qu'une image de satellite. Et « disparue » veut dire démontée ou détruite : l'image ne dit pas pourquoi.
 
+## Essai 35 : une vraie machine mise de travers exprès, l'écart aux voisines la trahit-il ?
+
+Écrit le 29 décembre 2026 à 9 h 27 UTC, avant d'ouvrir les minutes décalées. **Pourquoi** : la chance de voir un défaut (« 62 % pour 10° ») vient de défauts ajoutés par calcul. À SMARTEOLE, en France, une machine de 2 MW a vraiment été tournée exprès, de 0 à 20°, au milieu de six voisines, pendant 56 jours de 2020 ([données publiques](https://zenodo.org/records/7342466)).
+
+**La mesure** (`scripts/111_steered_machine.py`) : la vraie direction des sept nacelles, minute par minute. On y ajoute les erreurs de lecture de l'outil, celles mesurées face au laser. Puis on lance le verdict de `eolien offsets`, inchangé, comme si un satellite était passé 10, 15 ou 20 jours différents. **Ce n'est pas une image** : le défaut, le vent et les voisines sont vrais, les erreurs de lecture sont tirées au sort.
+
+**Déjà vu** : la durée des périodes décalées, et tout ce qui est mesuré sans décalage : la machine y regarde 1,1° à côté des autres en moyenne.
+
+76. **L'écart aux voisines suit le défaut** : il change de 0,7 à 1,3° par degré imposé.
+77. **La machine est signalée** au moins huit fois sur dix avec 15 dates, quand son décalage est de 10° ou plus (15° en moyenne).
+78. **Droite, elle ne l'est pas** : signalée une fois sur vingt au plus avec 15 dates, par le même vent.
+
+**Abandonné avant de mesurer** : juger ici le calcul par la puissance. Trois mois ne suffisent pas ; même sans décalage, il hésite de 3 à 15°.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.
