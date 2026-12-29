@@ -2109,6 +2109,24 @@ La position du mât est recalée de 40 m au plus sur une vue sur deux d'avant l'
 
 **Ce qu'on en retient** : avec des images gratuites et mondiales, sans apprentissage, on sait dire si une grande éolienne est encore là, avec environ une fausse alerte sur cinquante. C'est utile pour nettoyer une carte ou un registre. **Ce que cela ne prouve pas** : que cela marche hors d'Allemagne, sur de petites machines ou près de l'équateur. Et une machine disparue n'est ni en panne, ni mal réglée. Rien n'est ajouté à l'outil.
 
+## Essai 50 : ces éoliennes de travers toutes les années le sont-elles vraiment ?
+
+Écrit le 29 décembre 2026, avant d'ouvrir une photo de 2019 de ces machines. Programme : `scripts/125_danish_askew.py`.
+
+**La question.** L'essai 27 avait cherché des défauts au Danemark en partant de la production. Personne n'a fait l'inverse : partir de l'image. Les photos de 2017, 2021, 2023 et 2025 sont déjà lues (essais 27, 34 et 36). En les relisant, sans 2019, 901 machines ont au moins trois années, et **97 s'écartent de leurs voisines du même côté à chaque fois, de 7° ou plus en valeur médiane** (`data/danemark_de_travers.csv`). Sur une première version de cette liste, 2019 comprise, on en comptait 106, quand le hasard en donnait 65 en moyenne et rarement plus de 78. Une partie est donc réelle, mais on ne sait pas laquelle.
+
+**Le contrôle.** Les photos de 2019 de ces 97 machines et de leurs voisines, jamais ouvertes. Une machine dont la photo de 2019 avait déjà été lue est écartée d'avance. L'écart se mesure comme avant : direction de la machine, moins la médiane d'au moins trois voisines photographiées à moins de 15 minutes. Si les écarts étaient du hasard, 2019 tomberait autant d'un côté que de l'autre.
+
+115. **Encore du même côté** : en moyenne, 2,5° ou plus du côté attendu, et l'intervalle à 95 % (parcs tirés au sort) au-dessus de zéro.
+116. **Deux fois plus souvent que l'inverse** : les machines à 5° ou plus du côté attendu sont au moins deux fois plus nombreuses que celles à 5° ou plus de l'autre côté.
+117. **Au moins cinq machines solides** : quatre années avant 2019, puis 5° ou plus du même côté en 2019, et 8° ou plus en médiane sur le tout. Le hasard, imité en mélangeant les écarts de 2019, doit en donner trois fois moins.
+
+**Ce que cela ne prouvera pas.** Un écart durable peut venir du vent dévié par un bois ou une colline, ou du sillage des voisines, et pas d'un mauvais réglage. **La production ne peut pas trancher ici** : sur ces 97 machines, 23 seulement ont leur propre compteur, et une seule a trois voisines du même modèle comptées à part.
+
+### Pour l'Allemagne, une piste ouverte puis à moitié fermée
+
+Les gestionnaires du réseau allemand publient la production **de chaque éolienne, mois par mois** ([netztransparenz.de](https://www.netztransparenz.de/de-de/Erneuerbare-Energien-und-Umlagen/EEG/EEG-Abrechnungen/EEG-Jahresabrechnungen/EEG-Bewegungsdaten)), reliée au registre officiel par une clé. Sur 13 941 machines qui ont trois voisines identiques, **12 416 portent le chiffre du parc divisé à parts égales** : il ne dit rien d'une machine. Environ 900 sont vraiment comptées à part. **La machine suspecte d'Allemagne n'en est pas** : le chiffre de ses voisines est le même pour toutes, au kilowattheure près. La sienne n'a pas été regardée, elle ne prouverait rien. Les 900 autres restent à essayer.
+
 ## Écarts au protocole
 
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.
