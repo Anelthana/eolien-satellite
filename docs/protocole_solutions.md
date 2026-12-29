@@ -1625,7 +1625,7 @@ Publiés sans critère : le nombre d'alertes avec et sans les deux ajouts, les t
 - **Critère 87 : tenu, 95 sur 98.** Jugées comme si elles étaient seules, 98 machines donnent une alerte, et leurs voisines la confirment 95 fois. Les 3 autres sont à 22, 31 et 37° de leurs voisines.
 - **Critère 88 : manqué, faute de cas.** Deux machines seulement sont dites bloquées, il en fallait trois. Les deux n'ont pas bougé à l'œil : 5° d'écart au plus. L'une est à Hainan, en Chine (19,07040 ; 108,62553), quatre dates du 2 janvier au 10 juin 2017. L'autre est en Inde (8,16617 ; 77,57256), trois dates de novembre 2012 à février 2017. L'essai 41 rejuge cette règle sur plus de machines.
 
-**Publié sans critère.** Les deux ajouts font passer les alertes de 101 à 109 : **le gain est réel mais petit**. Avec trois voisines ou plus, 58 alertes sur 60 regardées sont vraies ; une des deux autres était illisible. Chez les témoins, 2 sur 74 sont à 45° ou plus du vent à l'œil, et 2 sont illisibles. 51 machines restent « à vérifier », surtout des groupes entiers tournés pareil : 18 en Guadeloupe, 9 en Crimée.
+**Publié sans critère.** Sur ces images, la 1.7.0 donne 97 alertes. Avec les deux ajouts, 109. Avec la règle « isolée » seule, celle qui reste après l'essai 41, **106 : neuf de plus, les neuf vraies à l'œil**. Le gain est réel mais petit. Avec trois voisines ou plus, 58 alertes sur 60 regardées sont vraies ; une des deux autres était illisible. Chez les témoins, 2 sur 74 sont à 45° ou plus du vent à l'œil, et 2 sont illisibles. 51 machines restent « à vérifier », surtout des groupes entiers tournés pareil : 18 en Guadeloupe, 9 en Crimée.
 
 **Ce qui limite vraiment la commande sur satellite** : 1 835 lectures ont moins de 5 m/s de vent, et 1 538 ont été refusées par l'outil. Aucune règle d'alerte n'y changera rien.
 
@@ -1639,6 +1639,18 @@ Publiés sans critère : le nombre d'alertes avec et sans les deux ajouts, les t
 90. **Elles ne produisent pas** : l'État publie la production mensuelle depuis 2023. Pour huit machines bloquées sur dix au moins, elle est sous 20 % de celle des douze plus proches voisines, à taille de rotor égale, à chaque mois de photo de la période annoncée. Il en faut cinq dont la production est connue, sinon le critère n'est pas jugé.
 
 **La règle « bloquée » sera proposée à la livraison si 89 tient et si 90 n'est pas manqué.** Sinon, elle est retirée de la commande. **Faiblesses** : des photos à deux ans d'écart ne disent pas ce que la machine a fait entre-temps ; une machine peut être remise en route puis s'arrêter à nouveau dans la même position.
+
+### Essai 41, résultat : manqué, aucune machine bloquée au Danemark
+
+2 695 machines lues à trois dates ou plus, 13 367 lectures (`results/danemark_bloquees_verdicts.csv`, `results/danemark_bloquees_bilan.json`).
+
+- **Critère 89 : manqué.** Aucune machine n'est dite bloquée, il en fallait cinq. Aucune vignette n'a donc été regardée.
+- **Critère 90 : pas jugé**, pour la même raison.
+- **La règle « bloquée » est retirée de la commande**, comme écrit d'avance. Elle reste dans `scripts/115_blocked_machines.py`, pour refaire les chiffres.
+- **Ce que l'essai apprend quand même.** 114 machines sont signalées à une date ou plus. Quatre seulement gardent la même position à trois dates, et aucune n'y reste de travers pendant que le vent tourne. Au Danemark, un arrêt de travers ne dure donc pas des années dans la même position. Et la règle n'invente rien : aucune fausse alerte, alors que 90 machines ont la même position à trois dates.
+- **Une photo tous les deux ans ne suffit pas** pour suivre une panne. Les deux machines trouvées à l'essai 40 avaient, elles, plusieurs images dans l'année pour l'une, trois en quatre ans pour l'autre.
+
+**Écart au protocole.** Le premier calcul portait sur 2 531 machines. L'essai 39 avait écarté exprès celles déjà signalées aux essais 34 et 38 : c'étaient justement les candidates. Leurs dates manquantes ont été lues ensuite, 924 photos de 185 machines, sans changer la règle ni les critères. Le résultat est le même : zéro.
 
 ## Essai 35 : une vraie machine mise de travers exprès, l'écart aux voisines la trahit-il ?
 

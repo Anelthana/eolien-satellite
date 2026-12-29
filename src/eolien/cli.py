@@ -258,7 +258,7 @@ def stopped(a):
     rows = s.judge(rows, None if a.offline or given else confirm)
     s.write(rows, a.out)
     why = Counter(r["reason"] for r in rows if r["verdict"] == s.UNJUDGED)
-    print(json.dumps(dict(lectures=len(rows), verdicts=dict(Counter(r["verdict"] for r in rows)), non_jugees=dict(why), sans_doute_a_l_arret=[r["id"] for r in rows if r["verdict"] == s.ALERT], bloquees=sorted({r["id"] for r in rows if r["same_position_dates"]}), out=a.out), ensure_ascii=False))
+    print(json.dumps(dict(lectures=len(rows), verdicts=dict(Counter(r["verdict"] for r in rows)), non_jugees=dict(why), sans_doute_a_l_arret=[r["id"] for r in rows if r["verdict"] == s.ALERT], out=a.out), ensure_ascii=False))
     return 0
 
 

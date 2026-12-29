@@ -1,9 +1,11 @@
 """« eolien stopped » : machines de travers du vent."""
 import csv
+import importlib.util
 import io
 import json
 import urllib.error
 from datetime import UTC, datetime
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -168,9 +170,17 @@ def dated(tmp_path, seen, **odd):
     return sorted(stopped.judge(rows), key=lambda r: r["acquired"])
 
 
-def test_machine_bloquee(tmp_path):
-    """Trois dates dans la même position pendant que le vent tourne : bloquée. Une date de moins, un vent constant ou un mouvement entre deux : non."""
-    r = dated(tmp_path, [(100, 270, 8), (105, 100, 4), (98, 0, 4), (200, 200, 8)])
+def test_machine_bloquee(tmp_path, monkeypatch):
+    """Règle essayée puis retirée (scripts/115_blocked_machines.py). Trois dates dans la même position pendant que le vent tourne : bloquée. Une date de moins, un vent constant ou un mouvement entre deux : non."""
+    pytest.importorskip("pandas")
+    path = Path(__file__).resolve().parents[1] / "scripts" / "115_blocked_machines.py"
+    spec = importlib.util.spec_from_file_location("blocked115", path)
+    study = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(study)
+    turning = [(100, 270, 8), (105, 100, 4), (98, 0, 4)]
+    assert dated(tmp_path, turning)[0]["verdict"] == stopped.CHECK  # la commande, elle, ne compare pas les dates
+    monkeypatch.setattr(stopped, "judge", lambda rows, second=None, judge=stopped.judge: study.judged(rows, second) if not rows or "same_position_dates" not in rows[0] else judge(rows, second))
+    r = dated(tmp_path, [*turning, (200, 200, 8)])
     assert r[0]["verdict"] == stopped.ALERT and (r[0]["same_position_dates"], r[0]["same_position_from"], r[0]["same_position_to"]) == (3, "2024-01-07", "2024-03-07")
     assert r[1]["verdict"] == stopped.UNJUDGED and r[3]["verdict"] == stopped.FINE and not r[3]["same_position_dates"]
     for seen in ([(100, 270, 8), (105, 0, 4)], [(100, 270, 8), (105, 265, 8), (98, 275, 8)], [(100, 270, 8), (200, 180, 4), (98, 0, 4), (99, 0, 4)], [(100, 270, 8), (105, 100, 4), (98, 0, 2)]):

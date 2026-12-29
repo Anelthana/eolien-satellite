@@ -661,14 +661,27 @@ def test_known_offsets():
     assert script("111_steered_machine").gaps(north)[0, 5] == pytest.approx(12)
 
 
-@pytest.mark.parametrize(("name", "report"), [("110_danish_alerts", "danemark_alertes_bilan.json"), ("112_satellite_stopped", "satellite_arret_bilan.json"), ("113_judge_stopped", "danemark_commande_bilan.json")])
+@pytest.mark.parametrize(("name", "report"), [("110_danish_alerts", "danemark_alertes_bilan.json"), ("112_satellite_stopped", "satellite_arret_bilan.json"), ("113_judge_stopped", "danemark_commande_bilan.json"),
+                                              ("114_judge_isolated", "satellite_isolees_bilan.json"), ("115_blocked_machines", "danemark_bloquees_bilan.json")])
 def test_stopped_and_gone_machines(name, report, tmp_path, monkeypatch):
-    """Essais 34, 36, 37 et 38 : les bilans publiés se refont à partir des lectures publiées, sans image."""
+    """Essais 34, 36, 37, 38, 40 et 41 : les bilans publiés se refont à partir des lectures publiées, sans image."""
     pytest.importorskip("pandas")
     s = script(name)
     monkeypatch.setattr(s, "REPORT", tmp_path / report)
     s.judge()
     assert json.loads((tmp_path / report).read_text("utf-8")) == published(report)
+
+
+def test_isolated_machines():
+    """Essai 40 : les verdicts publiés suivent la règle des machines isolées, et les 9 nouvelles alertes sont toutes regardées."""
+    d = pd.read_csv(ROOT / "results" / "satellite_isolees_verdicts.csv", dtype={"id": str})
+    new = d[(d.sans_bloquees == stopped.ALERT) & (d["en_1.7.0"] != stopped.ALERT)]
+    apart = (new.wind_from_deg - new.second_wind_from_deg + 180) % 360 - 180
+    second = (new.yaw_deg - new.second_wind_from_deg + 180) % 360 - 180
+    assert len(new) == 9 and (new.neighbours < stopped.OTHERS).all() and (apart.abs() <= stopped.AGREE).all() and (second.abs() >= stopped.OFF).all()
+    assert (new.off_wind_deg.abs() >= stopped.OFF).all() and (new.off_wind_deg.abs() < stopped.FACING).all()
+    got = published("satellite_isolees_bilan.json")
+    assert (got["alertes_en_1_7_0"], got["alertes_sans_bloquees"], got["nouvelles_sans_bloquees"]) == (97, 106, dict(alertes=9, regardees=9, vraies=9))
 
 
 def test_corrected_command(tmp_path, monkeypatch):

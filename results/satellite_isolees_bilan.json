@@ -8,7 +8,8 @@
   "de travers, à vérifier": 51,
   "vent douteux": 4
  },
- "alertes_sans_second_avis": 101,
+ "alertes_en_1_7_0": 97,
+ "alertes_sans_bloquees": 106,
  "familles": {
   "bloquee": {
    "alertes": 5,
@@ -66,6 +67,15 @@
    "tenue": true
   }
  ],
+ "toutes_sans_bloquees": {
+  "regardees": 70,
+  "vraies": 68
+ },
+ "nouvelles_sans_bloquees": {
+  "alertes": 9,
+  "regardees": 9,
+  "vraies": 9
+ },
  "critere_86": true,
  "critere_87": true,
  "critere_88": false

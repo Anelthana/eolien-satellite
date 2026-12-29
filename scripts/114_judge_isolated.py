@@ -10,6 +10,7 @@
 Images : fMoW, non redistribuées ici. Vent : ERA5 (TRAVAIL de 40_world_archive.py) ; second avis : MERRA-2, par la commande elle-même.
 """
 import argparse
+import importlib.util
 import json
 from pathlib import Path
 
@@ -21,6 +22,9 @@ from eolien.era5 import nasa
 from eolien.fusion import diff
 
 ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("blocked115", ROOT / "scripts" / "115_blocked_machines.py")
+B = importlib.util.module_from_spec(_spec)  # la commande, plus la règle « machine bloquée », retirée depuis
+_spec.loader.exec_module(B)
 TOLD, EYE, REPORT = (ROOT / "results" / f"satellite_isolees_{n}" for n in ("verdicts.csv", "a_l_oeil.csv", "bilan.json"))
 SEED, SPAN, SIDE = 86, 130, 400  # tirage ; côté de la vignette (m, pixels)
 MOST = 60  # alertes regardées au plus par famille
@@ -47,10 +51,12 @@ def verdicts(monde, work):
             known.write_text(json.dumps(memo))
         return [memo[n] for n in names]
 
-    told = pd.DataFrame(st.judge([dict(r) for r in rows], second))
+    told = pd.DataFrame(B.judged([dict(r) for r in rows], second))
     told["famille"] = [kind(r) if v == st.ALERT else "" for v, r in zip(told.verdict, told.reason, strict=True)]
-    before = pd.DataFrame(st.judge([dict(r) for r in rows]))  # la même règle sans second avis
-    told = told.merge(before[["file", "id", "verdict"]].rename(columns={"verdict": "sans_second_avis"}), on=["file", "id"])
+    told = told.sort_values(["file", "id"], kind="stable")
+    for name, ask in (("en_1.7.0", None), ("sans_bloquees", second)):  # la commande sans second avis, puis celle qui reste une fois la règle « bloquée » retirée
+        q = pd.DataFrame(st.judge([dict(r) for r in rows], ask))
+        told = told.merge(q[["file", "id", "verdict"]].rename(columns={"verdict": name}), on=["file", "id"])
     # Critère 87 : les machines qui ont trois voisines, jugées comme si elles étaient seules
     crowd = [r for r in rows if not r["reason"]]
     full = told.set_index(["file", "id"])
@@ -61,10 +67,10 @@ def verdicts(monde, work):
             hidden.append(dict(r))
     seen = {}
     for r in hidden:
-        q = st.judge([r], second)[0]
+        q = B.judged([r], second)[0]
         seen[q["file"], q["id"]] = kind(q["reason"]) if q["verdict"] == st.ALERT else q["verdict"]
     told["comme_seule"] = [seen.get(k, "") for k in zip(told.file, told.id, strict=True)]
-    keep = ["file", *st.FIELDS, "famille", "sans_second_avis", "comme_seule"]
+    keep = ["file", *B.FIELDS, "famille", "en_1.7.0", "sans_bloquees", "comme_seule"]
     for c in ("yaw_deg", "wind_from_deg", "wind_speed_ms", "off_wind_deg", "off_neighbours_deg", "second_wind_from_deg"):
         told[c] = pd.to_numeric(told[c], errors="coerce").round(1)
     told[keep].drop(columns=["wind_source"]).to_csv(TOLD, index=False)
@@ -121,13 +127,18 @@ def judge():
         spread = None if v.isna().any() else float(np.abs(diff(v.to_numpy()[:, None], v.to_numpy()[None])).max())
         stuck.append(dict(id=r.id, lat=round(r.lat, 5), lon=round(r.lon, 5), dates=int(r.same_position_dates), du=r.same_position_from, au=r.same_position_to, ecart_a_l_oeil=spread, tenue=spread is not None and spread <= 30))
     out = dict(
-        lectures=len(d), images=int(d.file.nunique()), verdicts=d.verdict.value_counts().to_dict(), alertes_sans_second_avis=int((d.sans_second_avis == st.ALERT).sum()), familles=fam,
+        lectures=len(d), images=int(d.file.nunique()), verdicts=d.verdict.value_counts().to_dict(), alertes_en_1_7_0=int((d["en_1.7.0"] == st.ALERT).sum()), alertes_sans_bloquees=int((d.sans_bloquees == st.ALERT).sum()), familles=fam,
         a_verifier=d[d.verdict == st.CHECK].reason.value_counts().to_dict(), non_jugees=d[d.verdict == st.UNJUDGED].reason.value_counts().to_dict(),
         temoins=len(calm), temoins_de_travers=int(calm.vraie.sum()), temoins_illisibles=int(calm.oeil.isna().sum()),
         comme_seules=len(lone), comme_seules_confirmees_par_les_voisines=len(contradicted), bloquees=stuck)
+    left = a[a.sans_bloquees == st.ALERT]
+    out["toutes_sans_bloquees"] = dict(regardees=len(left), vraies=int(left.vraie.sum()))
+    kept = a[(a.sans_bloquees == st.ALERT) & (a["en_1.7.0"] != st.ALERT)]
+    out["nouvelles_sans_bloquees"] = dict(alertes=int(((d.sans_bloquees == st.ALERT) & (d["en_1.7.0"] != st.ALERT)).sum()), regardees=len(kept), vraies=int(kept.vraie.sum()))
     out |= dict(critere_86=bool(len(new) >= 10 and new.vraie.sum() >= 0.9 * len(new)), critere_87=bool(len(lone) >= 10 and len(contradicted) >= 0.9 * len(lone)),
                 critere_88=bool(len(stuck) >= 3 and sum(s["tenue"] for s in stuck) >= 0.9 * len(stuck)))
-    return out
+    REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(REPORT.read_text(encoding="utf-8"))
 
 
 def main():
@@ -143,8 +154,7 @@ def main():
     elif a.etape == "oeil":
         eye(a.work)
     else:
-        REPORT.write_text(json.dumps(judge(), ensure_ascii=False, indent=1) + "\n")
-        print(REPORT.read_text())
+        judge()
 
 
 if __name__ == "__main__":

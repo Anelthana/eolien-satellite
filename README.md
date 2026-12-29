@@ -144,5 +144,6 @@ Le code est dans `src/eolien/`, les scripts d'étude dans `scripts/`, les annota
 | [USGS 3DEP](https://www.usgs.gov/3d-elevation-program), relevés laser, et [NAIP](https://naip-usdaonline.hub.arcgis.com/), photos aériennes (États-Unis) | contrôle ; NAIP aussi pour l'apprentissage | domaine public |
 | [SMARTEOLE](https://zenodo.org/records/7342466), La Haute Borne (Engie) | mesures de nacelles | Licence Ouverte pour SMARTEOLE ; voir la source pour l'autre |
 | ERA5 (Copernicus/ECMWF) | vent | licence Copernicus |
+| [MERRA-2, par NASA POWER](https://power.larc.nasa.gov/) | second avis sur le vent | données ouvertes, source à citer |
 
 Photos redistribuées ici : l'illustration du haut et celles de [l'exemple](docs/exemple.md), en CC-BY-4.0, et celles des [machines disparues ou en panne](docs/solutions.md#les-autres-défauts--pales-arrachées-machines-disparues), IGN, Licence Ouverte. Aucune autre.

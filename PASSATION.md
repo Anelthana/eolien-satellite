@@ -11,9 +11,9 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Améliorer `eolien stopped` : machines isolées, et machine bloquée d'une date à l'autre ; couverture des tests | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| Aucun travail en cours. **Attend la décision du responsable** : livrer `eolien stopped` avec la règle des machines isolées (version 1.8.0). Le code est sur la branche, pas sur `main` | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
-**Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 39, `docs/protocole_solutions.md`) :
+**Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 41, `docs/protocole_solutions.md`) :
 
 - **Machines à l'arrêt, Danemark, 2 971 machines jamais vues** (essai 34, `scripts/110_danish_alerts.py`) : 48 alertes sur 48 vraies à l'œil et à l'aveugle, 18 sur 22 confirmées par la production de l'État. Images à montrer : `docs/arretees_danemark.jpg`. **C'est la meilleure preuve du projet pour « détecter un problème ».** Limites : photos d'avion réduites à 50 cm ; 12 machines sans production sur 25 seulement sont vues, les autres restent face au vent.
 - **La même règle sur de vrais satellites, 50 pays** (essai 37, `scripts/112_satellite_stopped.py`) : 18 alertes neuves sur 19 vraies à l'œil. 14 des 40 alertes sont aussi contredites par leurs voisines : les seules solides. 6 viennent sans doute d'un vent faux du modèle. Aucune production en face.
@@ -34,8 +34,11 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 Problèmes ouverts :
 
-- **`eolien stopped` est trop prudente sur satellite** (compté après coup le 29 décembre 2026, sur les 2 344 lectures de l'essai 37, avec la règle de la 1.7.0) : 13 alertes affirmées, 12 vraies à l'œil ; 21 « à vérifier », dont 20 regardées, toutes vraies. Dix-sept de ces 21 manquent seulement de voisines. 1 007 lectures ne sont pas jugées, faute de vent. Piste : une règle pour les machines isolées, à écrire puis à juger sur des images neuves ;
-- `eolien.stopped` et `eolien.era5` ne sont pas dans la couverture minimale exigée par `.github/workflows/tests.yml` (mesuré ici : 99 et 85 %) ;
+- **`eolien stopped`, règle des machines isolées : codée et testée, pas livrée** (essai 40, décision du responsable). Sur satellite, 106 alertes au lieu de 97, les 9 nouvelles vraies à l'œil d'une IA ; 95 sur 98 à la contre-épreuve par les voisines. Le numéro de version n'a pas changé ;
+- **on ne sait toujours pas dire si une machine est arrêtée depuis une heure ou six mois.** La règle « même position à plusieurs dates » a été essayée puis retirée : deux cas sur satellite (essai 40), aucun sur 2 695 machines danoises (essai 41). Elle est gardée dans `scripts/115_blocked_machines.py`. Pour la prouver, il faut des images de la même machine à quelques semaines d'écart, pas deux ans ;
+- sur satellite, 7 lectures sur 10 ne sont pas jugées par `eolien stopped`, surtout faute de vent (moins de 5 m/s) ou de lecture sûre. Aucune règle d'alerte n'y changera rien ;
+- 51 machines restent « à vérifier » à l'essai 40, dont 18 en Guadeloupe et 9 en Crimée : des groupes entiers tournés pareil. Arrêtés ensemble, ou modèle à rotor derrière le mât : pas tranché ;
+- Open-Meteo répondait « erreur 502 » le 29 décembre 2026 vers midi UTC. `eolien stopped` le dit et n'écrit rien. L'archive publique de Google donne le même vent ERA5 (`eolien.era5.open_store`) ;
 - avant de juger un nouveau parc par ses capteurs, regarder l'écart-type de l'angle au vent, la durée, les horloges et le nord des nacelles : l'essai 32 a échoué sur ces quatre points. Pas essayé : les relevés à la minute de T11 (Altahullion), une seule machine, sans voisine à la même cadence ;
 - le calage des nacelles par les sillages (`scripts/33_north_by_wakes.py`, `scripts/101_farm_sensors.py`) semble faux d'environ 4° à Kelmarsh, d'après un seul jour de laser. La Haute Borne a été calée de la même façon : ses comparaisons entre l'image et la nacelle peuvent porter la même erreur, pas son défaut par la puissance. Pas creusé ;
 - aucun cas n'est encore à la fois trouvé par l'image seule et prouvé par une mesure au sol ;

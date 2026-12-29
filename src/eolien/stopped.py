@@ -1,8 +1,7 @@
 """Quelles éoliennes sont de travers du vent, donc sans doute à l'arrêt ? Une image suffit.
 
 Une machine en marche regarde le vent. Une machine arrêtée reste souvent bloquée dans une autre direction. Entrée : les CSV de ``eolien run``.
-Ni la cause ni la durée de l'arrêt ne se lisent sur une image, et une machine en panne restée face au vent n'est pas vue. Avec trois dates ou plus,
-une machine qui n'a pas bougé alors que le vent a tourné est dite bloquée entre la première et la dernière. Chaque lecture a sa
+Ni la cause ni la durée de l'arrêt ne se lisent sur une image, et une machine en panne restée face au vent n'est pas vue. Chaque lecture a sa
 ligne en sortie : ce qui n'a pas pu être jugé est dit, avec la raison."""
 from __future__ import annotations
 
@@ -20,11 +19,10 @@ OFF, NEXT = 60.0, 45.0  # écart au vent, puis aux voisines, à partir duquel un
 FACING, SURE = 150.0, 0.9998  # si loin du vent ou des voisines, le plus fréquent est une machine en marche lue à l'envers : le sens doit être presque certain
 OTHERS, NEAR, APART, TIME = 3, 20.0, 0.02, 3600.0  # voisines : nombre, distance (km), distance sous laquelle c'est la même machine, délai (s)
 AGREE, SECOND = 30.0, 4.0  # machine sans assez de voisines : écart permis entre les deux météos (°), et vent de la seconde, prise plus bas (m/s)
-STILL, DATES, TURNED, LIGHT = 20.0, 3, 60.0, 3.0  # bloquée : même position à (°), dates au moins, vent qui a tourné d'autant (°), vent à partir duquel il compte (m/s)
 ALERT, CHECK, DOUBT, FINE, UNJUDGED = "de travers, sans doute à l'arrêt", "de travers, à vérifier", "vent douteux", "pas d'alerte", "non jugée"
 NEEDED = ("id", "lon", "lat", "status", "yaw_deg", "confidence", "p_front", "sense_from_context", "acquired")
 REFUSED = {"review": "lecture à vérifier", "no_turbine": "aucune éolienne vue"}
-FIELDS = ["id", "acquired", "verdict", "reason", "lon", "lat", "yaw_deg", "p_front", "wind_from_deg", "wind_speed_ms", "wind_source", "off_wind_deg", "neighbours", "off_neighbours_deg", "second_wind_from_deg", "same_position_dates", "same_position_from", "same_position_to"]
+FIELDS = ["id", "acquired", "verdict", "reason", "lon", "lat", "yaw_deg", "p_front", "wind_from_deg", "wind_speed_ms", "wind_source", "off_wind_deg", "neighbours", "off_neighbours_deg", "second_wind_from_deg"]
 ALONE, GROUP = "pas assez de voisines pour vérifier le vent", "tournée comme ses voisines : le vent est sans doute faux ici"
 
 
@@ -104,30 +102,6 @@ def _second(rows, ask):
             r.update(verdict=ALERT, reason="machine isolée : le vent est confirmé par une seconde météo")
 
 
-def _blocked(rows):
-    """Machine de travers restée dans la même position à plusieurs dates pendant que le vent tournait : elle ne le suit plus."""
-    by: dict[str, list] = {}
-    for r in rows:
-        if r["sharp"] and r["when"] and not r["reason"].startswith("avant et arrière"):
-            by.setdefault(r["id"], []).append(r)
-    for seen in by.values():
-        seen.sort(key=lambda r: r["when"])
-        for r in (r for r in seen if r["verdict"] in (ALERT, CHECK, DOUBT)):
-            i = j = next(k for k, q in enumerate(seen) if q is r)
-            like = [abs(diff(q["yaw_deg"], r["yaw_deg"])) <= STILL and math.hypot((q["lat"] - r["lat"]) * 111.3, float(diff(q["lon"], r["lon"])) * math.cos(math.radians(r["lat"])) * 111.3) < 0.05
-                    for q in seen]
-            while i and like[i - 1]:
-                i -= 1
-            while j + 1 < len(seen) and like[j + 1]:
-                j += 1
-            days = {f"{q['when']:%Y-%m-%d}": q for q in seen[i:j + 1]}
-            blows = [q for q in days.values() if q["wind"] and q["wind"][0] >= LIGHT]
-            away = sum(abs(diff(q["yaw_deg"], q["wind"][1])) >= OFF for q in blows)
-            turned = max((abs(diff(a["wind"][1], b["wind"][1])) for a in blows for b in blows), default=0)
-            if len(days) >= DATES and away >= 2 and turned >= TURNED:
-                r.update(verdict=ALERT, reason="même position à plusieurs dates alors que le vent a tourné : sans doute bloquée", same_position_dates=len(days), same_position_from=min(days), same_position_to=max(days))
-
-
 def judge(rows, second=None):
     """Remplit verdict et raison de chaque ligne. ``second`` : une autre météo, interrogée comme celle de ``set_wind``, pour les machines isolées."""
     for r, v in _around(rows):
@@ -154,7 +128,6 @@ def judge(rows, second=None):
             r.update(verdict=CHECK, reason="les voisines ne tranchent pas" if gap is not None else ALONE, alone=not (np.abs(diff(v, r["yaw_deg"])) < NEXT).any())
     if second:
         _second(rows, second)
-    _blocked(rows)
     for r in rows:
         r["verdict"] = r["verdict"] or UNJUDGED
     order = [ALERT, CHECK, DOUBT, UNJUDGED, FINE]

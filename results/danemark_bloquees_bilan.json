@@ -1,0 +1,14 @@
+{
+ "machines": 2695,
+ "machines_bloquees": 0,
+ "meme_position_a_trois_dates": 90,
+ "machines_signalees_a_une_date": 114,
+ "signalees_meme_position_a_trois_dates": 4,
+ "regardees": [],
+ "production": [],
+ "autres_machines_avec_production": 925,
+ "autres_mois": 1836,
+ "autres_mois_sans_production": 55,
+ "critere_89": false,
+ "critere_90": null
+}
