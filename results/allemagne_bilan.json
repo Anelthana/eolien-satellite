@@ -1,0 +1,29 @@
+{
+ "jugees": 5,
+ "parcs": 3,
+ "par_land": {
+  "Rheinland-Pfalz": 5
+ },
+ "designees": 1,
+ "ecart_type_production": 0.088,
+ "pente_sillage": -1.66,
+ "perte_des_designees": 0.1796,
+ "de_95": [
+  null,
+  null
+ ],
+ "fortes": 1,
+ "fortes_et_en_perte": 1,
+ "attendues_par_hasard": 0.2,
+ "machines": [
+  {
+   "id": "SEE962444242784",
+   "dates": 5,
+   "ecart": -12.0,
+   "net_2024": -0.125,
+   "net_2025": -0.235
+  }
+ ],
+ "critere_118": false,
+ "critere_119": true
+}

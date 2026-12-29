@@ -725,6 +725,15 @@ def test_askew_all_years(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("travers_bilan.json")
 
 
+def test_german_askew(tmp_path, monkeypatch):
+    """Essai 51 : le bilan des machines allemandes à compteur propre se refait sans image."""
+    pytest.importorskip("pandas")
+    s = script("126_german_askew")
+    monkeypatch.setattr(s, "REPORT", tmp_path / "bilan.json")
+    s.judge()
+    assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("allemagne_bilan.json")
+
+
 def test_isolated_machines():
     """Essai 40 : les verdicts publiés suivent la règle des machines isolées, et les 9 nouvelles alertes sont toutes regardées."""
     d = pd.read_csv(ROOT / "results" / "satellite_isolees_verdicts.csv", dtype={"id": str})

@@ -2152,6 +2152,15 @@ Les gestionnaires du réseau allemand publient la production **de chaque éolien
 
 **Limites connues d'avance.** 120 machines, c'est peu : si 10 % sont désignées, le groupe suffit à peine, et le hasard peut dépasser 0,2. La direction de l'écart et la perte peuvent aussi venir ensemble d'un bois ou d'une colline. Déjà vu : quatre voisines, pour régler le téléchargement.
 
+### Essai 51, résultat : trop peu de machines mesurées, et un faux cas
+
+3 366 photos lues (`results/allemagne_ecarts.csv`, `results/allemagne_production.csv`, `results/allemagne_bilan.json`).
+
+- **Critère 118 : manqué, faute de machines.** Six machines seulement sur 120 ont cinq années mesurées, cinq avec leur production, et une seule est désignée. Il en fallait dix. Ces photos sont des mosaïques : deux voisines y viennent souvent de deux vols, et leurs directions se contredisent quatre fois sur dix.
+- **Critère 119 : tenu sur le papier, mais le cas n'est pas retenu.** La machine désignée (49,8397 ; 6,5451, une E-82 en Rhénanie-Palatinat) est à 12° à gauche de ses voisines en médiane sur cinq années, et perd 12 % puis 24 %. **Sa perte a une autre cause** : sa tour fait 108 m, celle des E-82 voisines 138 m, elle reçoit donc moins de vent. Face aux deux V 90 de même hauteur, à moins de 1 200 m, elle fait jeu égal (19,9 % de sa puissance en 2024 contre 19,0). Et un défaut de 12° coûte environ 5 %, pas 24. Notre règle aurait dû comparer des tours de même hauteur ; et le hasard, estimé sur cinq machines, ne voulait rien dire.
+
+**Ce qu'on en retient.** L'écart ordinaire de production entre machines allemandes semblables est de 13 %, après correction du sillage. Un défaut de 10° en coûte 3 à 5 : **la production d'une seule machine, un an ou deux, ne peut pas prouver un défaut de cette taille.** Il faudrait voir l'écart disparaître sur l'image au moment où la production remonte.
+
 ## Écarts au protocole
 
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.

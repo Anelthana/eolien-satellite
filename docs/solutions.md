@@ -344,6 +344,8 @@ Détails : [essai 30](protocole_solutions.md#essai-30-résultat--oui-3-à-4-à-g
 
 **La réserve sur les deux cas prouvés.** Leur taille n'a jamais été vérifiée sur un défaut connu. Le seul essai possible, une petite éolienne suisse décalée exprès de 4 puis 6°, est manqué : le calcul ne retrouve ni l'un ni l'autre ([essai 33](protocole_solutions.md#essai-33-résultat--manqué-les-décalages-imposés-ne-se-voient-pas)). Elle est seule, sans voisine, alors que les deux cas prouvés comparent des machines entre elles : l'échec ne les dément pas, il ne les confirme pas non plus.
 
+**Cherché encore le 29 décembre 2026, sans succès** ([essais 50](protocole_solutions.md#essai-50-résultat--un-vrai-signal-mais-aucune-machine-à-nommer) [et 51](protocole_solutions.md#essai-51-résultat--trop-peu-de-machines-mesurées-et-un-faux-cas)). Au Danemark, des machines s'écartent bien du même côté d'une année à l'autre, 22 contre 8 sur des photos neuves, mais on ne peut en nommer aucune. En Allemagne, la production publique de la suspecte est celle de son parc, divisée à parts égales : elle ne prouve rien.
+
 **L'Allemagne et le Chili sont les deux exemples à montrer pour l'image. La Haute Borne et Penmanshiel sont les deux défauts prouvés.** Aucun cas ne réunit encore les deux : trouvé par l'image seule, puis prouvé par une mesure au sol. Pour l'Allemagne et le Chili, un vent dévié sur place reste possible : à Hill of Towie, il suffisait à expliquer des écarts de 6 à 14°.
 
 **Quarante et une machines, l'image face aux capteurs** (essai 29) : sur huit suspectes désignées par l'image avec 4 à 7 dates, une seule est confirmée. Sur une colline, le vent change d'un bout à l'autre du parc : une machine bien réglée peut regarder à 15° de ses voisines.

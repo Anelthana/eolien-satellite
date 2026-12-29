@@ -221,7 +221,7 @@ def judge():
     luck = float(strong.sum() * weak.mean())
     best = d[strong & weak].sort_values("net_part")
     out = dict(jugees=len(d), parcs=int(n), par_land=d.land.value_counts().to_dict(), designees=int(k.sum()), ecart_type_production=round(float(v.std()), 3), pente_sillage=round(float(a), 2),
-               perte_des_designees=round(lead, 4), de_95=[round(float(low), 4), round(float(high), 4)], fortes=int(strong.sum()), fortes_et_en_perte=len(best), attendues_par_hasard=round(luck, 2),
+               perte_des_designees=round(lead, 4), de_95=[round(float(x), 4) if np.isfinite(x) else None for x in (low, high)], fortes=int(strong.sum()), fortes_et_en_perte=len(best), attendues_par_hasard=round(luck, 2),
                machines=[dict(id=i, dates=int(r.dates), ecart=round(float(r.ecart), 1), net_2024=round(float(r.net_part_2024), 3), net_2025=round(float(r.net_part_2025), 3)) for i, r in best.iterrows()])
     out["critere_118"] = bool(k.sum() >= 10 and lead >= 0.02 and low > 0)
     out["critere_119"] = bool(len(best) and luck <= 0.2)
