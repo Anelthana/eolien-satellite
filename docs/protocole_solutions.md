@@ -2161,6 +2161,24 @@ Les gestionnaires du réseau allemand publient la production **de chaque éolien
 
 **Ce qu'on en retient.** L'écart ordinaire de production entre machines allemandes semblables est de 13 %, après correction du sillage. Un défaut de 10° en coûte 3 à 5 : **la production d'une seule machine, un an ou deux, ne peut pas prouver un défaut de cette taille.** Il faudrait voir l'écart disparaître sur l'image au moment où la production remonte.
 
+## Essai 52 : un parc au défaut mesuré puis corrigé, relu sur les images
+
+Écrit le 29 décembre 2026 à 17 h 20 UTC, **avant d'ouvrir une seule direction lue sur ce parc**. Déjà regardé : les dates, le nombre de lectures acceptées et la présence des machines. Programme : `scripts/127_corrected_farm.py`.
+
+**Le défaut est public.** En avril 2020, [Vaisala publie](https://www.vaisala.com/en/case/optimizing-wind-farm-performance-windcube-nacelle-mounted-lidar) qu'un laser posé sur les nacelles a trouvé quatre éoliennes de travers, de **−8,8° en moyenne**, dans un parc de l'exploitant Valeco : 12 MW, terrain simple, mis en service depuis peu. Le défaut a été corrigé, puis la correction vérifiée au laser. Ni le nom du parc ni les dates ne sont donnés.
+
+**Le parc, par déduction.** Champs Perdus, à Hangest-en-Santerre (Somme) : quatre Alstom ECO 110 de 3 MW, à Valeco, en service depuis le 20 octobre 2014, dans une plaine. Nous n'avons trouvé aucun autre parc de quatre machines de 3 MW chez cet exploitant avant 2020, mais aucune source ne fait le lien. Ce sont les machines 7, 10, 13 et 14 du parc `1163_1` : absentes le 23 juin 2014, présentes le 10 septembre 2015, et leur centre est à moins de 30 m du point publié.
+
+**La mesure.** Tout est déjà lu (`results/france_lectures.csv.gz`, essai sur la France). Écart du parc : direction médiane des quatre machines, moins celle des machines des autres parcs à moins de 10 km, sur la même prise du satellite SPOT (1,5 m). Au moins trois machines et huit voisines. *Avant* : 2015 et 2016. *Après* : 2020 à 2025. Entre les deux, la date de correction est inconnue : montré, pas jugé. Le sens de « −8,8° » n'est pas défini dans le document : les deux côtés comptent.
+
+**Le hasard.** Le même calcul sur tous les autres groupes de quatre machines voisines de France qui ont ces dates.
+
+120. **Avant, le parc est de travers** : 5° ou plus en moyenne sur 2015 et 2016, du même côté aux deux dates.
+121. **Après, il est droit** : 3° au plus en moyenne.
+122. **Ce n'est pas le hasard** : le changement fait 5° ou plus, et 5 % au plus des autres groupes (50 au moins) changent autant.
+
+Il faut les trois. **Ce qui peut manquer** : si la correction date d'avant septembre 2015, aucune image ne montre le défaut, et l'essai ne dira rien. Deux dates « avant », c'est peu.
+
 ## Écarts au protocole
 
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.
