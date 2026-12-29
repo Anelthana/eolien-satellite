@@ -2023,6 +2023,24 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **Limites connues d'avance** : le Danemark est vu d'avion, pas de satellite. Le jugement porte sur le réseau de la machine seul. Dans l'outil entier, l'ombre corrige déjà la plupart de ces erreurs : le gain y sera plus petit, et il faudra le mesurer avant toute livraison.
 
+## Essai 48 : voir un long arrêt, pris en entier
+
+Écrit le 29 décembre 2026 à 14 h 29 UTC, programme et seuil compris (`scripts/123_german_stops.py`), avant de chercher une seule image des machines allemandes. **Pourquoi** : l'essai 46 a manqué de pannes, et l'après-coup montrait qu'un arrêt se voit mieux en entier que mois par mois.
+
+**La vérité.** Le registre officiel allemand des éoliennes note les arrêts provisoires, avec leur date de début et de reprise ([Marktstammdatenregister](https://www.marktstammdatenregister.de/), © Bundesnetzagentur, licence libre avec mention de la source ; [copie du 9 février 2025](https://zenodo.org/records/14843222)). On garde les machines de 70 m de rotor ou plus, arrêtées 21 jours ou plus, avec au moins trois voisines de même taille à moins de 4 km. Il en reste **sept**, dans `data/arrets_allemands.csv`. Une seule de ces sept a un arrêt de moins de trois mois.
+
+**La règle.** Même note que l'essai 46, et même retrait de la médiane des voisines dans la même image. Nouveau : la machine est comparée **à elle-même**, sur tout l'arrêt d'un coup. Le *saut* est la médiane de ses écarts pendant l'arrêt, moins la médiane en dehors. Au-dessus de 2, elle est signalée. Il faut huit vues nettes des deux côtés. Le fond n'est jamais pris pendant l'arrêt, sinon un arrêt de deux ans s'effacerait.
+
+**Le réglage**, sur les machines danoises et écossaises des essais 43 à 46, déjà vues : avec huit vues ou plus, 7 machines arrêtées sur 7 dépassent 2. Parmi des suites de vues de machines en marche, 3,8 % le dépassent avec 8 vues, 0,9 % avec 16. Le fond hors de l'arrêt n'a été essayé que sur quatre arrêts écossais, trop peu vus pour le juger.
+
+**Le témoin.** Les voisines, dans la même période et avec la même règle : elles ne devraient pas sauter.
+
+109. **Les longs arrêts se voient** : au moins 70 % des arrêts assez vus sont signalés. Il en faut cinq.
+110. **Les voisines, non** : au plus 5 % des voisines dépassent 2 pendant le même arrêt. Il en faut vingt-cinq.
+111. **La machine arrêtée sort du lot** : elle a le plus grand saut de son groupe dans au moins 70 % des cas.
+
+**Limites connues d'avance** : sept arrêts, c'est peu, et deux sont dans le même parc à la même date. Les dates sont déclarées par les exploitants. La règle connaît d'avance la période de l'arrêt : elle confirme une panne, elle ne la découvre pas.
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.

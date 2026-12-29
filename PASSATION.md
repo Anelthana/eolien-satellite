@@ -11,6 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
+| Essai 48 : voir un long arrêt en entier sur Sentinel-2, sur les arrêts déclarés au registre allemand (`scripts/123_german_stops.py`) | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 | Essai 47 : moins de lectures à l'envers. Le moyeu est déjà appris (réseau `hub`) ; on essaie d'apprendre un second point, l'arrière de la nacelle, dans un petit réseau à part qui ne tranche que le sens. L'angle livré ne change pas | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 | Sauvegarder nos images sur Zenodo, en brouillon (`scripts/116_zenodo_archive.py`) : 1 663 photos d'Espagne avec leur vérité laser, 45 265 du Danemark, toutes en CC BY 4.0. Clé enregistrée dans l'environnement « eolien », droit de déposer ; il se peut qu'elle permette aussi de publier, donc **ne jamais publier depuis une session** : c'est le responsable qui clique. Envoi commencé à 12 h 28 UTC ; relancer la même commande reprend où elle s'est arrêtée, mais il faut garder `brouillons.json`, sinon un second brouillon est créé. **Espagne, version 1 publiée trop tôt par erreur** ([25754190](https://zenodo.org/records/25754190)) : un morceau sur 27, alors que sa description annonce les 1 663 photos. La version 2 complète s'envoie dans le brouillon 25754705, dont le titre dit « INCOMPLET, NE PAS PUBLIER » jusqu'au dernier fichier. Zenodo est très lent : environ 4 minutes par morceau, 111 morceaux | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 

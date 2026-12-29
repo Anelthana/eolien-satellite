@@ -141,8 +141,8 @@ FAR = np.hypot(XX, YY)
 CORE, LAND, MID = FAR <= 5.5, FAR > 7, FAR <= 4
 
 
-def residues(d, im):
-    """Chaque vignette, moins le même lieu aux dates voisines (médiane de 16), ajusté bande par bande sur le sol autour. Rend aussi la ressemblance au fond."""
+def residues(d, im, never=None):
+    """Chaque vignette, moins le même lieu aux dates voisines (médiane de 16, jamais celles marquées ``never``), ajusté bande par bande sur le sol autour. Rend aussi la ressemblance au fond."""
     out, like = np.zeros_like(im), np.zeros(len(im))
     for w in d.groupby("id").indices.values():
         day, year = d.heure.to_numpy()[w].astype("datetime64[D]").astype(int), d.heure.dt.day_of_year.to_numpy()[w]
@@ -151,6 +151,8 @@ def residues(d, im):
         norm = (im[w] - mean) / sd
         usual = np.median(norm[:, :, LAND], 0)
         fine = (norm[:, :, LAND] * usual).mean((1, 2)) / (usual ** 2).mean() >= 0.3
+        if never is not None:
+            fine &= ~never[w]
         for i in range(len(w)):
             gap = np.abs((year - year[i] + 182) % 365 - 182) + np.abs(day - day[i]) / 12
             gap[(np.arange(len(w)) == i) | ~fine] = 1e9
