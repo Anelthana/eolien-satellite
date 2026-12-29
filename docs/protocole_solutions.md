@@ -2240,6 +2240,18 @@ Lectures du parc date par date dans `results/parc_corrige.csv`, verdict dans `re
 
 **Limites connues d'avance.** Une perte de 7 % à heures égales peut venir des pales, d'un bridage pour le bruit ou d'un capteur : c'est l'image qui dira si c'est l'orientation. Un défaut de 10° ne coûte que 3 à 5 % : la règle ne verra que les gros, 15° ou plus. Et une machine de travers depuis 2016 sans changement ne sera pas vue.
 
+### Essai 54, résultat : les pertes de production ne viennent pas de l'orientation
+
+176 machines, 17 271 mois utiles, 123 épisodes désignés (`results/taiwan_episodes.csv`), publiés avant de relier les numéros aux photos. 88 machines sont reliées à une position (`data/taiwan_numeros.csv`). **Seules les photos d'État ont servi** ; les images de Google Earth annoncées n'ont pas été utilisées (essai 55). Une photo d'État n'est datée qu'à l'année.
+
+| Critère | Obtenu | |
+|---|---|---|
+| 126. De quoi juger : trois épisodes à deux dates ou plus, et trois en dehors | 6 épisodes | tenu |
+| 127. Un défaut d'alignement | aucun | **manqué** |
+| 128. Pas le hasard | rien à juger ; la même épreuve désigne 10 sœurs sur 150, soit 7 % pour 5 % permis | **manqué** |
+
+**Ce qu'on apprend.** Les machines en perte sont à 10° ou plus de leurs sœurs sur 9,3 % des 43 vols pris pendant une perte, et sur 8,7 % des 299 autres vols : aucune différence. Ces pertes de 10 à 50 % à heures égales viennent donc surtout d'autre chose. Souvent, elles sont plus fortes les mois de grand vent (calcul fait après coup), ce qui ressemble à une machine bridée. **Partir du compteur mensuel ne trouve pas les machines de travers.**
+
 ## Essai 55 : les mêmes rangées, vues à des dizaines de dates et par tous les vents
 
 Écrit le 29 décembre 2026 à 18 h 31 UTC, programme et seuils compris (`scripts/130_many_dates.py`), **avant de lire les vues**. Déjà vu : une vue récente de Changgong, pour régler le cadrage, sans calculer d'écart ; les lectures de l'essai 53, prises sur d'autres photos. **Pourquoi** : l'essai 53 a échoué parce que cinq à huit vols ne montrent pas assez de vents. Google Earth montre certaines rangées de Taïwan à plus de trente dates datées au jour près, à 0,5 m.

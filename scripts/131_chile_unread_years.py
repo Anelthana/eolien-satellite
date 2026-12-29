@@ -8,8 +8,9 @@
   turbines.parquet : positions d'OpenStreetMap, par Overture Maps (id, lon, lat) : étape « machines » de 53_open_satellite.py.
 """
 import argparse
-import importlib.util
+import importlib
 import json
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -48,10 +49,21 @@ class Catalogue:
 
 def lire(a):
     import rasterio
-    s = importlib.util.spec_from_file_location("cbers", ROOT / "scripts" / "63_cbers.py")
-    c = importlib.util.module_from_spec(s)
-    s.loader.exec_module(c)
-    c.BUCKET = DATA
+    sys.path.insert(0, str(ROOT / "scripts"))  # les processus de lecture doivent retrouver ce module par son nom
+    c = importlib.import_module("63_cbers")
+    c.BUCKET, download = DATA, c.chip
+
+    def chip(path, lon, lat, half):  # chaque morceau est gardé : 150 Mo à relire sinon
+        f = a.work / "morceaux" / (path.rsplit("/", 1)[1] + ".npz")
+        if not f.exists():
+            got = download(path, lon, lat, half)
+            if got is None:
+                return None
+            f.parent.mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(f, im=got[0], tr=np.array(got[1])[:6], epsg=got[2])
+        z = np.load(f)
+        return z["im"], rasterio.Affine(*z["tr"]), int(z["epsg"])
+    c.chip = chip
 
     def save(path, image, corner, epsg):  # comme l'original, mais compressé
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,16 @@
+{
+ "machines_reliees": 88,
+ "episodes": 123,
+ "episodes_a_deux_vols": 8,
+ "episodes_jugeables": 6,
+ "de_travers": 0,
+ "soeurs_jugeables": 150,
+ "soeurs_de_travers": 10,
+ "vols_pendant_une_perte": 43,
+ "part_a_10_degres_pendant": 0.093,
+ "vols_hors_perte": 299,
+ "part_a_10_degres_hors": 0.087,
+ "126": true,
+ "127": false,
+ "128": false
+}

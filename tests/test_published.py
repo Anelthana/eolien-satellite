@@ -753,6 +753,15 @@ def test_taiwan_askew(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("taiwan_bilan.json")
 
 
+def test_taiwan_meters(tmp_path, monkeypatch):
+    """Essai 54 : le bilan se refait avec les lectures et les épisodes publiés."""
+    pytest.importorskip("pandas")
+    s = script("129_taiwan_meters")
+    monkeypatch.setattr(s, "REPORT", tmp_path / "bilan.json")
+    s.judge()
+    assert json.loads((tmp_path / "bilan.json").read_text("utf-8")) == published("taiwan_compteur_bilan.json")
+
+
 def test_isolated_machines():
     """Essai 40 : les verdicts publiés suivent la règle des machines isolées, et les 9 nouvelles alertes sont toutes regardées."""
     d = pd.read_csv(ROOT / "results" / "satellite_isolees_verdicts.csv", dtype={"id": str})
