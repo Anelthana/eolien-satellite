@@ -962,6 +962,33 @@ Les 86 parcs sont lus sans échec : 1 108 machines ont au moins une lecture, 869
 
 Cela ne dit pas que les 869 sont bien réglées : la règle ne voit que les écarts de 10° ou plus, avec du vent des deux côtés. L'éolienne du Chili reste le seul exemple trouvé par ce satellite.
 
+## Essai 26, résultat : l'éolienne d'Allemagne est retrouvée
+
+**Critère 47 : tenu, nettement.** Neuf dates utiles, **+17,5° en médiane, neuf fois sur neuf à droite de ses voisines** (`scripts/100_british_farms.py allemagne`, `scripts/88_google_earth.py`, `results/google_earth_allemagne_bilan.json`). Il fallait cinq dates, +8° et 80 %. Lecture par l'outil livré, sans réglage.
+
+| Date | Les quatre voisines regardent vers | La machine, face à elles |
+|---|---|---|
+| 2007 (jour inconnu) | 206° | 0° |
+| 30 septembre 2013 | 108° | +10° |
+| 4 octobre 2014 | 116° | +21° |
+| 5 octobre 2018 | 92° | +28° |
+| 24 mars 2020 | 105° | +13° |
+| 25 mars 2020 | 88° | +31° |
+| 20 avril 2020 | 96° | +22° |
+| 8 mars 2026 | 119° | +15° |
+| 11 août 2026 | 73° | +18° |
+
+**Ce que cela établit.** Une éolienne (50,93105 ; 6,27254) regarde 11 à 18° à droite de ses voisines, sur des images que l'outil n'avait jamais vues, prises par d'autres. L'essai 8 l'avait trouvée sur neuf photos néerlandaises de 2016 à 2025. C'est notre deuxième éolienne durablement mal tournée **trouvée par l'image et confirmée par d'autres images**, après celle du Chili, et la plus nette.
+
+**Contrôles faits après coup :**
+
+- **Par hasard**, en tirant une machine au sort à chaque date, on obtient un écart aussi grand moins d'une fois sur 10 000, et le critère passe 1,5 fois sur 100. La machine et le côté étaient annoncés d'avance.
+- **À l'œil, par une IA qui connaissait la réponse** : les flèches de l'outil suivent bien les nacelles aux neuf dates.
+- **Contre notre idée** : deux voisines penchent de l'autre côté, de −12° et −8° en médiane. Une partie de l'écart peut donc venir d'elles, ou d'un vent qui change d'une machine à l'autre. Face à ses deux voisines droites, prises une par une, l'écart médian n'est plus que de **+11 et +12°**, toujours à droite sauf en 2007. L'écart vrai est donc plutôt entre 11 et 18°.
+- **Un seul côté du vent** : huit dates sur neuf sont par vent d'est. L'essai 8 a deux dates par vent de sud et de sud-ouest, à +30 et +33°.
+
+**Ce que cela n'établit pas.** La cause, ni la perte d'énergie : personne n'a mesuré au sol. En 2007 l'écart était nul, mais une seule date ne prouve pas un changement.
+
 ## Essai 26 : la suspecte d'Allemagne sur Google Earth
 
 Écrit le 28 décembre 2026 à 20 h 19 UTC. Le serveur des photos de Rhénanie-du-Nord-Westphalie coupe toujours la connexion (essai 10). On passe donc par Google Earth, comme pour le Chili.

@@ -1,6 +1,7 @@
 """Quarante et une éoliennes britanniques, l'image face aux capteurs (règle : docs/protocole_solutions.md, essai 29).
 
   lire      captures datées de Google Earth (non republiées) ; heure retrouvée par l'ombre des mâts ; lecture par l'outil livré -> results/britanniques_lectures.csv, britanniques_heures.csv
+  allemagne essai 26 : les cinq machines d'Allemagne, de la même façon -> results/google_earth_allemagne_lectures.csv, _heures.csv
   designer  écart de chaque machine à son parc, machines désignées par l'image seule -> results/britanniques_designees.csv
 
 --captures : dossier avec kel/, pen/, west/ et east/, une image par date (vues de VIEWS, nord en haut, vue à la verticale).
@@ -16,6 +17,7 @@ import pandas as pd
 OUT = "results/britanniques_"
 VIEWS = dict(kel=("Kelmarsh", 52.4016, -0.9425, 1250), pen=("Penmanshiel", 55.9042, -2.2918, 2163), west=("Hill of Towie", 57.5067, -3.0798, 4250), east=("Hill of Towie", 57.5064, -3.0488, 2800))  # centre, distance de la caméra (m)
 TOP, BOTTOM = 158, 34  # barres de Google Earth, en pixels
+GERMANY = dict(de=("Allemagne", 50.9319, 6.2725, 1300))  # essai 26
 SEAM = {("2018-04-05", "KWF6")}  # machine à cheval sur deux jours, écartée avant lecture
 
 
@@ -55,7 +57,7 @@ def hour(day, azimuth, lon, lat):
     return min((start + dt.timedelta(seconds=10 * k) for k in range(10 * 360)), key=lambda q: abs(cd(sun(q, lon, lat)[0], azimuth)))
 
 
-def lire(captures, work):
+def lire(captures, work, views=VIEWS, table="data/parcs_britanniques.csv", out=OUT):
     import cv2
     import rasterio
     from pyproj import CRS, Transformer
@@ -65,8 +67,8 @@ def lire(captures, work):
     from eolien.pipeline import Settings, process_scene
     from eolien.sun import sun
     work.mkdir(parents=True, exist_ok=True)
-    M, engine, scenes, rows = pd.read_csv("data/parcs_britanniques.csv"), Engine(), [], []
-    for view, (park, lat, lon, distance) in VIEWS.items():
+    M, engine, scenes, rows = pd.read_csv(table) if isinstance(table, str) else table, Engine(), [], []
+    for view, (park, lat, lon, distance) in views.items():
         to = Transformer.from_crs(4326, CRS.from_proj4(f"+proj=tmerc +lat_0={lat} +lon_0={lon} +ellps=WGS84"), always_xy=True)
         for f in sorted((captures / view).glob("*.png")):
             im = cv2.imread(str(f))
@@ -88,7 +90,7 @@ def lire(captures, work):
         spread = 1.4826 * float(np.median(np.abs(np.array(drawn) - a)))
         hours.append(dict(parc=park, jour=day, utc=t.strftime("%Y-%m-%dT%H:%M:%S"), ombre=round(a % 360, 1), machines=len(curves), incertitude_deg=round(spread, 1), incertitude_min=round(spread * (near[1] - near[0]).total_seconds() / 120)))
     H = pd.DataFrame(hours)
-    H.to_csv(OUT + "heures.csv", index=False)
+    H.to_csv(out + "heures.csv", index=False)
     print(H.to_string(index=False))
     for s in scenes:
         when = H[(H.parc == s["parc"]) & (H.jour == s["jour"])].utc.iloc[0]
@@ -99,13 +101,20 @@ def lire(captures, work):
         with rasterio.open(path, "w", driver="GTiff", width=w, height=h, count=3, dtype="uint8", crs=s["to"].target_crs, transform=from_origin(-w / 2 * g, h / 2 * g, g, g)) as f:
             f.write(im[..., ::-1].transpose(2, 0, 1))
         spots = [dict(id=m.id, lon=m.lon, lat=m.lat) for m in M[M.vue == s["vue"]].itertuples() if (s["jour"], m.id) not in SEAM]
-        a, b = (process_scene(path, spots, engine, Settings(use_metadata=False, acquired=q))[0] for q in (when + "+00:00", None))
+        a, b = (process_scene(path, spots, engine, Settings(use_metadata=False, acquired=q))[0] for q in (None if s["jour"].endswith("12-31") else when + "+00:00", None))
         for r, z in zip(a, b, strict=True):
             rows.append(dict(parc=s["parc"], jour=s["jour"], turbine=r["id"], utc=when, statut=r["status"], azimut_lu=r["yaw_deg"], demi_intervalle_90=r["half_width_90_deg"], machine=r["machine_yaw_deg"], ombre=r["shadow_yaw_deg"],
                              confiance=r["confidence"], statut_sans_heure=z["status"], azimut_sans_heure=z["yaw_deg"], raisons=r["reasons"]))
     d = pd.DataFrame(rows).round(dict(azimut_lu=1, machine=1, ombre=1, confiance=3, azimut_sans_heure=1))
-    d.to_csv(OUT + "lectures.csv", index=False)
+    d.to_csv(out + "lectures.csv", index=False)
     print(d.groupby(["parc", "jour"]).agg(lues=("statut", "size"), acceptees=("statut", lambda v: (v == "ok").sum()), direction=("azimut_lu", "median")))
+
+
+def allemagne(captures, work):
+    """Essai 26 : les cinq machines d'Allemagne. Une image datée d'un 31 décembre n'a que son année : elle est lue sans l'heure."""
+    m = pd.read_csv("data/google_earth_cle_sud.csv")
+    m = m[m.groupe == "DE"].rename(columns=dict(lettre="id")).assign(vue="de", moyeu=85.0)
+    lire(captures, work, GERMANY, m, "results/google_earth_allemagne_")
 
 
 def designer(save=True):
@@ -134,8 +143,11 @@ def designer(save=True):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("etape", choices=["lire", "designer"])
+    ap.add_argument("etape", choices=["lire", "allemagne", "designer"])
     ap.add_argument("--captures", type=Path)
     ap.add_argument("--work", type=Path, default=Path("britanniques"))
     a = ap.parse_args()
-    lire(a.captures, a.work) if a.etape == "lire" else designer()
+    if a.etape == "designer":
+        designer()
+    else:
+        (lire if a.etape == "lire" else allemagne)(a.captures, a.work)

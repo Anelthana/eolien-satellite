@@ -27,6 +27,7 @@ ZENODO = "https://zenodo.org/api/records/"
 AGENT = "eolien-research/1.0"
 TOWIE = {"TimeStamp": "TimeStamp", "StationId": "StationId", "wtc_NacelPos_mean": "nac", "wtc_NacelPos_min": "nmin", "wtc_NacelPos_max": "nmax", "wtc_ActualWindDirection_mean": "wd", "wtc_AcWindSp_mean": "ws"}
 SENVION = {"# Date and time": "t", "Wind speed (m/s)": "ws", "Wind direction (°)": "wd", "Nacelle position (°)": "nac", "Nacelle position, Minimum (°)": "nmin", "Nacelle position, Maximum (°)": "nmax", "Vane position 1+2 (°)": "vane", "Power (kW)": "p"}
+KEEP = ["id", "t", "p", "nac", "nmin", "nmax", "ws", "wd", "vane"]
 PARKS = {"Kelmarsh": "kel", "Penmanshiel": "pen", "Hill of Towie": "towie"}
 RULE = dict(low=150, high=1500, vane=20.0, still=2.0, loss=0.01, bin=5)  # essai 13
 NEAR, HALF, DRAWS = 6, 91, 300  # voisines comparées, demi-fenêtre (jours), tirages
@@ -71,9 +72,17 @@ def loss(m, k=0.045, ct=0.8):
     return np.array(out)
 
 
-def load(folder, park):
-    d = pd.concat([pd.read_parquet(f) for f in sorted(Path(folder).glob(PARKS[park] + "_*.parquet"))], ignore_index=True)
-    d["t"] = pd.to_datetime(d.t).astype("datetime64[ns]")
+def load(folder, park, day=None):
+    """Capteurs d'un parc ; avec « day », seulement les HALF jours de chaque côté."""
+    parts = []
+    for f in sorted(Path(folder).glob(PARKS[park] + "_*.parquet")):
+        month = re.fullmatch(r"towie_(\d{4})_(\d\d)", f.stem)
+        if day is not None and month and abs((pd.Timestamp(int(month[1]), int(month[2]), 15) - day).days) > HALF + 17:
+            continue
+        q = pd.read_parquet(f, columns=[c for c in KEEP if month is None or c != "vane"])
+        q["t"] = pd.to_datetime(q.t).astype("datetime64[ns]")
+        parts.append(q if day is None else q[(q.t - day).abs() <= pd.Timedelta(days=HALF)])
+    d = pd.concat(parts, ignore_index=True)
     if "vane" not in d:
         d["vane"] = cd(d.wd, d.nac)
     d["vane"] = cd(d.vane, 0)
@@ -317,8 +326,7 @@ def windows():
 def _north(a):
     folder, park, day = a
     m = machines(park)
-    d = load(folder, park)
-    d = d[(d.t >= day - pd.Timedelta(days=HALF)) & (d.t <= day + pd.Timedelta(days=HALF))]
+    d = load(folder, park, day)
     if d.empty or not ((d.t - day).abs() < pd.Timedelta("2D")).any():
         return None
     span = steady(d, m, day)
@@ -333,7 +341,7 @@ def _north(a):
 
 
 def nord(folder):
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(2) as ex:
         t = pd.concat([q for q in ex.map(_north, [(folder, p, j) for p, j, _ in windows()]) if q is not None])
     t["sur"] = (t.p95 - t.p5 <= 6) & (t.explique >= 0.5) & (t.enregistrements >= 1500)
     t.to_csv(OUT + "nord.csv", index=False)
@@ -342,13 +350,14 @@ def nord(folder):
 
 def _power(a):
     folder, park = a
-    m, d, N = machines(park), load(folder, park), pd.read_csv(OUT + "nord.csv")
+    m, N = machines(park), pd.read_csv(OUT + "nord.csv")
     keep, camp = [], 0
     for p, day, _ in windows():
         n = N[(N.parc == p) & (N.jour == str(day.date()))].set_index("turbine")
         if p != park or n.empty:
             continue
-        g = d[(d.t >= day - pd.Timedelta(days=HALF)) & (d.t <= day + pd.Timedelta(days=HALF)) & d.vane.notna()]
+        g = load(folder, park, day)
+        g = g[g.vane.notna()]
         g = g.assign(nac=(g.nac - g.id.map(n.decalage)) % 360, camp=camp)
         keep.append(g)
         camp += 1
@@ -372,8 +381,9 @@ def juger(folder):
     T, rows = pd.read_csv(OUT + "designees.csv"), []
     N = N.set_index(["turbine", "jour"])
     for park in PARKS:
-        d = load(folder, park).set_index(["id", "t"]).sort_index()
+        table = {j: load(folder, park, pd.Timestamp(j)).set_index(["id", "t"]).sort_index() for j in L[L.parc == park].jour.unique()}
         for r in L[(L.parc == park) & (L.statut == "ok")].itertuples():
+            d = table[r.jour]
             t = pd.Timestamp(r.utc)
             q = d.loc[r.turbine].loc[(t - pd.Timedelta("20min")).floor("10min") + pd.Timedelta("10min"):t + pd.Timedelta("10min")]
             if (r.turbine, r.jour) not in N.index or len(q) < 2 or q.nac.isna().any():
