@@ -1844,6 +1844,22 @@ Mesuré le 28 décembre 2026, après l'envoi de la règle (`scripts/91_stopped.p
 - Le lecteur arrondit à 5° et peut se tromper de 10°. Un écart constant de 15° se serait vu quand même.
 - **Leçon** : sept photos d'accord, toutes prises entre juillet et septembre, ne suffisent pas. Il faut un contrôle par une autre source.
 
+## Regardé en passant : pourquoi rester à 5 m/s de vent
+
+Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m/s. Descendre à 3 m/s, quand trois voisines regardent bien le vent, semblait raisonnable. **Regardé après coup sur les lectures danoises des essais 34 et 41, sans critère : non.** Par vent de 8 m/s ou plus, la règle signalerait 12 machines sur 1 000 ; entre 3 et 5 m/s, 22 à 29. Et la production du mois tranche (essai 34, machines à 60° ou plus du vent) : 15 sur 22 ne produisaient presque rien quand le vent dépassait 5 m/s, 3 sur 16 seulement entre 3 et 5 m/s. Par vent faible, une machine de travers est surtout une machine qui attend. Le seuil reste à 5 m/s.
+
+## Essai 42 : les machines repêchées en gros plan, avec `eolien stopped`
+
+Écrit le 29 décembre 2026 à 12 h 58 UTC, programme compris (`scripts/117_close_up_stopped.py`), avant toute lecture en gros plan de ces images. **Pourquoi** : sur satellite, 1 538 lectures sur 5 997 sont refusées par l'outil, donc jamais jugées. L'option `--close-up 1.7` en repêche une partie. Elle n'a jamais été essayée avec la recherche des machines à l'arrêt.
+
+**Le lot.** La part « test » de l'archive fMoW, images de l'essai 40, relues avec `--close-up 1.7` quand une machine y est refusée. La part « réglage » est écartée : elle a servi à régler le gros plan. Rien n'est réglé ici : ni l'option, ni les seuils de la commande livrée en 1.8.0. **Le lot n'est pas neuf** pour la commande (essai 40), mais ces machines-là n'y ont jamais eu de direction.
+
+91. **Les lectures repêchées sont justes.** Parmi celles qui ont trois voisines ou plus lues dans l'heure, 95 sur 100 au moins sont à moins de 45° de la direction commune. Il en faut trente au moins.
+92. **Les nouvelles alertes sont vraies** : neuf sur dix au moins montrent un rotor à 45° ou plus du vent, à l'œil d'une IA, vignettes mélangées à des témoins. Il en faut dix au moins, sinon l'essai compte comme manqué. Une vignette illisible compte comme fausse.
+93. **Le gain en vaut la peine, sans rien perdre** : au moins 10 % de lectures jugées en plus, et 2 % au plus des alertes d'avant perdues.
+
+**S'ils sont tous tenus**, le mode d'emploi conseillera `--close-up 1.7` avant `eolien stopped` sur satellite. Un seul manque : rien ne change, et le résultat est publié ici. **Faiblesse** : une vraie machine à l'arrêt parmi les repêchées compte contre le critère 91.
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.
