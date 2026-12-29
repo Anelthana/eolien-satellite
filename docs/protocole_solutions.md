@@ -2001,6 +2001,28 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **Ce qu'on en retient** : comparer aux voisines ramène les fausses alertes de 17 % à environ 4 % dans un parc qui a servi au réglage, pas ailleurs. **Rien n'est ajouté à l'outil.** Pour une vraie preuve, il faudrait un parc neuf, avec ses arrêts publiés, et juger chaque arrêt en entier.
 
+## Essai 47 : ne plus lire une éolienne à l'envers
+
+Écrit le 29 décembre 2026 à 14 h 21 UTC, pendant que les photos d'apprentissage se téléchargent. Aucun nouveau réseau n'a encore lu une photo danoise. Programme : `scripts/122_nacelle_tail.py`.
+
+**Une erreur à corriger d'abord.** Nous avions écrit que l'idée des chercheurs qui apprennent la proue des bateaux se transposait au « moyeu », jamais essayé. C'est faux : l'outil a depuis longtemps un réseau qui trouve le moyeu (`hub`), et lit l'angle centré dessus. Ce qui n'a pas été essayé, c'est un **second point : l'arrière de la nacelle**.
+
+**D'où viennent les erreurs.** Sur les 442 machines du cinquième essai mesurées à moins de 10 minutes, le réseau de la machine en lit une vingtaine à l'envers. L'ombre en rattrape presque toutes. Si on décale exprès le moyeu de 6 m vers l'arrière, les erreurs doublent : le réseau juge le sens d'après la place du moyeu.
+
+**L'essai.** Un petit réseau à part, parti du réseau livré, dessine deux cartes : où est le moyeu, où est l'arrière de la nacelle. Il ne sert qu'à **choisir entre les deux sens** de l'angle déjà lu : l'angle ne peut pas devenir moins précis. Il apprend sur des photos d'avion et des images SPOT de France, où la direction des voisines sert de vérité, et sur le laser espagnol. Les photos lues à l'envers par le réseau livré comptent six fois plus.
+
+**Le témoin.** Le réseau livré, simplement affiné sur les mêmes images, aussi longtemps, sans les deux points. Sans lui, on ne saurait pas si le gain vient des points ou des images : les réseaux de l'essai précédent (`docs/protocole_reseau.md`) passaient déjà de 22 à 15 lectures à l'envers.
+
+**Le réglage.** Un seul nombre par réseau, le poids de son avis face à celui du réseau livré, ajusté sur un cinquième des lieux gardé de côté et sur le cinquième essai laser, déjà ouvert.
+
+**Le jugement**, une seule fois : 8 856 photos d'avion danoises de 1 780 machines (`results/sens_danemark.csv`). Aucune photo danoise n'a servi à apprendre. La vérité est la direction moyenne de quatre voisines ou plus, bien lues, d'accord à 10° près, au même quart d'heure. « À l'envers » veut dire à plus de 150° des voisines. Quelques machines y sont peut-être vraiment : elles comptent contre toutes les versions de la même façon.
+
+106. **Moins de lectures à l'envers** : au moins un tiers de moins que le réseau livré, et l'intervalle à 95 % de la baisse ne touche pas zéro (tirage des machines au sort).
+107. **Grâce aux points** : moins de lectures à l'envers que le témoin, intervalle à 95 % au-dessus de zéro.
+108. **Sans abîmer les lectures nettes** : parmi celles dont la confiance est de 0,8 ou plus, pas davantage à l'envers qu'avant.
+
+**Limites connues d'avance** : le Danemark est vu d'avion, pas de satellite. Le jugement porte sur le réseau de la machine seul. Dans l'outil entier, l'ombre corrige déjà la plupart de ces erreurs : le gain y sera plus petit, et il faudra le mesurer avant toute livraison.
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.
