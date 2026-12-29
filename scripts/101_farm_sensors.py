@@ -290,31 +290,29 @@ def telecharger(folder):
 
 
 def steady(d, m, day):
-    """Pour chaque machine, la période autour de l'image où sa nacelle ne saute pas face au parc : (début, fin), au plus HALF jours de chaque côté."""
+    """Pour chaque machine, la période autour de l'image où le nord de sa nacelle ne change pas durablement face au parc : (début, fin). Un arrêt de quelques jours ne compte pas."""
     ids = list(m.id)
-    Y = np.radians(wide(d[(d.ws > 4) & (d.tour < 15)], "nac", ids))
-    own = np.angle(np.exp(1j * Y).mean(axis=1))
-    rel = Y.sub(own, axis=0)
-    for _ in range(3):  # direction du parc sans l'effet des décalages propres à chaque machine
-        base = np.angle(np.exp(1j * rel).mean())
-        own = np.angle(np.exp(1j * (Y - base)).mean(axis=1))
-        rel = Y.sub(own, axis=0)
-    r = np.exp(1j * rel).groupby(rel.index.normalize()).mean()
-    out = {}
+    Y = wide(d[(d.ws > 5) & (d.tour < 15)], "nac", ids)
+    out, days = {}, Y.index.normalize()
     for i in ids:
-        z = r[i].dropna()
-        z = np.degrees(np.angle(z.to_numpy()))
-        dates = r[i].dropna().index
-        ref = z[np.abs((dates - day).days) <= 7]
-        if len(ref) < 4:
-            out[i] = None
+        e = pd.DataFrame({j: cd(Y[i], Y[j]) for j in ids if j != i}, index=Y.index)
+        w = e.groupby(days).median()
+        turn = w.apply(lambda c: pd.Series(cd(c, middle(c.dropna())), c.index) if c.notna().any() else c)
+        r = turn.median(axis=1).dropna().rolling("15D", center=True, min_periods=4).median().dropna()
+        near = r[np.abs((r.index - day).days) <= 14]
+        if near.empty:
             continue
-        ref = float(np.degrees(np.angle(np.exp(1j * np.radians(ref)).mean())))
-        s = pd.Series(cd(z, ref), dates).rolling(5, center=True, min_periods=1).median()
-        bad = s.index[s.abs() > 6]
-        before, after = bad[bad < day], bad[bad > day]
-        out[i] = (before.max() + pd.Timedelta("3D") if len(before) else dates.min(), after.min() - pd.Timedelta("3D") if len(after) else dates.max())
+        ref = float(near.iloc[np.abs((near.index - day).days).argmin()])
+        bad = r.index[np.abs(cd(r, ref)) > 5]
+        out[i] = (max([r.index.min(), *(bad[bad < day] + pd.Timedelta("8D"))]), min([r.index.max(), *(bad[bad > day] - pd.Timedelta("8D"))]))
     return out
+
+
+def middle(v):
+    """Médiane d'angles."""
+    v = np.asarray(v, float)
+    a = float(np.degrees(np.angle(np.exp(1j * np.radians(v)).mean())))
+    return a + float(np.median(cd(v, a)))
 
 
 def windows():
@@ -343,7 +341,7 @@ def _north(a):
 def nord(folder):
     with ProcessPoolExecutor(2) as ex:
         t = pd.concat([q for q in ex.map(_north, [(folder, p, j) for p, j, _ in windows()]) if q is not None])
-    t["sur"] = (t.p95 - t.p5 <= 6) & (t.explique >= 0.5) & (t.enregistrements >= 1500)
+    t["sur"] = (t.p95 - t.p5 <= 6) & (t.explique >= 0.2) & (t.enregistrements >= 1500)
     t.to_csv(OUT + "nord.csv", index=False)
     print(t.groupby(["parc", "jour"]).agg(machines=("sur", "size"), sures=("sur", "sum"), incertitude=("incertitude", "median"), explique=("explique", "median")))
 
