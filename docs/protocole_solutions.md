@@ -1434,6 +1434,22 @@ Le signal est donc vingt à quarante fois plus petit que le bruit, et six mois n
 
 **Ce que cela prouverait** : que le calcul donne la bonne taille quand un défaut apparaît. Pas que l'image le verrait : la machine n'enregistre pas la direction de sa nacelle.
 
+### Essai 33, résultat : manqué, les décalages imposés ne se voient pas
+
+| Période | Jours | Angle courant | Meilleur angle | Défaut | Change |
+|---|---|---|---|---|---|
+| sans décalage | 67 | −10,0° | −2,3° | −7,7° | |
+| 4° imposés | 30 | −10,8° | −2,0° | −8,8° | −1,1° |
+| 6° imposés | 44 | −9,5° | −2,6° | −7,0° | +0,7° |
+
+- **Critère 69 : manqué.** Aucun des deux décalages n'est retrouvé, et les changements ne vont pas du même côté.
+- **Critère 70 : tenu.** 1,1° entre les deux moitiés de la période sans décalage.
+- **Critère 71 : manqué.** Le changement à 6° est plus petit qu'à 4° (`results/suisse_defaut_impose.json`).
+
+**Regardé après coup.** Le décalage ne se voit nulle part : ni dans l'angle courant, ni dans le meilleur angle, ni dans la production à vent égal (9 % de moins à 4°, 2 % à 6°, dans le désordre). D'autres vents ou des moyennes de 5 minutes n'y changent rien. On ne sait pas si c'est notre calcul ou ces mesures qui sont en cause.
+
+**Ce que cela change.** Ce calcul, sans voisine, ne doit pas servir de preuve. À Penmanshiel et à La Haute Borne, il compare des machines voisines, ce que cette éolienne seule ne permet pas de juger : ces cas tiennent, mais **la taille de leur défaut n'a jamais été vérifiée sur un défaut connu**.
+
 ## Essai 34 : au Danemark, combien d'alertes sont vraies ?
 
 Écrit le 29 décembre 2026 à 9 h 24 UTC. **Pourquoi** : ailleurs, une alerte sur deux est fausse. Pour dire « on détecte les éoliennes en panne ou disparues », il faut huit alertes vraies sur dix, sur un lot jamais vu, avec une vérité qui ne vient pas de nous.
@@ -1467,6 +1483,26 @@ Le signal est donc vingt à quarante fois plus petit que le bruit, et six mois n
 78. **Droite, elle ne l'est pas** : signalée une fois sur vingt au plus avec 15 dates, par le même vent.
 
 **Abandonné avant de mesurer** : juger ici le calcul par la puissance. Trois mois ne suffisent pas ; même sans décalage, il hésite de 3 à 15°.
+
+### Essai 35, résultat : l'écart aux voisines voit le vrai défaut, un critère manqué de peu
+
+| Décalage demandé | Minutes | Changement de l'écart aux voisines | Changement de la girouette |
+|---|---|---|---|
+| 4,7° | 1 360 | 2,8° | 4,8° |
+| 9,8° | 1 141 | 7,8° | 9,1° |
+| 17,0° | 1 664 | 11,9° | 13,2° |
+
+| Dates | Signalée, décalée de 10° ou plus | Signalée à tort, droite |
+|---|---|---|
+| 10 | 58 % | 1 % |
+| 15 | **79 %** | 1 % |
+| 20 | 91 % | 2 % |
+
+- **Critère 76 : tenu, tout juste.** L'écart change de 0,71° par degré demandé, pour 0,7 au moins. La machine n'a pas tourné autant que demandé : sa propre girouette le dit aussi.
+- **Critère 77 : manqué de peu.** 79 % avec 15 dates, pour 80 % demandés. Avec 20 dates, 91 %.
+- **Critère 78 : tenu.** Droite, elle est signalée une fois sur cent (`results/smarteole_defaut_impose.json`).
+
+**Ce que cela prouve.** Ce que l'image mesure, l'écart aux voisines, trahit une vraie machine de travers, dans un vrai parc, par un vrai vent. **Ce que cela ne prouve pas** : les erreurs de lecture sont tirées au sort, aucune image n'a été lue. Et quand une machine est de travers, l'outil accuse aussi à tort une des six voisines, dans 16 à 34 % des essais.
 
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 

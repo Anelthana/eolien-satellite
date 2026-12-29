@@ -1,0 +1,73 @@
+{
+ "par_decalage": {
+  "0": {
+   "minutes": 7624,
+   "jours": 32,
+   "ecart_voisines": 1.1,
+   "girouette": -0.4
+  },
+  "2,5 à 7,5": {
+   "minutes": 1360,
+   "jours": 26,
+   "demande": 4.7,
+   "ecart_voisines": -1.8,
+   "change": -2.8,
+   "girouette": 4.4
+  },
+  "7,5 à 12,5": {
+   "minutes": 1141,
+   "jours": 20,
+   "demande": 9.8,
+   "ecart_voisines": -6.7,
+   "change": -7.8,
+   "girouette": 8.7
+  },
+  "plus de 12,5": {
+   "minutes": 1664,
+   "jours": 21,
+   "demande": 17.0,
+   "ecart_voisines": -10.8,
+   "change": -11.9,
+   "girouette": 12.8
+  }
+ },
+ "pente": -0.71,
+ "pente_95": [
+  -0.79,
+  -0.61
+ ],
+ "sens": -1,
+ "decalage_moyen_des_essais": 15.5,
+ "jours_des_essais": [
+  21,
+  32
+ ],
+ "erreurs_de_lecture": {
+  "nombre": 591,
+  "mediane": 2.7,
+  "plus_de_45": 22
+ },
+ "essais": {
+  "10": {
+   "signalee_decalee": 0.575,
+   "voisines_signalees_par_essai": 0.159,
+   "signalee_droite": 0.013,
+   "voisines_signalees_parc_droit": 0.071
+  },
+  "15": {
+   "signalee_decalee": 0.792,
+   "voisines_signalees_par_essai": 0.244,
+   "signalee_droite": 0.012,
+   "voisines_signalees_parc_droit": 0.069
+  },
+  "20": {
+   "signalee_decalee": 0.908,
+   "voisines_signalees_par_essai": 0.337,
+   "signalee_droite": 0.018,
+   "voisines_signalees_parc_droit": 0.067
+  }
+ },
+ "critere_76": true,
+ "critere_77": false,
+ "critere_78": true
+}

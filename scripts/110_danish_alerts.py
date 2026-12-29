@@ -3,6 +3,7 @@
     pip install pandas python-calamine scipy opencv-python-headless rasterio pyproj
     python scripts/110_danish_alerts.py lire --data vinddata.xlsx --passe historique.xlsx --work DOSSIER --part 0/4    # photos -> DOSSIER/lu_0.csv
     python scripts/110_danish_alerts.py reunir --data vinddata.xlsx --passe historique.xlsx --work DOSSIER              # vent, voisines, production -> results/danemark_alertes_lectures.csv
+    python scripts/110_danish_alerts.py vignettes --work DOSSIER ; puis oeil --work DOSSIER                             # contrôle à l'aveugle -> results/danemark_alertes_a_l_oeil.csv
     python scripts/110_danish_alerts.py juger                                                                           # sans image -> results/danemark_alertes_bilan.json
 
 Photos Skråfoto (Klimadatastyrelsen, clé gratuite, voir 98), réduites à 50 cm avant lecture. Production et dates de démontage : Energistyrelsen. Vent : ERA5 par Open-Meteo.
@@ -25,7 +26,7 @@ OLD, READ, EYE, REPORT = (ROOT / "results" / f"danemark_{f}" for f in ("sauts.cs
 YEARS, ROTOR, FROM = (2023, 2025), 40, "2018-01-01"  # années lues ; rotor minimal (m) ; démontées depuis cette date
 CONF, SEEN, SAME, WIND, OFF, NEXT = 0.8, 0.5, 15, 5, 60, 45  # lecture nette ; machine vue ; photos d'accord (degrés) ; vent (m/s) ; écart au vent ; écart aux voisines
 RADIUS, TIME, OTHERS = 5000, 15 * 60, 3  # voisines : distance (m), secondes, nombre
-LOSS, REPLACED = 0.8, 100  # production du mois rapportée à l'habitude ; nouvelle machine à moins de (m)
+LOSS, REPLACED, MOST = 0.8, 100, 48  # production du mois rapportée à l'habitude ; nouvelle machine à moins de (m) ; alertes regardées à l'œil au plus
 
 
 def tool():
@@ -172,6 +173,36 @@ def flags(r):
     return able, able & (np.abs(diff(r.lu.to_numpy(), r.vent_direction.to_numpy())) >= OFF) & (r.ecart_voisines.isna() | (r.ecart_voisines.abs() >= NEXT))
 
 
+def sheets(work):
+    """Vignettes numérotées, alertes et témoins mélangés, sans rien qui les distingue. La clé reste à part, dans ``cle.csv``."""
+    import cv2
+    r = pd.read_csv(READ, dtype={"gsrn": str})
+    able, stop = flags(r)
+    rng = np.random.default_rng(72)
+    pick = r[stop].sample(min(int(stop.sum()), MOST), random_state=72)
+    both = pd.concat([pick.assign(alerte=True), r[able & ~stop].sample(len(pick), random_state=72).assign(alerte=False)])
+    both = both.iloc[rng.permutation(len(both))].reset_index(drop=True)
+    lu = pd.concat([pd.read_csv(f, dtype={"gsrn": str}) for f in sorted(work.glob("lu_*.csv"))])
+    tiles = []
+    for n, q in enumerate(both.itertuples()):
+        photo = lu[(lu.gsrn == q.gsrn) & (lu.annee == q.annee)].sort_values("heure").photo.iloc[0]
+        im = cv2.imread(str(work / "vues" / f"{q.gsrn}_{photo}.jpg"))[120:520, 120:520]
+        cv2.putText(im, str(n), (8, 34), 0, 1.1, (0, 0, 255), 3)
+        tiles.append(im)
+    for k in range(0, len(tiles), 12):
+        t = tiles[k:k + 12] + [np.zeros((400, 400, 3), "uint8")] * max(0, 12 - len(tiles[k:]))
+        cv2.imwrite(str(work / f"planche_{k // 12}.png"), np.vstack([np.hstack(t[i:i + 4]) for i in range(0, 12, 4)]))
+    both[["gsrn", "annee", "alerte", "vent_direction"]].to_csv(work / "cle.csv", index_label="n")
+    print(len(both), "vignettes")
+
+
+def eye(work):
+    """``oeil.csv`` (n, direction du rotor vue à l'œil, vide si illisible) face à la clé."""
+    e = pd.read_csv(work / "cle.csv", dtype={"gsrn": str}).merge(pd.read_csv(work / "oeil.csv"), on="n")
+    e["de_travers"] = np.abs(diff(e.oeil.to_numpy(float), e.vent_direction.to_numpy())) >= NEXT
+    e.to_csv(EYE, index=False)
+
+
 def chance(k, n, K, N):
     """Probabilité d'avoir k succès ou plus en tirant n fois sans remise parmi N, dont K bons (Fisher)."""
     from math import comb
@@ -203,14 +234,14 @@ def judge():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("lire", "reunir", "juger"))
+    ap.add_argument("cmd", choices=("lire", "reunir", "vignettes", "oeil", "juger"))
     ap.add_argument("--data", type=Path)
     ap.add_argument("--passe", type=Path)
     ap.add_argument("--work", type=Path)
     ap.add_argument("--part", default="0/1")
     ap.add_argument("--limit", type=int, help="nombre de machines, pour un essai")
     a = ap.parse_args()
-    read(a) if a.cmd == "lire" else gather(a) if a.cmd == "reunir" else judge()
+    judge() if a.cmd == "juger" else dict(lire=lambda: read(a), reunir=lambda: gather(a), vignettes=lambda: sheets(a.work), oeil=lambda: eye(a.work))[a.cmd]()
 
 
 if __name__ == "__main__":
