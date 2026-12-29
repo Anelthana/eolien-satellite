@@ -1,0 +1,99 @@
+parc,annee,calcul,mediane,a_gauche,machines
+Penmanshiel,2017,son propre anémomètre,6.7,0,14
+Penmanshiel,2017,"deux voisines, rangé par nacelle",-5.2,14,14
+Penmanshiel,2017,"deux voisines, rangé par vent",-4.9,14,14
+Penmanshiel,2017,"toutes les machines, rangé par vent",-2.7,14,14
+Penmanshiel,2017,"toutes, sillages compris",-2.3,14,14
+Penmanshiel,2017,"inventé, défaut 0",-0.1,8,14
+Penmanshiel,2017,"inventé, défaut -3,5",-3.5,14,14
+Penmanshiel,2018,son propre anémomètre,6.4,0,14
+Penmanshiel,2018,"deux voisines, rangé par nacelle",-4.5,14,14
+Penmanshiel,2018,"deux voisines, rangé par vent",-4.3,14,14
+Penmanshiel,2018,"toutes les machines, rangé par vent",-2.5,14,14
+Penmanshiel,2018,"toutes, sillages compris",-2.5,14,14
+Penmanshiel,2018,"inventé, défaut 0",-0.0,7,14
+Penmanshiel,2018,"inventé, défaut -3,5",-3.6,14,14
+Penmanshiel,2019,son propre anémomètre,5.7,0,14
+Penmanshiel,2019,"deux voisines, rangé par nacelle",-4.8,14,14
+Penmanshiel,2019,"deux voisines, rangé par vent",-4.7,14,14
+Penmanshiel,2019,"toutes les machines, rangé par vent",-2.8,14,14
+Penmanshiel,2019,"toutes, sillages compris",-2.5,14,14
+Penmanshiel,2019,"inventé, défaut 0",-0.2,10,14
+Penmanshiel,2019,"inventé, défaut -3,5",-3.7,14,14
+Penmanshiel,2020,son propre anémomètre,5.1,0,14
+Penmanshiel,2020,"deux voisines, rangé par nacelle",-5.4,14,14
+Penmanshiel,2020,"deux voisines, rangé par vent",-5.4,14,14
+Penmanshiel,2020,"toutes les machines, rangé par vent",-2.8,14,14
+Penmanshiel,2020,"toutes, sillages compris",-2.4,14,14
+Penmanshiel,2020,"inventé, défaut 0",-0.4,10,14
+Penmanshiel,2020,"inventé, défaut -3,5",-3.8,14,14
+Penmanshiel,2021,son propre anémomètre,5.8,0,14
+Penmanshiel,2021,"deux voisines, rangé par nacelle",-4.7,13,14
+Penmanshiel,2021,"deux voisines, rangé par vent",-4.5,14,14
+Penmanshiel,2021,"toutes les machines, rangé par vent",-2.3,14,14
+Penmanshiel,2021,"toutes, sillages compris",-2.5,14,14
+Penmanshiel,2021,"inventé, défaut 0",0.1,7,14
+Penmanshiel,2021,"inventé, défaut -3,5",-3.4,14,14
+Penmanshiel,2022,son propre anémomètre,6.9,0,14
+Penmanshiel,2022,"deux voisines, rangé par nacelle",-4.1,14,14
+Penmanshiel,2022,"deux voisines, rangé par vent",-4.2,14,14
+Penmanshiel,2022,"toutes les machines, rangé par vent",-2.1,14,14
+Penmanshiel,2022,"toutes, sillages compris",-2.7,14,14
+Penmanshiel,2022,"inventé, défaut 0",0.1,7,14
+Penmanshiel,2022,"inventé, défaut -3,5",-3.6,14,14
+Penmanshiel,2023,son propre anémomètre,7.3,0,14
+Penmanshiel,2023,"deux voisines, rangé par nacelle",-5.2,14,14
+Penmanshiel,2023,"deux voisines, rangé par vent",-5.6,14,14
+Penmanshiel,2023,"toutes les machines, rangé par vent",-3.0,14,14
+Penmanshiel,2023,"toutes, sillages compris",-2.6,14,14
+Penmanshiel,2023,"inventé, défaut 0",-0.2,8,14
+Penmanshiel,2023,"inventé, défaut -3,5",-3.7,14,14
+Kelmarsh,2017,son propre anémomètre,14.9,0,6
+Kelmarsh,2017,"deux voisines, rangé par nacelle",-0.4,4,6
+Kelmarsh,2017,"deux voisines, rangé par vent",-1.0,5,6
+Kelmarsh,2017,"toutes les machines, rangé par vent",-0.3,3,6
+Kelmarsh,2017,"toutes, sillages compris",-0.4,4,6
+Kelmarsh,2017,"inventé, défaut 0",0.6,0,6
+Kelmarsh,2017,"inventé, défaut -3,5",-2.8,6,6
+Kelmarsh,2018,son propre anémomètre,22.9,0,6
+Kelmarsh,2018,"deux voisines, rangé par nacelle",-0.3,3,6
+Kelmarsh,2018,"deux voisines, rangé par vent",-0.5,3,6
+Kelmarsh,2018,"toutes les machines, rangé par vent",-0.4,4,6
+Kelmarsh,2018,"toutes, sillages compris",-0.6,5,6
+Kelmarsh,2018,"inventé, défaut 0",0.3,1,6
+Kelmarsh,2018,"inventé, défaut -3,5",-3.3,6,6
+Kelmarsh,2019,son propre anémomètre,21.6,0,6
+Kelmarsh,2019,"deux voisines, rangé par nacelle",0.3,2,6
+Kelmarsh,2019,"deux voisines, rangé par vent",0.1,2,6
+Kelmarsh,2019,"toutes les machines, rangé par vent",-0.1,3,6
+Kelmarsh,2019,"toutes, sillages compris",0.1,2,6
+Kelmarsh,2019,"inventé, défaut 0",0.3,0,6
+Kelmarsh,2019,"inventé, défaut -3,5",-3.3,6,6
+Kelmarsh,2020,son propre anémomètre,21.6,0,6
+Kelmarsh,2020,"deux voisines, rangé par nacelle",-0.5,4,6
+Kelmarsh,2020,"deux voisines, rangé par vent",-0.6,3,6
+Kelmarsh,2020,"toutes les machines, rangé par vent",-0.3,3,6
+Kelmarsh,2020,"toutes, sillages compris",-0.2,3,6
+Kelmarsh,2020,"inventé, défaut 0",0.2,2,6
+Kelmarsh,2020,"inventé, défaut -3,5",-3.2,6,6
+Kelmarsh,2021,son propre anémomètre,21.6,0,6
+Kelmarsh,2021,"deux voisines, rangé par nacelle",-0.6,4,6
+Kelmarsh,2021,"deux voisines, rangé par vent",-0.5,4,6
+Kelmarsh,2021,"toutes les machines, rangé par vent",0.1,3,6
+Kelmarsh,2021,"toutes, sillages compris",0.0,3,6
+Kelmarsh,2021,"inventé, défaut 0",0.1,2,6
+Kelmarsh,2021,"inventé, défaut -3,5",-3.4,6,6
+Kelmarsh,2022,son propre anémomètre,24.0,0,6
+Kelmarsh,2022,"deux voisines, rangé par nacelle",-1.4,5,6
+Kelmarsh,2022,"deux voisines, rangé par vent",-1.0,5,6
+Kelmarsh,2022,"toutes les machines, rangé par vent",-0.7,5,6
+Kelmarsh,2022,"toutes, sillages compris",-0.4,4,6
+Kelmarsh,2022,"inventé, défaut 0",0.2,2,6
+Kelmarsh,2022,"inventé, défaut -3,5",-3.3,6,6
+Kelmarsh,2023,son propre anémomètre,25.0,0,6
+Kelmarsh,2023,"deux voisines, rangé par nacelle",-0.5,4,6
+Kelmarsh,2023,"deux voisines, rangé par vent",-0.6,4,6
+Kelmarsh,2023,"toutes les machines, rangé par vent",0.1,3,6
+Kelmarsh,2023,"toutes, sillages compris",-0.1,3,6
+Kelmarsh,2023,"inventé, défaut 0",0.4,0,6
+Kelmarsh,2023,"inventé, défaut -3,5",-3.2,6,6

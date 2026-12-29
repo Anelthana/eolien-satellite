@@ -265,7 +265,8 @@ L'IGN publie deux mosaïques Pléiades, de 2013 et 2014, sans date. Le [catalogu
 - **Découvert par hasard, puis vérifié.** Vu d'abord sur trois années. La règle a été écrite et envoyée, puis cinq années fermées ont été ouvertes : 70 valeurs sur 70 du même côté. Le critère est manqué de peu à cause de 2016, l'année de la mise en service (−1,7° au lieu de −2°).
 - **L'image va dans le même sens**, sur quatre dates : −9° en moyenne face aux nacelles. Une partie de cet écart, 4° environ, vient de la référence et non des machines.
 - **Mais l'image seule ne l'aurait pas trouvé** : quand tout un parc est tourné pareil, rien ne dépasse. Il a fallu les capteurs.
-- La cause est inconnue. La perte est petite, moins de 1 % de la production.
+- **L'exploitant n'a publié aucune raison.** Il a même donné ces données pour un concours public sur les défauts d'alignement. La cause la plus probable est une girouette mal compensée ([détail](protocole_solutions.md#essai-30-la-cause--pas-de-raison-publique)). La perte est petite, moins de 1 % de la production.
+- **La taille dépend du calcul** : de 2 à 5,6° selon les voisines comparées. Le côté, lui, ne change jamais.
 
 Détails : [essai 30](protocole_solutions.md#essai-30-résultat--oui-3-à-4-à-gauche-du-vent-depuis-2017).
 

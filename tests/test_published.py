@@ -425,6 +425,16 @@ def test_large_farm():
     assert np.abs(np.subtract(fake["trouves"], fake["vrais_defauts"])).max() < 0.8 and fake["droites_retenues"] == 0
 
 
+def test_penmanshiel_controls():
+    """Essai 30, la cause : le côté tient dans les quatre calculs sans anémomètre, le témoin reste près de zéro, et l'anémomètre se trompe au parc témoin."""
+    pytest.importorskip("pandas")
+    r = script("107_anemometer_check").resume(pd.read_csv(ROOT / "results/britanniques_controles.csv"))
+    for way in script("107_anemometer_check").WAYS:
+        assert -5.6 <= r[way]["Penmanshiel"]["de"] <= r[way]["Penmanshiel"]["a"] <= -2.1 and -1.4 <= r[way]["Kelmarsh"]["de"] <= r[way]["Kelmarsh"]["a"] <= 0.3
+        assert int(r[way]["Penmanshiel"]["a_gauche"].split()[0]) >= 97
+    assert r["son propre anémomètre"]["Kelmarsh"]["de"] > 14 and r["inventé, défaut 0"]["Penmanshiel"]["de"] >= -0.4
+
+
 def test_two_farms():
     """Essai 32 : critères refaits depuis une ligne par machine ; un défaut n'est nommé que s'il existe ; une nacelle au nord faux ne déplace pas le vent du parc."""
     pytest.importorskip("pandas")

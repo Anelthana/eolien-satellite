@@ -339,6 +339,7 @@ python scripts/101_farm_sensors.py puissance --capteurs capteurs
 python scripts/101_farm_sensors.py juger --capteurs capteurs
 python scripts/101_farm_sensors.py annees --capteurs capteurs     # essai 30
 python scripts/103_penmanshiel_figure.py
+python scripts/107_anemometer_check.py --capteurs capteurs       # contrôles, une minute
 python scripts/105_large_farm.py inventer                         # parc inventé, quatre secondes
 python scripts/105_large_farm.py juger --capteurs sdwpf           # fichiers à prendre : en tête du script
 python scripts/105_large_farm.py trimestres --capteurs sdwpf      # après coup

@@ -1292,8 +1292,31 @@ Calculé le 29 décembre 2026 (`results/britanniques_annees.csv`, `_annees_bilan
 **Ce qui n'est pas prouvé.**
 
 - **L'image seule n'a pas trouvé ce défaut.** Il a fallu les capteurs. Un parc tourné tout entier du même côté est invisible pour `eolien offsets`, qui compare une machine à ses voisines.
-- **La cause est inconnue** : girouette mal posée, réglage voulu par l'exploitant, ou vent dévié par la nacelle. Kelmarsh a le même constructeur, mais pas forcément le même modèle. Aucun document public trouvé n'en parle.
+- **La cause est inconnue** : girouette mal posée, réglage voulu par l'exploitant, ou vent dévié par la nacelle. Kelmarsh a le même constructeur, mais un autre modèle, la MM92. Voir « La cause », ci-dessous.
 - La perte est petite : moins de 1 % de la production pour 3 à 4°.
+
+### Essai 30, la cause : pas de raison publique
+
+Cherché le 29 décembre 2026, à la demande du responsable. **Aucun document public ne dit que ce décalage est voulu, ni ne l'explique.** Ce qui existe :
+
+- **L'exploitant, Cubico, a lui-même donné ces deux parcs pour un concours public** sur les défauts fixes d'alignement ([WeDoWind](https://www.wedowind.ch/blog/ode-space-static-yaw-misalignment-challenge), octobre 2023, avec le laboratoire américain NREL). Il demandait l'angle de chaque machine et l'énergie perdue. Aucun résultat officiel trouvé.
+- **La cause la plus probable est la girouette.** Elle est derrière le rotor, qui fait tourner l'air. Son erreur de pose et cette rotation donnent un décalage fixe, corrigé d'habitude par un réglage ([Rott et al., 2023](https://wes.copernicus.org/articles/8/1755/2023/)). Un réglage incomplet donnerait ce qu'on voit : toutes les machines du même côté. **C'est une hypothèse.**
+- **Un indice** : La Haute Borne, notre autre défaut prouvé, a le même modèle de machine, la Senvion MM82, et penchait aussi à gauche. Son défaut a disparu à l'automne 2014 : il pouvait donc se régler. Kelmarsh, le parc témoin à zéro, a des MM92. Deux parcs ne suffisent pas pour accuser un modèle.
+- **Un choix de l'exploitant**, pour user moins les machines ou dévier leur sillage, reste possible. Rien ne l'indique.
+
+**Une autre étude voit le contraire, et nous avons cherché pourquoi.** [Un projet public](https://github.com/petertrung-eaglys/maintenance-twin-wind) trouve aussi les 14 machines décalées toutes du même côté, mais de 2 à 9° **à droite**. Il connaît le vent par l'anémomètre de chaque machine, placé derrière le rotor. Refait en plus simple sur nos fichiers (`scripts/107_anemometer_check.py`, `results/britanniques_controles.csv`, médianes par année de 2017 à 2023) :
+
+| Calcul | Penmanshiel | Kelmarsh, témoin |
+|---|---|---|
+| Anémomètre de la machine | +5,1 à +7,3° | **+14,9 à +25,0°, impossible** |
+| Puissance des deux voisines, rangé par direction de nacelle | −5,4 à −4,1° | −1,4 à +0,3° |
+| Idem, rangé par direction du vent | −5,6 à −4,2° | −1,0 à +0,1° |
+| Puissance de toutes les machines | −3,0 à −2,1° | −0,7 à +0,1° |
+| Idem, sillages compris | −2,7 à −2,3° | −0,6 à +0,1° |
+| Puissances et relief inventés, sans défaut | −0,4 à +0,1° | +0,1 à +0,6° |
+| Puissances et relief inventés, défaut de −3,5° | −3,8 à −3,4° | −3,4 à −2,8° |
+
+L'anémomètre se trompe donc, et ce projet le soupçonnait pour Kelmarsh. Sans lui, **le côté tient** : au moins 97 valeurs sur 98 à gauche dans chaque calcul. **La taille est moins sûre qu'on ne l'écrivait** : 3 à 4° avec la règle écrite d'avance (six voisines), 2 à 5,6° selon les voisines. Un calcul plus grossier, une machine à la fois face à la moyenne des autres, ne donne que 0,3 à 1,2°, toujours à gauche (médianes de 2018 et 2021, essai rapide qui n'est pas dans le dépôt) ; pourquoi si peu n'est pas compris. La girouette exagère aussi parfois les écarts : l'angle réel peut être plus petit. Ces contrôles sont faits après coup.
 
 ## Essai 31 : un parc de 134 éoliennes, combien sont mal alignées ?
 
