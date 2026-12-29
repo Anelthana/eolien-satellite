@@ -1418,6 +1418,22 @@ Mesuré le 29 décembre 2026 (`results/deux_parcs_bilan.json`, une ligne par mac
 
 Le signal est donc vingt à quarante fois plus petit que le bruit, et six mois ne suffisent pas à le faire sortir. Le parc inventé ne l'annonçait pas : ses angles variaient plus que ceux des vraies machines. **À faire avant de choisir un parc** : regarder d'abord cet écart-type et la longueur des relevés.
 
+## Essai 33 : le calcul par la puissance retrouve-t-il un défaut imposé exprès ?
+
+Écrit le 29 décembre 2026 à 9 h 19 UTC, avant d'ouvrir les périodes décalées. **Pourquoi** : Penmanshiel et La Haute Borne sont dits « prouvés » par ce calcul. Il n'a jamais été confronté à un défaut dont la taille est connue.
+
+**Les données.** L'école suisse OST a décalé exprès son éolienne d'essai : rien de janvier au 2 juin 2025, puis 6°, puis 4°, puis 6° jusqu'en octobre ([Zenodo 17362783](https://zenodo.org/records/17362783), CC BY 4.0). Petite machine de 6 kW, une mesure par seconde.
+
+**Le calcul** (`scripts/109_known_offset.py`) : moyennes de 30 secondes, vent de 2,5 à 5 m/s, pales pas encore tournées. À vent égal, à quel angle de girouette la machine produit-elle le plus ? Défaut : angle courant moins meilleur angle.
+
+**Déjà vu** : les dates, le vent, et la période sans décalage, qui a servi au réglage. Le défaut y vaut −7,7°, de −6,8 à −9,6° selon le mois. Ce zéro décalé était attendu : sans voisine, il faut se fier à l'anémomètre de la nacelle, qui trompe ce calcul (essai 30). **On juge donc le changement, pas la valeur.** Pas encore vu : tout ce qui suit le 2 juin 2025.
+
+69. **Les deux décalages sont retrouvés** : le défaut change de 4 ± 2° et de 6 ± 2° face à la période sans décalage, du même côté.
+70. **Rien n'est inventé** : entre les deux moitiés de la période sans décalage, 2° de changement au plus.
+71. **L'ordre est bon** : le changement à 6° est plus grand qu'à 4°.
+
+**Ce que cela prouverait** : que le calcul donne la bonne taille quand un défaut apparaît. Pas que l'image le verrait : la machine n'enregistre pas la direction de sa nacelle.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.
