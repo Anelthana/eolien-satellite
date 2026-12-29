@@ -138,14 +138,14 @@ def share(var):
     return {f"plus_de_{k}": [round(100 * erfc(k / s / sqrt(2)), 2), round(100 * student(k), 2)] for k in (5, 8, 10)}
 
 
-def one(p):
+def one(p, days=DAYS):
     """Une machine en photo : médiane, part du même côté, et la règle qui la désigne."""
     mid = p.ecart.median()
     s, free = np.sign(mid), p[~p.amont.astype(bool)]
     far = [s * p[b].median() for b in ("b1", "b2") if p[b].notna().any()]
     side = float((np.sign(p.ecart) == s).mean())
     return dict(jours=len(p), photo=round(float(mid), 1), cote=round(side, 2), sans_amont=round(float(free.ecart.median()), 1) if len(free) else None,
-                designee=bool(len(p) >= DAYS and abs(mid) >= ASKEW and side >= SIDE and len(far) == 2 and min(far) >= BESIDE and len(free) >= FREE and s * free.ecart.median() >= BESIDE))
+                designee=bool(len(p) >= days and abs(mid) >= ASKEW and side >= SIDE and len(far) == 2 and min(far) >= BESIDE and len(free) >= min(FREE, days // 2) and s * free.ecart.median() >= BESIDE))
 
 
 def years(e):
@@ -214,9 +214,24 @@ def juger(save=True, r=None, draws=100):
                produit=own, produit_voisine=beside, ecart_durable=round(max(own["produit"], 0) ** 0.5, 1), parts=share(own["produit"]), parts_basses=share(own["intervalle_95"][0]), parts_hautes=share(own["intervalle_95"][1]),
                machines_a_8_jours=int((t.jours >= DAYS).sum()), designees=named.drop(columns=["designee"]).to_dict("records"), jugeables=len(can), confirmees=int((named.verdict == "confirmee").sum()), dementies=int((named.verdict == "dementie").sum()), part_confirmee=round(ok, 2), au_dela_du_hasard=round(float((named.verdict == "confirmee").sum()) - wrong * len(can), 1), droites=len(straight), droites_qui_passent=round(wrong, 2))
     out["reparations"] = repairs(e, rng, draws)
+    if save:
+        out["moins_de_jours"] = fewer(photo, beam)
     out["criteres"] = {"51": bool(own["intervalle_95"][0] > 0 and beside["produit"] < own["produit"] / 2), "52": bool(ok >= 0.6 and wrong <= 0.15), "53": out["au_dela_du_hasard"] >= 10, "54": out["reparations"]["prouvees"] >= 1}
     if save:
         REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return out
+
+
+def fewer(photo, beam, draws=20):
+    """Étape C : la même recherche avec moins de jours de photo, tirés au sort. Pour chaque nombre de jours : machines désignées, jugées et confirmées par le laser, en moyenne."""
+    sets, out, rng = {i: q for i, q in photo.groupby("m")}, {}, np.random.default_rng(3)
+    for days in (3, 5, 8, 12, 16):
+        n = []
+        for _ in range(draws):
+            v = [verdict(o["photo"], beam[i]) if i in beam else "non tranchee" for i, q in sets.items() if len(q) >= days and (o := one(q.iloc[rng.choice(len(q), days, replace=False)], days))["designee"]]
+            n.append((len(v), v.count("confirmee"), v.count("dementie")))
+        a = np.mean(n, 0)
+        out[days] = dict(machines=sum(len(q) >= days for q in sets.values()), designees=round(float(a[0]), 1), confirmees=round(float(a[1]), 1), dementies=round(float(a[2]), 1))
     return out
 
 

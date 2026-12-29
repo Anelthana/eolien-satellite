@@ -30,6 +30,7 @@ SENVION = {"# Date and time": "t", "Wind speed (m/s)": "ws", "Wind direction (°
 KEEP = ["id", "t", "p", "nac", "nmin", "nmax", "ws", "wd", "vane"]
 PARKS = {"Kelmarsh": "kel", "Penmanshiel": "pen", "Hill of Towie": "towie"}
 RULE = dict(low=150, high=1500, vane=20.0, still=2.0, loss=0.01, bin=5)  # essai 13
+SOFT = 15.0  # après coup : à Hill of Towie les extrêmes de direction sont bruités, 2° ne garde que 5 % des relevés
 NEAR, HALF, DRAWS = 6, 91, 300  # voisines comparées, demi-fenêtre (jours), tirages
 STEP, FINE = 4, np.arange(0, 360, 0.5)
 CENT = np.arange(0, 360, STEP) + STEP / 2
@@ -79,15 +80,18 @@ def load(folder, park, day=None):
         month = re.fullmatch(r"towie_(\d{4})_(\d\d)", f.stem)
         if day is not None and month and abs((pd.Timestamp(int(month[1]), int(month[2]), 15) - day).days) > HALF + 17:
             continue
-        q = pd.read_parquet(f, columns=[c for c in KEEP if month is None or c != "vane"])
+        q = pd.read_parquet(f).reindex(columns=[c for c in KEEP if month is None or c != "vane"])  # Hill of Towie n'a pas la direction du vent avant 2022
         q["t"] = pd.to_datetime(q.t).astype("datetime64[ns]")
         parts.append(q if day is None else q[(q.t - day).abs() <= pd.Timedelta(days=HALF)])
     d = pd.concat(parts, ignore_index=True)
     if "vane" not in d:
         d["vane"] = cd(d.wd, d.nac)
     d["vane"] = cd(d.vane, 0)
-    d["tour"] = (d.nmax - d.nmin) % 360
-    return d.drop_duplicates(["id", "t"])
+    d = d.drop_duplicates(["id", "t"]).sort_values(["id", "t"], ignore_index=True)
+    by = d.groupby("id").nac
+    beside = np.fmax(np.abs(cd(by.shift(1), d.nac)), np.abs(cd(by.shift(-1), d.nac)))
+    d["tour"] = ((d.nmax - d.nmin) % 360).fillna(pd.Series(beside, d.index))  # Kelmarsh n'a pas les extrêmes avant fin 2017 : changement face aux relevés voisins
+    return d
 
 
 def wide(d, col, ids):
@@ -346,8 +350,20 @@ def nord(folder):
     print(t.groupby(["parc", "jour"]).agg(machines=("sur", "size"), sures=("sur", "sum"), incertitude=("incertitude", "median"), explique=("explique", "median")))
 
 
+def follow(d, m):
+    """De combien la nacelle tourne ensuite pour 1° lu à la girouette. Proche de 1 : la girouette dit vrai. Bien plus : son signal est affaibli, et le défaut trouvé par la puissance est sous-estimé d'autant."""
+    ids, out = list(m.id), []
+    Y, V = wide(d, "nac", ids), wide(d, "vane", ids)
+    for i in ids:
+        a, v = pd.Series(cd(Y[i].shift(-1), Y[i]), Y.index), V[i]
+        g = a.abs().between(3, 40) & (v.abs() < 40)
+        if g.sum() > 200:
+            out.append(np.polyfit(v[g], a[g], 1)[0])
+    return round(float(np.median(out)), 2)
+
+
 def _power(a):
-    folder, park = a
+    folder, park, still = a
     m, N = machines(park), pd.read_csv(OUT + "nord.csv")
     keep, camp = [], 0
     for p, day, _ in windows():
@@ -356,26 +372,32 @@ def _power(a):
             continue
         g = load(folder, park, day)
         g = g[g.vane.notna()]
+        if g.empty:  # pas de girouette à cette date
+            continue
         g = g.assign(nac=(g.nac - g.id.map(n.decalage)) % 360, camp=camp)
         keep.append(g)
         camp += 1
     d = pd.concat(keep).drop_duplicates(["id", "t"])
     if len(d) < 1000:
         return None
-    q = misaligned(d, m, np.zeros(len(m)))
+    q = misaligned(d, m, np.zeros(len(m)), RULE | dict(still=still))
     q.insert(0, "parc", park)
+    q.insert(1, "rotation_max", still)
+    k = d[d.p.between(RULE["low"], RULE["high"]) & (d.tour <= SOFT)]
+    q["girouette_ecart_type"] = round(float(k.vane.clip(-40, 40).std()), 1)
+    q["girouette_pente"] = follow(k, m)
     return q
 
 
 def puissance(folder):
-    with ProcessPoolExecutor(3) as ex:
-        t = pd.concat([q for q in ex.map(_power, [(folder, p) for p in PARKS]) if q is not None])
+    with ProcessPoolExecutor(2) as ex:
+        t = pd.concat([q for q in ex.map(_power, [(folder, p, s) for p in PARKS for s in (RULE["still"], SOFT)]) if q is not None])
     t.to_csv(OUT + "puissance.csv", index=False)
     print(t.to_string(index=False))
 
 
 def juger(folder):
-    L, N, F = pd.read_csv(OUT + "lectures.csv"), pd.read_csv(OUT + "nord.csv"), pd.read_csv(OUT + "puissance.csv").set_index("turbine")
+    L, N, F = pd.read_csv(OUT + "lectures.csv"), pd.read_csv(OUT + "nord.csv"), pd.read_csv(OUT + "puissance.csv")
     T, rows = pd.read_csv(OUT + "designees.csv"), []
     N = N.set_index(["turbine", "jour"])
     for park in PARKS:
@@ -387,13 +409,14 @@ def juger(folder):
             if (r.turbine, r.jour) not in N.index or len(q) < 2 or q.nac.isna().any():
                 continue
             n = N.loc[(r.turbine, r.jour)]
-            turn = float(np.ptp(cd(np.r_[q.nmin, q.nmax], q.nac.iloc[0])))
+            turn = float(np.ptp(cd(np.r_[q.nac, q.nmin.dropna(), q.nmax.dropna()], q.nac.iloc[0])))
             nac = float(np.degrees(np.angle(np.exp(1j * np.radians(q.nac)).mean())) - n.decalage) % 360
             rows.append(dict(parc=park, jour=r.jour, turbine=r.turbine, lu=r.azimut_lu, demi_intervalle_90=r.demi_intervalle_90, nacelle=round(nac, 1), ecart=round(float(cd(r.azimut_lu, nac)), 1), rotation=round(turn, 1), nord_sur=bool(n.sur), nord_incertitude=n.incertitude,
                              vent_ms=round(float(q.ws.mean()), 1), puissance_kw=round(float(q.p.mean())), comparable=bool(n.sur and turn <= 2)))
     d = pd.DataFrame(rows)
     d.to_csv(OUT + "ecarts.csv", index=False)
-    b = resume(d, T, F)
+    b = resume(d, T, F[F.rotation_max == RULE["still"]].set_index("turbine"))
+    b["apres_coup"] = after(d, resume(d, T, F[F.rotation_max == SOFT].set_index("turbine")), T)
     Path(OUT + "bilan.json").write_text(json.dumps(b, ensure_ascii=False, indent=1) + "\n")
     print(json.dumps(b, ensure_ascii=False, indent=1))
 
@@ -413,6 +436,15 @@ def resume(d, T, F):
             straight.append(abs(float(f.defaut)) < 3)
     n = sum(q["prouvee"] for q in named)
     return dict(critere_55=a, critere_56=dict(designees=named, prouvees=n, tenu=bool(n >= 1 and 2 * n >= len(named))), critere_57=dict(droites=len(straight), sous_3_degres=sum(straight), tenu=bool(np.mean(straight) >= 0.8)))
+
+
+def after(d, soft, T):
+    """Hors règle : lectures où la nacelle a tourné de 5, 10 ou 20° au plus, puissance avec le filtre assoupli, et écart durable de chaque machine à sa nacelle calée."""
+    wider = {f"rotation_{k}": dict(lectures=len(g), mediane=round(float(g.median()), 1), a_moins_de_10=round(float((g < 10).mean()), 2), a_l_envers=int((g > 150).sum())) for k in (5, 10, 20) for g in [d[d.nord_sur & (d.rotation <= k)].ecart.abs()]}
+    q = d[d.nord_sur & (d.rotation <= 20)].groupby("turbine").ecart.agg(["size", "median", "min", "max"])
+    named = {r.turbine: dict(image_face_au_parc=r.ecart_median, dates=int(q["size"][r.turbine]), image_face_a_sa_nacelle=round(float(q["median"][r.turbine]), 1)) for r in T.itertuples() if r.designee and r.turbine in q.index}
+    lasting = q[(q["size"] >= 3) & (q["median"].abs() >= 5) & (np.sign(q["min"]) == np.sign(q["max"]))]
+    return dict(image_face_a_la_nacelle=wider, designees=named, machines_vues_trois_fois=int((q["size"] >= 3).sum()), ecart_durable_a_la_nacelle={i: [int(r["size"]), round(float(r["median"]), 1)] for i, r in lasting.iterrows()}, critere_56=soft["critere_56"], critere_57=soft["critere_57"])
 
 
 if __name__ == "__main__":
