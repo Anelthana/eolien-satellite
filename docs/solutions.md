@@ -1,6 +1,6 @@
 # Solutions aux points 1 et 2
 
-Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`blocages.md`](blocages.md). **Le meilleur résultat : [l'éolienne du Chili](chili.md).** Deux idées servent à l'outil : depuis la 1.6.0, `eolien offsets` retire le virage du vent ; la prochaine version dira si un écart tient par des vents opposés ([essai 57](protocole_solutions.md#essai-57-résultat--tenu-la-commande-distingue-un-gros-défaut-dun-vent-local)). Critères écrits avant de mesurer, puis résultats un par un, échecs compris : [`protocole_solutions.md`](protocole_solutions.md).
+Recherche des 27 et 28 décembre 2026, sur les deux premiers blocages de [`blocages.md`](blocages.md). **Le meilleur résultat : [l'éolienne du Chili](chili.md).** Deux idées servent à l'outil : depuis la 1.6.0, `eolien offsets` retire le virage du vent ; depuis la 1.9.0, elle dit si un écart tient par des vents opposés ([essai 57](protocole_solutions.md#essai-57-résultat--tenu-la-commande-distingue-un-gros-défaut-dun-vent-local)). Critères écrits avant de mesurer, puis résultats un par un, échecs compris : [`protocole_solutions.md`](protocole_solutions.md).
 
 ## En bref
 

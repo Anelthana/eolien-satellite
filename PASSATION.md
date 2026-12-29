@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 29 décembre 2026, version 1.8.0.
+Mis à jour le 29 décembre 2026, version 1.9.0.
 
 ## Objectif
 
@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| **Version 1.9.0 prête, pas livrée** : `eolien offsets` dit si un écart tient par des vents opposés (essai 57, testé). Le code est sur cette branche seulement ; le numéro de version n'a pas changé. Attend l'accord du responsable | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| **Recherche de documents sur l'éolienne du Chili et son parc** (presse, dossiers publics, maintenance), à la demande du responsable | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 | Sauvegarder nos images sur Zenodo, en brouillon (`scripts/116_zenodo_archive.py`) : 1 663 photos d’Espagne avec leur vérité laser (**brouillon complet**, à publier par le responsable), 45 265 du Danemark (envoi en cours), toutes en CC BY 4.0. Clé enregistrée dans l'environnement « eolien », droit de déposer ; il se peut qu'elle permette aussi de publier, donc **ne jamais publier depuis une session** : c'est le responsable qui clique. Envoi commencé à 12 h 28 UTC ; relancer la même commande reprend où elle s'est arrêtée, mais il faut garder `brouillons.json`, sinon un second brouillon est créé. **Espagne, version 1 publiée trop tôt par erreur** ([25754190](https://zenodo.org/records/25754190)) : un morceau sur 27, alors que sa description annonce les 1 663 photos. La version 2 complète s'envoie dans le brouillon 25754705, dont le titre dit « INCOMPLET, NE PAS PUBLIER » jusqu'au dernier fichier. Zenodo est très lent : environ 4 minutes par morceau, 111 morceaux | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 57, `docs/protocole_solutions.md`) :
@@ -71,6 +71,7 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 
 ## État actuel
 
+- **Version 1.9.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : `eolien offsets` dit si un écart tient par des vents opposés (colonnes `winds` et `offset_by_wind`). Rien d'autre ne change. Page Release à créer par le responsable : les sessions Claude n'y ont pas droit.
 - **Version 1.8.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : seule `eolien stopped` change, avec une seconde météo (NASA) pour les machines isolées. [Release publiée](https://github.com/Anelthana/eolien/releases/tag/v1.8.0) par le responsable.
 - **Version 1.7.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : `eolien stopped` en plus, rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien/releases/tag/v1.7.0) par le responsable le même jour.
 - **Version 1.6.1**, livrée le 28 décembre 2026, avec l'accord du responsable : une machine cachée par un bord d'image blanc est « à vérifier », et non plus dite absente. Rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien/releases/tag/v1.6.1) par le responsable le même jour : les sessions Claude Code n'en ont pas le droit.

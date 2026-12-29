@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 1.9.0 (prête, pas encore livrée)
+## 1.9.0
 
 Seule `eolien offsets` change. Mêmes réseaux, mêmes directions, mêmes marges et **mêmes alertes** que la 1.8.0.
 
