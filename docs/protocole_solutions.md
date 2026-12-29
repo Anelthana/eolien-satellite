@@ -2240,6 +2240,18 @@ Lectures du parc date par date dans `results/parc_corrige.csv`, verdict dans `re
 
 **Limites connues d'avance.** Une perte de 7 % à heures égales peut venir des pales, d'un bridage pour le bruit ou d'un capteur : c'est l'image qui dira si c'est l'orientation. Un défaut de 10° ne coûte que 3 à 5 % : la règle ne verra que les gros, 15° ou plus. Et une machine de travers depuis 2016 sans changement ne sera pas vue.
 
+## Essai 55 : les mêmes rangées, vues à des dizaines de dates et par tous les vents
+
+Écrit le 29 décembre 2026 à 18 h 31 UTC, programme et seuils compris (`scripts/130_many_dates.py`), **avant de lire les vues**. Déjà vu : une vue récente de Changgong, pour régler le cadrage, sans calculer d'écart ; les lectures de l'essai 53, prises sur d'autres photos. **Pourquoi** : l'essai 53 a échoué parce que cinq à huit vols ne montrent pas assez de vents. Google Earth montre certaines rangées de Taïwan à plus de trente dates datées au jour près, à 0,5 m.
+
+**La règle.** Chaque machine est comparée à la médiane de ses voisines en marche à moins d'un kilomètre (trois au moins), le même jour ; les jours où les voisines sont en désordre sont écartés. Une machine est *désignée* si, pendant huit dates de suite ou plus étalées sur six mois ou plus, elle est à 8° ou plus de ses voisines en médiane, du même côté 85 fois sur 100, au moins cinq fois ce que son propre bruit expliquerait, **et du même côté par deux vents séparés de 45° ou plus** (5° ou plus, trois dates chacun). Sur des rangées inventées, la règle n'accuse personne à tort et retrouve cinq défauts de 14° sur cinq quand le désordre ordinaire est de 5°, mais presque aucun quand il est de 8°.
+
+129. **De quoi juger** : 40 machines ou plus ont douze dates utiles.
+130. **Pas le hasard** : au moins une machine désignée, quand le même calcul sur des écarts redistribués entre voisines en désigne 0,2 ou moins.
+131. **Une seconde preuve, indépendante** : pour cette machine et cette période, soit les photos d'État (deux vols ou plus) la montrent du même côté de 5° ou plus en médiane, soit sa production officielle baisse face à ses sœurs (`results/taiwan_mois.csv.gz`), comparée au reste du temps.
+
+Un défaut présenté comme exemple devra tenir les trois. Les images de Google Earth sont regardées dans le navigateur, sans usage commercial ; seules les mesures vont dans le dépôt.
+
 ## Écarts au protocole
 
 - **Essai 49, une machine absente du registre du jour.** La lecture du registre s'est arrêtée dessus. Elle est écartée, comme les autres cas douteux. Corrigé avant le premier calcul du jugement.
