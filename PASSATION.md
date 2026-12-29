@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Rien en cours | | |
+| **Chercher un défaut dans deux autres parcs à capteurs publics** : Altahullion (Irlande du Nord) et un parc grec de dix machines (essai 32) | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits dans la nuit du 28 au 29 décembre 2026** (essais 26 et 28 à 31 ; tableau de tous les cas dans `docs/solutions.md`, « Ce que les cas étudiés valent aujourd'hui ») :
 
