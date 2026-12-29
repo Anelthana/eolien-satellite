@@ -352,6 +352,8 @@ python scripts/114_judge_isolated.py verdicts --monde monde --work isole    # es
 python scripts/115_blocked_machines.py completer --lu dk3/lu --data vinddata.xlsx --passe historique.xlsx --work dk4    # essai 41 ; puis verdicts, et juger, sans image
 python scripts/117_close_up_stopped.py liste --monde data/monde --work TRAVAIL    # essai 42 ; la suite est écrite en tête du script. juger : sans image
 python scripts/118_sentinel_stopped.py lire --data vinddata.xlsx --passe historique.xlsx --part jugement    # essai 43, moins de 2 minutes ; puis juger, sans image
+python scripts/119_sentinel_spinning.py passages --capteurs CAPTEURS --work TRAVAIL    # essai 44 ; puis lire, mesurer (--parc pen, kel, towie), regler et juger, ces deux derniers sans image
+python scripts/120_sentinel_long_stops.py lire --lot jugement --data vinddata.xlsx --passe historique.xlsx --work TRAVAIL    # essai 45 ; puis mesurer, regler et juger, ces deux derniers sans image
 python scripts/111_steered_machine.py --data SMARTEOLE-WFC-open-dataset    # https://zenodo.org/records/7342466, 25 secondes
 python scripts/105_large_farm.py inventer                         # parc inventé, quatre secondes
 python scripts/105_large_farm.py juger --capteurs sdwpf           # fichiers à prendre : en tête du script

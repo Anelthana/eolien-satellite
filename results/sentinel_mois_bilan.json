@@ -7,5 +7,17 @@
   "mois_normaux": 166,
   "fausses": 17,
   "auc": 0.819
- }
+ },
+ "jugement": {
+  "mois_nuls": 75,
+  "machines_arretees": 36,
+  "trouves": 1,
+  "machines_trouvees": 1,
+  "mois_normaux": 156,
+  "fausses": 3,
+  "auc": 0.699
+ },
+ "critere_99": false,
+ "critere_100": true,
+ "critere_101": false
 }

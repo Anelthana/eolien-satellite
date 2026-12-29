@@ -1948,6 +1948,18 @@ Sur satellite, 1 835 lectures ne sont pas jugées parce que le vent est sous 5 m
 
 **Même s'ils sont tenus, ce ne sera pas une alarme.** Un arrêt d'un mois est rare : à 10 % de fausses alertes, presque toutes les alertes d'un pays entier seraient fausses. L'usage visé est la **confirmation** : une machine déjà vue de travers par `eolien stopped`, puis regardée sur Sentinel-2.
 
+### Essai 45, résultat : manqué, les machines moyennes sont trop petites
+
+2 686 vues de 53 machines, dont 36 avec un mois sans production assez vu (`results/sentinel_mois_jugement.csv`, `results/sentinel_mois_bilan.json`).
+
+- **Critère 99 : manqué, 1 mois trouvé sur 75.** Il en fallait la moitié.
+- **Critère 100 : tenu, 3 fausses alertes sur 156.** Sans valeur : la règle n'y signale presque rien.
+- **Critère 101 : manqué, 0,70** pour 0,80 demandés.
+
+**Pourquoi, vraisemblablement** : une pale de 30 m couvre trois pixels de Sentinel-2. L'éclat gagné à l'arrêt se noie dans le sol, et la note reste sous un seuil réglé sur des machines de 70 m et plus. La note garde un peu de sens (0,70, contre 0,5 au hasard), pas assez pour servir.
+
+**Ce qui reste établi** : sur des machines de 82 à 92 m, l'arrêt se voit en un seul passage, avec trop de fausses alertes pour une alarme (essai 44). **Ce qui n'est pas établi** : la durée d'un arrêt, sur n'importe quelle machine. La règle des mois n'a été jugée que sur des machines moyennes ; pour les grandes, elle n'a que son réglage.
+
 ## Écarts au protocole
 
 - **Essai 8, photos reprises.** Dans six parcs néerlandais, la photo de 2017 est celle de 2016. Trouvé après les premiers calculs : la seconde ne compte plus. Aucun verdict ne change, et aucun chiffre du tableau ne bouge de plus d'un point.

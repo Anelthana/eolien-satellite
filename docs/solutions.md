@@ -238,7 +238,9 @@ Ils repassent tous les 2 à 5 jours. Un lecteur à part a été écrit pour eux 
 
 Aucune publication trouvée sur la lecture de l'orientation avec ces deux satellites.
 
-**En revanche, un arrêt long y laisse une trace** ([essai 43](protocole_solutions.md#essai-43-résultat--manqué-de-peu-mais-leffet-est-là)). Des machines danoises sont comparées à elles-mêmes, un mois sans production contre un mois normal : 21 sur 27 sont plus brillantes à l'arrêt. Critère manqué d'une machine, donc pas utilisé. C'est la meilleure piste, et gratuite, pour dire si une machine est arrêtée depuis une heure ou depuis des mois.
+**En revanche, un arrêt long y laisse une trace** ([essai 43](protocole_solutions.md#essai-43-résultat--manqué-de-peu-mais-leffet-est-là)). Des machines danoises sont comparées à elles-mêmes, un mois sans production contre un mois normal : 21 sur 27 sont plus brillantes à l'arrêt. Critère manqué d'une machine.
+
+**Face aux capteurs, un seul passage dit souvent si une grande éolienne tourne** ([essai 44](protocole_solutions.md#essai-44-résultat--on-voit-si-elle-tourne-mais-trop-de-fausses-alertes-dans-un-parc)). Kelmarsh et Hill of Towie, machines de 82 à 92 m, jamais vues par le réglage : 25 arrêts sur 31 trouvés par vent de 5 m/s ou plus. Mais 17 % des machines en marche sont signalées à tort, pour 10 % permis : pas livré. **Sur des machines de 50 à 70 m, rien** : 1 mois d'arrêt trouvé sur 75 ([essai 45](protocole_solutions.md#essai-45-résultat--manqué-les-machines-moyennes-sont-trop-petites)). La durée d'un arrêt reste donc sans réponse.
 
 ## Un vrai défaut, confirmé sans image
 
