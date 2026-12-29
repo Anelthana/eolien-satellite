@@ -8,6 +8,7 @@ python scripts/116_zenodo_archive.py envoyer --src DOSSIER --out zenodo     # la
 """
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import sys
@@ -21,10 +22,12 @@ ROOT = Path(__file__).resolve().parents[1]
 API = "https://zenodo.org/api/deposit/depositions"
 SETS = {
     "espagne": dict(
+        version="2",  # la 1 ne contient qu'un morceau sur 27
         title="Aerial photo chips of wind turbines in Spain, with rotor headings measured by airborne lidar",
         description="<p>1,663 photo chips (260 m wide, 0.5 m per pixel, GeoTIFF) of wind turbines in mainland Spain and the Canary Islands, coloured from the PNOA-LiDAR point clouds. For 1,053 of them, <b>orientations.csv</b> gives the rotor heading measured in the same point cloud; 734 were taken at the same moment as the laser. No human checked every chip. Made with the open-source tool eolien.</p>",
         credit="PNOA-LiDAR 2023-2024 CC-BY 4.0 scne.es, © Instituto Geográfico Nacional / CNIG, through Flai's open-lidar-data mirror. Changes: points around each turbine turned into a 0.5 m image."),
     "danemark": dict(
+        version="1",
         title="Dated aerial photo chips of Danish wind turbines, 2017-2025, oblique and vertical",
         description="<p>About 45,000 chips of Danish wind turbines cut from the national Skråfoto images: oblique views (640 px) and vertical views (600 px), dated to the second. The tables give the turbine number, position, time and the heading read by the open-source tool eolien. <b>Those headings are machine readings, not ground truth</b>, and no human checked them all.</p>",
         credit="Contains data from Klimadatastyrelsen, Skråfoto (https://dataforsyningen.dk), CC BY 4.0. Changes: crops around each turbine, resampled."),
@@ -93,8 +96,11 @@ def envoyer(src, out):
             done[k] = dict(id=r.json()["id"], bucket=r.json()["links"]["bucket"], page=r.json()["links"]["html"])
             book.write_text(json.dumps(done, indent=1))
         d = done[k]
-        meta = dict(upload_type="dataset", title=v["title"], description=v["description"] + f"<p>{v['credit']}</p>", creators=[dict(name="Anelthana")], access_right="open", license="cc-by-4.0", keywords=["wind turbine", "yaw", "aerial imagery"])
-        s.put(f"{API}/{d['id']}", json=dict(metadata=meta), timeout=60).raise_for_status()
+        meta = dict(upload_type="dataset", title=v["title"], description=v["description"] + f"<p>{v['credit']}</p>", creators=[dict(name="Anelthana")], publication_date=f"{dt.date.today()}", version=v["version"], access_right="open", license="cc-by-4.0", keywords=["wind turbine", "yaw", "aerial imagery"])
+        if s.get(f"{API}/{d['id']}", timeout=60).json()["submitted"]:
+            sys.exit(f"{d['page']} est déjà publié, donc verrouillé : ouvrir une nouvelle version, et mettre son numéro dans {book}")
+        # le premier brouillon a été publié avant la fin de l'envoi : le titre prévient, jusqu'au dernier fichier
+        s.put(f"{API}/{d['id']}", json=dict(metadata=meta | dict(title="INCOMPLET, NE PAS PUBLIER - " + v["title"])), timeout=60).raise_for_status()
         there = {f["filename"] for f in s.get(f"{API}/{d['id']}/files", timeout=60).json()}
 
         def send(f, bucket=d["bucket"]):
@@ -125,7 +131,11 @@ def envoyer(src, out):
                 pack(out / k / name, files)
                 send(out / k / name)
                 (out / k / name).unlink()
-        print("brouillon à relire :", d["page"], flush=True)
+        got = {f["filename"] for f in s.get(f"{API}/{d['id']}/files", timeout=60).json()}
+        if missing := set(todo[k]) - got:
+            sys.exit(f"il manque {sorted(missing)} : relancer")
+        s.put(f"{API}/{d['id']}", json=dict(metadata=meta), timeout=60).raise_for_status()
+        print("complet, brouillon à relire :", d["page"], flush=True)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ Projet personnel, gratuit et ouvert (MIT). **La priorité est le fond : un modè
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Sauvegarder nos images sur Zenodo, en brouillon (`scripts/116_zenodo_archive.py`) : 1 663 photos d'Espagne avec leur vérité laser, 45 265 du Danemark, toutes en CC BY 4.0. Clé enregistrée dans l'environnement « eolien », droit de déposer sans publier. Envoi commencé à 12 h 28 UTC ; relancer la même commande reprend où elle s'est arrêtée, mais il faut garder `brouillons.json`, sinon un second brouillon est créé (celui d'Espagne : 25754190) | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
+| Sauvegarder nos images sur Zenodo, en brouillon (`scripts/116_zenodo_archive.py`) : 1 663 photos d'Espagne avec leur vérité laser, 45 265 du Danemark, toutes en CC BY 4.0. Clé enregistrée dans l'environnement « eolien », droit de déposer sans publier. Envoi commencé à 12 h 28 UTC ; relancer la même commande reprend où elle s'est arrêtée, mais il faut garder `brouillons.json`, sinon un second brouillon est créé. **Espagne, version 1 publiée trop tôt par erreur** ([25754190](https://zenodo.org/records/25754190)) : un morceau sur 27, alors que sa description annonce les 1 663 photos. La version 2 complète s'envoie dans le brouillon 25754705, dont le titre dit « INCOMPLET, NE PAS PUBLIER » jusqu'au dernier fichier. Zenodo est très lent : environ 4 minutes par morceau, 111 morceaux | `claude/vigilant-curie-a34xwr` | 29 décembre 2026 |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 41, `docs/protocole_solutions.md`) :
 
