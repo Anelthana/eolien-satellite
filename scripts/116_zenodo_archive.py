@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -38,6 +39,17 @@ def pack(path, files):
         assert len(z.namelist()) == len(set(z.namelist())) == len(files)
 
 
+def parts(files, size=50e6):
+    """Zenodo reçoit parfois à 0,1 Mo/s et coupe les longs envois : des morceaux de 50 Mo se reprennent. Zenodo accepte 100 fichiers par dépôt."""
+    out, n = [[]], 0
+    for f in files:
+        if n > size:
+            out, n = [*out, []], 0
+        out[-1].append(f)
+        n += f.stat().st_size
+    return out
+
+
 def paquets(src, out):
     """Prépare les tableaux et rend la liste des archives à faire : {dépôt: {nom: photos}}. Les archives ne sont faites qu'à l'envoi, une à la fois : le disque est petit."""
     for k, s in SETS.items():
@@ -53,14 +65,16 @@ def paquets(src, out):
     o.to_csv(out / "espagne/orientations.csv", index=False)
     lots = {}
     for a in (34, 36):
-        lots[f"obliques_{a}.zip"] = sorted((src / f"preuve/lot{a}/vues").glob("*.jpg"))
+        lots[f"obliques_{a}"] = sorted((src / f"preuve/lot{a}/vues").glob("*.jpg"))
         pd.concat(map(pd.read_csv, sorted((src / f"preuve/lot{a}").glob("lu_*.csv")))).to_csv(out / f"danemark/obliques_{a}.csv", index=False)
     for a in (38, 39, 41):
-        lots[f"verticales_{a}.zip"] = sorted((src / f"preuve/lot{a}/sol").glob("*.jpg"))
+        lots[f"verticales_{a}"] = sorted((src / f"preuve/lot{a}/sol").glob("*.jpg"))
         pd.concat([pd.read_csv(f).assign(photo=f.stem) for f in sorted((src / f"preuve/lot{a}/lu").glob("*.csv")) if f.stat().st_size > 5]).to_csv(out / f"danemark/verticales_{a}.csv", index=False)
-    todo = {"espagne": {"photos.zip": photos}, "danemark": lots}
+    todo = {"espagne": {"photos": photos}, "danemark": lots}
+    todo = {k: {f"{n}_{i:02}.zip": p for n, f in v.items() for i, p in enumerate(parts(f), 1)} for k, v in todo.items()}
     for k, v in todo.items():
-        print(k, {n: len(f) for n, f in v.items()}, round(sum(x.stat().st_size for f in v.values() for x in f) / 1e9, 2), "Go", flush=True)
+        assert len(v) < 90, "trop de fichiers pour un dépôt"
+        print(k, len(v), "archives,", sum(map(len, v.values())), "images,", round(sum(x.stat().st_size for f in v.values() for x in f) / 1e9, 2), "Go", flush=True)
     return todo
 
 
@@ -86,15 +100,26 @@ def envoyer(src, out):
         def send(f, bucket=d["bucket"]):
             with f.open("rb") as h:
                 md5 = hashlib.file_digest(h, "md5").hexdigest()
-            with f.open("rb") as h:
-                r = s.put(f"{bucket}/{f.name}", data=h, timeout=1800)
+            for wait in (15, 60, 120, 300, 600, 600, 0):  # serveur surchargé : attendre, un seul envoi à la fois
+                try:
+                    with f.open("rb") as h:
+                        r = s.put(f"{bucket}/{f.name}", data=h, timeout=900)
+                    if r.status_code < 500 and r.status_code != 429:
+                        break
+                    print(f.name, "refus", r.status_code, flush=True)
+                except requests.RequestException as e:
+                    print(f.name, type(e).__name__, flush=True)
+                time.sleep(wait)
+            else:
+                sys.exit(f"{f.name} : Zenodo ne répond pas, relancer plus tard la même commande")
             r.raise_for_status()
             if r.json()["checksum"].removeprefix("md5:") != md5:
                 sys.exit(f"{f.name} : l'empreinte reçue diffère, relancer")
             print("envoyé et contrôlé", f.name, round(f.stat().st_size / 1e6, 1), "Mo", flush=True)
 
         for f in sorted((out / k).glob("[!.]*.[ct][sx][vt]")):
-            send(f)
+            if f.name not in there:
+                send(f)
         for name, files in todo[k].items():
             if name not in there:  # Zenodo ne garde un fichier que reçu en entier
                 pack(out / k / name, files)
