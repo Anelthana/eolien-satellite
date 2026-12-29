@@ -4,6 +4,7 @@
     python scripts/110_danish_alerts.py lire --data vinddata.xlsx --passe historique.xlsx --work DOSSIER --part 0/4    # photos -> DOSSIER/lu_0.csv
     python scripts/110_danish_alerts.py reunir --data vinddata.xlsx --passe historique.xlsx --work DOSSIER              # vent, voisines, production -> results/danemark_alertes_lectures.csv
     python scripts/110_danish_alerts.py vignettes --work DOSSIER ; puis oeil --work DOSSIER                             # contrôle à l'aveugle -> results/danemark_alertes_a_l_oeil.csv
+    python scripts/110_danish_alerts.py lire ... --annees 2017 2021 ; puis disparues ... --annees 2017 2021             # essai 36, dans un autre dossier -> results/danemark_disparues.csv
     python scripts/110_danish_alerts.py juger                                                                           # sans image -> results/danemark_alertes_bilan.json
 
 Photos Skråfoto (Klimadatastyrelsen, clé gratuite, voir 98), réduites à 50 cm avant lecture. Production et dates de démontage : Energistyrelsen. Vent : ERA5 par Open-Meteo.
@@ -14,6 +15,7 @@ import importlib.util
 import json
 import threading
 import urllib.request
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +25,7 @@ from eolien.fusion import diff
 
 ROOT = Path(__file__).resolve().parents[1]
 OLD, READ, EYE, REPORT = (ROOT / "results" / f"danemark_{f}" for f in ("sauts.csv", "alertes_lectures.csv", "alertes_a_l_oeil.csv", "alertes_bilan.json"))
+GONE, DELAY = ROOT / "results" / "danemark_disparues.csv", 183  # essai 36 ; jours accordés au registre après la photo
 YEARS, ROTOR, FROM = (2023, 2025), 40, "2018-01-01"  # années lues ; rotor minimal (m) ; démontées depuis cette date
 CONF, SEEN, SAME, WIND, OFF, NEXT = 0.8, 0.5, 15, 5, 60, 45  # lecture nette ; machine vue ; photos d'accord (degrés) ; vent (m/s) ; écart au vent ; écart aux voisines
 RADIUS, TIME, OTHERS = 5000, 15 * 60, 3  # voisines : distance (m), secondes, nombre
@@ -55,9 +58,12 @@ def register(data, past):
     return m[(m.type == "LAND") & m.x.notna()].reset_index(drop=True), power
 
 
-def chosen(m):
+def chosen(m, years=YEARS):
     old = set(pd.read_csv(OLD, dtype=str).gsrn)
-    return m[(m.rotor >= ROTOR) & ~m.gsrn.isin(old) & (m.fin.isna() | (m.fin >= FROM))].reset_index(drop=True)
+    m = m[(m.rotor >= ROTOR) & ~m.gsrn.isin(old)]
+    if years == YEARS:
+        return m[m.fin.isna() | (m.fin >= FROM)].reset_index(drop=True)
+    return m[(m.debut < f"{years[0]}-01-01") & (m.fin.isna() | (m.fin >= f"{years[0]}-01-01"))].reset_index(drop=True)
 
 
 def read(a):
@@ -66,7 +72,8 @@ def read(a):
 
     from eolien.engine import Engine
     P, (part, parts) = tool(), map(int, a.part.split("/"))
-    m = chosen(register(a.data, a.passe)[0]).sample(frac=1, random_state=34).iloc[part::parts]
+    years = tuple(a.annees)
+    m = chosen(register(a.data, a.passe)[0], years).sample(frac=1, random_state=34).iloc[part::parts]
     if a.limit:
         m = m[:a.limit]
     lon, lat = Transformer.from_crs(25832, 4326, always_xy=True).transform(m.x.to_numpy(), m.y.to_numpy())
@@ -77,7 +84,7 @@ def read(a):
 
     def one(job):
         t, year = job
-        if isinstance(t.fin, str) and t.fin < f"{year}-01-01" and year != 2025:
+        if isinstance(t.fin, str) and t.fin < f"{year}-01-01" and year != years[-1]:
             return []
         try:
             found = P.photos(t.lon, t.lat, year, a.work / "cat")
@@ -103,7 +110,7 @@ def read(a):
             rows.append(row | dict(lon=round(t.lon, 5), lat=round(t.lat, 5), lu=round(float(r["yaw"][0]), 1), confiance=round(float(r["conf"][0]), 3), presence=round(float(r["presence"][0]), 3)))
         return rows
     with cf.ThreadPoolExecutor(6) as ex:
-        out = pd.DataFrame([r for rows in ex.map(one, [(t, y) for t in m.itertuples() for y in YEARS]) for r in rows])
+        out = pd.DataFrame([r for rows in ex.map(one, [(t, y) for t in m.itertuples() for y in years]) for r in rows])
     out.to_csv(a.work / f"lu_{part}.csv", index=False)
     print(len(m), "machines", len(out), "vues", int(out.erreur.notna().sum()) if "erreur" in out else 0, "erreurs")
 
@@ -127,6 +134,31 @@ def wind(d, work):
     i = np.minimum(h.astype(int), 22)
     z = np.array([(1 - f) * W[u, p[0], p[1]][k] + f * W[u, p[0], p[1]][k + 1] for u, p, k, f in zip(day, cell, i, h - i, strict=True)])
     return np.abs(z), np.degrees(np.angle(z)) % 360
+
+
+def vanished(a):
+    """Essai 36 : machines vues sur toutes les photos de la première année, sur aucune de la seconde."""
+    m, _ = register(a.data, a.passe)
+    d = pd.concat([pd.read_csv(f, dtype={"gsrn": str}) for f in sorted(a.work.glob("lu_*.csv"))])
+    d = d[d.presence.notna()].sort_values("heure")
+    g = d.groupby(["gsrn", "annee"]).agg(jour=("heure", lambda s: s.iloc[0][:10]), vues=("lu", "size"), plus=("presence", "max"), moins=("presence", "min")).unstack()
+    first, last = a.annees
+    out = pd.DataFrame({f"{c}_{n}": g[c, y] for y, n in ((first, "avant"), (last, "apres")) for c in ("jour", "vues", "plus", "moins")}).reset_index()
+    out = out[(out.vues_avant >= 2) & (out.vues_apres >= 2)].merge(m[["gsrn", "debut", "fin", "x", "y"]], on="gsrn")
+    fresh = m[(m.debut >= out.jour_avant.min()) & (m.debut <= out.jour_apres.max())]
+    out["remplacee"] = [bool((np.hypot(fresh.x - x, fresh.y - y) < REPLACED).any()) for x, y in zip(out.x, out.y, strict=True)]
+    out.drop(columns=["x", "y"]).to_csv(GONE, index=False)
+
+
+def judge_vanished():
+    d = pd.read_csv(GONE, dtype={"gsrn": str})
+    seen, gone = d.moins_avant >= SEEN, d.plus_apres < SEEN
+    late = (pd.to_datetime(d.jour_apres) + pd.Timedelta(days=DELAY)).dt.strftime("%Y-%m-%d")
+    alert, left = seen & gone, d.fin.notna() & (d.fin > d.jour_avant) & (d.fin <= late)
+    real = seen & left & (d.fin <= d.jour_apres) & ~d.remplacee
+    out = dict(comparees=len(d), vues_avant=int(seen.sum()), alertes=int(alert.sum()), alertes_vraies=int((alert & left).sum()), demontees=int(real.sum()), demontees_vues=int((real & gone).sum()))
+    out |= dict(critere_79=bool(alert.any() and (alert & left).sum() >= 0.9 * alert.sum()), critere_80=bool((real & gone).sum() >= 0.9 * real.sum()))
+    return out
 
 
 def middle(v):
@@ -158,8 +190,10 @@ def gather(a):
         if who in rank and month in names:
             i = rank[who]
             js = tree.query(own[["x", "y"]].to_numpy()[i], k=13)[1]
-            v = V[i] / np.nanmedian(V[js[js != i][:12]], 0)
-            share[k] = v[names.index(month)] / np.nanmedian(np.where(v > 0.05, v, np.nan))
+            with np.errstate(all="ignore"), warnings.catch_warnings():  # machine jamais en marche, ou sans voisine mesurée
+                warnings.simplefilter("ignore")
+                v = V[i] / np.nanmedian(V[js[js != i][:12]], 0)
+                share[k] = v[names.index(month)] / np.nanmedian(np.where(v > 0.05, v, np.nan))
     r["production"] = share.round(3)
     fresh = m[m.debut >= FROM]
     r["remplacee"] = [bool(((np.hypot(fresh.x - x, fresh.y - y) < REPLACED) & (fresh.gsrn != who)).any()) for x, y, who in zip(r.x, r.y, r.gsrn, strict=True)]
@@ -228,20 +262,23 @@ def judge():
     real = left & (q.fin < "2025-01-01") & ~q.remplacee
     out |= dict(regardees_2025=len(q), alertes_disparue=int(gone.sum()), alertes_disparue_vraies=int((gone & left).sum()), demontees=int(real.sum()), demontees_vues=int((real & gone).sum()))
     out |= dict(critere_74=bool(gone.any() and (gone & left).sum() / gone.sum() >= 0.9), critere_75=bool((real & gone).sum() >= 0.9 * real.sum()))
+    if GONE.exists():
+        out["essai_36"] = judge_vanished()
     REPORT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("lire", "reunir", "vignettes", "oeil", "juger"))
+    ap.add_argument("cmd", choices=("lire", "reunir", "vignettes", "oeil", "disparues", "juger"))
     ap.add_argument("--data", type=Path)
     ap.add_argument("--passe", type=Path)
     ap.add_argument("--work", type=Path)
+    ap.add_argument("--annees", type=int, nargs=2, default=YEARS, help="2017 2021 pour l'essai 36")
     ap.add_argument("--part", default="0/1")
     ap.add_argument("--limit", type=int, help="nombre de machines, pour un essai")
     a = ap.parse_args()
-    judge() if a.cmd == "juger" else dict(lire=lambda: read(a), reunir=lambda: gather(a), vignettes=lambda: sheets(a.work), oeil=lambda: eye(a.work))[a.cmd]()
+    judge() if a.cmd == "juger" else dict(lire=lambda: read(a), reunir=lambda: gather(a), vignettes=lambda: sheets(a.work), oeil=lambda: eye(a.work), disparues=lambda: vanished(a))[a.cmd]()
 
 
 if __name__ == "__main__":

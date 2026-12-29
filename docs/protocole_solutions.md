@@ -1470,6 +1470,33 @@ Le signal est donc vingt à quarante fois plus petit que le bruit, et six mois n
 
 **Faiblesses connues d'avance.** Un arrêt de quelques heures ne se voit pas dans un total mensuel : le critère 73 ne confirmera que les longs arrêts. Une machine en panne peut rester face au vent : on publiera la part des machines sans production que l'image repère. Ces photos sont prises d'avion ; même réduites, elles restent plus propres qu'une image de satellite. Et « disparue » veut dire démontée ou détruite : l'image ne dit pas pourquoi.
 
+### Essai 34, résultat : les machines à l'arrêt sont trouvées, la liste des disparues est fausse à moitié
+
+2 971 machines, 16 380 photos, aucune erreur de lecture de fichier (`results/danemark_alertes_lectures.csv`, `results/danemark_alertes_bilan.json`).
+
+**À l'arrêt : 51 alertes sur 2 912 cas jugeables, soit 50 machines, sur 28 jours différents.**
+
+- **Critère 72 : tenu, 48 sur 48.** Les 48 alertes regardées sont vraiment de travers du vent, et aucun des 48 témoins. Les directions ont été écrites avant d'ouvrir la clé (`results/danemark_alertes_a_l_oeil.csv`). L'IA a regardé, pas un humain.
+- **Critère 73 : tenu, 18 sur 22.** Pour 22 alertes, l'État publie la production de la machine seule. 18 perdent 20 % ou plus ce mois-là, et 15 en perdent 89 % ou plus. Chez les autres machines, c'est 79 sur 998 (8 %).
+- **À l'inverse, l'image repère la moitié des machines sans aucune production ce mois-là : 12 sur 25.** Les 13 autres regardaient à peu près dans le vent.
+- **Vu en passant** : une pale posée au sol au pied d'une machine (56,08706 ; 9,19193), dont la production est nulle ; trois pales couchées près d'une autre ; des véhicules garés au pied de plusieurs.
+
+**Disparues : 226 alertes, 108 vraies.**
+
+- **Critère 74 : manqué.** 48 %, pour 90 % demandés.
+- **Critère 75 : tenu.** 99 des 103 machines démontées sont vues absentes.
+- **Pourquoi, regardé après coup** : l'outil n'a pas inventé. 20 machines n'ont été construites qu'en 2026, après la photo : erreur de notre liste. Sur 24 autres tirées au sort, aucune éolienne n'est à l'endroit donné par le registre : ses coordonnées sont fausses, et 34 de ces machines produisent normalement ailleurs.
+- **La bonne règle est donc « vue, puis absente ».** Sur ces photos, elle donne 27 alertes, dont 24 radiées, une radiée deux jours après la photo, une sans production, une fausse. Trouvé après coup : à rejuger sur des photos neuves, c'est l'essai 36.
+
+## Essai 36 : « vue, puis absente », sur des photos neuves
+
+Écrit le 29 décembre 2026 à 9 h 45 UTC, avant d'ouvrir une seule de ces photos. Même pays, mêmes machines que l'essai 34, mais les photos de **2017 et 2021**, à 50 cm. Machines en service au 1er janvier 2017.
+
+**La règle** : l'outil voit la machine sur toutes les photos de 2017 et sur aucune de 2021, deux photos au moins chaque année.
+
+79. **Les alertes sont vraies** : neuf sur dix au moins sont radiées du registre de l'État après la photo de 2017, et au plus six mois après celle de 2021.
+80. **Peu échappent** : neuf sur dix au moins des machines vues en 2017, radiées avant la photo de 2021 et sans remplaçante à moins de 100 m, donnent une alerte.
+
 ## Essai 35 : une vraie machine mise de travers exprès, l'écart aux voisines la trahit-il ?
 
 Écrit le 29 décembre 2026 à 9 h 27 UTC, avant d'ouvrir les minutes décalées. **Pourquoi** : la chance de voir un défaut (« 62 % pour 10° ») vient de défauts ajoutés par calcul. À SMARTEOLE, en France, une machine de 2 MW a vraiment été tournée exprès, de 0 à 20°, au milieu de six voisines, pendant 56 jours de 2020 ([données publiques](https://zenodo.org/records/7342466)).
