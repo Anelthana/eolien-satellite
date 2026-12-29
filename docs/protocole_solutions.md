@@ -1434,6 +1434,26 @@ Le signal est donc vingt à quarante fois plus petit que le bruit, et six mois n
 
 **Ce que cela prouverait** : que le calcul donne la bonne taille quand un défaut apparaît. Pas que l'image le verrait : la machine n'enregistre pas la direction de sa nacelle.
 
+## Essai 34 : au Danemark, combien d'alertes sont vraies ?
+
+Écrit le 29 décembre 2026 à 9 h 24 UTC. **Pourquoi** : ailleurs, une alerte sur deux est fausse. Pour dire « on détecte les éoliennes en panne ou disparues », il faut huit alertes vraies sur dix, sur un lot jamais vu, avec une vérité qui ne vient pas de nous.
+
+**Le lot.** Toutes les machines danoises à terre de 40 m de rotor ou plus que l'essai 27 n'a pas regardées : 2 973, dont 156 démontées depuis 2018. Photos aériennes de 2023 et 2025, trois au plus par machine et par année, **réduites à 50 cm avant lecture**, la finesse d'un satellite. La vérité : la production mensuelle et les dates de démontage publiées par l'État.
+
+**Déjà vu** : les 289 machines de l'essai 27, qui ont servi au réglage et ne seront pas jugées. Avec 5 m/s de vent ou plus, trois alertes sur 382 : deux où l'outil confondait l'avant et l'arrière sur une photo, une vraie machine à l'arrêt, un camion de maintenance à son pied. D'où la règle « toutes les photos d'accord ». Du nouveau lot, seul le registre est connu, aucune photo.
+
+**Les règles** (`scripts/110_danish_alerts.py`), sans choix à la main :
+
+- **À l'arrêt** : deux photos au moins, toutes nettes et d'accord à 15° près ; vent de 5 m/s ou plus ; machine tournée à 60° ou plus du vent, et à 45° ou plus de ses voisines quand trois au moins sont photographiées dans le quart d'heure.
+- **Disparue** : le registre donne une machine à cet endroit, et l'outil n'en voit aucune sur les photos de 2025 (deux au moins).
+
+72. **Les alertes « à l'arrêt » sont bien lues** : huit sur dix au moins montrent une machine vraiment de travers du vent, à l'œil, vignettes mélangées à autant de témoins sans savoir lesquelles sont les alertes. C'est l'IA qui regarde, pas un humain.
+73. **La production le confirme** : une perte de 20 % ou plus ce mois-là est au moins trois fois plus fréquente chez les alertes que chez les autres machines, hasard à 5 % au plus.
+74. **Les alertes « disparue » sont vraies** : neuf sur dix au moins sont démontées d'après l'État à la date de la photo.
+75. **Peu de disparues échappent** : neuf sur dix au moins des machines démontées avant 2025, sans remplaçante à moins de 100 m, donnent une alerte.
+
+**Faiblesses connues d'avance.** Un arrêt de quelques heures ne se voit pas dans un total mensuel : le critère 73 ne confirmera que les longs arrêts. Une machine en panne peut rester face au vent : on publiera la part des machines sans production que l'image repère. Ces photos sont prises d'avion ; même réduites, elles restent plus propres qu'une image de satellite. Et « disparue » veut dire démontée ou détruite : l'image ne dit pas pourquoi.
+
 ## Essais 23 et 24, résultat : l'éolienne du Brésil n'est pas confirmée
 
 **Critère 44 : démenti.** Sept dates utiles sur douze, −5° en médiane, trois fois sur sept seulement du côté annoncé. Il fallait +8° et 80 %. Lecture à l'aveugle par Claude dans Chrome, chez le responsable, de septembre 2016 à janvier 2024 (`results/google_earth_bresil_bilan.json`). Cette éolienne (−30,27080 ; −50,79615) n'est donc **pas** un deuxième exemple.

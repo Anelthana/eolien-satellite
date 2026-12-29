@@ -1,0 +1,78 @@
+{
+ "defaut_sans_decalage": -7.71,
+ "periodes": {
+  "0": {
+   "jours": 67,
+   "moyennes": 44135,
+   "angle_courant": -10.02,
+   "meilleur_angle": -2.32,
+   "defaut": -7.71,
+   "defaut_95": [
+    -8.36,
+    -7.1
+   ]
+  },
+  "4": {
+   "jours": 30,
+   "moyennes": 13523,
+   "angle_courant": -10.84,
+   "meilleur_angle": -2.01,
+   "defaut": -8.82,
+   "defaut_95": [
+    -10.11,
+    -7.82
+   ],
+   "change": -1.11,
+   "change_95": [
+    -2.5,
+    0.19
+   ]
+  },
+  "6": {
+   "jours": 44,
+   "moyennes": 22452,
+   "angle_courant": -9.54,
+   "meilleur_angle": -2.57,
+   "defaut": -6.98,
+   "defaut_95": [
+    -7.99,
+    -6.35
+   ],
+   "change": 0.73,
+   "change_95": [
+    -0.3,
+    1.75
+   ]
+  },
+  "0, première moitié": {
+   "jours": 33,
+   "moyennes": 21387,
+   "angle_courant": -9.56,
+   "meilleur_angle": -2.44,
+   "defaut": -7.12,
+   "defaut_95": [
+    -8.33,
+    -6.24
+   ]
+  },
+  "0, seconde moitié": {
+   "jours": 34,
+   "moyennes": 22748,
+   "angle_courant": -10.46,
+   "meilleur_angle": -2.26,
+   "defaut": -8.21,
+   "defaut_95": [
+    -9.43,
+    -7.52
+   ],
+   "change": -1.09,
+   "change_95": [
+    -2.52,
+    0.4
+   ]
+  }
+ },
+ "critere_69": false,
+ "critere_70": true,
+ "critere_71": false
+}
