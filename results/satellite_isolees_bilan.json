@@ -1,0 +1,72 @@
+{
+ "lectures": 5997,
+ "images": 3306,
+ "verdicts": {
+  "non jugée": 4133,
+  "pas d'alerte": 1700,
+  "de travers, sans doute à l'arrêt": 109,
+  "de travers, à vérifier": 51,
+  "vent douteux": 4
+ },
+ "alertes_sans_second_avis": 101,
+ "familles": {
+  "bloquee": {
+   "alertes": 5,
+   "regardees": 5,
+   "vraies": 5
+  },
+  "isolee": {
+   "alertes": 8,
+   "regardees": 8,
+   "vraies": 8
+  },
+  "voisines": {
+   "alertes": 96,
+   "regardees": 60,
+   "vraies": 58
+  }
+ },
+ "a_verifier": {
+  "ses voisines sont de travers aussi, et une seconde météo confirme le vent : arrêtées ensemble, ou modèle à rotor derrière le mât": 28,
+  "presque à l'opposé du vent : peut-être une machine en marche, lue à l'envers": 18,
+  "une voisine est de travers aussi, et une seconde météo confirme le vent : arrêtées ensemble, ou modèle à rotor derrière le mât": 3,
+  "pas assez de voisines pour vérifier le vent ; une seconde météo ne le confirme pas": 2
+ },
+ "non_jugees": {
+  "vent sous 5 m/s": 1835,
+  "lecture à vérifier": 1538,
+  "aucune éolienne vue": 569,
+  "position hors de l'image ou inutilisable": 157,
+  "lecture pas assez nette": 34
+ },
+ "temoins": 74,
+ "temoins_de_travers": 2,
+ "temoins_illisibles": 2,
+ "comme_seules": 98,
+ "comme_seules_confirmees_par_les_voisines": 95,
+ "bloquees": [
+  {
+   "id": "ac531775-78cd-394c-9ccf-115ec79a7e97",
+   "lat": 19.0704,
+   "lon": 108.62553,
+   "dates": 4,
+   "du": "2017-01-02",
+   "au": "2017-06-10",
+   "ecart_a_l_oeil": 5.0,
+   "tenue": true
+  },
+  {
+   "id": "0f1da64f-0182-3195-930e-6b5c9c8d482d",
+   "lat": 8.16617,
+   "lon": 77.57256,
+   "dates": 3,
+   "du": "2012-11-04",
+   "au": "2017-02-08",
+   "ecart_a_l_oeil": 5.0,
+   "tenue": true
+  }
+ ],
+ "critere_86": true,
+ "critere_87": true,
+ "critere_88": false
+}

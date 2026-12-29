@@ -1617,6 +1617,29 @@ Publiés sans critère : le nombre d'alertes avec et sans les deux ajouts, les t
 
 **S'il est manqué**, le ou les ajouts concernés ne seront pas proposés à la livraison. **Faiblesses** : une IA regarde, pas un humain ; aucune production n'est connue ; ERA5 et MERRA-2 partagent une partie de leurs observations, et peuvent se tromper ensemble dans une vallée.
 
+### Essai 40, résultat : les machines isolées tiennent, la preuve manque pour les machines bloquées
+
+3 306 images lues, aucune erreur de lecture, 5 997 lectures de machines (`results/satellite_isolees_verdicts.csv`, `results/satellite_isolees_bilan.json`). Les directions vues à l'œil ont été écrites avant d'ouvrir les verdicts (`results/satellite_isolees_a_l_oeil.csv`). Une IA a regardé, pas un humain.
+
+- **Critère 86 : tenu, 13 sur 13.** Les 13 nouvelles alertes, 8 isolées et 5 lectures de machines bloquées, sont vraiment de travers du vent.
+- **Critère 87 : tenu, 95 sur 98.** Jugées comme si elles étaient seules, 98 machines donnent une alerte, et leurs voisines la confirment 95 fois. Les 3 autres sont à 22, 31 et 37° de leurs voisines.
+- **Critère 88 : manqué, faute de cas.** Deux machines seulement sont dites bloquées, il en fallait trois. Les deux n'ont pas bougé à l'œil : 5° d'écart au plus. L'une est à Hainan, en Chine (19,07040 ; 108,62553), quatre dates du 2 janvier au 10 juin 2017. L'autre est en Inde (8,16617 ; 77,57256), trois dates de novembre 2012 à février 2017. L'essai 41 rejuge cette règle sur plus de machines.
+
+**Publié sans critère.** Les deux ajouts font passer les alertes de 101 à 109 : **le gain est réel mais petit**. Avec trois voisines ou plus, 58 alertes sur 60 regardées sont vraies ; une des deux autres était illisible. Chez les témoins, 2 sur 74 sont à 45° ou plus du vent à l'œil, et 2 sont illisibles. 51 machines restent « à vérifier », surtout des groupes entiers tournés pareil : 18 en Guadeloupe, 9 en Crimée.
+
+**Ce qui limite vraiment la commande sur satellite** : 1 835 lectures ont moins de 5 m/s de vent, et 1 538 ont été refusées par l'outil. Aucune règle d'alerte n'y changera rien.
+
+## Essai 41 : les machines bloquées, sur cinq dates au Danemark
+
+Écrit le 29 décembre 2026 à 11 h 53 UTC, code compris (`scripts/115_blocked_machines.py`), avant tout calcul sur ces cinq dates réunies. **Pourquoi** : le critère 88 a manqué de cas, et l'œil seul ne dit pas si une machine est vraiment à l'arrêt.
+
+**Le lot.** Les lectures déjà faites pour les essais 38 et 39 : photos de 2017, 2019, 2021, 2023 et 2025, à 50 cm. On garde les machines lues à trois dates ou plus. **Ce lot n'est pas neuf** : chaque date a déjà été jugée seule, et ces verdicts ont montré que deux dates ne suffisent pas. Ce qui est neuf : les cinq dates n'ont jamais été réunies, et la règle « bloquée » n'y a jamais été appliquée. Elle ne change pas.
+
+89. **Elles n'ont pas bougé** : à l'œil, toutes leurs dates tiennent dans 30°, pour neuf machines sur dix au moins. Vignettes mélangées à celles de dix machines témoins. Il en faut cinq au moins, vingt au plus tirées au sort. Une vignette illisible compte comme fausse.
+90. **Elles ne produisent pas** : l'État publie la production mensuelle depuis 2023. Pour huit machines bloquées sur dix au moins, elle est sous 20 % de celle des douze plus proches voisines, à taille de rotor égale, à chaque mois de photo de la période annoncée. Il en faut cinq dont la production est connue, sinon le critère n'est pas jugé.
+
+**La règle « bloquée » sera proposée à la livraison si 89 tient et si 90 n'est pas manqué.** Sinon, elle est retirée de la commande. **Faiblesses** : des photos à deux ans d'écart ne disent pas ce que la machine a fait entre-temps ; une machine peut être remise en route puis s'arrêter à nouveau dans la même position.
+
 ## Essai 35 : une vraie machine mise de travers exprès, l'écart aux voisines la trahit-il ?
 
 Écrit le 29 décembre 2026 à 9 h 27 UTC, avant d'ouvrir les minutes décalées. **Pourquoi** : la chance de voir un défaut (« 62 % pour 10° ») vient de défauts ajoutés par calcul. À SMARTEOLE, en France, une machine de 2 MW a vraiment été tournée exprès, de 0 à 20°, au milieu de six voisines, pendant 56 jours de 2020 ([données publiques](https://zenodo.org/records/7342466)).
