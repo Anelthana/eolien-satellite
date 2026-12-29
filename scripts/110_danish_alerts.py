@@ -25,6 +25,7 @@ from eolien.fusion import diff
 
 ROOT = Path(__file__).resolve().parents[1]
 OLD, READ, EYE, REPORT = (ROOT / "results" / f"danemark_{f}" for f in ("sauts.csv", "alertes_lectures.csv", "alertes_a_l_oeil.csv", "alertes_bilan.json"))
+SHOWN = (("570715000000056123", 2025), ("570715000000048173", 2025), ("570715000000053429", 2023), ("570715000000056291", 2023), ("570715000000088865", 2023), ("570715000000050008", 2023))  # machines de l'illustration, choisies parce qu'elles sont claires
 GONE, DELAY = ROOT / "results" / "danemark_disparues.csv", 183  # essai 36 ; jours accordés au registre après la photo
 YEARS, ROTOR, FROM = (2023, 2025), 40, "2018-01-01"  # années lues ; rotor minimal (m) ; démontées depuis cette date
 CONF, SEEN, SAME, WIND, OFF, NEXT = 0.8, 0.5, 15, 5, 60, 45  # lecture nette ; machine vue ; photos d'accord (degrés) ; vent (m/s) ; écart au vent ; écart aux voisines
@@ -230,6 +231,31 @@ def sheets(work):
     print(len(both), "vignettes")
 
 
+def picture(work):
+    """Six machines à l'arrêt : direction lue (orange), direction d'où vient le vent (bleu), production du mois."""
+    from PIL import Image, ImageDraw, ImageFont
+    r = pd.read_csv(READ, dtype={"gsrn": str}).set_index(["gsrn", "annee"])
+    lu = pd.concat([pd.read_csv(f, dtype={"gsrn": str}) for f in sorted(work.glob("lu_*.csv"))]).sort_values("heure")
+    font, side, out = ImageFont.truetype("DejaVuSans-Bold.ttf", 17), 420, Image.new("RGB", (3 * 420 + 20, 2 * 490 + 10), "white")
+    for n, key in enumerate(SHOWN):
+        t = r.loc[key]
+        photo = lu[(lu.gsrn == key[0]) & (lu.annee == key[1])].photo.iloc[0]
+        im = Image.open(work / "vues" / f"{key[0]}_{photo}.jpg").crop((110, 110, 530, 530))
+        d = ImageDraw.Draw(im)
+        for angle, colour, at in ((t.vent_direction, (40, 110, 255), (55, 365)), (t.lu, (255, 130, 0), (130, 365))):
+            u = np.array([np.sin(np.radians(angle)), -np.cos(np.radians(angle))])
+            a, b, v = np.array(at) - 30 * u, np.array(at) + 30 * u, np.array([-u[1], u[0]])
+            d.ellipse([at[0] - 36, at[1] - 36, at[0] + 36, at[1] + 36], fill="white")
+            d.line([*a, *(b - 10 * u)], fill=colour, width=6)
+            d.polygon([tuple(b), tuple(b - 17 * u + 10 * v), tuple(b - 17 * u - 10 * v)], fill=colour)
+        x, y = (n % 3) * (side + 10), (n // 3) * 500
+        out.paste(im, (x, y))
+        made = "production du mois : nulle" if t.production < 0.005 else f"production : {100 * t.production:.0f} % de l'habitude"
+        gap = abs(float(diff(t.lu, t.vent_direction)))
+        ImageDraw.Draw(out).multiline_text((x + 4, y + side + 6), f"{t.heure[8:10]}/{t.heure[5:7]}/{t.heure[:4]}, à {gap:.0f}° du vent\n{made}", fill="black", font=font, spacing=5)
+    out.save(ROOT / "docs" / "arretees_danemark.jpg", quality=85)
+
+
 def eye(work):
     """``oeil.csv`` (n, direction du rotor vue à l'œil, vide si illisible) face à la clé."""
     e = pd.read_csv(work / "cle.csv", dtype={"gsrn": str}).merge(pd.read_csv(work / "oeil.csv"), on="n")
@@ -270,7 +296,7 @@ def judge():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("lire", "reunir", "vignettes", "oeil", "disparues", "juger"))
+    ap.add_argument("cmd", choices=("lire", "reunir", "vignettes", "oeil", "disparues", "image", "juger"))
     ap.add_argument("--data", type=Path)
     ap.add_argument("--passe", type=Path)
     ap.add_argument("--work", type=Path)
@@ -278,7 +304,7 @@ def main():
     ap.add_argument("--part", default="0/1")
     ap.add_argument("--limit", type=int, help="nombre de machines, pour un essai")
     a = ap.parse_args()
-    judge() if a.cmd == "juger" else dict(lire=lambda: read(a), reunir=lambda: gather(a), vignettes=lambda: sheets(a.work), oeil=lambda: eye(a.work), disparues=lambda: vanished(a))[a.cmd]()
+    judge() if a.cmd == "juger" else dict(lire=lambda: read(a), reunir=lambda: gather(a), vignettes=lambda: sheets(a.work), oeil=lambda: eye(a.work), disparues=lambda: vanished(a), image=lambda: picture(a.work))[a.cmd]()
 
 
 if __name__ == "__main__":

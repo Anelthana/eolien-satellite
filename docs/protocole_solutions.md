@@ -1497,6 +1497,18 @@ Le signal est donc vingt à quarante fois plus petit que le bruit, et six mois n
 79. **Les alertes sont vraies** : neuf sur dix au moins sont radiées du registre de l'État après la photo de 2017, et au plus six mois après celle de 2021.
 80. **Peu échappent** : neuf sur dix au moins des machines vues en 2017, radiées avant la photo de 2021 et sans remplaçante à moins de 100 m, donnent une alerte.
 
+## Essai 37 : la même règle, sur de vraies images satellite
+
+Écrit le 29 décembre 2026 à 9 h 47 UTC. **Pourquoi** : l'essai 34 repose sur des photos d'avion. La promesse dit « depuis l'espace ».
+
+**Le lot.** L'archive fMoW : des images de satellites américains à 0,3 à 1 m, prises de 2010 à 2017 dans 50 pays, sur des lieux que les réseaux livrés n'ont jamais appris. Lectures déjà faites pour la version 1.5, vent d'ERA5. Même règle que l'essai 34, sauf qu'il n'y a **qu'une image par machine**, donc rien pour vérifier que deux photos s'accordent : lecture nette, vent de 5 m/s ou plus, machine à 60° ou plus du vent.
+
+**Déjà vu** : 984 cas jugeables, 40 alertes dans 12 pays. 21 avaient été annotées à l'aveugle lors d'examens plus anciens : 20 sont vraiment à 45° ou plus du vent. **Pas encore vu** : les 19 autres.
+
+81. **Huit alertes neuves sur dix au moins sont vraies**, soit 16 sur 19 : machine vraiment à 45° ou plus du vent, à l'œil, vignettes mélangées à autant de témoins (`scripts/112_satellite_stopped.py`). Une vignette illisible compte comme fausse.
+
+**Faiblesses.** Pas de production publique ici : on prouve que la machine n'est pas face au vent, pas depuis quand ni pourquoi. Et le vent vient d'un modèle à mailles de 30 km : en montagne, il peut se tromper, et une machine bien réglée passerait pour arrêtée.
+
 ## Essai 35 : une vraie machine mise de travers exprès, l'écart aux voisines la trahit-il ?
 
 Écrit le 29 décembre 2026 à 9 h 27 UTC, avant d'ouvrir les minutes décalées. **Pourquoi** : la chance de voir un défaut (« 62 % pour 10° ») vient de défauts ajoutés par calcul. À SMARTEOLE, en France, une machine de 2 MW a vraiment été tournée exprès, de 0 à 20°, au milieu de six voisines, pendant 56 jours de 2020 ([données publiques](https://zenodo.org/records/7342466)).
