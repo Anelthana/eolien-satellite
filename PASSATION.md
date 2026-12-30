@@ -15,7 +15,7 @@ Le responsable prépare le **graphisme** dans une autre conversation, à partir 
 
 | Tâche | Branche | Depuis |
 |---|---|---|
-| Rien en cours ici | | |
+| Rien en cours | | |
 
 **Faits le 29 décembre 2026, pour « détecter les problèmes d'éoliennes depuis l'espace »** (essais 33 à 57, `docs/protocole_solutions.md`) :
 
@@ -79,7 +79,7 @@ Avant de commencer autre chose, regarder aussi les autres branches (commande dan
 
 ## État actuel
 
-- **Version 1.9.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : `eolien offsets` dit si un écart tient par des vents opposés (colonnes `winds` et `offset_by_wind`). Rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien-satellite/releases/tag/v1.9.0) par le responsable le même jour. Pas essayée sur Windows ni Mac.
+- **Version 1.9.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : `eolien offsets` dit si un écart tient par des vents opposés (colonnes `winds` et `offset_by_wind`). Rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien-satellite/releases/tag/v1.9.0) par le responsable le même jour. Essayée sur Windows, Mac et Docker le 30 décembre 2026, par les tests GitHub : tout passe.
 - **Version 1.8.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : seule `eolien stopped` change, avec une seconde météo (NASA) pour les machines isolées. [Release publiée](https://github.com/Anelthana/eolien-satellite/releases/tag/v1.8.0) par le responsable.
 - **Version 1.7.0 livrée** sur `main` le 29 décembre 2026, avec l'accord du responsable : `eolien stopped` en plus, rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien-satellite/releases/tag/v1.7.0) par le responsable le même jour.
 - **Version 1.6.1**, livrée le 28 décembre 2026, avec l'accord du responsable : une machine cachée par un bord d'image blanc est « à vérifier », et non plus dite absente. Rien d'autre ne change. [Release publiée](https://github.com/Anelthana/eolien-satellite/releases/tag/v1.6.1) par le responsable le même jour : les sessions Claude Code n'en ont pas le droit.
