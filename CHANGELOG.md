@@ -161,7 +161,7 @@ Nouveaux réseaux : **les azimuts et les statuts changent**. Commandes, champs d
 - **Ne mélangez pas deux versions dans une même série de dates** (`eolien offsets`) : relisez toutes les images avec `--overwrite`.
 - Marges d'erreur (`half_width_90_deg`) : inchangées, réglées sur les réseaux de la 1.4.0. Sur les photos du monde jugées à l'œil, elles contiennent l'azimut dans 78 % des cas, pas 90 % (77 % en 1.4.0 ; 71 % écrit d'abord, par erreur).
 - **Lieux sans éolienne** : 133 sur 877 partent « à vérifier », au lieu de 96 en 1.4.0. Aucune machine inventée n'est acceptée. Une première candidate en envoyait 318 ; ce défaut, trouvé juste avant la livraison, a été corrigé.
-- Pour retrouver les réseaux précédents : `src/eolien/weights/` au commit `9b88907`, à donner à `--models`.
+- Pour retrouver les réseaux précédents : `src/eolien/weights/` au commit `5211c09`, à donner à `--models`.
 
 ## 1.4.0
 
@@ -228,7 +228,7 @@ Adoptée par décision du responsable du projet, malgré trois critères manqué
 - **Moins bonne que la 1.2.0 sur deux petits jeux** : 91 lectures à moins de 10° sur 99 images Maxar, contre 95 ; 3,6° d'écart médian à SMARTEOLE, contre 1,9°.
 - L'intervalle à 90 % contient l'azimut annoté dans 93 % des cas de l'examen mondial, mais 80 % sur les images Maxar.
 
-Candidates : 1.3.0rc1 (commit `c579b70`), premier code et réseaux du paquet ; 1.3.0rc2 (commit `929d0af`), code actuel et réseaux « monde » ; 1.3.0rc3 (commit `c56e7dd`), identique à cette version.
+Candidates : 1.3.0rc1 (commit `ba01736`), premier code et réseaux du paquet ; 1.3.0rc2 (commit `c3cf37a`), code actuel et réseaux « monde » ; 1.3.0rc3 (commit `4865537`), identique à cette version.
 
 ## 1.2.0
 

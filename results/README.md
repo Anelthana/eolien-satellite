@@ -58,7 +58,7 @@ Aucune image ici : des lectures (une ligne par machine et par photo) et des bila
 | `vitesse_1.6.0.json` | vitesse, mêmes images pour la 1.3.0 et la 1.6.0 | commande de `eolien run` | [mode d'emploi](../docs/exploitation.md) |
 | `donnees_*`, `satellogic_vues.csv` | inventaire des données gratuites | 60, 53 | [donnees](../docs/donnees.md) |
 
-**Fichiers d'origine, 24 décembre 2026.** Ils ne se refont qu'au commit `ab8704e` (version 1.2.0) :
+**Fichiers d'origine, 24 décembre 2026.** Ils ne se refont qu'au commit `67a2dce` (version 1.2.0) :
 
 | Fichiers | Contenu |
 |---|---|

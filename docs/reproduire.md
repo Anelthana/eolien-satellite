@@ -4,7 +4,7 @@ Toutes les données sont ouvertes, sans compte ni clé. Aucun GPU : comptez envi
 
 ## 1. Réseaux de départ : la version 1.2.0
 
-Placez-vous au commit `ab8704e` et suivez la section « Reproduire » de son README : simulation, photos aériennes LINZ, puis deux tours sur images
+Placez-vous au commit `67a2dce` et suivez la section « Reproduire » de son README : simulation, photos aériennes LINZ, puis deux tours sur images
 IGN Pléiades et SPOT. Les scripts 28, 30 et 32 ne se rejouent qu'à ce commit. On en garde :
 
 - `runs/r2_{hub,yaw}.pt` et `runs/shadow_{hub,yaw}.pt` (aussi disponibles dans `models/` à ce commit) ;
@@ -67,7 +67,7 @@ $P --task hub --pack $K data/r1_chantier --init runs/r3_hub.pt --real-steps 800 
 python scripts/15_export_onnx.py --src runs --out modeles140 ; cp src/eolien/weights/calibration.json modeles140/    # réseaux des versions 1.3.0 à 1.4.0
 ```
 
-Les poids PyTorch et ONNX de ces quatre réseaux sont dans `models/` et `src/eolien/weights/` au commit `9b88907`. Ceux de la version courante viennent de la section 7.
+Les poids PyTorch et ONNX de ces quatre réseaux sont dans `models/` et `src/eolien/weights/` au commit `5211c09`. Ceux de la version courante viennent de la section 7.
 
 ## 6. Réseaux « monde » : le monde entier, à 0,3-0,6 m
 
@@ -123,7 +123,7 @@ Le premier tour voit davantage de petites machines difficiles, le second en imag
 
 ## 7. Réseaux livrés : images libres du monde entier
 
-Depuis la 1.5.0. On part des réseaux de la section 5 (`models/*.pt` au commit `9b88907`), rangés dans `tour0/`. Règles et écarts : `protocole_libre.md`.
+Depuis la 1.5.0. On part des réseaux de la section 5 (`models/*.pt` au commit `5211c09`), rangés dans `tour0/`. Règles et écarts : `protocole_libre.md`.
 
 ```bash
 O="python scripts/53_open_satellite.py --work data/satellite_libre"

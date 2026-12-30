@@ -2,7 +2,7 @@
 
 **Trouver vers où sont tournées les éoliennes, à partir d'images satellite.** Pour des milliers de machines à la fois, sur un ordinateur ordinaire, sans GPU.
 
-[![Tests](https://github.com/Anelthana/eolien/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Anelthana/eolien/actions/workflows/tests.yml)
+[![Tests](https://github.com/Anelthana/eolien-satellite/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Anelthana/eolien-satellite/actions/workflows/tests.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
@@ -52,7 +52,7 @@ Erreur franche : plus de 30° d'écart, ou pas d'éolienne à cet endroit. Les t
 ## Démarrer
 
 ```bash
-git clone https://github.com/Anelthana/eolien.git && cd eolien
+git clone https://github.com/Anelthana/eolien-satellite.git && cd eolien
 pip install .
 eolien selftest          # vérifie l'installation, en quelques secondes
 eolien run scene.tif --positions parc.csv --acquired 2024-03-07T17:32:00Z --out resultats/

@@ -258,7 +258,7 @@ part examen. Les azimuts laser et les heures de photo de l'ensemble ont été ca
 
 ## Résultat : les cinq critères sont tenus
 
-Lu le 27 décembre 2026, après la publication de ce qui précède (commit `5a8f362`). 716 couples lus, 458 dans l'ensemble principal (458 machines) : 390 en Espagne, 26 aux Canaries, 21 au Japon, 13 en Flandre, 8 au Luxembourg. Entre parenthèses, l'intervalle à 95 %.
+Lu le 27 décembre 2026, après la publication de ce qui précède (commit `7de46f2`). 716 couples lus, 458 dans l'ensemble principal (458 machines) : 390 en Espagne, 26 aux Canaries, 21 au Japon, 13 en Flandre, 8 au Luxembourg. Entre parenthèses, l'intervalle à 95 %.
 
 | Critère | Demandé | Avec l'heure | Sans l'heure | |
 |---|---|---|---|---|

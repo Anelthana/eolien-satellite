@@ -44,7 +44,7 @@ La seconde lecture est activée par défaut si, sur l'examen :
 Sinon, elle n'est pas activée par défaut et le résultat est publié tel quel. Sont donnés aussi, sans critère : l'écart à l'annotation, et la part des
 intervalles à 90 % qui la contiennent.
 
-Le code de la candidate est celui du commit `22e7f79`. Tant que l'examen n'est pas réussi, la seconde lecture reste éteinte par défaut.
+Le code de la candidate est celui du commit `215d9b9`. Tant que l'examen n'est pas réussi, la seconde lecture reste éteinte par défaut.
 
 ## Résultat : examen manqué, sur un critère
 

@@ -109,7 +109,7 @@ python scripts/56_spaceeye.py images --positions eoliennes.csv --out spaceeye
 Cas et annotations : `data/libre_jugements.csv` (`avant` : 1.4.0 ; `apres` : candidate). Chiffres : `results/libre_bilan.json`, `libre_laser_estonie.csv`, `libre_laser_us.csv`,
 `libre_capteurs.csv`, `libre_spaceeye.csv`. Les images fMoW ne sont pas redistribuées.
 
-Réseaux de la version corrigée, livrés dans `src/eolien/weights/` (empreintes SHA-256). Seul `hub.onnx` diffère de la première candidate (7c2b5977bb8ef5da, commit `b044ca3`) :
+Réseaux de la version corrigée, livrés dans `src/eolien/weights/` (empreintes SHA-256). Seul `hub.onnx` diffère de la première candidate (7c2b5977bb8ef5da, commit `cd3c9a2`) :
 
 | Fichier | Empreinte |
 |---|---|

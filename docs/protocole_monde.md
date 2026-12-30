@@ -34,7 +34,7 @@ d'apprentissage a été versé dans le réglage.
 
 ## Versions comparées
 
-La 1.2.0 livrée (commit `ab8704e`) et la candidate 1.3.0rc2, figée ci-dessous, chacune par sa ligne de commande, sur les mêmes fichiers :
+La 1.2.0 livrée (commit `67a2dce`) et la candidate 1.3.0rc2, figée ci-dessous, chacune par sa ligne de commande, sur les mêmes fichiers :
 angle de visée et heure fournis, aucune donnée de vent transmise. Seule compte, dans chaque image, la machine photographiée (la plus proche
 du lieu annoncé, à moins de 70 m).
 
@@ -198,7 +198,7 @@ Annoncé le 25 décembre 2026, avant d'ouvrir les lectures. **Pour information :
 
 - **Pourquoi** : les réseaux de la 1.3.0rc2 ont en partie appris sur des images à usage non commercial. Ceux de la 1.3.0rc1 n'en ont vu aucune. Si un
   juriste écarte les premiers, que perd-on avec les seconds ?
-- **Quoi** : le code de la 1.3.0rc2, inchangé, avec les réseaux et la calibration de la 1.3.0rc1 (commit `c579b70`, option `--models`).
+- **Quoi** : le code de la 1.3.0rc2, inchangé, avec les réseaux et la calibration de la 1.3.0rc1 (commit `ba01736`, option `--models`).
 - **Mêmes jeux, mêmes règles** : examen mondial, banc France, 99 images Maxar, deux parcs à capteurs. Les cas déjà annotés gardent leur annotation ;
   un cas que personne n'a jugé l'est à l'aveugle avant d'ouvrir la lecture.
 - **Déjà connu** : avec son propre code, la 1.3.0rc1 a échoué à deux critères du banc France, les mêmes que la 1.3.0rc2. Sur l'examen mondial, elle accepte
