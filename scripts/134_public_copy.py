@@ -93,7 +93,7 @@ def main():
         raise SystemExit("le dernier commit porte encore une adresse personnelle")
     env = {f"GIT_{w}_{k}": v for w in ("AUTHOR", "COMMITTER") for k, v in dict(NAME=who, EMAIL=mail, DATE=when).items()}
     git(a.out, "add", "-A")
-    git(a.out, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "Ouverture au public : liens et numéros de commits cités mis à jour [skip ci]\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01CHtyJjH2Afkfnyw5gwmx9J", env=env)
+    git(a.out, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "Ouverture au public : liens et numéros de commits cités mis à jour\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01CHtyJjH2Afkfnyw5gwmx9J", env=env)
     print(json.dumps(dict(dernier=git(a.out, "rev-parse", "HEAD").decode().strip(), commits=len(new) + 1, textes_aux_numeros_traduits=changed), ensure_ascii=False))
 
 
