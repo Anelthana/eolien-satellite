@@ -3,7 +3,7 @@
 Seuls changent l'adresse, dans l'en-tête des commits, et donc les numéros des commits. Le dépôt d'origine n'est jamais modifié.
 Refaire la commande sur le même commit donne les mêmes numéros : on peut la relancer juste avant l'ouverture.
 
-Exemple : python scripts/134_public_copy.py --out ../eolien-public --adresse 123+nom@users.noreply.github.com
+Exemple : python scripts/134_public_copy.py --out ../eolien-public --adresse 123+nom@users.noreply.github.com --depot Nom/nouveau-depot
 """
 
 import argparse
@@ -59,6 +59,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--adresse", required=True, help="adresse « noreply » de GitHub, qui remplace l'adresse personnelle")
+    p.add_argument("--depot", required=True, help="Nom/depot public : les liens vers le dépôt d'origine sont changés")
     p.add_argument("--branche", default="origin/main")
     a = p.parse_args()
     if "noreply" not in a.adresse:
@@ -78,10 +79,10 @@ def main():
         if at in new:
             git(a.out, "tag", tag, new[at])
     git(a.out, "reset", "-q", "--hard")
-    changed = []
-    for f in git(a.out, "ls-files", "*.md").decode().split("\n")[:-1]:
+    changed, links = [], re.compile(rb"github\.com/Anelthana/eolien(?![\w-])", re.I)
+    for f in git(a.out, "ls-files", "*.md", "data/catalogue_donnees.csv").decode().split("\n")[:-1]:
         t = (a.out / f).read_bytes()
-        if (u := translate(t, new)) != t:
+        if (u := links.sub(b"github.com/" + a.depot.encode(), translate(t, new))) != t:
             (a.out / f).write_bytes(u)
             changed.append(f)
     note = a.out / "PASSATION.md"
@@ -92,7 +93,7 @@ def main():
         raise SystemExit("le dernier commit porte encore une adresse personnelle")
     env = {f"GIT_{w}_{k}": v for w in ("AUTHOR", "COMMITTER") for k, v in dict(NAME=who, EMAIL=mail, DATE=when).items()}
     git(a.out, "add", "-A")
-    git(a.out, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "Ouverture au public : numéros de commits cités mis à jour [skip ci]\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01CHtyJjH2Afkfnyw5gwmx9J", env=env)
+    git(a.out, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "Ouverture au public : liens et numéros de commits cités mis à jour [skip ci]\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01CHtyJjH2Afkfnyw5gwmx9J", env=env)
     print(json.dumps(dict(dernier=git(a.out, "rev-parse", "HEAD").decode().strip(), commits=len(new) + 1, textes_aux_numeros_traduits=changed), ensure_ascii=False))
 
 
