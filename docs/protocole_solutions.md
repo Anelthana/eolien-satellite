@@ -637,7 +637,7 @@ Pas regardé : les 71 machines que l'outil a refusées ou n'a pas vues.
 
 ## Essai 11, résultat : deux images Pléiades à 0,5 m face aux capteurs
 
-Capteurs ouverts à 23 h 19 UTC, après le commit `abd7e01`, sans rien changer aux lectures, au jour ni au calage.
+Capteurs ouverts à 23 h 19 UTC, après le commit `25e1db9`, sans rien changer aux lectures, au jour ni au calage.
 
 | Image | Machine | Lu | Nacelle recalée | Écart | Direction de la nacelle pendant ces 20 minutes |
 |---|---|---|---|---|---|
@@ -660,7 +660,7 @@ Le catalogue signale cinq autres jours de prise Pléiades sur ce parc pendant qu
 
 ## Essai 12, résultat : photos d'avion de 2014 face aux capteurs
 
-Capteurs ouverts à 3 h 55 UTC, après le commit `660962f`. Aucune lecture n'a changé.
+Capteurs ouverts à 3 h 55 UTC, après le commit `93fd7d2`. Aucune lecture n'a changé.
 
 | Vol | Machine | Lu | Nacelle recalée | Écart | Direction de la nacelle pendant la demi-heure |
 |---|---|---|---|---|---|
@@ -677,7 +677,7 @@ Capteurs ouverts à 3 h 55 UTC, après le commit `660962f`. Aucune lecture n'a c
 
 ## Essai 13, résultat : les machines de La Haute Borne étaient mal alignées en 2014
 
-Calculé à 3 h 56 UTC, après le commit `b563615`, sans rien changer à la règle (`results/haute_borne_girouettes.json`).
+Calculé à 3 h 56 UTC, après le commit `5257182`, sans rien changer à la règle (`results/haute_borne_girouettes.json`).
 
 | Période | Défaut moyen des quatre machines (95 %) | R80711 | R80790 | R80721 | R80736 |
 |---|---|---|---|---|---|

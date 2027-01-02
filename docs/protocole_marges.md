@@ -91,7 +91,7 @@ python scripts/58_margins.py verifier                                      # rie
 
 ## Résultat : les cinq critères sont tenus, le gain est modeste
 
-Mesuré une seule fois, le 27 décembre 2026, après la publication de ce qui précède (commit `7b6ce6b`). Entre parenthèses, l'intervalle à 95 %.
+Mesuré une seule fois, le 27 décembre 2026, après la publication de ce qui précède (commit `5649350`). Entre parenthèses, l'intervalle à 95 %.
 
 | Critère | Demandé | Avant | Après | |
 |---|---|---|---|---|

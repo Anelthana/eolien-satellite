@@ -124,7 +124,7 @@ distingue pas un candidat plus risqué d'un candidat qui accepte simplement plus
 
 ## Résultat du second test : le candidat fait moins d'erreurs
 
-Les 296 annotations ont été publiées (`data/ign_test2_annotations.csv`, commit `ba88d94`) avant l'ouverture des lectures
+Les 296 annotations ont été publiées (`data/ign_test2_annotations.csv`, commit `9626e34`) avant l'ouverture des lectures
 (`results/images_reelles_test2_lectures.csv`). Chiffres complets : `results/images_reelles_test2.json`.
 
 | 1 004 images à 1,5 m | 1.1.0 | candidat |
@@ -175,7 +175,7 @@ Contre lui : le critère 2 du premier test, et plus d'erreurs acceptées si l'an
 
 **Décision du responsable du projet, le 24 décembre 2026 : le candidat remplace la 1.1.0**, au vu de ces résultats. Il est livré
 sans aucun réapprentissage, avec les empreintes ci-dessus et les mêmes seuils, sous le numéro 1.2.0. Seules les marges d'erreur ont
-été recalculées (`scripts/20_fit_intervals.py`, 432 images). La 1.1.0 reste disponible dans l'historique (commit `17cdf9f`).
+été recalculées (`scripts/20_fit_intervals.py`, 432 images). La 1.1.0 reste disponible dans l'historique (commit `2f0ecab`).
 
 Relevé pendant la mise en place : sur les 99 images Maxar, la 1.2.0 accepte une erreur de 65° (vue très oblique, confiance de 0,62) ;
 la 1.1.0 n'en acceptait aucune à cette résolution (`results/v1_2_ombre.json`, `results/ombre_test.json`).
